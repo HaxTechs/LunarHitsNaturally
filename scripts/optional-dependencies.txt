@@ -1,0 +1,33 @@
+# LunarHitsNaturally Optional Dependencies
+# Add your custom package names here, one per line
+# These packages will be installed if available in pacman or AUR
+
+# Entertainment & Media
+# mpv
+# spotify
+# discord
+# telegram-desktop
+
+# Development Tools  
+# visual-studio-code-bin
+# jetbrains-toolbox
+# docker
+# kubectl
+
+# System Utilities
+# btop
+# htop
+# neofetch
+# fastfetch
+# starship
+
+# AUR Helpers (if not already installed)
+# Paru AUR helper as alternative to yay
+
+# Custom Applications
+# Add your personal package names below:
+# example-package-name-1
+# example-package-name-2
+
+# Note: Lines starting with # are comments and will be ignored
+# Only uncomment and add packages you actually want installed
