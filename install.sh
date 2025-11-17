@@ -4,7 +4,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$SCRIPT_DIR"
 LOG_FILE="/tmp/lunarhitsnaturally-install.log"
 
 # Color definitions
@@ -33,15 +33,15 @@ error() {
 }
 
 # Include utility modules
-source "$SCRIPT_DIR/modules/colors.sh"
-source "$SCRIPT_DIR/modules/logging.sh"
-source "$SCRIPT_DIR/modules/system.sh"
+source "$SCRIPT_DIR/scripts/modules/colors.sh"
+source "$SCRIPT_DIR/scripts/modules/logging.sh"
+source "$SCRIPT_DIR/scripts/modules/system.sh"
 
 # Include functional modules
-source "$SCRIPT_DIR/modules/dependencies.sh"
-source "$SCRIPT_DIR/modules/backup.sh"
-source "$SCRIPT_DIR/modules/themes.sh"
-source "$SCRIPT_DIR/modules/validation.sh"
+source "$SCRIPT_DIR/scripts/modules/dependencies.sh"
+source "$SCRIPT_DIR/scripts/modules/backup.sh"
+source "$SCRIPT_DIR/scripts/modules/themes.sh"
+source "$SCRIPT_DIR/scripts/modules/validation.sh"
 
 main() {
     clear

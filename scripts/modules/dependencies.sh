@@ -125,7 +125,7 @@ get_aur_helper() {
 
 # Read optional dependencies from file
 read_optional_dependencies() {
-    local deps_file="$SCRIPT_DIR/optional-dependencies.txt"
+    local deps_file="$(dirname "$SCRIPT_DIR")/scripts/optional-dependencies.txt"
     local dependencies=()
     
     if [[ ! -f "$deps_file" ]]; then
