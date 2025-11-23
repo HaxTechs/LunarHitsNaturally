@@ -1,0 +1,96 @@
+# Matugen Configuration
+# Material Design 3 Expressive Theme Generation
+
+[config]
+# Reload applications after color generation
+reload_apps = true
+reload_apps_list = ["hyprland", "ags", "gtk"]
+
+# Wallpaper management
+set_wallpaper = true
+wallpaper_tool = "swww"  # or "hyprpaper"
+
+# Color scheme settings
+[config.colors]
+# Material Design 3 variant: expressive, vibrant, tonal_spot, neutral, monochrome, fidelity, content
+type = "expressive"
+
+# Contrast level: standard, medium, high
+contrast = "standard"
+
+# Color mode
+mode = "dark"  # or "light"
+
+# Color properties
+[config.colors.properties]
+# Chroma/saturation boost for expressive theme
+chroma_multiplier = 1.2
+
+# Hue rotation (0-360 degrees)
+hue_shift = 0
+
+# ============================================================================
+# TEMPLATE CONFIGURATIONS
+# ============================================================================
+
+# AGS Color Variables
+[templates.ags-colors]
+input_path = "~/.config/ags/src/style/material/colors.scss.template"
+output_path = "~/.config/ags/src/style/material/colors.scss"
+
+# Hyprland Theme
+[templates.hyprland-theme]
+input_path = "~/.config/hypr/hyprland/theme.conf.template"
+output_path = "~/.config/hypr/hyprland/theme.conf"
+
+# GTK 3 CSS
+[templates.gtk3]
+input_path = "~/.config/gtk-3.0/colors.css.template"
+output_path = "~/.config/gtk-3.0/colors.css"
+
+# GTK 4 CSS
+[templates.gtk4]
+input_path = "~/.config/gtk-4.0/colors.css.template"
+output_path = "~/.config/gtk-4.0/colors.css"
+
+# Rofi Colors
+[templates.rofi]
+input_path = "~/.config/rofi/colors.rasi.template"
+output_path = "~/.config/rofi/colors.rasi"
+
+# Kitty Terminal
+[templates.kitty]
+input_path = "~/.config/kitty/colors.conf.template"
+output_path = "~/.config/kitty/colors.conf"
+
+# Hyprlock Colors
+[templates.hyprlock]
+input_path = "~/.config/hypr/hyprlock/colors.conf.template"
+output_path = "~/.config/hypr/hyprlock/colors.conf"
+
+# ============================================================================
+# CUSTOM EXPORTS (for scripting)
+# ============================================================================
+
+[templates.json-export]
+input_path = ""
+output_path = "~/.cache/lunar/colors.json"
+
+[templates.shell-export]
+input_path = ""
+output_path = "~/.cache/lunar/colors.sh"
+
+# ============================================================================
+# TEMPLATE EXAMPLES
+# ============================================================================
+
+# You can add more custom templates here
+# Example for dunst notifications:
+# [templates.dunst]
+# input_path = "~/.config/dunst/dunstrc.template"
+# output_path = "~/.config/dunst/dunstrc"
+
+# Example for VSCode:
+# [templates.vscode]
+# input_path = "~/.config/Code/User/settings.json.template"
+# output_path = "~/.config/Code/User/settings.json"

@@ -8,6 +8,16 @@ declare -A ESSENTIAL_DEPS=(
     ["matugen"]="Theme generator"
     ["kitty"]="Terminal emulator"
     ["nwg-displays"]="Monitor/Display manager"
+    ["grim"]="Screenshot tool"
+    ["slurp"]="Area Selection"
+    ["wl-clipboard"]="Clipboard tool"
+    ["wf-recorder"]="Screen Recorder"
+    ["swappy"]="Screenshot editing tool"
+    ["ffmpeg"]="Gif conversion"
+    ["notify-send"]="Notifications"
+    ["jq"]="Json parsing"
+    ["swww"]="Wallpaper switching tool"
+    ["imagemagick"]="Image processing tools"
 )
 
 # Get essential dependencies for current OS
@@ -18,17 +28,17 @@ get_essential_deps() {
     case $os in
         "arch")
             deps=(
-                "rofi" "nautilus" "matugen" "kitty" "nwg-displays"
+                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy" "ffmpeg" "notify-send" "jq" "imagemagick"
             )
             ;;
         "fedora")
             deps=(
-                "rofi" "nautilus" "matugen" "kitty" "nwg-displays"
+                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick"
             )
             ;;
         "debian")
             deps=(
-                "rofi" "nautilus" "matugen" "kitty" "nwg-displays"
+               "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick"
             )
             ;;
         *)

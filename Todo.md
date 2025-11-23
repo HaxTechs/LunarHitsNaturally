@@ -72,3 +72,10 @@
 - Wf-recorder (Screen recording/ fully keybind if possible)
 
 NOTE: I need to build on the latest version of AGS and lock it to prevent breakages.
+ For screenshots:
+ - Some users prefer Super + Shift + S (Windows style)
+ - Others prefer just Print key combinations
+ 
+ For theme switching:
+ - Consider adding a keybind to open wallpaper picker
+ - Could integrate with rofi for wallpaper selection

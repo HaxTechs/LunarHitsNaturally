@@ -129,12 +129,31 @@ chmod +x install.sh
 
 ## ⚙️ Configuration
 
-### Theme Switching
+### Wallpaper Management (SWWW)
 
-Change themes dynamically from wallpapers:
+LunarHitsNaturally uses SWWW for smooth wallpaper transitions and automatic theme generation.
 
+#### Setup
+- SWWW daemon starts automatically on login
+- Wallpapers are stored in `~/.config/hypr/hyprland/Wallpapers/`
+- Matugen automatically detects wallpaper changes and updates themes
+
+#### Adding Wallpapers
+1. Place image files in `~/Pictures/Wallpapers/` (recommended)
+2. Or use `~/.config/hypr/hyprland/Wallpapers/` (symlinked)
+3. Supported formats: JPG, PNG, and other common image formats
+4. Name `default.jpg` for fallback wallpaper
+
+#### Manual Wallpaper Control
 ```bash
-./scripts/theme-switcher.sh /path/to/wallpaper.png
+# Set specific wallpaper
+./scripts/theme-switcher.sh ~/Pictures/my-wallpaper.png
+
+# Random wallpaper from collection
+./scripts/theme-switcher.sh --random
+
+# Reapply current wallpaper theme
+./scripts/theme-switcher.sh --current
 ```
 
 ### Keybindings
@@ -239,7 +258,7 @@ The installation system is built with focused modules:
 - Multiple styles using Matugen colors
 
 ### Additional Components
-- **SWWW**: Wallpaper management with transition effects
+- **SWWW**: Wallpaper management with smooth transition effects
 - **SDDM**: Login manager (potentially for lockscreen)
 - **Screenshot/Screen Record**: Grim + Slurp, Swappy editing, Wf-recorder
 
