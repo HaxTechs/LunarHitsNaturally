@@ -1,0 +1,83 @@
+#!/bin/bash
+# Optional dependencies management
+
+# Optional dependencies for LunarHitsNaturally
+declare -A OPTIONAL_DEPS=(
+    ["ags"]="Widget System (recommended)"
+    ["grim"]="Screenshot Tool"
+    ["slurp"]="Region Selection"
+    ["wl-clipboard"]="Clipboard Manager"
+    ["playerctl"]="Media Controller"
+    ["pamixer"]="Audio Mixer"
+    ["brightnessctl"]="Brightness Control"
+    ["fuzzel"]="Application Launcher"
+)
+
+# Read optional dependencies from file
+read_optional_deps() {
+    local deps_file="$SCRIPT_DIR/dependencies/optional-dependencies.txt"
+    local dependencies=()
+
+    if [[ ! -f "$deps_file" ]]; then
+        log_debug "Optional dependencies file not found: $deps_file"
+        echo ""
+        return 0
+    fi
+
+    log_info "Reading optional dependencies from file..."
+
+    while IFS= read -r line; do
+        # Skip empty lines and comments
+        [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+
+        # Clean the line (remove leading/trailing whitespace)
+        local clean_line=$(echo "$line" | xargs)
+
+        # Skip if empty after cleaning
+        [[ -z "$clean_line" ]] && continue
+
+        dependencies+=("$clean_line")
+        log_debug "Added optional dependency: $clean_line"
+    done < "$deps_file"
+
+    if [[ ${#dependencies[@]} -gt 0 ]]; then
+        log_info "Found ${#dependencies[@]} optional dependencies in file"
+    else
+        log_info "No optional dependencies found in file"
+    fi
+
+    # Print array elements separated by newlines
+    printf '%s\n' "${dependencies[@]}"
+}
+
+# Get optional dependencies for current OS
+get_optional_deps() {
+    local os="$1"
+    local deps=()
+
+    case $os in
+        "arch")
+            deps=(
+                "ags" "grim" "slurp" "wl-clipboard"
+                "playerctl" "pamixer" "brightnessctl" "fuzzel"
+            )
+            ;;
+        "fedora")
+            deps=(
+                "grim" "slurp" "wl-clipboard"
+                "playerctl" "pamixer" "brightnessctl"
+            )
+            ;;
+        "debian")
+            deps=(
+                "grim" "slurp" "wl-clipboard"
+                "playerctl" "pulseaudio-utils" "brightnessctl"
+            )
+            ;;
+        *)
+            log_warn "Optional dependencies not defined for $os"
+            ;;
+    esac
+
+    echo "${deps[@]}"
+}

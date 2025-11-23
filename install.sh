@@ -40,7 +40,6 @@ source "$SCRIPT_DIR/scripts/modules/system.sh"
 # Include functional modules
 source "$SCRIPT_DIR/scripts/modules/dependencies.sh"
 source "$SCRIPT_DIR/scripts/modules/backup.sh"
-source "$SCRIPT_DIR/scripts/modules/themes.sh"
 source "$SCRIPT_DIR/scripts/modules/validation.sh"
 
 main() {
@@ -68,10 +67,7 @@ main() {
     
     # Install configuration files
     install_configurations
-    
-    # Install themes
-    install_themes
-    
+
     # Validate installation
     validate_installation
     
@@ -97,8 +93,7 @@ init_installation() {
 parse_arguments() {
     SKIP_DEPS=false
     FORCE_INSTALL=false
-    THEME="default"
-    
+
     while [[ $# -gt 0 ]]; do
         case $1 in
             --skip-deps)
@@ -108,10 +103,6 @@ parse_arguments() {
             --force)
                 FORCE_INSTALL=true
                 shift
-                ;;
-            --theme)
-                THEME="$2"
-                shift 2
                 ;;
             --help)
                 show_help
@@ -136,14 +127,12 @@ Usage: $0 [OPTIONS]
 Options:
     --skip-deps      Skip dependency installation
     --force          Force installation even if issues detected
-    --theme NAME     Install specific theme (default|diablo|material)
     --help           Show this help message
 
 Examples:
-    $0                          # Standard installation
-    $0 --skip-deps              # Skip dependency installation
-    $0 --theme diablo           # Install with diablo theme
-    $0 --force --theme material # Force install material theme
+    $0                # Standard installation
+    $0 --skip-deps    # Skip dependency installation
+    $0 --force        # Force installation
 
 EOF
 }
@@ -212,12 +201,6 @@ post_installation() {
     # Create required directories
     mkdir -p "$HOME/Pictures/Screenshots" 2>/dev/null || true
     mkdir -p "$HOME/.local/share/applications" 2>/dev/null || true
-    
-    # Generate initial theme if wallpaper exists
-    if [ -f "$HOME/.config/hypr/wallpaper.png" ]; then
-        log_info "Generating initial theme from wallpaper..."
-        matugen image "$HOME/.config/hypr/wallpaper.png" 2>/dev/null || log_warn "Theme generation failed, continuing..."
-    fi
     
     success "Installation complete!"
     echo ""
