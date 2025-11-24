@@ -89,34 +89,11 @@ generate_colors() {
 
 set_wallpaper() {
     local wallpaper="$1"
-    
+
     log_info "Setting wallpaper..."
-    
-    # Check which wallpaper daemon is running
-    if pgrep -x swww-daemon > /dev/null; then
-        # SWWW with smooth transition
-        swww img "$wallpaper" \
-            --transition-type wave \
-            --transition-duration 2 \
-            --transition-fps 60 \
-            --transition-angle 30
-        log_success "Wallpaper set with SWWW"
-    elif pgrep -x hyprpaper > /dev/null; then
-        # Hyprpaper
-        hyprctl hyprpaper preload "$wallpaper"
-        hyprctl hyprpaper wallpaper ",$wallpaper"
-        log_success "Wallpaper set with Hyprpaper"
-    else
-        log_warn "No wallpaper daemon detected (hyprpaper/swww)"
-        log_info "Starting hyprpaper..."
-        hyprpaper &
-        sleep 1
-        hyprctl hyprpaper preload "$wallpaper"
-        hyprctl hyprpaper wallpaper ",$wallpaper"
-    fi
-    
-    # Save current wallpaper path
-    echo "$wallpaper" > "$CURRENT_WALLPAPER"
+
+    # Use wallpaper.sh script for consistent wallpaper management
+    ~/.config/hypr/hyprland/scripts/wallpaper.sh set "$wallpaper" wave 2
 }
 
 reload_configs() {
