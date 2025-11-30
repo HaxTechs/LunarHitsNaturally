@@ -1,0 +1,196 @@
+// Bar Styles
+
+@use "../abstracts" as *;
+
+// BAR WINDOW 
+window.Bar {
+background: transparent;
+color: $fg-color;
+font-weight: 500;
+
+
+centerbox {
+border-radius: $shape-arch-lg;
+padding: 5px 6px;
+margin: 4px;
+margin-bottom: 0px;
+min-height: 16px;
+
+
+background: linear-gradient(
+  180deg,
+  rgba(138, 173, 244, 0.05) 0%,
+  transparent 100%
+),
+rgba(30, 30, 46, 0.95);
+
+border: 1px solid rgba(88, 91, 112, 0.676);
+  }
+}
+
+// WORKSPACES 
+/*
+workspaces {
+padding: 4px;
+border-radius: $shape-slanted-md;
+background: rgba(138, 173, 244, 0.05);
+}
+*/
+
+// Base workspace button style
+button.workspace {
+min-width: 10px;
+min-height: 10px;
+padding: 0;
+margin: 0;
+// background: transparent;
+border: 0;
+box-shadow: none;
+transition: all 300ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+label {
+font-size: 12px;
+font-weight: 500;
+color: $on-surface;
+opacity: 0.4;
+transition: all 300ms;
+}
+}
+
+// Empty Workspace 
+button.workspace.workspace-empty {
+min-width: 22px;
+// min-height: 30px;
+border-radius: $shape-pill;
+background: $inactive;
+transform: rotate(12deg);
+
+label {
+opacity: 0.5;
+}
+}
+
+button.workspace.workspace-empty:hover {
+background: rgba(205, 214, 244, 0.1);
+min-width: 30px; 
+min-height: 30px;
+transform: rotate(0deg) scale(1.1);}
+
+// ----------------------------------------------------------------------------
+// Occupied Workspace 
+// ----------------------------------------------------------------------------
+
+button.workspace.workspace-occupied {
+// Rounded square shape
+border-radius: $shape-semicircle-top;
+min-width: 30px;
+min-height: 28px;
+background: rgba(183, 189, 248, 0.15); 
+
+
+label {
+color: $secondary;
+opacity: 0.8;
+}
+}
+
+button.workspace.workspace-occupied:hover {
+background: rgba(183, 189, 248, 0.3);
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+border-radius: $shape-semicircle-right;
+
+
+label {
+opacity: 1;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Focused Workspace 
+// ----------------------------------------------------------------------------
+
+button.workspace.workspace-focused {
+border-radius: $shape-semicircle-right;
+min-width: 30px;
+min-height: 32px;
+transition: background-color, box-shadow 0.5s ease-in-out, color 0.5s ease-in-out;
+background: $primary;
+
+box-shadow: 0 4px 8px rgba(138, 173, 244, 0.4),
+0 0 2px rgba(138, 173, 244, 0.6);
+
+
+label {
+color: $on-primary; 
+opacity: 1;
+font-weight: 700;
+}
+}
+
+button.workspace.workspace-focused:hover {
+background: $secondary;
+box-shadow: 0 4px 8px #9fa5d9c7,
+0 0 2px #9fa5d9c7;
+}
+
+// ----------------------------------------------------------------------------
+// Active click state (Applied to all)
+// ----------------------------------------------------------------------------
+button.workspace:active {
+transform: scale(0.95);
+}
+
+// ============================================================================
+// CLOCK & MISC STYLES 
+// ============================================================================
+
+.bar-section {
+padding: 0 4px;
+}
+
+menubutton.clock {
+padding: 6px 12px;
+border-radius: 999px;
+background: transparent;
+transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+margin: 2px;
+}
+
+menubutton.clock box icon {
+color: #8aadf4;
+opacity: 0.7;
+}
+
+menubutton.clock box .clock-time {
+font-size: 14px;
+font-weight: 500;
+color: #cdd6f4;
+font-variant-numeric: tabular-nums;
+}
+
+menubutton.clock:hover {
+background: rgba(205, 214, 244, 0.05);
+}
+
+menubutton.clock:hover box icon {
+opacity: 1;
+}
+
+menubutton.clock:active {
+background: rgba(205, 214, 244, 0.1);
+}
+
+.lunar-logo {
+font-size: 18px;
+padding: 0 8px;
+}
+
+@keyframes pulse {
+0%,
+100% {
+opacity: 1;
+}
+50% {
+opacity: 0.5;
+}
+}

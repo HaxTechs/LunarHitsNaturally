@@ -1,0 +1,15 @@
+@use "abstracts" as *;
+@use "base";
+@use "components";
+@use "layouts";
+@use "material/variables";
+
+* {
+  font-family: "Inter", "Roboto", sans-serif;
+  font-size: 14px;
+}
+
+window {
+  background: transparent;
+}
+

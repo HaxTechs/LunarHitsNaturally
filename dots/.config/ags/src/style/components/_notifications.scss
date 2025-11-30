@@ -1,0 +1,95 @@
+// Notification Styles
+// Material Design 3 notification popups
+
+@use "../abstracts" as *;
+
+.notification-popup {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.notification {
+  background: var(--surface);
+  border-radius: $shape-slanted-lg;
+  padding: $space-4;
+  min-width: 300px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notification-header {
+  margin-bottom: $space-2;
+
+  .notification-icon {
+    font-size: 20px;
+    margin-right: $space-2;
+    color: var(--primary);
+  }
+
+  .notification-app-name {
+    font-weight: 500;
+    color: var(--on-surface);
+  }
+
+  .notification-close {
+    padding: 4px;
+    border-radius: $shape-semicircle-right;
+    background: transparent;
+    border: none;
+    color: var(--on-surface);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    icon {
+      font-size: 14px;
+    }
+  }
+}
+
+.notification-summary {
+  font-weight: 500;
+  color: var(--on-surface);
+  margin-bottom: $space-2;
+}
+
+.notification-body {
+  color: var(--on-surface);
+  opacity: 0.8;
+  margin-bottom: $space-4;
+  line-height: 1.4;
+}
+
+.notification-actions {
+
+  .notification-action {
+    padding: 8px 12px;
+    border-radius: $shape-semicircle-left;
+    background: var(--primary);
+    color: var(--on-primary);
+    border: none;
+    font-size: 12px;
+
+    &:hover {
+      background: rgba(var(--primary), 0.8);
+    }
+  }
+}
+
+// Animation
+.notification-popup {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

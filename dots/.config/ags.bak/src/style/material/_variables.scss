@@ -1,0 +1,27 @@
+// Material Design 3 - Design Tokens
+// Default values (Catppuccin Mocha for development)
+
+$primary: #8aadf4;
+$on-primary: #1e1e2e;
+$secondary: #b7bdf8;
+$surface: #1e1e2e;
+$on-surface: #cdd6f4;
+$background: #1e1e2e;
+$error: #ed8796;
+
+// Spacing
+$space-2: 8px;
+$space-4: 16px;
+$space-6: 24px;
+
+// Radius
+$radius-small: 8px;
+$radius-medium: 12px;
+$radius-large: 16px;
+$radius-full: 9999px;
+
+// Animation
+$duration-short: 200ms;
+$duration-medium: 300ms;
+$duration-long: 400ms;
+$easing-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
