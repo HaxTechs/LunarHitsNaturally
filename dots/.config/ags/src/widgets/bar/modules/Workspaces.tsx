@@ -9,14 +9,15 @@ export function Workspaces() {
 
   const allWorkspaceIds = Array.from({ length: 10 }, (_, i) => i + 1);
 
+  console.log("🔧 Rendering workspaces, focused workspace:", focused?.id);
+
   return (
-    <box cssName="workspaces" spacing={6}>
+    <box cssClasses={["workspaces"]} spacing={6}>
       {allWorkspaceIds.map((id) => {
         const ws = existingWorkspaces.find((w: any) => w.id === id);
         const isFocused = focused?.id === id;
         const isOccupied = ws ? ws.get_clients().length > 0 : false;
         
-        // --- CRITICAL FIX: Build the array for cssClasses ---
         const classes = ["workspace"];
 
         if (isFocused) {
@@ -29,9 +30,9 @@ export function Workspaces() {
 
         return (
           <button
-            // Use cssClasses property and pass the array of classes
             cssClasses={classes}
             onClicked={() => {
+              console.log(`📍 Switching to workspace ${id}`);
               hypr.dispatch("workspace", String(id));
             }}
             tooltipText={`Workspace ${id}`}

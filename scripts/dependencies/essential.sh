@@ -18,6 +18,8 @@ declare -A ESSENTIAL_DEPS=(
     ["jq"]="Json parsing"
     ["swww"]="Wallpaper switching tool"
     ["imagemagick"]="Image processing tools"
+    ["sass"]="scss generator"
+
 )
 
 # Get essential dependencies for current OS
@@ -28,17 +30,17 @@ get_essential_deps() {
     case $os in
         "arch")
             deps=(
-                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy" "ffmpeg" "notify-send" "jq" "imagemagick"
+                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass"
             )
             ;;
         "fedora")
             deps=(
-                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick"
+                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass"
             )
             ;;
         "debian")
             deps=(
-               "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick"
+               "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass"
             )
             ;;
         *)

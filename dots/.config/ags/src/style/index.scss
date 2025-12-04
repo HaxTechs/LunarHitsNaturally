@@ -3,11 +3,7 @@
 @use "components";
 @use "layouts";
 @use "material/variables";
-
-* {
-  font-family: "Inter", "Roboto", sans-serif;
-  font-size: 14px;
-}
+@use "fonts";
 
 window {
   background: transparent;

@@ -1,3 +1,12 @@
+@use "sass:color";
+@use "sass:meta";
+
+
+// MATUGEN INTEGRATION - Dynamic Colors from Wallpaper
+
+// Import matugen-generated colors
+@forward "colors";
+
 // shapes reference https://m3.material.io/styles/shape/overview-principles#1e5ec5be-a651-43c3-9fb2-dc9668a5f424
 // M3E - SHAPE SYSTEM
 
@@ -123,9 +132,7 @@ $shape-nav-bar: $radius-lg $radius-lg 0 0;
 $shape-tooltip: $radius-sm;
 $shape-snackbar: $radius-sm;
 
-// ============================================================================
 // SHAPE MIXINS
-// ============================================================================
 
 // Apply any shape variable
 @mixin shape($radius) {
@@ -171,8 +178,9 @@ $shape-snackbar: $radius-sm;
   transform: rotate(45deg);
 }
 
-// COLORS (Keeping your existing colors)
-// Primary colors
+// MATUGEN DERIVED COLORS - Dynamic workspace and component colors
+
+// Fallback colors when matugen hasn't generated them yet
 $primary: #8aadf4;
 $on-primary: #1e1e2e;
 $secondary: #b7bdf8;
@@ -183,6 +191,17 @@ $error: #ed8796;
 $outline: #585b70;
 $inactive: #6f707a41;     // Subtle Gray
 $fg-color: #b0b6c9c4;
+
+// These are computed from matugen base colors for consistency
+// (Will be overridden when matugen generates colors)
+
+// Workspace-specific colors 
+
+$workspace-empty: if(meta.variable-exists(outline), $outline, #6f707a41);
+$workspace-occupied: if(meta.variable-exists(secondary), $secondary, #b7bdf8);
+$workspace-focused: if(meta.variable-exists(primary), $primary, #8aadf4);
+$workspace-focused-text: if(meta.variable-exists(on-primary), $on-primary, #1e1e2e);
+$bar-bg: if(meta.variable-exists(surface), color.adjust($surface, $alpha: -0.1), rgba(30, 30, 46, 0.9));
 
 
 
@@ -205,9 +224,7 @@ $duration-long: 400ms;
 $easing-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
 $easing-emphasized: cubic-bezier(0.4, 0.0, 0.0, 1);
 
-// ============================================================================
 // USAGE EXAMPLES
-// ============================================================================
 
 /*
 // Basic usage

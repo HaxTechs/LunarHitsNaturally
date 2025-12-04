@@ -1,0 +1,108 @@
+/* Matugen-generated GTK4 Color Theme */
+/* Generated from wallpaper analysis */
+/* Auto-updated when wallpaper changes */
+
+/* Import matugen base colors */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk.css");
+
+/* Material Design 3 CSS Variables */
+@define-color accent_color {{ colors.primary.default.hex }};
+@define-color accent_fg_color {{ colors.on_primary.default.hex }};
+@define-color window_bg_color {{ colors.background.default.hex }};
+@define-color window_fg_color {{ colors.on_background.default.hex }};
+@define-color headerbar_bg_color {{ colors.surface.default.hex }};
+@define-color headerbar_fg_color {{ colors.on_surface.default.hex }};
+@define-color headerbar_border_color {{ colors.outline.default.hex }};
+
+/* Button colors */
+@define-color button_bg_color {{ colors.primary.default.hex }};
+@define-color button_fg_color {{ colors.on_primary.default.hex }};
+@define-color button_hover_bg_color {{ colors.primary_container.default.hex }};
+@define-color button_hover_fg_color {{ colors.on_primary_container.default.hex }};
+
+/* Entry and input colors */
+@define-color entry_bg_color {{ colors.surface_container.default.hex }};
+@define-color entry_fg_color {{ colors.on_surface.default.hex }};
+@define-color entry_border_color {{ colors.outline.default.hex }};
+
+/* Selection colors */
+@define-color selection_bg_color {{ colors.primary_container.default.hex }};
+@define-color selection_fg_color {{ colors.on_primary_container.default.hex }};
+
+/* Link colors */
+@define-color link_color {{ colors.primary.default.hex }};
+@define-color link_visited_color {{ colors.tertiary.default.hex }};
+
+/* Titlebar colors */
+@define-color titlebar_bg_color {{ colors.surface.default.hex }};
+@define-color titlebar_fg_color {{ colors.on_surface.default.hex }};
+
+/* Menu and popover colors */
+@define-color menu_bg_color {{ colors.surface_container.default.hex }};
+@define-color menu_fg_color {{ colors.on_surface.default.hex }};
+
+/* Sidebar colors */
+@define-color sidebar_bg_color {{ colors.surface_variant.default.hex }};
+@define-color sidebar_fg_color {{ colors.on_surface_variant.default.hex }};
+
+/* Disabled colors */
+@define-color disabled_fg_color {{ colors.on_surface.default.hex }};
+@define-color disabled_bg_color {{ colors.surface_container.default.hex }};
+
+/* Error colors */
+@define-color error_color {{ colors.error.default.hex }};
+@define-color error_fg_color {{ colors.on_error.default.hex }};
+@define-color warning_color #FF9800;
+@define-color warning_fg_color #000000;
+@define-color success_color #4CAF50;
+@define-color success_fg_color #FFFFFF;
+
+/* View colors */
+@define-color view_bg_color {{ colors.surface.default.hex }};
+@define-color view_fg_color {{ colors.on_surface.default.hex }};
+
+/* Column view headers */
+@define-color column_header_bg_color {{ colors.surface_container_high.default.hex }};
+@define-color column_header_fg_color {{ colors.on_surface.default.hex }};
+
+/* Scrollbar colors */
+@define-color scrollbar_bg_color {{ colors.surface_container_lowest.default.hex }};
+@define-color scrollbar_slider_color {{ colors.surface_container_high.default.hex }};
+@define-color scrollbar_slider_hover_color {{ colors.surface_container_highest.default.hex }};
+
+/* Card colors */
+@define-color card_bg_color {{ colors.surface_container.default.hex }};
+@define-color card_fg_color {{ colors.on_surface.default.hex }};
+
+/* Badge colors */
+@define-color badge_bg_color {{ colors.secondary_container.default.hex }};
+@define-color badge_fg_color {{ colors.on_secondary_container.default.hex }};
+
+/* Scale colors */
+@define-color scale_fill_color {{ colors.primary.default.hex }};
+@define-color scale_slider_color {{ colors.primary.default.hex }};
+
+/* Switch colors */
+@define-color switch_slider_color {{ colors.outline.default.hex }};
+@define-color switch_slider_on_color {{ colors.primary.default.hex }};
+
+/* Calendar colors */
+@define-color calendar_bg_color {{ colors.surface.default.hex }};
+@define-color calendar_fg_color {{ colors.on_surface.default.hex }};
+
+/* Emoji colors */
+@define-color emoji_fg_color {{ colors.tertiary.default.hex }};
+
+/* Additional high contrast colors for better accessibility */
+@define-color high_contrast_outline {{ colors.outline.default.hex }};
+@define-color high_contrast_focus_outline {{ colors.primary.default.hex }};
+
+/* Dark/Light mode specific adjustments */
+@if @define-color darkmode {
+  @define-color insensitive_bg_color {{ colors.surface_container_lowest.default.hex }};
+  @define-color insensitive_fg_color {{ colors.on_surface.default.hex }};
+  @define-color backdrop_bg_color {{ colors.surface.default.hex }};
+  @define-color backdrop_fg_color {{ colors.on_surface.default.hex }};
+  @define-color backdrop_selected_bg_color {{ colors.primary_container.default.hex }};
+  @define-color backdrop_selected_fg_color {{ colors.on_primary_container.default.hex }};
+}
