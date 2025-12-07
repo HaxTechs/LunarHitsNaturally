@@ -1,0 +1,64 @@
+// WALLPAPER PICKER - Search Bar
+
+@use "../../abstracts" as *;
+
+.search-bar {
+  padding: $space-2 $space-3;
+  background: $primary;
+  border-radius: $shape-button-text;
+  border: 1px solid $outline;
+  transition: all $duration-short $easing-standard;
+  
+  &:focus-within {
+    border-color: $primary;
+    background: $primary;
+  }
+}
+
+label.material-icon.search-icon {
+  color: $on-surface-variant;
+  font-size: 20px;
+}
+
+entry.search-input {
+  background: $primary;
+  border: none;
+  color: $on-surface;
+  font-size: 14px;
+  
+  &:focus {
+    outline: none;
+  }
+  
+  &::placeholder {
+    color: $on-surface-variant;
+  }
+}
+
+button.search-clear,
+button.search-refresh {
+  min-width: 32px;
+  min-height: 32px;
+  padding: $space-2;
+  border-radius: $radius-full;
+  background: transparent;
+  border: none;
+  transition: all $duration-short $easing-standard;
+  
+  label.material-icon {
+    color: $on-surface-variant;
+    font-size: 18px;
+  }
+  
+  &:hover {
+    background: $primary;
+    
+    label.material-icon {
+      color: $primary;
+    }
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}

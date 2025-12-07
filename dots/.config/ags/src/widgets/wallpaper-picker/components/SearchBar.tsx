@@ -1,18 +1,21 @@
 import { Gtk } from "ags/gtk4";
 import { createBinding, With } from "ags";
 import { WallpaperCoordinator } from "../../../services/wallpaper";
+import { Gdk } from "ags/gtk4";
+import { Icon } from "../../../global/components/Icon";
 
 interface SearchBarProps {
   coordinator: WallpaperCoordinator;
 }
 
-/**
- * SearchBar - Input field for filtering wallpapers
- */
+const search_svg = "src/global/assets/svg/wallpaper-picker/search.svg";
+const refresh_svg = "src/global/assets/svg/wallpaper-picker/refresh.svg";
+
+
 export function SearchBar({ coordinator }: SearchBarProps) {
   return (
-    <box cssClasses={["search-bar"]} spacing={8}>
-      <label cssClasses={["search-icon"]} label="🔍" />
+    <box cssClasses={["search-bar"]} spacing={4}>
+        <Icon icon={search_svg} size={24} cssClasses={["picker-icon"]} />
       
       <entry
         cssClasses={["search-input"]}
@@ -27,9 +30,8 @@ export function SearchBar({ coordinator }: SearchBarProps) {
         $={(self) => {
           coordinator.searchEntry = self;
           
-          // Prevent left/right arrows from being captured by entry
           const controller = new Gtk.EventControllerKey();
-          controller.connect("key-pressed", (_ctrl, keyval, _keycode, state) => {
+          controller.connect("key-pressed", (_ctrl, keyval, _keycode, _state) => {
             const { KEY_Left, KEY_Right, KEY_h, KEY_l } = Gdk;
             
             // Let arrows pass through to parent for navigation
@@ -44,7 +46,7 @@ export function SearchBar({ coordinator }: SearchBarProps) {
         }}
       />
 
-      {/* Clear button - use With for conditional rendering */}
+      {/* Clear button - conditional rendering with With */}
       <With value={createBinding(coordinator, "searchText")}>
         {(text: string) =>
           text && text.length > 0 ? (
@@ -53,7 +55,8 @@ export function SearchBar({ coordinator }: SearchBarProps) {
               onClicked={() => coordinator.clearSearch()}
               tooltipText="Clear search"
             >
-              <label label="✕" />
+            <Icon icon={search_svg} size={24} cssClasses={["picker-icon"]} />
+              
             </button>
           ) : (
             <box />
@@ -67,11 +70,8 @@ export function SearchBar({ coordinator }: SearchBarProps) {
         onClicked={() => coordinator.refresh()}
         tooltipText="Refresh wallpapers"
       >
-        <label label="🔄" />
+      <Icon icon={refresh_svg} size={24} cssClasses={["material-icon"]} />
       </button>
     </box>
   );
 }
-
-// Import Gdk for key constants
-import { Gdk } from "ags/gtk4";

@@ -29,6 +29,42 @@
   border-radius: $shape-slanted-md; // Expressive asymmetric
 }
 */
+.material-icon {
+  font-family: "Material Symbols Outlined", sans-serif;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  font-feature-settings: "liga";
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.material-icon-light {
+  font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
+}
+
+.material-icon-regular {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.material-icon-medium {
+  font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+}
+
+.material-icon-bold {
+  font-variation-settings: "FILL" 0, "wght" 600, "GRAD" 0, "opsz" 24;
+}
+
+.material-icon-filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.material-icon-filled-medium {
+  font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+}
+
 * {
   all: unset;
 }
@@ -280,6 +316,7 @@ window.wallpaper-picker-window {
   border-radius: 16px 16px 8px 8px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
   border: 1px solid #585b70;
+  animation: fadeIn 300ms cubic-bezier(0.4, 0, 0, 1);
 }
 
 .invisible-close {
@@ -293,96 +330,139 @@ window.wallpaper-picker-window {
 .picker-header {
   padding: 12px;
   background: #8aadf4;
-  border-radius: 24px;
+  border-radius: 8px 16px 8px 4px;
   border: 1px solid #585b70;
 }
-.picker-header label.picker-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #cdd6f4;
-}
-.picker-header label.picker-count {
-  font-size: 14px;
-  color: #49454F;
-}
-.picker-header button.picker-close-btn {
-  min-width: 32px;
-  min-height: 32px;
+
+button.picker-close-btn {
+  min-width: 36px;
+  min-height: 36px;
   padding: 8px;
   border-radius: 12px;
   background: transparent;
   border: none;
-  color: #49454F;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.picker-header button.picker-close-btn:hover {
-  background: #E8DEF8;
+button.picker-close-btn label.material-icon {
+  color: #49454F;
+  font-size: 20px;
+}
+button.picker-close-btn:hover {
+  background: #E7E0EC;
+}
+button.picker-close-btn:hover label.material-icon {
   color: #cdd6f4;
 }
 
 .search-bar {
   padding: 8px 12px;
-  background: #1e1e2e;
+  background: #8aadf4;
   border-radius: 12px;
   border: 1px solid #585b70;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.search-bar label.search-icon {
+.search-bar:focus-within {
+  border-color: #8aadf4;
+  background: #8aadf4;
+}
+
+label.material-icon.search-icon {
   color: #49454F;
+  font-size: 20px;
 }
-.search-bar entry.search-input {
-  background: transparent;
+
+entry.search-input {
+  background: #8aadf4;
   border: none;
   color: #cdd6f4;
+  font-size: 14px;
 }
-.search-bar entry.search-input:focus {
+entry.search-input:focus {
   outline: none;
 }
-.search-bar button.search-clear,
-.search-bar button.search-refresh {
-  min-width: 28px;
-  min-height: 28px;
-  padding: 4px;
+entry.search-input::placeholder {
+  color: #49454F;
+}
+
+button.search-clear,
+button.search-refresh {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 8px;
   border-radius: 100%;
   background: transparent;
   border: none;
-  color: #49454F;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.search-bar button.search-clear:hover,
-.search-bar button.search-refresh:hover {
-  background: #E8DEF8;
+button.search-clear label.material-icon,
+button.search-refresh label.material-icon {
+  color: #49454F;
+  font-size: 18px;
+}
+button.search-clear:hover,
+button.search-refresh:hover {
+  background: #8aadf4;
+}
+button.search-clear:hover label.material-icon,
+button.search-refresh:hover label.material-icon {
   color: #8aadf4;
+}
+button.search-clear:active,
+button.search-refresh:active {
+  transform: scale(0.95);
 }
 
 .color-preview {
-  padding: 8px 12px;
+  padding: 12px 16px;
   background: #E8DEF8;
-  border-radius: 28px;
+  border-radius: 12px 20px 12px 8px;
   border: 1px solid #CAC4D0;
 }
-.color-preview label.color-label {
-  font-size: 12px;
-  font-weight: 500;
+
+label.color-label,
+label.scheme-label {
+  font-size: 13px;
+  font-weight: 600;
   color: #49454F;
-}
-.error-banner {
-  padding: 8px 12px;
-  background: rgba(237, 135, 150, 0.15);
-  border-radius: 100%;
-  border: 1px solid #ed8796;
-}
-.error-banner label.error-text {
-  color: #ed8796;
-  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.loading-state {
-  min-height: 400px;
+.color-swatch {
+  transition: all 300ms cubic-bezier(0.4, 0, 0, 1);
+  border-radius: 100%;
 }
-.loading-state spinner {
-  color: #8aadf4;
+.color-swatch:hover {
+  transform: scale(1.1) translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
-.loading-state label.loading-text {
-  font-size: 14px;
+
+button.scheme-dropdown-btn {
+  min-height: 36px;
+  padding: 8px 12px;
+  background: #E7E0EC;
+  border: 1px solid #CAC4D0;
+  border-radius: 12px;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+button.scheme-dropdown-btn label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #cdd6f4;
+}
+button.scheme-dropdown-btn label.material-icon {
+  font-size: 18px;
   color: #49454F;
+}
+button.scheme-dropdown-btn:hover {
+  background: #EADDFF;
+  border-color: #8aadf4;
+}
+button.scheme-dropdown-btn:hover label {
+  color: #21005D;
+}
+button.scheme-dropdown-btn:hover label.material-icon {
+  color: #21005D;
 }
 
 scrolledwindow.wallpaper-scrolled {
@@ -399,6 +479,7 @@ scrolledwindow.wallpaper-scrolled scrollbar slider {
   border-radius: 999px;
   min-width: 8px;
   margin: 2px;
+  transition: background 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 scrolledwindow.wallpaper-scrolled scrollbar slider:hover {
   background: #8aadf4;
@@ -408,13 +489,29 @@ scrolledwindow.wallpaper-scrolled scrollbar slider:hover {
   padding: 12px;
 }
 
+.empty-state {
+  min-height: 400px;
+}
+.empty-state label.empty-icon {
+  font-size: 48px;
+}
+.empty-state label.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #cdd6f4;
+}
+.empty-state label.empty-hint {
+  font-size: 14px;
+  color: #49454F;
+}
+
 button.wallpaper-thumbnail {
   min-width: 180px;
   padding: 8px;
   border-radius: 12px 20px 12px 8px;
   background: #E8DEF8;
   border: 2px solid transparent;
-  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 300ms cubic-bezier(0.4, 0, 0, 1);
 }
 button.wallpaper-thumbnail:hover {
   background: #E7E0EC;
@@ -472,22 +569,6 @@ label.thumbnail-name {
   margin-top: 4px;
 }
 
-.empty-state {
-  min-height: 400px;
-}
-.empty-state label.empty-icon {
-  font-size: 48px;
-}
-.empty-state label.empty-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #cdd6f4;
-}
-.empty-state label.empty-hint {
-  font-size: 14px;
-  color: #49454F;
-}
-
 .picker-footer {
   padding: 8px 12px;
   background: #F5EEFA;
@@ -497,31 +578,46 @@ label.thumbnail-name {
 .picker-footer label.picker-help {
   font-size: 12px;
   color: #49454F;
+  font-weight: 400;
 }
 .picker-footer label.picker-selected {
   font-size: 12px;
   color: #8aadf4;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
-.picker-content {
-  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
-
 @media (prefers-contrast: high) {
   button.wallpaper-thumbnail {
     border-width: 3px;
   }
   button.wallpaper-thumbnail.selected {
     border-width: 4px;
+  }
+  button.picker-tab.active {
+    border-width: 3px;
+  }
+  .error-banner {
+    border-width: 2px;
   }
 }
 .workspaces {
@@ -616,18 +712,6 @@ button.workspace.workspace-empty:active {
   transform: scale(0.85);
 }
 
-@font-face {
-  font-family: "Material Symbols Outlined";
-  font-style: normal;
-  font-weight: 400;
-  src: url("../global/assets/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].woff2") format("woff2");
-}
-@font-face {
-  font-family: "Material Symbols Rounded";
-  font-style: normal;
-  font-weight: 400;
-  src: url("../global/assets/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].woff2") format("woff2");
-}
 window {
   background: transparent;
 }

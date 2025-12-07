@@ -1,0 +1,74 @@
+// WALLPAPER PICKER - Color Preview
+
+@use "../../abstracts" as *;
+
+.color-preview {
+  padding: $space-3 $space-4;
+  background: $surface-container;
+  border-radius: $shape-expressive-secondary;
+  border: 1px solid $outline-variant;
+}
+
+label.color-label,
+label.scheme-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: $on-surface-variant;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.color-swatches-container {
+  // Container for color swatches
+}
+
+.color-swatches {
+  // Swatches with M3E shapes
+}
+
+.color-swatch {
+  transition: all $duration-medium $easing-emphasized;
+  border-radius: $shape-chip;
+  
+  &:hover {
+    transform: scale(1.1) translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.scheme-selector {
+  // Scheme selector container
+}
+
+button.scheme-dropdown-btn {
+  min-height: 36px;
+  padding: $space-2 $space-3;
+  background: $surface-container-high;
+  border: 1px solid $outline-variant;
+  border-radius: $shape-button-text;
+  transition: all $duration-short $easing-standard;
+  
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: $on-surface;
+  }
+  
+  label.material-icon {
+    font-size: 18px;
+    color: $on-surface-variant;
+  }
+  
+  &:hover {
+    background: $primary-container;
+    border-color: $primary;
+    
+    label {
+      color: $on-primary-container;
+    }
+    
+    label.material-icon {
+      color: $on-primary-container;
+    }
+  }
+}

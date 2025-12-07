@@ -1,0 +1,33 @@
+// WALLPAPER PICKER - Accessibility
+
+// High contrast mode enhancements
+@media (prefers-contrast: high) {
+  button.wallpaper-thumbnail {
+    border-width: 3px;
+    
+    &.selected {
+      border-width: 4px;
+    }
+  }
+  
+  button.picker-tab.active {
+    border-width: 3px;
+  }
+  
+  .error-banner {
+    border-width: 2px;
+  }
+}
+
+// Reduced motion
+// @media (prefers-reduced-motion: reduce) {
+//   .picker-content,
+//   .error-banner,
+//   button.wallpaper-thumbnail,
+//   .color-swatch,
+//   button.search-clear,
+//   button.search-refresh {
+//     transition: none;
+//     animation: none;
+//   }
+// }

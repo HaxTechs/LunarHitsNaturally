@@ -1,0 +1,57 @@
+// WALLPAPER PICKER - Grid
+
+@use "../../abstracts" as *;
+
+scrolledwindow.wallpaper-scrolled {
+  min-height: 450px;
+  border-radius: $shape-expressive-secondary;
+  background: $surface-container-low;
+  border: 1px solid $outline-variant;
+  
+  scrollbar {
+    background: transparent;
+    
+    slider {
+      background: $surface-container-high;
+      border-radius: 999px;
+      min-width: 8px;
+      margin: 2px;
+      transition: background $duration-short $easing-standard;
+      
+      &:hover {
+        background: $primary;
+      }
+    }
+  }
+}
+
+.wallpaper-grid-container {
+  padding: $space-3;
+}
+
+.wallpaper-grid {
+  // Grid layout
+}
+
+.wallpaper-row {
+  // Grid rows with spacing
+}
+
+.empty-state {
+  min-height: 400px;
+  
+  label.empty-icon {
+    font-size: 48px;
+  }
+  
+  label.empty-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: $on-surface;
+  }
+  
+  label.empty-hint {
+    font-size: 14px;
+    color: $on-surface-variant;
+  }
+}

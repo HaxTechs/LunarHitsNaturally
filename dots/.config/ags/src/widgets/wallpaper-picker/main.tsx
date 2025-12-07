@@ -2,13 +2,17 @@ import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
 import { createBinding, With } from "ags";
 import { getWallpaperCoordinator } from "../../services/wallpaper";
+import { PickerTabs } from "./components/pickerTabs";
 import { SearchBar } from "./components/SearchBar";
 import { WallpaperGrid } from "./components/pickerGrid";
 import { ColorPreview } from "./components/ColorPreview";
 import Adw from "gi://Adw?version=1";
+import { Icon } from "../../global/components/Icon";
+
+const close_svg = "src/global/assets/svg/wallpaper-picker/close.svg";
 
 /**
- * WallpaperPicker - Main window
+ * WallpaperPicker - Main window (Phase 2: Tabs + Bottom Color Preview)
  */
 export default function WallpaperPicker() {
   const coordinator = getWallpaperCoordinator();
@@ -50,24 +54,33 @@ export default function WallpaperPicker() {
           orientation={Gtk.Orientation.VERTICAL}
           spacing={12}
         >
-          {/* Header */}
+          {/* Header with Tabs */}
           <box cssClasses={["picker-header"]} spacing={12}>
-            <label cssClasses={["picker-title"]} label="🌙 Wallpaper Picker" />
+            {/* Tabs on the left */}
+            <PickerTabs 
+              onTabChange={(tab) => {
+                // TODO: Handle clipboard tab when implemented
+                if (tab === "clipboard") {
+                  console.log("Clipboard not implemented yet");
+                }
+              }} 
+            />
+            
+            {/* Spacer */}
             <box hexpand />
+            
+            {/* Close button */}
             <button
               cssClasses={["picker-close-btn"]}
               onClicked={() => coordinator.hide()}
               tooltipText="Close (Esc)"
             >
-              <label label="✕" />
+            <Icon icon={close_svg} size={24} cssClasses={["close-btn"]} />
             </button>
           </box>
 
           {/* Search bar */}
           <SearchBar coordinator={coordinator} />
-
-          {/* Color preview */}
-          <ColorPreview coordinator={coordinator} />
 
           {/* Error message */}
           <box
@@ -75,7 +88,7 @@ export default function WallpaperPicker() {
             spacing={8}
             visible={createBinding(coordinator, "errorMessage").as(e => e !== "")}
           >
-            <label label="⚠️" />
+            <label cssClasses={["material-icon"]} label="error" />
             <label 
               cssClasses={["error-text"]} 
               label={createBinding(coordinator, "errorMessage")} 
@@ -83,7 +96,7 @@ export default function WallpaperPicker() {
             />
           </box>
 
-          {/* Loading or grid - use With component */}
+          {/* Loading or grid */}
           <box vexpand>
             <With value={createBinding(coordinator, "isLoading")}>
               {(loading) =>
@@ -105,6 +118,9 @@ export default function WallpaperPicker() {
               }
             </With>
           </box>
+
+          {/* Color Preview */}
+          <ColorPreview coordinator={coordinator} />
 
           {/* Footer */}
           <box cssClasses={["picker-footer"]} spacing={8}>

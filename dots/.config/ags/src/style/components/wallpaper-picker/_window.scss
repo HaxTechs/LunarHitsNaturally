@@ -1,0 +1,27 @@
+// WALLPAPER PICKER - Window & Layout
+
+@use "../../abstracts" as *;
+
+window.wallpaper-picker-window {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.picker-content {
+  min-width: 900px;
+  min-height: 700px;
+  padding: $space-4;
+  background: $background;
+  border-radius: $shape-arch-md;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  border: 1px solid $outline;
+  animation: fadeIn $duration-medium $easing-emphasized;
+}
+
+.invisible-close {
+  background: transparent;
+  border: none;
+  
+  &:hover {
+    background: transparent;
+  }
+}
