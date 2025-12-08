@@ -3,3 +3,6 @@
   A giant workspace number or id shows up in the center of te screen with smooth a animation effect and glassy transparent vibe kinda thing.
 - Alt + left arrow to go back, helpful for some workflow.
 
+**#LunarSettings App**
+- Add a feature for users to specify max workspace numbers.
+
