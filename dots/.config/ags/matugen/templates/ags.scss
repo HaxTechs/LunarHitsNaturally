@@ -36,14 +36,15 @@ $on_surface_variant: {{ colors.on_surface_variant.default.hex }};
 $background: {{ colors.background.default.hex }};
 $on_background: {{ colors.on_background.default.hex }};
 
-// Surface bright/dark for dynamic backgrounds
+// Surface containers
 $surface_bright: {{ colors.surface_bright.default.hex }};
 $surface_container_lowest: {{ colors.surface_container_lowest.default.hex }};
 $surface_container_low: {{ colors.surface_container_low.default.hex }};
 $surface_container: {{ colors.surface_container.default.hex }};
 $surface_container_high: {{ colors.surface_container_high.default.hex }};
 $surface_container_highest: {{ colors.surface_container_highest.default.hex }};
-$surface_dark: {{ colors.surface_dark.default.hex }};
+// Note: surface_dark might not exist in matugen, use surface_container_lowest instead
+// $surface_dark: {{ colors.surface_container_lowest.default.hex }};
 
 // Error colors
 $error: {{ colors.error.default.hex }};
@@ -78,7 +79,7 @@ $surface_pressed: color.adjust($surface, $lightness: -2%);
 $bg: color.adjust($background, $alpha: -0.1);
 $barBg: color.adjust($background, $alpha: -0.05);
 
-// Workspace-specific colors (Matshell inspired)
+// Workspace-specific colors
 $workspace_empty: $outline_variant;
 $workspace_occupied: $secondary;
 $workspace_focused: $primary;

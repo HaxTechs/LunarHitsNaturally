@@ -1,58 +1,27 @@
 # ============================================================================
-# MATUGEN CONFIGURATION
+# MATUGEN CONFIGURATION - Lunar
 # ============================================================================
 
-# Wallpaper source (can be file path or directory)
-wallpaper_path = "~/.config/hypr/hyprland/wallpaper"
+[config]
+reload_apps = true
+# reload_apps_list = { ags = ["ags quit; ags"] }
 
 # ============================================================================
 # TEMPLATE CONFIGURATIONS
 # ============================================================================
 
-# AGS Color Variables
 [templates.ags-colors]
 input_path = "~/.config/ags/matugen/templates/ags.scss"
 output_path = "~/.config/ags/src/style/material/colors.scss"
 
-# Hyprland Theme
-[templates.hyprland-theme]
+[templates.hyprland-colors]
 input_path = "~/.config/ags/matugen/templates/hyprland_colors.conf"
 output_path = "~/.config/hypr/hyprland/colors.conf"
 
-# GTK 3 CSS
-[templates.gtk3]
+[templates.gtk-colors]
 input_path = "~/.config/ags/matugen/templates/gtk.css"
-output_path = "~/.config/gtk-3.0/colors.css"
-
-# GTK 4 CSS
-[templates.gtk4]
-input_path = "~/.config/gtk-4.0/colors.css.template"
-output_path = "~/.config/gtk-4.0/colors.css"
-
-# Rofi Colors
-[templates.rofi]
-input_path = "~/.config/rofi/colors.rasi.template"
-output_path = "~/.config/rofi/colors.rasi"
-
-# Kitty Terminal
-[templates.kitty]
-input_path = "~/.config/kitty/colors.conf.template"
-output_path = "~/.config/kitty/colors.conf"
-
-# Hyprlock Colors
-[templates.hyprlock]
-input_path = "~/.config/hypr/hyprlock/colors.conf.template"
-output_path = "~/.config/hypr/hyprlock/colors.conf"
-
-# ============================================================================
-# CUSTOM EXPORTS (for scripting)
-# ============================================================================
+output_path = "~/.config/gtk-4.0/gtk.css"
 
 [templates.json-export]
-input_path = ""
+input_path = "~/.config/ags/matugen/templates/colors.json"
 output_path = "~/.cache/lunar/colors.json"
-
-[templates.shell-export]
-input_path = ""
-output_path = "~/.cache/lunar/colors.sh"
-

@@ -1,3 +1,14 @@
+:root {
+  --matugen-primary: #c7bfff;
+  --matugen-on-primary: #2f285f;
+  --matugen-surface: #141318;
+  --matugen-on-surface: #e5e1e9;
+  --matugen-background: #141318;
+  --matugen-on-background: #e5e1e9;
+  --matugen-error: #ffb4ab;
+  --matugen-outline: #928f99;
+}
+
 /*
 // Basic usage
 .card {
@@ -344,11 +355,11 @@ button.picker-close-btn {
   transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 button.picker-close-btn label.material-icon {
-  color: #49454F;
+  color: #c9c5d0;
   font-size: 20px;
 }
 button.picker-close-btn:hover {
-  background: #E7E0EC;
+  background: #2a292f;
 }
 button.picker-close-btn:hover label.material-icon {
   color: #cdd6f4;
@@ -367,7 +378,7 @@ button.picker-close-btn:hover label.material-icon {
 }
 
 label.material-icon.search-icon {
-  color: #49454F;
+  color: #c9c5d0;
   font-size: 20px;
 }
 
@@ -381,7 +392,7 @@ entry.search-input:focus {
   outline: none;
 }
 entry.search-input::placeholder {
-  color: #49454F;
+  color: #c9c5d0;
 }
 
 button.search-clear,
@@ -396,7 +407,7 @@ button.search-refresh {
 }
 button.search-clear label.material-icon,
 button.search-refresh label.material-icon {
-  color: #49454F;
+  color: #c9c5d0;
   font-size: 18px;
 }
 button.search-clear:hover,
@@ -414,16 +425,16 @@ button.search-refresh:active {
 
 .color-preview {
   padding: 12px 16px;
-  background: #E8DEF8;
+  background: #201f25;
   border-radius: 12px 20px 12px 8px;
-  border: 1px solid #CAC4D0;
+  border: 1px solid #47464f;
 }
 
 label.color-label,
 label.scheme-label {
   font-size: 13px;
   font-weight: 600;
-  color: #49454F;
+  color: #c9c5d0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -440,8 +451,8 @@ label.scheme-label {
 button.scheme-dropdown-btn {
   min-height: 36px;
   padding: 8px 12px;
-  background: #E7E0EC;
-  border: 1px solid #CAC4D0;
+  background: #2a292f;
+  border: 1px solid #47464f;
   border-radius: 12px;
   transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -452,30 +463,30 @@ button.scheme-dropdown-btn label {
 }
 button.scheme-dropdown-btn label.material-icon {
   font-size: 18px;
-  color: #49454F;
+  color: #c9c5d0;
 }
 button.scheme-dropdown-btn:hover {
-  background: #EADDFF;
+  background: #463f77;
   border-color: #8aadf4;
 }
 button.scheme-dropdown-btn:hover label {
-  color: #21005D;
+  color: #e5deff;
 }
 button.scheme-dropdown-btn:hover label.material-icon {
-  color: #21005D;
+  color: #e5deff;
 }
 
 scrolledwindow.wallpaper-scrolled {
   min-height: 450px;
   border-radius: 12px 20px 12px 8px;
-  background: #F5EEFA;
-  border: 1px solid #CAC4D0;
+  background: #1c1b20;
+  border: 1px solid #47464f;
 }
 scrolledwindow.wallpaper-scrolled scrollbar {
   background: transparent;
 }
 scrolledwindow.wallpaper-scrolled scrollbar slider {
-  background: #E7E0EC;
+  background: #2a292f;
   border-radius: 999px;
   min-width: 8px;
   margin: 2px;
@@ -502,19 +513,19 @@ scrolledwindow.wallpaper-scrolled scrollbar slider:hover {
 }
 .empty-state label.empty-hint {
   font-size: 14px;
-  color: #49454F;
+  color: #c9c5d0;
 }
 
 button.wallpaper-thumbnail {
   min-width: 180px;
   padding: 8px;
   border-radius: 12px 20px 12px 8px;
-  background: #E8DEF8;
+  background: #201f25;
   border: 2px solid transparent;
   transition: all 300ms cubic-bezier(0.4, 0, 0, 1);
 }
 button.wallpaper-thumbnail:hover {
-  background: #E7E0EC;
+  background: #2a292f;
   border-color: #8aadf4;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -523,18 +534,18 @@ button.wallpaper-thumbnail:active {
   transform: translateY(0);
 }
 button.wallpaper-thumbnail.selected {
-  background: #EADDFF;
+  background: #463f77;
   border-color: #8aadf4;
   box-shadow: 0 4px 16px rgba(138, 173, 244, 0.3);
 }
 button.wallpaper-thumbnail.selected label.thumbnail-name {
-  color: #21005D;
+  color: #e5deff;
   font-weight: 600;
 }
 
 .thumbnail-image-box {
   border-radius: 100%;
-  background: #FFFFFF;
+  background: #0e0e13;
   min-height: 120px;
 }
 
@@ -544,7 +555,7 @@ picture.thumbnail-image {
 
 .thumbnail-loading,
 .thumbnail-error {
-  background: #FFFFFF;
+  background: #0e0e13;
   border-radius: 100%;
 }
 .thumbnail-loading spinner,
@@ -554,7 +565,7 @@ picture.thumbnail-image {
 .thumbnail-loading label.error-hint,
 .thumbnail-error label.error-hint {
   font-size: 12px;
-  color: #49454F;
+  color: #c9c5d0;
 }
 
 .thumbnail-color-strip {
@@ -571,13 +582,13 @@ label.thumbnail-name {
 
 .picker-footer {
   padding: 8px 12px;
-  background: #F5EEFA;
+  background: #1c1b20;
   border-radius: 8px 16px 8px 4px;
-  border: 1px solid #CAC4D0;
+  border: 1px solid #47464f;
 }
 .picker-footer label.picker-help {
   font-size: 12px;
-  color: #49454F;
+  color: #c9c5d0;
   font-weight: 400;
 }
 .picker-footer label.picker-selected {

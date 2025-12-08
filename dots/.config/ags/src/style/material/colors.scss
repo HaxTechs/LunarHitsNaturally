@@ -1,54 +1,140 @@
+// Matugen-generated AGS Color Variables
+// Generated from wallpaper analysis
+// Auto-updated when wallpaper changes
+
+@use "sass:color";
+
 // ============================================================================
-// MATUGEN DYNAMIC COLORS 
+// MATERIAL DESIGN 3 COLORS - Generated from matugen
 // ============================================================================
-// This file will be replaced by matugen when themes are generated
-// DO NOT EDIT MANUALLY - changes will be overwritten
 
-// Temporary fallback colors (will be replaced by matugen)
-$primary: #6750A4;
-$on_primary: #FFFFFF;
-$primary_container: #EADDFF;
-$on_primary_container: #21005D;
+// Primary colors
+$primary: #c7bfff;
+$on_primary: #2f285f;
+$primary_container: #463f77;
+$on_primary_container: #e5deff;
 
-$secondary: #625B71;
-$on_secondary: #FFFFFF;
-$secondary_container: #E8DEF8;
-$on_secondary_container: #1D192B;
+// Secondary colors  
+$secondary: #c8c3dc;
+$on_secondary: #312e41;
+$secondary_container: #474459;
+$on_secondary_container: #e5dff9;
 
-$tertiary: #7D5260;
-$on_tertiary: #FFFFFF;
-$tertiary_container: #FFD8E4;
-$on_tertiary_container: #31111D;
+// Tertiary colors
+$tertiary: #ecb8ce;
+$on_tertiary: #482536;
+$tertiary_container: #613b4d;
+$on_tertiary_container: #ffd8e7;
 
-$surface: #FEF7FF;
-$on_surface: #1D192B;
-$surface_variant: #E7E0EC;
-$on_surface_variant: #49454F;
+// Surface colors
+$surface: #141318;
+$on_surface: #e5e1e9;
+$surface_variant: #47464f;
+$on_surface_variant: #c9c5d0;
 
-$background: #FEF7FF;
-$on_background: #1D192B;
+// Background colors
+$background: #141318;
+$on_background: #e5e1e9;
 
-$surface_bright: #FEF7FF;
-$surface_container_lowest: #FFFFFF;
-$surface_container_low: #F5EEFA;
-$surface_container: #E8DEF8;
-$surface_container_high: #E7E0EC;
-$surface_container_highest: #D7C7D9;
-$surface_dark: #1D192B;
+// Surface containers
+$surface_bright: #3a383e;
+$surface_container_lowest: #0e0e13;
+$surface_container_low: #1c1b20;
+$surface_container: #201f25;
+$surface_container_high: #2a292f;
+$surface_container_highest: #35343a;
+// Note: surface_dark might not exist in matugen, use surface_container_lowest instead
+// $surface_dark: #0e0e13;
 
-$error: #BA1A1A;
-$on_error: #FFFFFF;
-$error_container: #FFDAD6;
-$on_error_container: #690005;
+// Error colors
+$error: #ffb4ab;
+$on_error: #690005;
+$error_container: #93000a;
+$on_error_container: #ffdad6;
 
-$outline: #79747E;
-$outline_variant: #CAC4D0;
+// Outline and inverse colors
+$outline: #928f99;
+$outline_variant: #47464f;
+$inverse_surface: #e5e1e9;
+$inverse_on_surface: #313036;
+$inverse_primary: #5e5791;
 
-$inverse_surface: #313033;
-$inverse_on_surface: #F4EFF4;
-$inverse_primary: #D0BCFF;
-
+// Shadow
 $shadow: #000000;
 
-// These will be replaced by matugen-generated values
-// The file will be regenerated automatically when wallpapers change
+// ============================================================================
+// LUNAR DERIVED COLORS - Material 3 inspired
+// ============================================================================
+
+// Primary variations for hover/focus states
+$primary_hover: color.adjust($primary, $lightness: -5%);
+$primary_focus: color.adjust($primary, $lightness: -10%);
+$primary_active: color.adjust($primary, $lightness: -15%);
+
+// Surface variations
+$surface_hover: color.adjust($surface, $lightness: 2%);
+$surface_pressed: color.adjust($surface, $lightness: -2%);
+
+// Background variations
+$bg: color.adjust($background, $alpha: -0.1);
+$barBg: color.adjust($background, $alpha: -0.05);
+
+// Workspace-specific colors
+$workspace_empty: $outline_variant;
+$workspace_occupied: $secondary;
+$workspace_focused: $primary;
+$workspace_focused_text: $on_primary;
+
+// Notification specific colors
+$notification_bg: $surface_container;
+$notification_border: $outline_variant;
+
+// Button variations
+$button_enabled: $primary;
+$button_enabled_text: $on_primary;
+$button_enabled_hover: $primary_hover;
+$button_enabled_pressed: $primary_active;
+
+// ============================================================================
+// COMPONENT-SPECIFIC DERIVED COLORS
+// ============================================================================
+
+// Bar specific colors
+$bar_background: color.mix($surface_container, $background, 30%);
+$bar_border: $outline;
+
+// System menu colors
+$menu_bg: color.mix($surface_variant, $surface, 50%);
+$menu_hover: color.adjust($surface, $lightness: 3%);
+
+// Progress indicators
+$progress_bg: $surface_variant;
+$progress_fg: $primary;
+
+// Status indicators
+$success: #4CAF50;
+$warning: #FF9800;
+$info: #2196F3;
+
+// ============================================================================
+// TRANSPARENCY VARIATIONS (for glassmorphism effects)
+// ============================================================================
+
+$glass_primary: color.adjust($primary, $alpha: -0.8);
+$glass_surface: color.adjust($surface, $alpha: -0.7);
+$glass_background: color.adjust($background, $alpha: -0.9);
+
+// ============================================================================
+// CSS CUSTOM PROPERTIES (for runtime updates)
+// ============================================================================
+
+:root {
+  --matugen-primary: #{$primary};
+  --matugen-on-primary: #{$on_primary};
+  --matugen-surface: #{$surface};
+  --matugen-on-surface: #{$on_surface};
+  --matugen-background: #{$background};
+  --matugen-on-background: #{$on_background};
+  --matugen-error: #{$error};
+  --matugen-outline: #{$outline};
+}
