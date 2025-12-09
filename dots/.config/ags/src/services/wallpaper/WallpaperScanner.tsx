@@ -16,7 +16,6 @@ export class WallpaperScanner {
     `${GLib.get_home_dir()}/.local/share/wallpapers`,
     `${GLib.get_home_dir()}/Pictures/Wallpapers`,
     `${GLib.get_home_dir()}/Pictures/wallpapers`,
-    "/usr/share/backgrounds",
   ];
 
   /**

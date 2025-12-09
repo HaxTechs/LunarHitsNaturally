@@ -4,24 +4,68 @@
 
 [config]
 reload_apps = true
-# reload_apps_list = { ags = ["ags quit; ags"] }
+reload_apps_list = ["hyprctl reload"]
+
 
 # ============================================================================
 # TEMPLATE CONFIGURATIONS
 # ============================================================================
 
+# AGS/Astal Colors (Main UI)
 [templates.ags-colors]
 input_path = "~/.config/ags/matugen/templates/ags.scss"
 output_path = "~/.config/ags/src/style/material/colors.scss"
 
+# Hyprland Window Manager
 [templates.hyprland-colors]
 input_path = "~/.config/ags/matugen/templates/hyprland_colors.conf"
-output_path = "~/.config/hypr/hyprland/colors.conf"
+output_path = "~/.config/hypr/colors.conf"
 
-[templates.gtk-colors]
+# GTK 4 Applications
+[templates.gtk4]
 input_path = "~/.config/ags/matugen/templates/gtk.css"
 output_path = "~/.config/gtk-4.0/gtk.css"
 
+# Kitty Terminal
+[templates.kitty]
+input_path = "~/.config/ags/matugen/templates/kitty.conf"
+output_path = "~/.config/kitty/theme.conf"
+
+# Alacritty Terminal (for users)
+# [templates.alacritty]
+# input_path = "~/.config/ags/matugen/templates/alacritty-colors.toml"
+# output_path = "~/.config/alacritty/colors.toml"
+
+# Rofi Launcher
+# [templates.rofi]
+# input_path = "~/.config/ags/matugen/templates/rofi-colors.rasi"
+# output_path = "~/.config/rofi/colors/matugen.rasi"
+
+# JSON Export (for scripts)
 [templates.json-export]
 input_path = "~/.config/ags/matugen/templates/colors.json"
 output_path = "~/.cache/lunar/colors.json"
+
+# ============================================================================
+# FUTURE TEMPLATES 
+# ============================================================================
+
+# Neovim Theme
+# [templates.neovim]
+# input_path = "~/.config/ags/matugen/templates/neovim-colors.lua"
+# output_path = "~/.config/nvim/colors/matugen.lua"
+
+# VSCode Theme
+# [templates.vscode]
+# input_path = "~/.config/ags/matugen/templates/vscode-theme.json"
+# output_path = "~/.config/Code/User/matugen-theme.json"
+
+# Firefox userChrome
+# [templates.firefox]
+# input_path = "~/.config/ags/matugen/templates/userChrome.css"
+# output_path = "~/.mozilla/firefox/PROFILE/chrome/userChrome.css"
+
+# Spicetify (Spotify)
+# [templates.spicetify]
+# input_path = "~/.config/ags/matugen/templates/spicetify-colors.ini"
+# output_path = "~/.config/spicetify/Themes/lunar/color.ini"

@@ -2,9 +2,7 @@ import { execAsync } from "ags/process";
 import GLib from "gi://GLib";
 import app from "ags/gtk4/app";
 
-/**
- * StyleReloader - Handles SCSS compilation and CSS hot reload
- */
+
 export class StyleReloader {
   private mainScss: string;
   private mainCss: string;
@@ -12,8 +10,8 @@ export class StyleReloader {
   private isCompiling = false;
 
   constructor() {
-    this.styleDir = `${GLib.get_user_config_dir()}/ags/style`;
-    this.mainScss = `${this.styleDir}/styles.scss`;
+    this.styleDir = `${GLib.get_user_config_dir()}/ags/src/style`;
+    this.mainScss = `${this.styleDir}/index.scss`;
     this.mainCss = `${this.styleDir}/styles.css`;
   }
 
@@ -35,7 +33,7 @@ export class StyleReloader {
 
       console.log("✅ CSS hot reload system initialized");
     } catch (error) {
-      console.error("Failed to initialize CSS hot reload:", error);
+      console.error("❌ Failed to initialize CSS hot reload:", error);
     }
   }
 
@@ -56,7 +54,7 @@ export class StyleReloader {
       const output = await execAsync(`sass "${this.mainScss}" "${this.mainCss}"`);
       
       if (output.trim()) {
-        console.log("Sass output:", output);
+        console.log("📦 Sass output:", output);
       }
 
       console.log("✅ SCSS compilation successful");
@@ -76,13 +74,8 @@ export class StyleReloader {
     try {
       console.log(`🎨 Applying CSS: ${this.mainCss}`);
 
-      // Create a CSS provider
-      const provider = `
-        @import url("file://${this.mainCss}");
-      `;
-
       // Apply CSS using AGS app method
-      app.apply_css(this.mainCss);
+      app.apply_css(this.mainCss, true);
 
       console.log("✅ CSS applied successfully");
 
@@ -97,8 +90,8 @@ export class StyleReloader {
    */
   private async startWatching(): Promise<void> {
     try {
-      // Watch style directory for changes
-      const files = [
+      // Watch style directory and subdirectories for changes
+      const dirs = [
         `${this.styleDir}/abstracts`,
         `${this.styleDir}/base`,
         `${this.styleDir}/components`,
@@ -106,27 +99,26 @@ export class StyleReloader {
         `${this.styleDir}/material`
       ];
 
-      for (const dir of files) {
-        await this.watchDirectory(dir);
+      for (const dir of dirs) {
+        this.watchDirectory(dir);
       }
 
       console.log("👁️ File watching initialized");
 
     } catch (error) {
-      console.error("Failed to start file watching:", error);
+      console.error("❌ Failed to start file watching:", error);
     }
   }
 
   /**
    * Watch a directory for file changes
    */
-  private async watchDirectory(dir: string): Promise<void> {
+  private watchDirectory(dir: string): void {
     try {
-      // Use inotify or similar to watch the directory
-      // For simplicity, we'll use a periodic check
+      // Start periodic checking for this directory
       this.startPeriodicCheck(dir);
     } catch (error) {
-      console.warn(`Failed to watch directory ${dir}:`, error);
+      console.warn(`⚠️ Failed to watch directory ${dir}:`, error);
     }
   }
 
@@ -135,62 +127,44 @@ export class StyleReloader {
    */
   private startPeriodicCheck(dir: string): void {
     const checkInterval = 2000; // Check every 2 seconds
+    let lastCheck = Math.floor(Date.now() / 1000);
 
     const checkFiles = async () => {
       try {
-        // Check for recent modifications
-        await this.checkForChanges(dir);
+        const currentTime = Math.floor(Date.now() / 1000);
+        
+        // Check if any SCSS files were modified since last check
+        const findCmd = `find "${dir}" -name "*.scss" -type f -newermt "@${lastCheck}" 2>/dev/null || true`;
+        const output = await execAsync(findCmd);
+        
+        if (output.trim()) {
+          const changedFiles = output.trim().split('\n').filter(f => f.trim());
+          if (changedFiles.length > 0) {
+            console.log(`📁 Detected ${changedFiles.length} changed file(s) in ${dir}`);
+            await this.handleFileChange();
+          }
+        }
+        
+        lastCheck = currentTime;
       } catch (error) {
-        console.warn("Periodic check failed:", error);
+        // Silently fail - don't spam console with watch errors
       }
-
-      // Schedule next check (GLib timeout needs to return boolean)
-      const scheduleNext = () => {
-        checkFiles();
-        return GLib.SOURCE_CONTINUE;
-      };
-      GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, checkInterval / 1000, scheduleNext);
     };
 
-    // Start the periodic checking (simplified for now)
+    // Use setInterval for periodic checking
     setInterval(() => {
       checkFiles();
     }, checkInterval);
   }
 
   /**
-   * Check for file changes in directory
-   */
-  private async checkForChanges(dir: string): Promise<void> {
-    try {
-      // Get list of SCSS files and check modification times
-      const findCmd = `find "${dir}" -name "*.scss" -type f`;
-      const output = await execAsync(findCmd);
-      
-      const scssFiles = output.trim().split('\n').filter(file => file.trim());
-      
-      // Check if any files were modified recently (last 3 seconds)
-      for (const file of scssFiles) {
-        const statCmd = `stat -c %Y "${file}" 2>/dev/null || echo "0"`;
-        const timeOutput = await execAsync(statCmd);
-        const modifyTime = parseInt(timeOutput.trim()) || 0;
-        
-        const currentTime = Math.floor(Date.now() / 1000);
-        if (currentTime - modifyTime < 3) {
-          console.log(`📁 Detected change in: ${file}`);
-          await this.handleFileChange();
-          break;
-        }
-      }
-    } catch (error) {
-      console.warn("Change detection failed:", error);
-    }
-  }
-
-  /**
    * Handle file change - recompile and apply CSS
    */
   private async handleFileChange(): Promise<void> {
+    if (this.isCompiling) {
+      return; // Already compiling, skip
+    }
+
     try {
       console.log("🔄 File change detected, recompiling CSS...");
 
@@ -203,19 +177,21 @@ export class StyleReloader {
       console.log("✅ CSS hot reload completed");
 
     } catch (error) {
-      console.error("CSS hot reload failed:", error);
+      console.error("❌ CSS hot reload failed:", error);
     }
   }
 
   /**
-   * Manually trigger CSS reload
+   * Manually trigger CSS reload (useful after matugen)
    */
   async reload(): Promise<void> {
     try {
       console.log("🔄 Manual CSS reload triggered");
-      await this.handleFileChange();
+      await this.compileScss();
+      await this.applyCss();
+      console.log("✅ Manual reload completed");
     } catch (error) {
-      console.error("Manual CSS reload failed:", error);
+      console.error("❌ Manual CSS reload failed:", error);
     }
   }
 
@@ -232,4 +208,14 @@ export class StyleReloader {
   isCurrentlyCompiling(): boolean {
     return this.isCompiling;
   }
+}
+
+// Export singleton instance
+let reloaderInstance: StyleReloader | null = null;
+
+export function getStyleReloader(): StyleReloader {
+  if (!reloaderInstance) {
+    reloaderInstance = new StyleReloader();
+  }
+  return reloaderInstance;
 }

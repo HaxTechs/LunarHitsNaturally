@@ -1,10 +1,10 @@
-// Bar Styles
+// Bar Styles - Material 3 with Matugen Colors
 
 @use "../abstracts" as *;
 
 window.bar {
   background: transparent;
-  color: $fg-color;
+  color: $on_surface;
   font-weight: 500;
 }
 
@@ -12,31 +12,24 @@ window.bar {
   min-height: 20px;
   background: linear-gradient(
     180deg,
-    rgba(138, 173, 244, 0.05) 0%,
+    rgba($primary, 0.05) 0%,
     transparent 100%
   ),
-  rgba(30, 30, 46, 0.95);
-  border: 1px solid rgba(88, 91, 112, 0.676);
+  rgba($surface_container, 0.95);
+  border: 1px solid $outline;
   border-radius: $shape-arch-lg;
   padding: 2px 4px;
   margin: 2px;
   margin-bottom: 0px;
 }
 
-
-
 // BAR BUTTONS
 
-
 .bar-button {
-  // padding: 4px 6px;
   border-radius: $shape-button-text;
   background: transparent;
-  color: $on-surface;
+  color: $on_surface;
   transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
-  // margin: 1px;
-  // min-height: 20px;
-  // min-width: 20px;
 
   label {
     font-size: 12px;
@@ -44,12 +37,13 @@ window.bar {
   }
 
   &:hover {
-    background: rgba(138, 173, 244, 0.1);
+    background: $surface_container_high;
     color: $primary;
   }
 
   &:active {
-    background: rgba(138, 173, 244, 0.2);
+    background: $primary_container;
+    color: $on_primary_container;
     transform: scale(0.95);
   }
 }
@@ -58,7 +52,7 @@ window.bar {
   padding: 4px 6px;
   border-radius: $shape-button-text;
   background: transparent;
-  color: $on-surface;
+  color: $on_surface;
   transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
   margin: 1px;
 
@@ -68,12 +62,13 @@ window.bar {
   }
 
   &:hover {
-    background: rgba(138, 173, 244, 0.1);
+    background: $surface_container_high;
     color: $primary;
   }
 
   &:active {
-    background: rgba(138, 173, 244, 0.2);
+    background: $primary_container;
+    color: $on_primary_container;
     transform: scale(0.95);
   }
 }
@@ -84,7 +79,7 @@ button.wallpaper-toggle-btn {
   border-radius: $shape-button-text;
   background: transparent;
   border: none;
-  color: $on-surface;
+  color: $on_surface;
   transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
   margin: 1px;
 
@@ -94,19 +89,18 @@ button.wallpaper-toggle-btn {
   }
 
   &:hover {
-    background: rgba(138, 173, 244, 0.1);
+    background: $surface_container_high;
     color: $primary;
   }
 
   &:active {
-    background: rgba(138, 173, 244, 0.2);
+    background: $primary_container;
+    color: $on_primary_container;
     transform: scale(0.95);
   }
 }
 
-
 // CLOCK & MISC STYLES
-
 
 .bar-section {
   padding: 2px 4px;
@@ -128,7 +122,7 @@ button.wallpaper-toggle-btn {
 }
 
 box label {
-  color: $on-surface;
+  color: $on_surface;
 }
 
 button label {
@@ -136,12 +130,11 @@ button label {
   font-size: inherit;
 }
 
-
 .bar-time {
   font-size: 12px;
   font-weight: 500;
-  color: $on-surface;
-  opacity: 0.7;
+  color: $on_surface_variant;
+  opacity: 0.9;
   padding: 0 2px;
   font-variant-numeric: tabular-nums;
 }
@@ -155,27 +148,32 @@ menubutton.clock {
 }
 
 menubutton.clock box icon {
-  color: #8aadf4;
-  opacity: 0.7;
+  color: $primary;
+  opacity: 0.8;
 }
 
 menubutton.clock box .clock-time {
   font-size: 12px;
   font-weight: 500;
-  color: #cdd6f4;
+  color: $on_surface;
   font-variant-numeric: tabular-nums;
 }
 
 menubutton.clock:hover {
-  background: rgba(205, 214, 244, 0.05);
+  background: $surface_container_high;
 }
 
 menubutton.clock:hover box icon {
   opacity: 1;
+  color: $primary;
 }
 
 menubutton.clock:active {
-  background: rgba(205, 214, 244, 0.1);
+  background: $primary_container;
+}
+
+menubutton.clock:active box .clock-time {
+  color: $on_primary_container;
 }
 
 @keyframes pulse {
