@@ -19,7 +19,7 @@ output_path = "~/.config/ags/src/style/material/colors.scss"
 # Hyprland Window Manager
 [templates.hyprland-colors]
 input_path = "~/.config/ags/matugen/templates/hyprland_colors.conf"
-output_path = "~/.config/hypr/colors.conf"
+output_path = "~/.config/hypr/hyprland/colors.conf"
 
 # GTK 4 Applications
 [templates.gtk4]
