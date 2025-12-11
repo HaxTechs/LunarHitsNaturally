@@ -1,71 +1,161 @@
 # ============================================================================
-# MATUGEN CONFIGURATION - Lunar
+# MATUGEN CONFIGURATION - LunarHitsNaturally
+# Material Design 3 Color Generation System
 # ============================================================================
 
 [config]
 reload_apps = true
 reload_apps_list = ["hyprctl reload"]
 
+# ============================================================================
+# STATE & CACHE CONFIGURATION
+# ============================================================================
+
+# state_dir = "~/.local/state/lunar"
+# cache_dir = "~/.cache/lunar"
 
 # ============================================================================
-# TEMPLATE CONFIGURATIONS
+# WINDOW MANAGER & DESKTOP
 # ============================================================================
 
-# AGS/Astal Colors (Main UI)
-[templates.ags-colors]
-input_path = "~/.config/ags/matugen/templates/ags.scss"
-output_path = "~/.config/ags/src/style/material/colors.scss"
-
-# Hyprland Window Manager
+# Hyprland Window Manager (Primary)
 [templates.hyprland-colors]
-input_path = "~/.config/ags/matugen/templates/hyprland_colors.conf"
+input_path = "~/.config/matugen/templates/wm/hyprland_colors.conf"
 output_path = "~/.config/hypr/hyprland/colors.conf"
 
-# GTK 4 Applications
+# Hyprlock (Lock Screen)
+# [templates.hyprlock-colors]
+# input_path = "~/.config/matugen/templates/wm/hyprlock_colors.conf"
+# output_path = "~/.config/hypr/hyprlock/colors.conf"
+
+# Hypridle (Idle Manager)
+# [templates.hypridle-colors]
+# input_path = "~/.config/matugen/templates/wm/hypridle_colors.conf"
+# output_path = "~/.config/hypr/hypridle/colors.conf"
+
+# ============================================================================
+# ASTAL UI FRAMEWORK
+# ============================================================================
+
+# AGS SCSS Colors (Main UI)
+[templates.ags-colors]
+input_path = "~/.config/matugen/templates/ui/ags.scss"
+output_path = "~/.config/ags/src/style/material/colors.scss"
+
+# ============================================================================
+# GTK THEMING (GTK 3 & 4)
+# ============================================================================
+
+# GTK 4 (Modern applications)
 [templates.gtk4]
-input_path = "~/.config/ags/matugen/templates/gtk.css"
+input_path = "~/.config/matugen/templates/ui/gtk/gtk4.css"
 output_path = "~/.config/gtk-4.0/gtk.css"
+
+# GTK 3 (Legacy applications)
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/ui/gtk/gtk3.css"
+output_path = "~/.config/gtk-3.0/gtk.css"
+
+# ============================================================================
+# QT THEMING (Qt 5 & 6, KDE)
+# ============================================================================
+
+# Qt 5ct Configuration
+[templates.qt5ct]
+input_path = "~/.config/matugen/templates/ui/qt/qt5ct.conf"
+output_path = "~/.config/qt5ct/colors/matugen.conf"
+
+# Qt 6ct Configuration
+[templates.qt6ct]
+input_path = "~/.config/matugen/templates/ui/qt/qt6ct.conf"
+output_path = "~/.config/qt6ct/colors/matugen.conf"
+
+# KDE Material You Colors
+[templates.kde-material-you]
+input_path = "~/.config/matugen/templates/ui/kde/kde-material.conf"
+output_path = "~/.local/share/color-schemes/Matugen.colors"
+
+# KDE Plasma Color Scheme
+[templates.kde-plasma]
+input_path = "~/.config/matugen/templates/ui/kde/kde-plasma.colors"
+output_path = "~/.config/kdeglobals"
+
+# ============================================================================
+# TERMINAL EMULATORS
+# ============================================================================
 
 # Kitty Terminal
 [templates.kitty]
-input_path = "~/.config/ags/matugen/templates/kitty.conf"
+input_path = "~/.config/matugen/templates/terminals/kitty.conf"
 output_path = "~/.config/kitty/theme.conf"
 
-# Alacritty Terminal (for users)
-# [templates.alacritty]
-# input_path = "~/.config/ags/matugen/templates/alacritty-colors.toml"
-# output_path = "~/.config/alacritty/colors.toml"
+# Alacritty Terminal
+[templates.alacritty]
+input_path = "~/.config/matugen/templates/terminals/alacritty.toml"
+output_path = "~/.config/alacritty/colors.toml"
+
+# Foot Terminal
+[templates.foot]
+input_path = "~/.config/matugen/templates/terminals/foot.ini"
+output_path = "~/.config/foot/colors.ini"
+
+# ============================================================================
+# APPLICATION LAUNCHERS
+# ============================================================================
 
 # Rofi Launcher
-# [templates.rofi]
-# input_path = "~/.config/ags/matugen/templates/rofi-colors.rasi"
-# output_path = "~/.config/rofi/colors/matugen.rasi"
+[templates.rofi]
+input_path = "~/.config/matugen/templates/launchers/rofi.rasi"
+output_path = "~/.config/rofi/colors.rasi"
+
+# Fuzzel Application Launcher
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/launchers/fuzzel.ini"
+output_path = "~/.config/fuzzel/colors.ini"
+
+# ============================================================================
+# SHELL & ENVIRONMENT
+# ============================================================================
+
+# Shell Colors (bash/zsh/fish)
+[templates.shell-colors]
+input_path = "~/.config/matugen/templates/shells/shell-colors.sh"
+output_path = "~/.config/lunar-colors/shell-colors.sh"
 
 # JSON Export (for scripts)
 [templates.json-export]
-input_path = "~/.config/ags/matugen/templates/colors.json"
+input_path = "~/.config/matugen/templates/data/colors.json"
 output_path = "~/.cache/lunar/colors.json"
 
 # ============================================================================
-# FUTURE TEMPLATES 
+# COLOR SCHEME EXPORTS
 # ============================================================================
 
-# Neovim Theme
-# [templates.neovim]
-# input_path = "~/.config/ags/matugen/templates/neovim-colors.lua"
-# output_path = "~/.config/nvim/colors/matugen.lua"
-
-# VSCode Theme
-# [templates.vscode]
-# input_path = "~/.config/ags/matugen/templates/vscode-theme.json"
-# output_path = "~/.config/Code/User/matugen-theme.json"
-
-# Firefox userChrome
-# [templates.firefox]
-# input_path = "~/.config/ags/matugen/templates/userChrome.css"
-# output_path = "~/.mozilla/firefox/PROFILE/chrome/userChrome.css"
-
-# Spicetify (Spotify)
-# [templates.spicetify]
-# input_path = "~/.config/ags/matugen/templates/spicetify-colors.ini"
-# output_path = "~/.config/spicetify/Themes/lunar/color.ini"
+# Light Scheme
+#   [templates.scheme-light]
+#   input_path = "~/.config/matugen/templates/schemes/light-scheme.json"
+#   output_path = "~/.cache/lunar/schemes/light-scheme.json"
+#   
+#   # Dark Scheme
+#   [templates.scheme-dark]
+#   input_path = "~/.config/matugen/templates/schemes/dark-scheme.json"
+#   output_path = "~/.cache/lunar/schemes/dark-scheme.json"
+#   
+#   # Vibrant Scheme
+#   [templates.scheme-vibrant]
+#   input_path = "~/.config/matugen/templates/schemes/vibrant-scheme.json"
+#   output_path = "~/.cache/lunar/schemes/vibrant-scheme.json"
+#   
+#   # Monochrome Scheme
+#   [templates.scheme-monochrome]
+#   input_path = "~/.config/matugen/templates/schemes/monochrome-scheme.json"
+#   output_path = "~/.cache/lunar/schemes/monochrome-scheme.json"
+#   
+#   # Metadata & Registry
+#   [templates.color-schemes-index]
+#   input_path = "~/.config/matugen/templates/data/color-schemes-index.json"
+#   output_path = "~/.cache/lunar/color-schemes.json"
+#   
+#   [templates.wallpaper-metadata]
+#   input_path = "~/.config/matugen/templates/data/wallpaper-metadata.json"
+#   output_path = "~/.cache/lunar/wallpaper.json"

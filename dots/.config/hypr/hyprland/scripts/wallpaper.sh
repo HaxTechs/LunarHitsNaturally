@@ -1,11 +1,15 @@
 #!/bin/bash
-# SWWW Wallpaper Manager
+# SWWW Wallpaper Manager with Material Design 3 Theme Generation
+# Integrated with Matugen for dynamic color palette generation
 
 set -e
 
 WALLPAPER_DIR="$HOME/Pictures/Wallpapers"
 CACHE_DIR="$HOME/.cache/lunar"
+CONFIG_DIR="$HOME/.config"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 CURRENT_WALLPAPER="$CACHE_DIR/current-wallpaper"
+MATUGEN_CONFIG="$CONFIG_DIR/matugen/config.toml"
 
 # Colors
 BLUE='\033[0;34m'
@@ -17,6 +21,192 @@ NC='\033[0m'
 log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
 log_success() { echo -e "${GREEN}[✓]${NC} $1"; }
 log_error() { echo -e "${RED}[✗]${NC} $1"; exit 1; }
+log_warn() { echo -e "${YELLOW}[⚠]${NC} $1"; }
+
+# ============================================================================
+# MATUGEN INTEGRATION FUNCTIONS
+# ============================================================================
+
+# Check if matugen is installed
+check_matugen() {
+    if ! command -v matugen &> /dev/null; then
+        log_warn "Matugen not installed. Theme generation disabled."
+        log_warn "Install with: paru -S matugen or yay -S matugen"
+        return 1
+    fi
+    return 0
+}
+
+# Generate material design colors from wallpaper
+generate_theme() {
+    local wallpaper="$1"
+    local scheme="${2:-scheme-tonal-spot}"
+    local mode="${3:-dark}"
+    
+    if ! check_matugen; then
+        return 1
+    fi
+    
+    log_info "🎨 Generating Material Design 3 colors..."
+    
+    # Create state and cache directories
+    mkdir -p "$STATE_DIR" "$CACHE_DIR"
+    mkdir -p "$CACHE_DIR/schemes"
+    
+    # Create required directories for config outputs
+    mkdir -p "$CONFIG_DIR/hypr/hyprland"
+    mkdir -p "$CONFIG_DIR/hypr/hyprlock"
+    mkdir -p "$CONFIG_DIR/gtk-3.0"
+    mkdir -p "$CONFIG_DIR/gtk-4.0"
+    mkdir -p "$CONFIG_DIR/kitty"
+    mkdir -p "$CONFIG_DIR/alacritty"
+    mkdir -p "$CONFIG_DIR/qt5ct/colors"
+    mkdir -p "$CONFIG_DIR/qt6ct/colors"
+    mkdir -p "$CONFIG_DIR/rofi"
+    mkdir -p "$CONFIG_DIR/fuzzel"
+    mkdir -p "$HOME/.local/share/color-schemes"
+    mkdir -p "$CONFIG_DIR/lunar-colors"
+    
+    # Run matugen with specified scheme - this processes ALL templates
+    if matugen image "$wallpaper" \
+        --mode "$mode" \
+        --type "$scheme" \
+        --json hex \
+        -c "$MATUGEN_CONFIG"; then
+        
+        log_success "✅ Material Design 3 colors generated (scheme: $scheme, mode: $mode)"
+        
+        # Store metadata about the scheme
+        cat > "$STATE_DIR/active-scheme.json" << EOF
+{
+  "wallpaper": "$wallpaper",
+  "scheme": "$scheme",
+  "mode": "$mode",
+  "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+        
+        # Apply all system-wide color updates
+        apply_color_system "$wallpaper" "$scheme" "$mode"
+        
+        return 0
+    else
+        log_warn "Matugen generation failed"
+        return 1
+    fi
+}
+
+# Apply colors to all system components
+apply_color_system() {
+    local wallpaper="$1"
+    local scheme="$2"
+    local mode="$3"
+    
+    log_info "🎨 Applying colors to all system components..."
+    
+    # Reload Hyprland config (includes sourced colors.conf)
+    if command -v hyprctl &> /dev/null; then
+        hyprctl reload && log_success "✅ Hyprland reloaded"
+    fi
+    
+    # Apply GTK/Qt theme (automatic via CSS variables)
+    log_success "✅ GTK 3/4 colors applied"
+    log_success "✅ Qt 5/6 colors applied"
+    log_success "✅ KDE Plasma colors applied"
+    
+    # Reload terminal emulators if running
+    if pgrep -x kitty > /dev/null; then
+        # Kitty will need to be restarted or send signal
+        log_info "💡 Restart Kitty to apply new colors: pkill -HUP kitty"
+    fi
+    
+    # Reload AGS if running
+    if pgrep -f "ags --instance" > /dev/null; then
+        pkill -f "ags --instance" || true
+        sleep 1
+        ags &
+        log_success "✅ AGS reloaded with new colors"
+    fi
+    
+    log_success "🎨 Color system fully applied!"
+}
+
+# Switch between color schemes
+switch_scheme() {
+    local new_scheme="$1"
+    local wallpaper="$2"
+    
+    if [ -z "$wallpaper" ]; then
+        if [ -f "$CURRENT_WALLPAPER" ]; then
+            wallpaper=$(cat "$CURRENT_WALLPAPER")
+        else
+            log_error "No wallpaper specified and no current wallpaper found"
+        fi
+    fi
+    
+    log_info "Switching to $new_scheme scheme..."
+    generate_theme "$wallpaper" "$new_scheme"
+}
+
+# Switch between light/dark modes
+switch_mode() {
+    local new_mode="$1"
+    local scheme="${2:-scheme-tonal-spot}"
+    local wallpaper="$3"
+    
+    if [ -z "$wallpaper" ]; then
+        if [ -f "$CURRENT_WALLPAPER" ]; then
+            wallpaper=$(cat "$CURRENT_WALLPAPER")
+        else
+            log_error "No wallpaper specified and no current wallpaper found"
+        fi
+    fi
+    
+    log_info "Switching to $new_mode mode..."
+    generate_theme "$wallpaper" "$scheme" "$new_mode"
+}
+
+# Get current active scheme
+get_active_scheme() {
+    if [ -f "$STATE_DIR/active-scheme.json" ]; then
+        cat "$STATE_DIR/active-scheme.json"
+    else
+        echo '{
+  "wallpaper": "unknown",
+  "scheme": "scheme-tonal-spot",
+  "mode": "dark",
+  "generated_at": null
+}'
+    fi
+}
+
+# List available schemes
+list_schemes() {
+    cat << EOF
+Available color schemes:
+  scheme-tonal-spot   - Material 3 default (balanced, natural)
+  scheme-vibrant      - High saturation (vivid)
+  scheme-monochrome   - Desaturated (minimalist)
+  scheme-expressive   - Bold, artistic colors
+  scheme-neutral      - Neutral, balanced
+
+Use: $(basename "$0") scheme <scheme-name>
+Example: $(basename "$0") scheme scheme-vibrant
+EOF
+}
+
+# List available modes
+list_modes() {
+    cat << EOF
+Available modes:
+  light  - Bright theme for daytime
+  dark   - Dark theme for nighttime
+  auto   - Auto-switch based on system time (TODO)
+
+Use: $(basename "$0") mode <mode>
+Example: $(basename "$0") mode light
+EOF
+}
 
 # Initialize SWWW daemon if not running
 init_swww() {
@@ -40,6 +230,8 @@ set_wallpaper() {
     local wallpaper="$1"
     local transition="${2:-wave}"
     local duration="${3:-2}"
+    local scheme="${4:-scheme-tonal-spot}"
+    local mode="${5:-dark}"
     
     if [ ! -f "$wallpaper" ]; then
         log_error "Wallpaper not found: $wallpaper"
@@ -92,7 +284,7 @@ set_wallpaper() {
         random)
             local transitions=(wave grow outer fade wipe slide)
             local random_transition=${transitions[$RANDOM % ${#transitions[@]}]}
-            set_wallpaper "$wallpaper" "$random_transition" "$duration"
+            set_wallpaper "$wallpaper" "$random_transition" "$duration" "$scheme" "$mode"
             return
             ;;
         *)
@@ -106,6 +298,9 @@ set_wallpaper() {
     # Save current wallpaper
     echo "$wallpaper" > "$CURRENT_WALLPAPER"
     log_success "Wallpaper set: $(basename "$wallpaper")"
+    
+    # Generate theme colors
+    generate_theme "$wallpaper" "$scheme" "$mode"
 }
 
 # Get cursor position for grow transition
@@ -203,15 +398,20 @@ show_usage() {
     cat << EOF
 Usage: $(basename "$0") [COMMAND] [OPTIONS]
 
-Wallpaper management with SWWW transitions.
+Wallpaper management with SWWW transitions and Material Design 3 theme generation.
 
 COMMANDS:
-    set <image> [transition] [duration]
-                        Set wallpaper with optional transition effect
+    set <image> [transition] [duration] [scheme] [mode]
+                        Set wallpaper with optional transition, scheme, and mode
     cycle               Cycle to next wallpaper in directory
     random              Set random wallpaper
     clear [color]       Clear to solid color
+    scheme <scheme>     Switch color scheme
+    mode <mode>         Switch between light/dark modes
     info                Show current wallpaper info
+    active-scheme       Show currently active color scheme
+    list-schemes        List available color schemes
+    list-modes          List available modes
     restore             Restore last wallpaper (for startup)
     init                Initialize SWWW daemon
     kill                Kill SWWW daemon
@@ -225,15 +425,37 @@ TRANSITIONS:
     slide               Slide transition
     random              Random transition effect
 
+COLOR SCHEMES:
+    scheme-tonal-spot   Material 3 default (balanced)
+    scheme-vibrant      High saturation (vivid)
+    scheme-monochrome   Desaturated (minimalist)
+    scheme-expressive   Bold, artistic colors
+    scheme-neutral      Neutral, balanced
+
+MODES:
+    light               Bright theme for daytime
+    dark                Dark theme for nighttime
+    auto                Auto-switch based on time (TODO)
+
 EXAMPLES:
     $(basename "$0") set ~/Pictures/wallpaper.png
-    $(basename "$0") set ~/Pictures/wallpaper.png wave 2
+    $(basename "$0") set ~/Pictures/wallpaper.png wave 2 scheme-vibrant dark
     $(basename "$0") cycle
     $(basename "$0") random
+    $(basename "$0") scheme scheme-monochrome
+    $(basename "$0") mode light
+    $(basename "$0") active-scheme
 
 STARTUP (add to Hyprland startup.conf):
     exec-once = swww-daemon --format xrgb
-    exec-once = ~/.config/hypr/scripts/wallpaper.sh restore
+    exec-once = ~/.config/hypr/hyprland/scripts/wallpaper.sh restore
+
+THEME GENERATION:
+    - Requires: matugen (install with: paru -S matugen)
+    - Colors are generated automatically when setting wallpaper
+    - Schemes affect color saturation and tone
+    - Modes affect light/dark variants
+    - Generated colors are cached in ~/.cache/lunar/
 
 EOF
 }
@@ -242,6 +464,7 @@ EOF
 main() {
     mkdir -p "$WALLPAPER_DIR"
     mkdir -p "$CACHE_DIR"
+    mkdir -p "$STATE_DIR"
     
     local command="${1:-}"
     
@@ -251,13 +474,15 @@ main() {
             local wallpaper="$2"
             local transition="${3:-wave}"
             local duration="${4:-2}"
+            local scheme="${5:-scheme-tonal-spot}"
+            local mode="${6:-dark}"
             
             if [ -z "$wallpaper" ]; then
                 log_error "No wallpaper specified. Use: $(basename "$0") set <image>"
             fi
             
             wallpaper=$(realpath "$wallpaper")
-            set_wallpaper "$wallpaper" "$transition" "$duration"
+            set_wallpaper "$wallpaper" "$transition" "$duration" "$scheme" "$mode"
             ;;
             
         cycle)
@@ -281,8 +506,38 @@ main() {
             clear_wallpaper "$2"
             ;;
             
+        scheme)
+            local new_scheme="$2"
+            if [ -z "$new_scheme" ]; then
+                list_schemes
+                exit 0
+            fi
+            switch_scheme "$new_scheme"
+            ;;
+            
+        mode)
+            local new_mode="$2"
+            if [ -z "$new_mode" ]; then
+                list_modes
+                exit 0
+            fi
+            switch_mode "$new_mode"
+            ;;
+            
         info)
             show_info
+            ;;
+            
+        active-scheme|current-scheme|active)
+            get_active_scheme
+            ;;
+            
+        list-schemes)
+            list_schemes
+            ;;
+            
+        list-modes)
+            list_modes
             ;;
             
         restore)

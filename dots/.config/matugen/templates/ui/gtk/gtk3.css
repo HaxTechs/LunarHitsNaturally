@@ -1,0 +1,216 @@
+/* GTK 3 CSS Colors - Generated from Material Design 3 */
+/* Applies Material Design 3 colors to GTK 3 applications */
+
+@define-color primary_color {{ colors.primary.default.hex }};
+@define-color on_primary_color {{ colors.on_primary.default.hex }};
+@define-color primary_container_color {{ colors.primary_container.default.hex }};
+@define-color secondary_color {{ colors.secondary.default.hex }};
+@define-color on_secondary_color {{ colors.on_secondary.default.hex }};
+@define-color tertiary_color {{ colors.tertiary.default.hex }};
+@define-color on_tertiary_color {{ colors.on_tertiary.default.hex }};
+@define-color error_color {{ colors.error.default.hex }};
+@define-color on_error_color {{ colors.on_error.default.hex }};
+@define-color background_color {{ colors.background.default.hex }};
+@define-color on_background_color {{ colors.on_background.default.hex }};
+@define-color surface_color {{ colors.surface.default.hex }};
+@define-color on_surface_color {{ colors.on_surface.default.hex }};
+@define-color surface_variant_color {{ colors.surface_variant.default.hex }};
+@define-color on_surface_variant_color {{ colors.on_surface_variant.default.hex }};
+@define-color surface_container_color {{ colors.surface_container.default.hex }};
+@define-color outline_color {{ colors.outline.default.hex }};
+@define-color outline_variant_color {{ colors.outline_variant.default.hex }};
+@define-color shadow_color {{ colors.shadow.default.hex }};
+
+* {
+    background-color: shade(@background_color, 1.0);
+    color: @on_background_color;
+    -gtk-primary-color: @primary_color;
+    -gtk-secondary-color: @secondary_color;
+}
+
+.title {
+    color: @on_background_color;
+}
+
+.titlebar {
+    background-color: @surface_container_color;
+    color: @on_surface_color;
+}
+
+.button {
+    background-color: @surface_container_color;
+    color: @on_surface_color;
+    border-color: @outline_color;
+    box-shadow: 0 2px 4px rgba(@shadow_color, 0.1);
+}
+
+.button:hover {
+    background-color: shade(@surface_container_color, 1.1);
+}
+
+.button:active,
+.button:checked {
+    background-color: @primary_color;
+    color: @on_primary_color;
+}
+
+.button.suggested-action {
+    background-color: @primary_color;
+    color: @on_primary_color;
+}
+
+.button.destructive-action {
+    background-color: @error_color;
+    color: @on_error_color;
+}
+
+.entry {
+    background-color: @surface_container_color;
+    color: @on_surface_color;
+    border-color: @outline_color;
+    caret-color: @primary_color;
+}
+
+.entry:focus {
+    border-color: @primary_color;
+    box-shadow: 0 0 0 2px rgba(@primary_color, 0.2);
+}
+
+.header-bar {
+    background-color: @surface_container_color;
+    color: @on_surface_color;
+    border-bottom: 1px solid @outline_variant_color;
+}
+
+.view {
+    background-color: @background_color;
+    color: @on_background_color;
+}
+
+.text {
+    background-color: @background_color;
+    color: @on_background_color;
+}
+
+.treeview {
+    background-color: @surface_color;
+    color: @on_surface_color;
+    border-color: @outline_variant_color;
+}
+
+.treeview:selected {
+    background-color: @primary_container_color;
+    color: @on_surface_color;
+}
+
+.check {
+    color: @primary_color;
+}
+
+.radio {
+    color: @primary_color;
+}
+
+.switch {
+    background-color: @outline_variant_color;
+    color: @outline_variant_color;
+}
+
+.switch:checked {
+    background-color: @primary_color;
+    color: @primary_color;
+}
+
+.scale,
+.scale.slider {
+    background-color: transparent;
+}
+
+.scale.slider:hover {
+    background-color: rgba(@primary_color, 0.1);
+}
+
+.progressbar trough {
+    background-color: @surface_container_color;
+    border-color: @outline_color;
+}
+
+.progressbar.left {
+    background-color: @primary_color;
+    background-image: linear-gradient(90deg, @primary_color, @secondary_color);
+}
+
+.menu {
+    background-color: @surface_color;
+    color: @on_surface_color;
+    border-color: @outline_color;
+}
+
+.menu > .menuitem:hover {
+    background-color: @surface_container_high_color;
+}
+
+.menu > .menuitem:active {
+    background-color: @primary_container_color;
+}
+
+.popup {
+    background-color: @surface_color;
+    color: @on_surface_color;
+    border-color: @outline_color;
+    box-shadow: 0 8px 16px rgba(@shadow_color, 0.2);
+}
+
+.tooltip {
+    background-color: @surface_container_color;
+    color: @on_surface_color;
+    border-color: @outline_variant_color;
+    box-shadow: 0 4px 8px rgba(@shadow_color, 0.15);
+}
+
+.tooltip.background {
+    background-color: @surface_container_color;
+}
+
+.scrollbar {
+    background-color: @surface_color;
+}
+
+.scrollbar.slider {
+    background-color: @outline_variant_color;
+    border-color: @outline_color;
+}
+
+.scrollbar.slider:hover {
+    background-color: @outline_color;
+}
+
+.scrollbar.slider:active {
+    background-color: @primary_color;
+}
+
+.sidebar {
+    background-color: @surface_color;
+    color: @on_surface_color;
+    border-right: 1px solid @outline_variant_color;
+}
+
+.sidebar > .scrollbar {
+    background-color: @surface_color;
+}
+
+.info {
+    color: @secondary_color;
+}
+
+.warning {
+    color: @tertiary_color;
+}
+
+.error {
+    color: @error_color;
+}
+
+.success {
+    color: @secondary_color;
+}

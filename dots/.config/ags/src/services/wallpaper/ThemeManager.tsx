@@ -2,31 +2,57 @@ import { execAsync } from "ags/process";
 import GLib from "gi://GLib";
 import { ThemeProperties, WallpaperSetResult, ThemeApplicationResult } from "./types";
 
+export type SchemeType = 
+  | "scheme-tonal-spot"
+  | "scheme-vibrant" 
+  | "scheme-monochrome"
+  | "scheme-expressive"
+  | "scheme-neutral"
+  | "scheme-content"
+  | "scheme-fidelity";
+
+export type ColorMode = "light" | "dark" | "auto";
+
+interface SchemeMetadata {
+  wallpaper: string;
+  scheme: SchemeType;
+  mode: ColorMode;
+  generated_at: string;
+}
+
 /**
- * ThemeManager - Handles wallpaper application and theme generation
+ * ThemeManager - Wallpaper application and theme generation
  */
 export class ThemeManager {
   private readonly CONFIG_DIR = `${GLib.get_home_dir()}/.config`;
   private readonly HYPR_SCRIPTS = `${this.CONFIG_DIR}/hypr/hyprland/scripts`;
+  private readonly CACHE_DIR = `${GLib.get_home_dir()}/.cache/lunar`;
+  private readonly STATE_DIR = `${GLib.get_home_dir()}/.local/state/lunar`;
+  
+  private currentScheme: SchemeType = "scheme-tonal-spot";
+  private currentMode: ColorMode = "dark";
+  private currentWallpaper: string = "";
 
-  /**
-   * Apply wallpaper and generate theme
-   */
-  async applyWallpaper(wallpaperPath: string): Promise<ThemeApplicationResult> {
+  async applyWallpaper(
+    wallpaperPath: string, 
+    scheme?: SchemeType,
+    mode?: ColorMode
+  ): Promise<ThemeApplicationResult> {
     try {
-      console.log(`📸 Applying wallpaper: ${wallpaperPath}`);
+      const finalScheme = scheme || this.currentScheme;
+      const finalMode = mode || this.currentMode;
 
-      // Step 1: Set wallpaper
-      const setResult = await this.setWallpaper(wallpaperPath);
+      const setResult = await this.setWallpaper(wallpaperPath, finalScheme, finalMode);
       
       if (!setResult.success) {
         throw setResult.error || new Error("Failed to set wallpaper");
       }
 
-      // Step 2: Generate and apply theme
-      const themeResult = await this.generateTheme(wallpaperPath);
+      const themeResult = await this.generateTheme(wallpaperPath, finalScheme, finalMode);
 
-      console.log("✅ Wallpaper and theme applied successfully");
+      this.currentWallpaper = wallpaperPath;
+      this.currentScheme = finalScheme;
+      this.currentMode = finalMode;
 
       return {
         success: true,
@@ -35,7 +61,6 @@ export class ThemeManager {
       };
 
     } catch (error) {
-      console.error("❌ Failed to apply wallpaper:", error);
       return {
         success: false,
         error: error as Error,
@@ -44,16 +69,68 @@ export class ThemeManager {
     }
   }
 
-
-  private async setWallpaper(wallpaperPath: string): Promise<WallpaperSetResult> {
-    try {
-      await execAsync(`${this.HYPR_SCRIPTS}/wallpaper.sh set "${wallpaperPath}"`);
-      console.log("✅ Wallpaper set via wallpaper.sh");
-      return { success: true, method: "script" };
-    } catch (error) {
-      console.warn("⚠️ wallpaper.sh failed:", error);
+  async switchScheme(scheme: SchemeType): Promise<ThemeApplicationResult> {
+    if (!this.currentWallpaper) {
+      return {
+        success: false,
+        error: new Error("No wallpaper currently set"),
+        wallpaperPath: "",
+      };
     }
 
+    return this.applyWallpaper(this.currentWallpaper, scheme, this.currentMode);
+  }
+
+  async switchMode(mode: ColorMode): Promise<ThemeApplicationResult> {
+    if (!this.currentWallpaper) {
+      return {
+        success: false,
+        error: new Error("No wallpaper currently set"),
+        wallpaperPath: "",
+      };
+    }
+
+    return this.applyWallpaper(this.currentWallpaper, this.currentScheme, mode);
+  }
+
+  getCurrentScheme(): SchemeType {
+    return this.currentScheme;
+  }
+
+  getCurrentMode(): ColorMode {
+    return this.currentMode;
+  }
+
+  async loadSchemeMetadata(): Promise<SchemeMetadata | null> {
+    try {
+      const metadataPath = `${this.STATE_DIR}/active-scheme.json`;
+      const content = await execAsync(`cat "${metadataPath}"`);
+      const metadata = JSON.parse(content) as SchemeMetadata;
+      
+      this.currentScheme = metadata.scheme;
+      this.currentMode = metadata.mode;
+      this.currentWallpaper = metadata.wallpaper;
+      
+      return metadata;
+    } catch {
+      return null;
+    }
+  }
+
+  private async setWallpaper(
+    wallpaperPath: string, 
+    scheme: SchemeType,
+    mode: ColorMode
+  ): Promise<WallpaperSetResult> {
+    // Try wallpaper.sh script first
+    try {
+      await execAsync(
+        `${this.HYPR_SCRIPTS}/wallpaper.sh set "${wallpaperPath}" wave 2 ${scheme} ${mode}`
+      );
+      return { success: true, method: "script" };
+    } catch {}
+
+    // Fallback to swww
     try {
       await execAsync([
         "swww", "img", wallpaperPath,
@@ -61,19 +138,15 @@ export class ThemeManager {
         "--transition-type", "wipe",
         "--transition-duration", "1"
       ]);
-      console.log("✅ Wallpaper set via swww");
       return { success: true, method: "swww" };
-    } catch (error) {
-      console.warn("⚠️ swww failed:", error);
-    }
+    } catch {}
 
+    // Fallback to hyprpaper
     try {
       await execAsync(`hyprctl hyprpaper preload "${wallpaperPath}"`);
       await execAsync(`hyprctl hyprpaper wallpaper ",${wallpaperPath}"`);
-      console.log("✅ Wallpaper set via hyprpaper");
       return { success: true, method: "hyprpaper" };
-    } catch (error) {
-      console.error("❌ All wallpaper methods failed");
+    } catch {
       return {
         success: false,
         error: new Error("No wallpaper setter available"),
@@ -81,81 +154,81 @@ export class ThemeManager {
     }
   }
 
-  /**
-   * Generate theme using matugen
-   */
-  private async generateTheme(wallpaperPath: string): Promise<ThemeProperties> {
+  private async generateTheme(
+    wallpaperPath: string,
+    scheme: SchemeType,
+    mode: ColorMode
+  ): Promise<ThemeProperties> {
     try {
-      console.log("🎨 Generating theme with matugen...");
+      const matugen = GLib.find_program_in_path("matugen");
+      if (!matugen) {
+        throw new Error("matugen not found in PATH");
+      }
 
-      // Run matugen
-      await execAsync([
-        "matugen",
-        "image", wallpaperPath,
-        "--mode", "dark", // Can be made configurable
-        "--type", "scheme-tonal-spot",
-        "--json", "hex"
-      ]);
+      // FIXED: Use correct matugen flags (matches matshell)
+      await execAsync(
+        `${matugen} -t "${scheme}" -m "${mode}" image "${wallpaperPath}"`
+      );
 
-      // Reload AGS styles
       await this.reloadStyles();
+      await this.cacheSchemeMetadata({
+        wallpaper: wallpaperPath,
+        scheme,
+        mode,
+        generated_at: new Date().toISOString(),
+      });
 
-      // TODO: Parse matugen output for theme properties
-      // For now, return default values
       return {
         tone: 50,
         chroma: 50,
-        mode: "dark",
-        scheme: "scheme-tonal-spot",
+        mode,
+        scheme,
       };
 
     } catch (error) {
-      console.error("❌ Matugen theme generation failed:", error);
       throw error;
     }
   }
 
-  /**
-   * Reload AGS styles
-   */
+  private async cacheSchemeMetadata(metadata: SchemeMetadata): Promise<void> {
+    try {
+      await execAsync(`mkdir -p "${this.STATE_DIR}"`);
+      const metadataPath = `${this.STATE_DIR}/active-scheme.json`;
+      const content = JSON.stringify(metadata, null, 2);
+      await execAsync(`echo '${content}' > "${metadataPath}"`);
+    } catch (error) {
+      // Non-critical, just log
+      console.warn("Failed to cache scheme metadata:", error);
+    }
+  }
+
   private async reloadStyles(): Promise<void> {
     try {
-      const scssPath = `${this.CONFIG_DIR}/ags/src/style/styles.scss`;
+      const scssPath = `${this.CONFIG_DIR}/ags/src/style/index.scss`;
       const cssPath = `${this.CONFIG_DIR}/ags/src/style/styles.css`;
 
-      // Compile SCSS
-      await execAsync(`sass ${scssPath} ${cssPath}`);
-
-      // Reload CSS (this would be handled by AGS app.apply_css)
-      console.log("✅ Styles reloaded");
-
+      await execAsync(`sass "${scssPath}" "${cssPath}"`);
     } catch (error) {
-      console.warn("⚠️ Style reload failed:", error);
+      console.warn("Style reload failed:", error);
     }
   }
 
-  /**
-   * Set random wallpaper
-   */
-  async setRandomWallpaper(): Promise<void> {
+  async setRandomWallpaper(scheme?: SchemeType, mode?: ColorMode): Promise<void> {
     try {
-      await execAsync(`${this.HYPR_SCRIPTS}/wallpaper.sh random`);
-      console.log("✅ Random wallpaper set");
+      const finalScheme = scheme || this.currentScheme;
+      const finalMode = mode || this.currentMode;
+      await execAsync(`${this.HYPR_SCRIPTS}/wallpaper.sh random ${finalScheme} ${finalMode}`);
     } catch (error) {
-      console.error("❌ Random wallpaper failed:", error);
       throw error;
     }
   }
 
-  /**
-   * Cycle to next wallpaper
-   */
-  async cycleWallpaper(): Promise<void> {
+  async cycleWallpaper(scheme?: SchemeType, mode?: ColorMode): Promise<void> {
     try {
-      await execAsync(`${this.HYPR_SCRIPTS}/wallpaper.sh cycle`);
-      console.log("✅ Wallpaper cycled");
+      const finalScheme = scheme || this.currentScheme;
+      const finalMode = mode || this.currentMode;
+      await execAsync(`${this.HYPR_SCRIPTS}/wallpaper.sh cycle ${finalScheme} ${finalMode}`);
     } catch (error) {
-      console.error("❌ Wallpaper cycle failed:", error);
       throw error;
     }
   }

@@ -1,0 +1,91 @@
+{
+  "active_scheme": {
+    "name": "{{ active_scheme_name }}",
+    "type": "{{ active_scheme_type }}",
+    "mode": "{{ active_mode }}",
+    "path": "{{ active_scheme_path }}"
+  },
+  "available_schemes": [
+    {
+      "id": "light",
+      "name": "Light",
+      "description": "Light theme palette for daytime",
+      "mode": "light",
+      "path": "~/.cache/lunar/schemes/light-scheme.json",
+      "icon": "light-mode"
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "description": "Dark theme palette for nighttime",
+      "mode": "dark",
+      "path": "~/.cache/lunar/schemes/dark-scheme.json",
+      "icon": "dark-mode"
+    },
+    {
+      "id": "vibrant",
+      "name": "Vibrant",
+      "description": "Vibrant scheme with saturated colors",
+      "mode": "dark",
+      "path": "~/.cache/lunar/schemes/vibrant-scheme.json",
+      "icon": "palette"
+    },
+    {
+      "id": "monochrome",
+      "name": "Monochrome",
+      "description": "Neutral, desaturated colors",
+      "mode": "dark",
+      "path": "~/.cache/lunar/schemes/monochrome-scheme.json",
+      "icon": "opacity"
+    }
+  ],
+  "scheme_types": [
+    {
+      "id": "scheme-tonal-spot",
+      "name": "Tonal Spot",
+      "description": "Material 3 default - balanced, natural colors",
+      "category": "balanced"
+    },
+    {
+      "id": "scheme-vibrant",
+      "name": "Vibrant",
+      "description": "High saturation, vivid appearance",
+      "category": "vibrant"
+    },
+    {
+      "id": "scheme-monochrome",
+      "name": "Monochrome",
+      "description": "Desaturated, minimalist",
+      "category": "minimal"
+    },
+    {
+      "id": "scheme-expressive",
+      "name": "Expressive",
+      "description": "Bold, artistic colors",
+      "category": "vibrant"
+    }
+  ],
+  "modes": [
+    {
+      "id": "light",
+      "name": "Light",
+      "description": "Bright theme for daytime"
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "description": "Dark theme for nighttime"
+    },
+    {
+      "id": "auto",
+      "name": "Auto",
+      "description": "Switch based on system time"
+    }
+  ],
+  "metadata": {
+    "version": "1.0",
+    "source_wallpaper": "{{ source_wallpaper }}",
+    "generated_at": "{{ generated_at }}",
+    "last_updated": "{{ last_updated }}"
+  }
+}

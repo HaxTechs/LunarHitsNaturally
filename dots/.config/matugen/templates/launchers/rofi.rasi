@@ -1,0 +1,87 @@
+/* Rofi Colors - Generated from Material Design 3 */
+
+* {
+    bg-color:      {{ colors.background.default.hex }};
+    fg-color:      {{ colors.on_background.default.hex }};
+    bg-alt:        {{ colors.surface.default.hex }};
+    bg-select:     {{ colors.primary.default.hex }};
+    fg-select:     {{ colors.on_primary.default.hex }};
+    
+    primary:       {{ colors.primary.default.hex }};
+    secondary:     {{ colors.secondary.default.hex }};
+    tertiary:      {{ colors.tertiary.default.hex }};
+    
+    surface:       {{ colors.surface_container.default.hex }};
+    on-surface:    {{ colors.on_surface.default.hex }};
+    outline:       {{ colors.outline.default.hex }};
+    
+    border-radius: 8px;
+}
+
+window {
+    background-color: @bg-color;
+    border:           2px solid @outline;
+    padding:          10px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    spacing:  10px;
+}
+
+inputbar {
+    children:   [ prompt, entry ];
+    spacing:    10px;
+    padding:    10px;
+    background-color: @surface;
+    border:     1px solid @outline;
+    border-radius: @border-radius;
+}
+
+prompt {
+    background-color: @bg-color;
+    text-color:       @primary;
+    padding:          5px 10px;
+}
+
+entry {
+    background-color: @surface;
+    text-color:       @on-surface;
+    placeholder-color: @on-surface;
+    placeholder:      "Search...";
+    padding:          5px 10px;
+}
+
+listview {
+    background-color: transparent;
+    columns:          1;
+    lines:            12;
+    spacing:          5px;
+    scrollbar:        true;
+}
+
+element {
+    padding:          10px;
+    background-color: @surface;
+    text-color:       @on-surface;
+    border:           1px solid @outline;
+    border-radius:    @border-radius;
+}
+
+element selected {
+    background-color: @bg-select;
+    text-color:       @fg-select;
+    border:           1px solid @primary;
+}
+
+element-text {
+    background-color: inherit;
+    text-color:       inherit;
+    vertical-align:   0.5;
+}
+
+scrollbar {
+    background-color: @surface;
+    handle-color:     @primary;
+    border-radius:    @border-radius;
+}

@@ -1,0 +1,52 @@
+# Alacritty Colors - Generated from Material Design 3
+
+[colors.primary]
+background = "{{ colors.background.default.hex }}"
+foreground = "{{ colors.on_background.default.hex }}"
+dim_foreground = "{{ colors.on_surface_variant.default.hex }}"
+
+[colors.cursor]
+text = "{{ colors.on_primary.default.hex }}"
+cursor = "{{ colors.primary.default.hex }}"
+
+[colors.vi_mode_cursor]
+text = "{{ colors.on_primary.default.hex }}"
+cursor = "{{ colors.primary.default.hex }}"
+
+[colors.selection]
+text = "{{ colors.on_primary.default.hex }}"
+background = "{{ colors.primary.default.hex }}"
+
+[colors.normal]
+black = "{{ colors.shadow.default.hex }}"
+red = "{{ colors.error.default.hex }}"
+green = "{{ colors.secondary.default.hex }}"
+yellow = "{{ colors.tertiary.default.hex }}"
+blue = "{{ colors.primary.default.hex }}"
+magenta = "{{ colors.tertiary.default.hex }}"
+cyan = "{{ colors.secondary.default.hex }}"
+white = "{{ colors.surface_container_highest.default.hex }}"
+
+[colors.bright]
+black = "{{ colors.outline.default.hex }}"
+red = "{{ colors.error_container.default.hex }}"
+green = "{{ colors.secondary_container.default.hex }}"
+yellow = "{{ colors.tertiary_container.default.hex }}"
+blue = "{{ colors.primary_container.default.hex }}"
+magenta = "{{ colors.tertiary_container.default.hex }}"
+cyan = "{{ colors.secondary_container.default.hex }}"
+white = "{{ colors.surface_bright.default.hex }}"
+
+[colors.dim]
+black = "{{ colors.outline_variant.default.hex }}"
+red = "{{ colors.error.default.hex }}"
+green = "{{ colors.secondary.default.hex }}"
+yellow = "{{ colors.tertiary.default.hex }}"
+blue = "{{ colors.primary.default.hex }}"
+magenta = "{{ colors.tertiary.default.hex }}"
+cyan = "{{ colors.secondary.default.hex }}"
+white = "{{ colors.outline.default.hex }}"
+
+[bell]
+animation = "EaseOutExpo"
+duration = 0

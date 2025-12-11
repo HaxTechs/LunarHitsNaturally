@@ -5,4 +5,4 @@
 
 **#LunarSettings App**
 - Add a feature for users to specify max workspace numbers.
-
+- Instead of designing an individual settings app, everything will one and will beb selected with tabs in pils shape
