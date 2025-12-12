@@ -6,6 +6,7 @@ import { WallpaperScanner } from "./WallpaperScanner";
 import { ThemeManager } from "./ThemeManager";
 import { ThumbnailCache } from "./ThumbnailCache";
 import { WallpaperItem } from "./types";
+import Gio from "gi://Gio";
 
 /**
  * WallpaperCoordinator - singleton for wallpaper management
@@ -33,7 +34,8 @@ export class WallpaperCoordinator extends GObject.Object {
   @property(String) currentWallpaperPath: string = "";
 
   // SERVICES - Lazy loaded
-  
+  private cacheDir: string = `${GLib.get_home_dir()}/.cache/lunar/wallpapers`;
+  private cacheFile: string = `${this.cacheDir}/wallpaper-cache.json`;
   private scanner: WallpaperScanner | null = null;
   private themeManager: ThemeManager | null = null;
   private thumbnailCache: ThumbnailCache | null = null;
@@ -92,68 +94,157 @@ export class WallpaperCoordinator extends GObject.Object {
 
   
   // WALLPAPER LOADING
-  
+  /**
+ * Load wallpapers from cache if available
+ */
+private async loadFromCache(): Promise<WallpaperItem[] | null> {
+  try {
+    // Check if cache file exists
+    const file = Gio.File.new_for_path(this.cacheFile);
+    if (!file.query_exists(null)) {
+      return null;
+    }
+
+    // Read cache file
+    const [success, contents] = file.load_contents(null);
+    if (!success) {
+      return null;
+    }
+
+    // Parse JSON
+    const decoder = new TextDecoder();
+    const json = decoder.decode(contents);
+    const cached = JSON.parse(json);
+
+    // Validate cache structure
+    if (!Array.isArray(cached.wallpapers)) {
+      return null;
+    }
+
+    console.log(`✅ Loaded ${cached.wallpapers.length} wallpapers from cache`);
+    return cached.wallpapers;
+
+  } catch (error) {
+    console.warn("⚠️ Failed to load cache:", error);
+    return null;
+  }
+}
+
+/**
+ * Save wallpapers to cache
+ */
+private async saveToCache(wallpapers: WallpaperItem[]): Promise<void> {
+  try {
+    // Ensure cache directory exists
+    const dir = Gio.File.new_for_path(this.cacheDir);
+    if (!dir.query_exists(null)) {
+      dir.make_directory_with_parents(null);
+    }
+
+    // Write cache file
+    const cacheData = {
+      version: 1,
+      timestamp: Date.now(),
+      wallpapers: wallpapers
+    };
+
+    const file = Gio.File.new_for_path(this.cacheFile);
+    const contents = JSON.stringify(cacheData, null, 2);
+    file.replace_contents(
+      new TextEncoder().encode(contents),
+      null,
+      false,
+      Gio.FileCreateFlags.REPLACE_DESTINATION,
+      null
+    );
+
+    console.log(`💾 Saved ${wallpapers.length} wallpapers to cache`);
+
+  } catch (error) {
+    console.warn("⚠️ Failed to save cache:", error);
+  }
+}
   
   async loadWallpapers(): Promise<void> {
-    if (this.isLoading) {
-      console.log("⏳ Already loading wallpapers");
+  if (this.isLoading) {
+    console.log("⏳ Already loading wallpapers");
+    return;
+  }
+
+  this.isLoading = true;
+  this.errorMessage = "";
+
+  try {
+    const cachedWallpapers = await this.loadFromCache();
+    
+    if (cachedWallpapers && cachedWallpapers.length > 0) {
+      console.log(`⚡ Using cached wallpapers (${cachedWallpapers.length})`);
+      this.wallpapers = cachedWallpapers;
+      this.filteredWallpapers = cachedWallpapers;
+      this.hasWallpapers = true;
+      this.emit("wallpapers-changed", cachedWallpapers);
+      
+      if (cachedWallpapers.length > 0) {
+        this.updatePreviewColors(cachedWallpapers[0]);
+      }
+      
+      this.isLoading = false;
+      return; // EXIT EARLY 
+    }
+
+    // NO CACHE - Scan from disk
+    console.log("🔍 No cache found, scanning wallpapers...");
+    this.initializeServices();
+
+    if (!this.scanner) {
+      throw new Error("Scanner not initialized");
+    }
+
+    const foundWallpapers = await this.scanner.scanWallpapers();
+
+    if (foundWallpapers.length === 0) {
+      this.errorMessage = "No wallpapers found. Check your wallpaper directories.";
+      this.wallpapers = [];
+      this.filteredWallpapers = [];
+      this.hasWallpapers = false;
+      this.emit("wallpapers-changed", []);
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = "";
+    // Extract colors in parallel
+    await Promise.allSettled(
+      foundWallpapers.map(async (wallpaper) => {
+        try {
+          await this.scanner!.extractPreviewColors(wallpaper);
+        } catch (error) {
+          console.warn(`Color extraction failed for ${wallpaper.name}:`, error);
+        }
+      })
+    );
 
-    try {
-      console.log("🔍 Loading wallpapers...");
-      this.initializeServices();
-
-      if (!this.scanner) {
-        throw new Error("Scanner not initialized");
-      }
-
-      const foundWallpapers = await this.scanner.scanWallpapers();
-
-      if (foundWallpapers.length === 0) {
-        this.errorMessage = "No wallpapers found. Check your wallpaper directories.";
-        this.wallpapers = [];
-        this.filteredWallpapers = [];
-        this.hasWallpapers = false;
-        this.emit("wallpapers-changed", []);
-        return;
-      }
-
-      // Extract colors in parallel
-      await Promise.allSettled(
-        foundWallpapers.map(async (wallpaper) => {
-          try {
-            await this.scanner!.extractPreviewColors(wallpaper);
-          } catch (error) {
-            console.warn(`Color extraction failed for ${wallpaper.name}:`, error);
-          }
-        })
-      );
-
-      this.wallpapers = foundWallpapers;
-      this.filteredWallpapers = foundWallpapers;
-      this.hasWallpapers = true;
-      
-      this.emit("wallpapers-changed", foundWallpapers);
-      
-      // Auto-preview first wallpaper
-      if (foundWallpapers.length > 0) {
-        this.updatePreviewColors(foundWallpapers[0]);
-      }
-
-      console.log(`✅ Loaded ${foundWallpapers.length} wallpapers`);
-
-    } catch (error) {
-      console.error("❌ Failed to load wallpapers:", error);
-      this.errorMessage = `Failed to load wallpapers: ${error}`;
-      this.emit("error-occurred", this.errorMessage);
-    } finally {
-      this.isLoading = false;
+    this.wallpapers = foundWallpapers;
+    this.filteredWallpapers = foundWallpapers;
+    this.hasWallpapers = true;
+    
+    this.emit("wallpapers-changed", foundWallpapers);
+    
+    if (foundWallpapers.length > 0) {
+      this.updatePreviewColors(foundWallpapers[0]);
     }
+
+    // SAVE TO CACHE FOR NEXT TIME! 
+    await this.saveToCache(foundWallpapers);
+
+    console.log(`Loaded ${foundWallpapers.length} wallpapers`);
+
+  } catch (error) {
+    console.error("Failed to load wallpapers:", error);
+    this.errorMessage = `Failed to load wallpapers: ${error}`;
+    this.emit("error-occurred", this.errorMessage);
+  } finally {
+    this.isLoading = false;
   }
+}
 
   
   // SEARCH & FILTERING
@@ -518,4 +609,20 @@ export class WallpaperCoordinator extends GObject.Object {
       WallpaperCoordinator.instance = null;
     }
   }
+
+  /**
+ * Clear wallpaper cache (forces re-scan next time)
+ */
+async clearCache(): Promise<void> {
+  try {
+    const file = Gio.File.new_for_path(this.cacheFile);
+    if (file.query_exists(null)) {
+      file.delete(null);
+      console.log("Cache cleared");
+    }
+  } catch (error) {
+    console.warn(" Failed to clear cache:", error);
+    }
+  }
 }
+

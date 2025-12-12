@@ -4,6 +4,7 @@ import Pango from "gi://Pango";
 import Adw from "gi://Adw?version=1";
 import Gio from "gi://Gio";
 import { WallpaperCoordinator, WallpaperItem } from "../../../services/wallpaper";
+import { getConsistentShape, getShapeCSS } from "../../../utils/thumpnailShapes";
 
 interface WallpaperThumbnailProps {
   wallpaper: WallpaperItem;
@@ -23,6 +24,7 @@ export function WallpaperThumbnail({
   const [texture, setTexture] = createState<Gdk.Texture | null>(null);
   const [isLoading, setIsLoading] = createState<boolean>(true);
   const [hasError, setHasError] = createState<boolean>(false);
+  const thumbnailShape = getConsistentShape(wallpaper.id);
 
   let isLoadingTexture = false;
 
@@ -138,8 +140,9 @@ export function WallpaperThumbnail({
                       paintable={tex}
                       widthRequest={180}
                       heightRequest={120}
-                      cssClasses={["thumbnail-image"]}
+                      cssClasses={["thumbnail-image", `shape-${thumbnailShape}`]}
                       contentFit={Gtk.ContentFit.COVER}
+                      css={getShapeCSS(thumbnailShape)}
                     />
                   </Adw.Clamp>
                 ) : (

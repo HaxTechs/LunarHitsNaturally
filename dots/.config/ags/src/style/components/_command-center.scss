@@ -1,0 +1,316 @@
+// COMMAND CENTER - Glassmorphic Material 3 Design
+@use "../abstracts" as *;
+
+// WINDOW & BACKGROUND
+window.command-center-window {
+  background: transparent;
+}
+
+// LAYOUT
+.command-center-layout {
+  // Full screen overlay
+}
+
+.overlay-close {
+  background: transparent;
+  border: none;
+  
+  &:hover {
+    background: transparent;
+  }
+}
+
+// MAIN CONTAINER - Glass effect without backdrop-filter
+.command-center-container {
+  min-width: 900px;
+  max-width: 1100px;
+  min-height: 700px;
+  max-height: 850px;
+}
+
+.command-center-content {
+  background: rgba($surface, 0.85);
+  border-radius: $shape-expressive-primary-lg;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba($outline, 0.3);
+  overflow: hidden;
+}
+
+// CONTENT VIEW
+.content-view {
+  min-height: 600px;
+  
+  &.empty {
+    background: rgba($surface_container_low, 0.5);
+  }
+}
+
+// BOTTOM UI STACK
+.command-center-bottom {
+  padding: $space-3;
+  background: rgba($surface_container, 0.9);
+  border-top: 1px solid rgba($outline_variant, 0.3);
+}
+
+// NAVIGATION PILL - Auto-width, centered
+.navigation-pill {
+  background: rgba($surface_container_high, 0.9);
+  border-radius: $shape-pill;
+  padding: $space-2 $space-3;
+  border: 1px solid rgba($outline_variant, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  // Auto-width based on content
+}
+
+button.nav-pill-button {
+  padding: $space-2 $space-3;
+  border-radius: $shape-pill;
+  background: transparent;
+  border: 2px solid transparent;
+  transition: all $duration-medium $easing-emphasized;
+  
+  .nav-pill-icon {
+    // SVG icon
+  }
+  
+  .nav-pill-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: $on_surface;
+  }
+  
+  &:hover {
+    background: rgba($surface_container_highest, 0.5);
+    transform: translateY(-2px);
+  }
+  
+  &.active {
+    background: rgba($primary_container, 0.9);
+    border-color: rgba($primary, 0.6);
+    box-shadow: 0 4px 12px rgba($primary, 0.3);
+    
+    .nav-pill-label {
+      color: $on_primary_container;
+    }
+  }
+  
+  &:active {
+    transform: translateY(0) scale(0.95);
+  }
+}
+
+// SEARCH PILL - Auto-width, centered
+.search-pill {
+  background: rgba($surface_container_high, 0.9);
+  border-radius: $shape-pill;
+  padding: $space-2 $space-4;
+  border: 1px solid rgba($outline_variant, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  min-width: 400px; // Minimum width for search
+  max-width: 600px; // Maximum width
+  
+  .search-icon {
+    opacity: 0.7;
+  }
+  
+  entry.search-input {
+    background: transparent;
+    border: none;
+    color: $on_surface;
+    font-size: 14px;
+    
+    &:focus {
+      outline: none;
+    }
+  }
+  
+  button.search-clear {
+    min-width: 32px;
+    min-height: 32px;
+    padding: $space-2;
+    border-radius: $radius-full;
+    background: transparent;
+    border: none;
+    
+    &:hover {
+      background: rgba($surface_container_highest, 0.5);
+    }
+  }
+}
+
+// WALLPAPER PAGE
+.wallpaper-page {
+  .wallpaper-search-section {
+    padding: $space-3;
+    // Centered via halign in TSX
+  }
+  
+  .search-bar {
+    background: rgba($surface_container_high, 0.9);
+    border-radius: $shape-pill;
+    padding: $space-2 $space-3;
+    border: 1px solid rgba($outline_variant, 0.3);
+    min-width: 400px;
+    max-width: 600px;
+  }
+  
+  .error-banner {
+    padding: $space-2 $space-3;
+    margin: 0 $space-3;
+    background: rgba($error, 0.15);
+    border-radius: $shape-chip;
+    border: 1px solid rgba($error, 0.4);
+    
+    .error-text {
+      color: $error;
+      font-size: 14px;
+    }
+  }
+  
+  .loading-state {
+    min-height: 500px;
+    
+    spinner {
+      color: $primary;
+    }
+    
+    .loading-text {
+      font-size: 14px;
+      color: $on_surface_variant;
+    }
+  }
+  
+  .wallpaper-scrolled {
+    padding: $space-4;
+  }
+  
+  // Color preview - centered, auto-width
+  .wallpaper-preview-section {
+    padding: $space-3;
+    // Centered via halign in TSX
+  }
+  
+  .color-preview {
+    background: rgba($surface_container_high, 0.9);
+    border-radius: $shape-pill;
+    padding: $space-2 $space-4;
+    border: 1px solid rgba($outline_variant, 0.3);
+    // Auto-width based on color swatches
+  }
+}
+
+// THUMBNAIL SHAPES - M3E Random Shapes
+.thumbnail-image {
+  transition: all $duration-medium $easing-emphasized;
+  
+  // Shape-specific styles applied via inline CSS
+  &.shape-circle {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-square {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-arch {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-fan {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-triangle {
+    // clip-path via inline CSS
+  }
+}
+
+button.wallpaper-thumbnail {
+  background: rgba($surface_container, 0.8);
+  border: 2px solid transparent;
+  border-radius: $shape-card;
+  padding: $space-2;
+  transition: all $duration-medium $easing-emphasized;
+  
+  &:hover {
+    background: rgba($surface_container_high, 0.9);
+    border-color: rgba($primary, 0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+  
+  &.selected {
+    background: rgba($primary_container, 0.9);
+    border-color: rgba($primary, 0.8);
+    box-shadow: 0 8px 32px rgba($primary, 0.4);
+    
+    .thumbnail-name {
+      color: $on_primary_container;
+      font-weight: 600;
+    }
+  }
+}
+
+// PLACEHOLDER PAGES
+.page-placeholder {
+  .placeholder-icon {
+    font-size: 64px;
+    opacity: 0.3;
+  }
+  
+  .placeholder-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: $on_surface;
+  }
+  
+  .placeholder-hint {
+    font-size: 14px;
+    color: $on_surface_variant;
+    opacity: 0.7;
+  }
+}
+
+// ANIMATIONS
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes command-center-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.command-center-content {
+  animation: command-center-enter $duration-medium $easing-emphasized;
+}
+
+.page {
+  animation: page-enter $duration-medium $easing-emphasized;
+}
+
+// ACCESSIBILITY
+@media (prefers-contrast: high) {
+  .navigation-pill,
+  .search-pill,
+  .color-preview {
+    border-width: 2px;
+  }
+  
+  button.nav-pill-button.active {
+    border-width: 3px;
+  }
+}

@@ -3,7 +3,7 @@ import { createBinding, With } from "ags";
 import { WallpaperCoordinator, WallpaperItem } from "../../../services/wallpaper";
 import { WallpaperThumbnail } from "./WallThumb";
 
-interface WallpaperGridProps {
+export interface WallpaperGridProps {
   coordinator: WallpaperCoordinator;
 }
 

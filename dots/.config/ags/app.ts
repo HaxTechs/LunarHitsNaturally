@@ -3,99 +3,86 @@ import GLib from "gi://GLib";
 import { exec } from "ags/process";
 import { monitorFile } from "ags/file";
 
-import { Bar, WallpaperPicker } from "./src/widgets";
-import { getWallpaperCoordinator } from "./src/services/wallpaper";
+import { Bar, CommandCenter } from "./src/widgets";
 
-// SCSS → CSS paths inside ~/.config/ags/
+// Paths (inside ~/.config/ags/)
 const configDir = GLib.get_user_config_dir();
 const scss = `${configDir}/ags/src/style/index.scss`;
 const css = `${configDir}/ags/src/style/styles.css`;
 
-// -----------------------------------------------
-// Live SCSS Compiler
-// -----------------------------------------------
+// -----------------------------------------------------------------------------
+// SCSS → CSS compiler
+// -----------------------------------------------------------------------------
 function compileCss() {
   try {
     exec(`sass ${scss} ${css}`);
     app.apply_css(css);
-    console.log("🎨 CSS updated");
+    console.log("[CSS] Compiled & applied");
   } catch (err) {
-    console.error("❌ CSS compile failed:", err);
+    console.error("[CSS] Compilation failed:", err);
   }
 }
 
-// -----------------------------------------------
-// Handle commands from outside (ags request)
-// -----------------------------------------------
-function requestHandler(argv: string[], res: (msg: string) => void) {
+// -----------------------------------------------------------------------------
+// AGS request handler
+// -----------------------------------------------------------------------------
+function requestHandler(argv: string[], respond: (msg: string) => void) {
   const cmd = argv[0];
-  const picker = getWallpaperCoordinator();
 
   switch (cmd) {
-    case "picker":
-    case "wallpaper-picker":
-      picker.toggle();
-      res("Wallpaper picker toggled");
-      break;
-
-    case "random":
-    case "wallpaper-random":
-      picker.setRandomWallpaper().then(() => res("Random wallpaper set"));
-      break;
-
     case "reload-css":
       compileCss();
-      res("CSS reloaded");
+      respond("CSS reloaded");
+      break;
+
+    case "command-center":
+      CommandCenter();
+      respond("Command Center launched");
       break;
 
     default:
-      res(`Unknown command: ${cmd}`);
+      respond(`Unknown command: ${cmd}`);
   }
 }
 
-// -----------------------------------------------
-// Main Init
-// -----------------------------------------------
+// -----------------------------------------------------------------------------
+// Main init function
+// -----------------------------------------------------------------------------
 function main() {
-  console.log("🌙 Lunar starting...");
-
-  // Initial CSS compilation
+  // Compile once on startup
   compileCss();
 
-  // Watch folders that contain SCSS
+  // Watch SCSS folders for hot reload
   const styleDirs = ["abstracts", "base", "components", "layouts", "material"];
 
   for (const dir of styleDirs) {
     monitorFile(`${configDir}/ags/src/style/${dir}`, compileCss);
   }
 
-  // Also watch index.scss itself
   monitorFile(scss, compileCss);
 
-  // Initialize widgets
+  // Spawn Bar on every monitor
   const monitors = app.get_monitors();
-  monitors.forEach((m, i) => {
+  monitors.forEach((monitor, i) => {
     try {
-      Bar(m);
-      console.log(`📌 Bar created on monitor ${i}`);
+      Bar(monitor);
+      console.log(`[UI] Bar initialized on monitor ${i}`);
     } catch (err) {
-      console.error(`Bar failed on monitor ${i}:`, err);
+      console.error(`[UI] Failed to load Bar on monitor ${i}:`, err);
     }
   });
 
-  // Register wallpaper picker window (hidden until needed)
-  WallpaperPicker();
-  console.log("🖼 Wallpaper picker ready");
+  // Command Center 
+  CommandCenter();
 
-  console.log("✨ Lunar started successfully!");
 }
 
-// -----------------------------------------------
-// Start AGS App
-// -----------------------------------------------
+// -----------------------------------------------------------------------------
+// Start AGS app
+// -----------------------------------------------------------------------------
 app.start({
   instanceName: "lunar",
   css,
-  requestHandler,
   main,
+  requestHandler,
 });

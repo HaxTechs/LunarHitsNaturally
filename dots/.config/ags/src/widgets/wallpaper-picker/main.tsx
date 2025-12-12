@@ -2,7 +2,6 @@ import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
 import { createBinding, With } from "ags";
 import { getWallpaperCoordinator } from "../../services/wallpaper";
-import { PickerTabs } from "./components/pickerTabs";
 import { SearchBar } from "./components/SearchBar";
 import { WallpaperGrid } from "./components/pickerGrid";
 import { ColorPreview } from "./components/ColorPreview";
@@ -56,15 +55,6 @@ export default function WallpaperPicker() {
         >
           {/* Header with Tabs */}
           <box cssClasses={["picker-header"]} spacing={12}>
-            {/* Tabs on the left */}
-            <PickerTabs 
-              onTabChange={(tab) => {
-                // TODO: Handle clipboard tab when implemented
-                if (tab === "clipboard") {
-                  console.log("Clipboard not implemented yet");
-                }
-              }} 
-            />
             
             {/* Spacer */}
             <box hexpand />
