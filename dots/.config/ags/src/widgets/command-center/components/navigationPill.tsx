@@ -5,20 +5,17 @@ import { NavigationPillProps } from "../types";
 /**
  * NavigationPill - Bottom navigation with active label
  */
-export function NavigationPill({ 
-  pages, 
-  activePage, 
-  onPageChange
-}: NavigationPillProps) {
-  
+export function NavigationPill({ pages, activePage, onPageChange }: NavigationPillProps) {
   return (
-    <box 
-      cssClasses={["navigation-pill"]} 
+    <box
+      cssClasses={["navigation-pill"]}
       spacing={8}
+      homogeneous={false}   
+      halign={Gtk.Align.CENTER} 
     >
       {pages.map((page) => {
         const isActive = activePage === page.id;
-        
+
         return (
           <button
             cssClasses={[
@@ -29,19 +26,8 @@ export function NavigationPill({
             tooltipText={page.label}
           >
             <box spacing={8}>
-              <Icon 
-                icon={page.icon} 
-                size={20} 
-                cssClasses={["nav-pill-icon"]} 
-              />
-              
-              {/* Show label only for active page */}
-              {isActive && (
-                <label 
-                  cssClasses={["nav-pill-label"]}
-                  label={page.label}
-                />
-              )}
+              <Icon icon={page.icon} size={20} cssClasses={["nav-pill-icon"]} />
+              {isActive && <label cssClasses={["nav-pill-label"]} label={page.label} />}
             </box>
           </button>
         );

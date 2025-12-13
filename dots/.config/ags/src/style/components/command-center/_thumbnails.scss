@@ -1,0 +1,66 @@
+// COMMAND CENTER - Thumbnails
+
+@use "../../abstracts" as *;
+
+.thumbnail-image {
+  transition: all $duration-medium $easing-emphasized;
+  
+  // Shape-specific styles applied via inline CSS
+  &.shape-circle {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-square {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-arch {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-fan {
+    // border-radius via inline CSS
+  }
+  
+  &.shape-triangle {
+    // clip-path via inline CSS
+  }
+}
+
+button.wallpaper-thumbnail {
+  background: rgba($surface_container, 0.8);
+  border: 2px solid transparent;
+  border-radius: $shape-card;
+  padding: $space-2;
+  transition: all $duration-medium $easing-emphasized;
+  min-height: 150px;
+  
+  &:hover {
+    background: rgba($surface_container_high, 0.9);
+    border-color: rgba($primary, 0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+  
+  &:active {
+    transform: translateY(-2px) scale(0.98);
+  }
+  
+  &.selected {
+    background: rgba($primary_container, 0.9);
+    border-color: rgba($primary, 0.8);
+    box-shadow: 0 8px 32px rgba($primary, 0.4);
+    
+    .thumbnail-name {
+      color: $on_primary_container;
+      font-weight: 600;
+    }
+  }
+}
+
+.thumbnail-name {
+  font-size: 12px;
+  color: $on_surface;
+  font-weight: 500;
+  margin-top: $space-1;
+}

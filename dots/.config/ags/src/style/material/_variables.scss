@@ -206,6 +206,7 @@ $bar-bg: if(meta.variable-exists(surface), color.adjust($surface, $alpha: -0.1),
 
 
 // SPACING (8dp grid)
+$space-tin: 2px;
 $space-1: 4px;
 $space-2: 8px;
 $space-3: 12px;

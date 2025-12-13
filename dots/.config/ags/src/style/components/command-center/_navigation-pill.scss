@@ -1,0 +1,51 @@
+// COMMAND CENTER - Navigation Pill
+
+@use "../../abstracts" as *;
+
+.navigation-pill {
+  background: rgba($surface_container_high, 0.9);
+  border-radius: $shape-pill;
+  border: 1px solid rgba($outline_variant, 0.4);
+  padding: $space-1 $space-1;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+}
+
+
+button.nav-pill-button {
+  padding: $space-tin $space-2;
+  border-radius: $shape-pill;
+  background: transparent;
+  transition: all $duration-medium $easing-emphasized;
+  min-height: 40px;
+  
+  .nav-pill-icon {
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 20px;
+  }
+  
+  .nav-pill-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: $on_surface;
+  }
+  
+  &:hover {
+    background: rgba($surface_container_highest, 0.5);
+    transform: translateY(-2px);
+  }
+  
+  &.active {
+    background: rgba($primary_container, 0.9);
+    border-color: rgba($primary, 0.6);
+    box-shadow: 0 4px 12px rgba($primary, 0.2);
+    
+    .nav-pill-label {
+      color: $on_primary_container;
+    }
+  }
+  
+  &:active {
+    transform: translateY(0) scale(0.95);
+  }
+}

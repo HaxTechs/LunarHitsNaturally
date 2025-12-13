@@ -12,28 +12,35 @@ export function SearchPill({
 }: SearchPillProps) {
   
   if (!visible) return <box />;
-  
-  // Svg paths
-  const search_svg = "src/global/assets/svg/navigation/search.svg";
-  const close_svg = "src/global/assets/svg/navigation/close.svg";
+ 
+  const search_svg = "/home/hax/Documents/Projects/DE/Hyprland/LunarHitsNaturally/dots/.config/ags/src/global/assets/svg/navigation/search.svg";
+  const close_svg = "/home/hax/Documents/Projects/DE/Hyprland/LunarHitsNaturally/dots/.config/ags/src/global/assets/svg/navigation/close.svg";
   
   return (
-    <box cssClasses={["search-pill"]} spacing={8}>
+    <box cssClasses={["search-pill"]} spacing={10}>
+      {/* Icon */}
       <Icon icon={search_svg} size={20} cssClasses={["search-icon"]} />
-      
+
+      {/* Separator line */}
+      <box cssClasses={["search-separator"]} />
+
+      {/* Input */}
       <entry
         cssClasses={["search-input"]}
         placeholderText={placeholder}
         hexpand
-        onChanged={(self) => onSearch(self.get_text())}
-        $={(self) => {
-          // Auto-focus when visible
-          if (visible) {
-            self.grab_focus();
+        onNotify={(self, param) => {
+          // Only update on text property changes
+          if (param.name === "text") {
+            onSearch(self.get_text());
           }
         }}
+        $={(self) => {
+          if (visible) self.grab_focus();
+        }}
       />
-      
+
+      {/* Clear button */}
       <button
         cssClasses={["search-clear"]}
         onClicked={() => onSearch("")}

@@ -1,0 +1,16 @@
+// COMMAND CENTER - Window & Background
+
+@use "../../abstracts" as *;
+
+window.command-center-window {
+  background: transparent;
+}
+
+.overlay-close {
+  background: transparent;
+  border: none;
+  
+  &:hover {
+    background: transparent;
+  }
+}

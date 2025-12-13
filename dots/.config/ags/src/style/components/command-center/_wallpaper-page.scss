@@ -1,0 +1,78 @@
+// COMMAND CENTER - Wallpaper Page
+
+@use "../../abstracts" as *;
+
+.wallpaper-page {
+  // Page container
+}
+
+.wallpaper-search-section {
+  padding: $space-3;
+}
+
+.wallpaper-search-bar {
+  background: rgba($surface_container_high, 0.9);
+  border-radius: $shape-pill;
+  padding: $space-2 $space-3;
+  border: 1px solid rgba($outline_variant, 0.3);
+  min-width: 400px;
+  // max-width: 600px; // GTK CSS doesn't support max-width
+  transition: all $duration-short $easing-standard;
+
+  // &:focus-within { // GTK CSS doesn't support :focus-within
+  //   border-color: rgba($primary, 0.4);
+  // }
+}
+
+.wallpaper-error-banner {
+  padding: $space-2 $space-3;
+  margin: 0 $space-3;
+  background: rgba($error, 0.15);
+  border-radius: $shape-chip;
+  border: 1px solid rgba($error, 0.4);
+  animation: slideIn $duration-short $easing-standard;
+  
+  label {
+    &:first-child {
+      min-width: 20px;
+      min-height: 20px;
+      font-size: 20px;
+      color: $error;
+    }
+  }
+  
+  .error-text {
+    color: $error;
+    font-size: 14px;
+  }
+}
+
+.wallpaper-loading-state {
+  min-height: 500px;
+  
+  spinner {
+    color: $primary;
+  }
+  
+  .loading-text {
+    font-size: 14px;
+    color: $on_surface_variant;
+    font-weight: 500;
+  }
+}
+
+.wallpaper-scrolled {
+  padding: $space-4;
+}
+
+.wallpaper-preview-section {
+  padding: $space-3;
+}
+
+.wallpaper-color-preview {
+  background: rgba($surface_container_high, 0.9);
+  border-radius: $shape-pill;
+  padding: $space-2 $space-4;
+  border: 1px solid rgba($outline_variant, 0.3);
+  transition: all $duration-short $easing-standard;
+}
