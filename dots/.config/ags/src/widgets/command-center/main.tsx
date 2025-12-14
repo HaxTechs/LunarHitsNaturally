@@ -1,36 +1,38 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
-import { createState } from "ags";
+import { createState, createComputed } from "ags";
 import { Page, PageId } from "./types";
 import { NavigationPill } from "./components/navigationPill";
 import { SearchPill } from "./components/searchPill";
 import { ContentView } from "./components/contentView";
 import { getWallpaperCoordinator } from "../../services/wallpaper";
 
-// Import pages
+// Import ALL pages (including new placeholders)
 import { WallpaperPage } from "./pages/wallpaper";
 import { SettingsPage } from "./pages/settings";
 import { ClipboardPage } from "./pages/clipboard";
+import { AppsPage } from "./pages/apps";
+// import { ConfigPage } from "./pages/config"; // Uncomment if you create this
 
 // SVG icon paths
-const wallpaper_svg = "src/global/assets/svg/navigation/wallpaper.svg";
-const settings_svg = "src/global/assets/svg/navigation/settings.svg";
-const clipboard_svg = "src/global/assets/svg/navigation/clipboard.svg";
-const config_svg = "src/global/assets/svg/navigation/config.svg";
-const keybinds_svg = "src/global/assets/svg/navigation/keybinds.svg";
-const apps_svg = "src/global/assets/svg/navigation/apps.svg";
+const ICON_PATH = "src/global/assets/svg/navigation";
+const wallpaper_svg = `${ICON_PATH}/wallpaper.svg`;
+const settings_svg = `${ICON_PATH}/settings.svg`;
+const clipboard_svg = `${ICON_PATH}/clipboard.svg`;
+const apps_svg = `${ICON_PATH}/apps.svg`;
 
 /**
  * Lunar Command Center - Unified UI for all Lunar features
  * Single window with tab-based navigation
  */
 export default function CommandCenter() {
+  // LOCAL STATE - Using createState for component-level state
   const [activePage, setActivePage] = createState<PageId>("wallpaper");
   const [searchVisible, setSearchVisible] = createState(false);
   const [searchQuery, setSearchQuery] = createState("");
   const [isVisible, setIsVisible] = createState(false);
 
-  // Define all pages
+  // Define all pages - NOW WITH REAL COMPONENTS!
   const pages: Page[] = [
     {
       id: "wallpaper",
@@ -38,44 +40,42 @@ export default function CommandCenter() {
       icon: wallpaper_svg,
       component: WallpaperPage,
       searchable: true,
-      shortcut: "Alt+W"
-    },
-    {
-      id: "clipboard",
-      label: "Clipboard",
-      icon: clipboard_svg,
-      component: ClipboardPage,
-      searchable: true,
-      shortcut: "Alt+C"
     },
     {
       id: "settings",
       label: "Settings",
       icon: settings_svg,
-      component: SettingsPage,
+      component: SettingsPage, 
       searchable: false,
-      shortcut: "Alt+S"
     },
-    // Future pages (uncomment when ready)
+    {
+      id: "clipboard",
+      label: "Clipboard",
+      icon: clipboard_svg,
+      component: ClipboardPage, 
+      searchable: true,
+    },
+    {
+      id: "apps",
+      label: "Apps",
+      icon: apps_svg,
+      component: AppsPage, 
+      searchable: false,
+    },
+    //  when ConfigPage is implemented:
     // {
     //   id: "config",
     //   label: "Config",
-    //   icon: config_svg,
+    //   icon: `${ICON_PATH}/config.svg`,
     //   component: ConfigPage,
-    // },
-    // {
-    //   id: "keybinds",
-    //   label: "Keybinds",
-    //   icon: keybinds_svg,
-    //   component: KeybindsPage,
-    // },
-    // {
-    //   id: "apps",
-    //   label: "Apps",
-    //   icon: apps_svg,
-    //   component: AppsPage,
+    //   searchable: false,
     // },
   ];
+
+  const placeholderText = createComputed([activePage], (id) => {
+    const page = pages.find(p => p.id === id);
+    return `Search ${page?.label.toLowerCase() || "items"}...`;
+  });
 
   const handlePageChange = (pageId: PageId) => {
     setActivePage(pageId);
@@ -96,11 +96,12 @@ export default function CommandCenter() {
       return true;
     }
     
-    // Alt+W/C/S for quick nav
+    // Alt+W/C/S/A for quick nav
     if (alt) {
       if (keyval === Gdk.KEY_w) { handlePageChange("wallpaper"); return true; }
       if (keyval === Gdk.KEY_c) { handlePageChange("clipboard"); return true; }
       if (keyval === Gdk.KEY_s) { handlePageChange("settings"); return true; }
+      if (keyval === Gdk.KEY_a) { handlePageChange("apps"); return true; }
     }
     
     // Ctrl+F for search
@@ -122,8 +123,8 @@ export default function CommandCenter() {
   return (
     <window
       name="command-center"
-      visible={isVisible.as(v => v)}
-      anchor={Astal.WindowAnchor.CENTER}
+      visible={isVisible}
+      // anchor={Astal.WindowAnchor.CENTER}
       exclusivity={Astal.Exclusivity.IGNORE}
       keymode={Astal.Keymode.ON_DEMAND}
       application={app}
@@ -164,8 +165,11 @@ export default function CommandCenter() {
             orientation={Gtk.Orientation.VERTICAL}
             spacing={0}
           >
-            {/* Content view (takes most space) */}
-            <ContentView pages={pages} activePage={activePage.get()} />
+            {/* Content view (takes most space) - Pass state directly*/}
+            <ContentView 
+              pages={pages} 
+              activePage={activePage} 
+            />
 
             {/* Bottom UI stack */}
             <box
@@ -175,22 +179,17 @@ export default function CommandCenter() {
             >
               {/* Search pill (when visible) */}
               <SearchPill
-    visible={searchVisible.get()}
-    onSearch={(query) => {
-        setSearchQuery(query);
-    }}
-    placeholder={`Search ${pages.find(p => p.id === activePage.get())?.label.toLowerCase()}...`}
-/>
+                visible={searchVisible.get()}
+                onSearch={(query) => setSearchQuery(query)}
+                placeholder={placeholderText.get()}
+              />
 
-
-              {/* Navigation pill */}
+              {/* Navigation pill - Pass state directly */}
               <NavigationPill
-    pages={pages}
-    activePage={activePage.get()}
-    onPageChange={handlePageChange}
-    position="bottom"
-/>
-
+                pages={pages}
+                activePage={activePage}
+                onPageChange={handlePageChange}
+              />
             </box>
           </box>
 
@@ -216,7 +215,8 @@ export default function CommandCenter() {
  * Toggle Command Center visibility
  */
 export function toggleCommandCenter() {
-  app.get_window("command-center")?.set_visible(
-    !app.get_window("command-center")?.get_visible()
-  );
+  const win = app.get_window("command-center");
+  if (win) {
+    win.set_visible(!win.get_visible());
+  }
 }

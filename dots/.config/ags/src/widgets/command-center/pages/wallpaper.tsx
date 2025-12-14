@@ -4,7 +4,7 @@ import Adw from "gi://Adw?version=1";
 import { getWallpaperCoordinator } from "../../../services/wallpaper";
 import { WallpaperGrid } from "../../wallpaper-picker/components/pickerGrid";
 import { ColorPreview } from "../../wallpaper-picker/components/ColorPreview";
-import { SearchBar } from "../../wallpaper-picker/components/SearchBar";
+import { SearchPill } from "../components/searchPill"; // NOW USING SearchPill!
 
 /**
  * WallpaperPage - Complete wallpaper picker integrated into Command Center
@@ -72,12 +72,18 @@ export function WallpaperPage() {
         <ColorPreview coordinator={coordinator} />
       </box>
 
-      {/* Search bar - centered and auto-width */}
+      {/* Search pill  */}
       <box 
         cssClasses={["wallpaper-search-section"]}
         halign={Gtk.Align.CENTER}
       >
-        <SearchBar coordinator={coordinator} />
+        <SearchPill 
+          visible={true}
+          onSearch={(query) => {
+          }}
+          placeholder="Search wallpapers..."
+          coordinator={coordinator} 
+        />
       </box>
     </box>
   );

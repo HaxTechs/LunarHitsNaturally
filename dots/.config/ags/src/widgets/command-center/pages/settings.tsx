@@ -1,39 +1,42 @@
 import { Gtk } from "ags/gtk4";
 
 /**
- * SettingsPage - Lunar settings UI
+ * SettingsPage - Placeholder for settings configuration
  */
 export function SettingsPage() {
   return (
     <box
-      cssClasses={["settings-page", "page"]}
+      cssClasses={["settings-page", "page", "placeholder-page"]}
       orientation={Gtk.Orientation.VERTICAL}
+      spacing={24}
       vexpand
       hexpand
+      halign={Gtk.Align.CENTER}
+      valign={Gtk.Align.CENTER}
     >
-      <box
-        cssClasses={["page-placeholder"]}
-        vexpand
-        hexpand
-        halign={Gtk.Align.CENTER}
-        valign={Gtk.Align.CENTER}
-        orientation={Gtk.Orientation.VERTICAL}
-        spacing={12}
-      >
-        <label 
-          cssClasses={["placeholder-icon"]}
-          label="⚙️" 
-        />
-        <label 
-          cssClasses={["placeholder-title"]}
-          label="Settings" 
-        />
-        <label 
-          cssClasses={["placeholder-hint"]}
-          label="Configure Lunar appearance and behavior" 
-        />
+      {/* Icon */}
+      <label 
+        cssClasses={["placeholder-icon"]} 
+        label="⚙️"
+      />
+      
+      {/* Title */}
+      <label 
+        cssClasses={["placeholder-title"]} 
+        label="Settings"
+      />
+      
+      {/* Description */}
+      <label 
+        cssClasses={["placeholder-description"]} 
+        label="Configuration and preferences coming soon"
+        wrap
+      />
+      
+      {/* WIP Badge */}
+      <box cssClasses={["wip-badge"]}>
+        <label label="🚧 Work in Progress" />
       </box>
     </box>
   );
 }
-

@@ -14,11 +14,12 @@ export interface Page {
   label: string;
   icon: string;
   component: () => JSX.Element;
+  searchable?: boolean; 
 }
 
 export interface NavigationPillProps {
   pages: Page[];
-  activePage: PageId;
+  activePage: any; 
   onPageChange: (pageId: PageId) => void;
 }
 
@@ -26,4 +27,5 @@ export interface SearchPillProps {
   visible: boolean;
   onSearch: (query: string) => void;
   placeholder?: string;
+  coordinator?: any; 
 }
