@@ -1,0 +1,121 @@
+// COMMAND CENTER - Settings Page
+// Nav position toggle and other settings
+
+@use "../../abstracts" as *;
+
+.settings-page {
+  padding: $space-6 $space-8;
+  
+  .settings-header {
+    border-bottom: 1px solid rgba($outline_variant, 0.3);
+    padding-bottom: $space-4;
+    
+    .settings-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: $on_surface;
+    }
+    
+    .settings-subtitle {
+      font-size: 15px;
+      color: $on_surface_variant;
+      opacity: 0.8;
+    }
+  }
+  
+  .settings-content {
+    padding-top: $space-4;
+  }
+  
+  .setting-item {
+    padding: $space-4;
+    border-radius: $radius-md;
+    background: rgba($surface_container_low, 0.5);
+    transition: all $duration-short $easing-standard;
+    
+    &:hover {
+      background: rgba($surface_container, 0.7);
+    }
+    
+    .setting-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: $on_surface;
+    }
+    
+    .setting-description {
+      font-size: 14px;
+      color: $on_surface_variant;
+      opacity: 0.85;
+      max-width: 500px;
+    }
+    
+    .setting-control {
+      margin-top: $space-2;
+    }
+  }
+  
+  .setting-divider {
+    height: 1px;
+    background: rgba($outline_variant, 0.2);
+    margin: $space-2 0;
+  }
+  
+  // Navigation position toggle buttons
+  .position-button {
+    padding: $space-2 $space-4;
+    border-radius: $shape-pill;
+    background: rgba($surface_container_high, 0.8);
+    border: 1px solid rgba($outline_variant, 0.4);
+    transition: all $duration-short $easing-emphasized;
+    
+    label {
+      font-size: 14px;
+      font-weight: 500;
+      color: $on_surface_variant;
+    }
+    
+    &:hover {
+      background: rgba($surface_container_highest, 0.9);
+      border-color: rgba($outline, 0.5);
+      transform: translateY(-1px);
+      
+      label {
+        color: $on_surface;
+      }
+    }
+    
+    &.active {
+      background: rgba($primary_container, 0.9);
+      border-color: rgba($primary, 0.6);
+      box-shadow: 0 2px 8px rgba($primary, 0.25);
+      
+      label {
+        color: $on_primary_container;
+        font-weight: 600;
+      }
+      
+      &:hover {
+        box-shadow: 0 4px 12px rgba($primary, 0.3);
+      }
+    }
+    
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+  
+  // Animation
+  animation: settings-fade-in $duration-medium $easing-standard;
+}
+
+@keyframes settings-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
