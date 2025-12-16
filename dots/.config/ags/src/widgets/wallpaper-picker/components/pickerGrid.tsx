@@ -2,6 +2,11 @@ import { Gtk } from "ags/gtk4";
 import { createBinding, With } from "ags";
 import { WallpaperCoordinator, WallpaperItem } from "../../../services/wallpaper";
 import { WallpaperThumbnail } from "./WallThumb";
+import { Icon } from "../../../global/components/Icon";
+
+// Icon Paths
+const ICON_PATH = "src/global/assets/svg/navigation";
+const GAL = `${ICON_PATH}/search.svgs`;
 
 export interface WallpaperGridProps {
   coordinator: WallpaperCoordinator;
@@ -40,7 +45,7 @@ export function WallpaperGrid({ coordinator }: WallpaperGridProps) {
                   halign={Gtk.Align.CENTER}
                   valign={Gtk.Align.CENTER}
                 >
-                  <label cssClasses={["empty-icon"]} label="🔍" />
+                  <Icon icon={GAL} size={50} cssClasses={["search_brok"]} />
                   <label cssClasses={["empty-title"]} label="No wallpapers found" />
                   <label
                     cssClasses={["empty-hint"]}

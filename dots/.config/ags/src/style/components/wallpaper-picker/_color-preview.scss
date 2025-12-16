@@ -2,11 +2,19 @@
 
 @use "../../abstracts" as *;
 
+.cContainer {
+  padding: $space-2;
+  background-color: $surface-container-lowest;
+  border-radius: $shape-pill;
+}
+
 .color-preview {
-  padding: $space-3 $space-4;
+  transition: all $duration-medium $easing-emphasized;
+  padding: 6px 6px;
   background: $surface-container;
-  border-radius: $shape-expressive-secondary;
+  border-radius: $shape-pill;
   border: 1px solid $outline-variant;
+  transform: translatey(30px);
 }
 
 label.color-label,

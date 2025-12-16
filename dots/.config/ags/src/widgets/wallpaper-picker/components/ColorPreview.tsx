@@ -16,10 +16,13 @@ export function ColorPreview({ coordinator }: ColorPreviewProps) {
       spacing={8}
       visible={createBinding(coordinator, "previewColors").as(colors => colors.length > 0)}
     >
-      <label cssClasses={["color-label"]} label="Colors:" />
+      <box
+      cssClasses={["cContainer"]}
+      >
+      <label cssClasses={["color-label"]} label="Colors:  " />
       
       <box cssClasses={["color-swatches"]} spacing={6}>
-        {/* We'll render static slots and show/hide them */}
+        {/* render static slots and show/hide them */}
         {Array.from({ length: 6 }).map((_, index) => (
           <box
             cssClasses={["color-swatch"]}
@@ -42,6 +45,7 @@ export function ColorPreview({ coordinator }: ColorPreviewProps) {
             )}
           />
         ))}
+        </box>
       </box>
     </box>
   );

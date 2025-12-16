@@ -38,19 +38,19 @@ button.wallpaper-thumbnail {
 }
 
 .thumbnail-image-box {
-  border-radius: $shape-chip;
-  background: $surface-container-lowest;
+  // border-radius: $radius-lg;
+  background: transparent;
   min-height: 120px;
 }
 
 picture.thumbnail-image {
-  border-radius: $shape-chip;
+  border-radius: $radius-lg;
 }
 
 .thumbnail-loading,
 .thumbnail-error {
   background: $surface-container-lowest;
-  border-radius: $shape-chip;
+  border-radius: $radius-lg;
   
   spinner {
     color: $primary;
@@ -64,7 +64,7 @@ picture.thumbnail-image {
 
 .thumbnail-color-strip {
   margin-top: $space-1;
-  border-radius: $shape-chip;
+  border-radius: $radius-sm;
 }
 
 label.thumbnail-name {

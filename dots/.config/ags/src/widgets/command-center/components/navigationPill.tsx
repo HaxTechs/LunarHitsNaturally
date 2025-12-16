@@ -39,7 +39,7 @@ export function NavigationPill({
                 <box spacing={8} halign={Gtk.Align.CENTER}>
                   <Icon 
                     icon={page.icon} 
-                    size={20} 
+                    size={23} 
                     cssClasses={["nav-pill-icon"]} 
                   />
                   {/* Only show label when active */}

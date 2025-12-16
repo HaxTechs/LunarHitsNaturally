@@ -23,6 +23,12 @@
   }
   
   &.shape-pill {
+     border-radius: $shape-pill 925px;
+    transform: rotate(-30deg);    
+    // border-radius via inline CSS
+  }
+  &.shape-semicircle {
+     border-radius: $shape-semicircle-top;
     // border-radius via inline CSS
   }
 }
@@ -33,7 +39,7 @@ button.wallpaper-thumbnail {
   border-radius: $shape-card-elevated;
   padding: $space-2;
   transition: all $duration-medium $easing-emphasized;
-  min-height: 200px;
+  min-height: 215px;
   
   &:hover {
     background: rgba($surface_container_high, 0.9);
@@ -63,4 +69,10 @@ button.wallpaper-thumbnail {
   color: $on_surface;
   font-weight: 500;
   margin-top: $space-1;
+}
+
+.thumbnail-color-strip {
+  margin-top: $space-1;
+  border-radius: $radius-sm;
+// margin-right: $space-5
 }

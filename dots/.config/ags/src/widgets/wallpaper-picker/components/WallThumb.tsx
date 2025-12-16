@@ -66,7 +66,6 @@ export function WallpaperThumbnail({
         sel ? ["wallpaper-thumbnail", "selected"] : ["wallpaper-thumbnail"]
       )}
       onClicked={() => {
-        console.log(`📸 Applying wallpaper: ${wallpaper.name}`);
         coordinator.applyWallpaper(wallpaper);
       }}
       $={(self) => {
@@ -153,7 +152,7 @@ export function WallpaperThumbnail({
           </box>
         </box>
 
-        {/* Color strip */}
+        {/* Color strip
         {wallpaper.previewColors && wallpaper.previewColors.length > 0 && (
           <box cssClasses={["thumbnail-color-strip"]} spacing={1}>
             {wallpaper.previewColors.slice(0, 4).map((color: string) => (
@@ -168,7 +167,7 @@ export function WallpaperThumbnail({
               />
             ))}
           </box>
-        )}
+        )} */}
 
         {/* Wallpaper name */}
         <label
