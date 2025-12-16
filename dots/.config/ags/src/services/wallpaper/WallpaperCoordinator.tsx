@@ -404,45 +404,49 @@ private async saveToCache(wallpapers: WallpaperItem[]): Promise<void> {
   
   // WALLPAPER APPLICATION
   
-  
-  async applyWallpaper(wallpaper: WallpaperItem): Promise<void> {
-    if (this.isApplyingWallpaper) {
-      console.log("⏳ Wallpaper application already in progress");
-      return;
-    }
-
-    this.isApplyingWallpaper = true;
-    this.errorMessage = "";
-
-    try {
-      console.log(`🎯 Applying wallpaper: ${wallpaper.name}`);
-      
-      this.initializeServices();
-
-      if (!this.themeManager) {
-        throw new Error("Theme manager not initialized");
-      }
-
-      // Apply wallpaper and theme
-      await this.themeManager.applyWallpaper(wallpaper.path);
-
-      this.currentWallpaperPath = wallpaper.path;
-      this.emit("wallpaper-applied", wallpaper.path);
-
-      console.log("✅ Wallpaper applied successfully");
-
-      // Hide picker
-      this.hide();
-
-    } catch (error) {
-      console.error("❌ Failed to apply wallpaper:", error);
-      this.errorMessage = `Failed to apply wallpaper: ${error}`;
-      this.emit("error-occurred", this.errorMessage);
-      throw error;
-    } finally {
-      this.isApplyingWallpaper = false;
-    }
+async applyWallpaper(wallpaper: WallpaperItem): Promise<void> {
+  if (this.isApplyingWallpaper) {
+    console.log("⏳ Wallpaper application already in progress");
+    return;
   }
+
+  this.isApplyingWallpaper = true;
+  this.errorMessage = "";
+
+  try {
+    console.log(`🎯 Applying wallpaper: ${wallpaper.name}`);
+    
+    this.initializeServices();
+
+    if (!this.themeManager) {
+      throw new Error("Theme manager not initialized");
+    }
+
+    // Apply wallpaper and theme
+    const result = await this.themeManager.applyWallpaper(wallpaper.path);
+    
+    if (!result.success) {
+      throw result.error || new Error("Failed to apply wallpaper");
+    }
+
+    this.currentWallpaperPath = wallpaper.path;
+    this.emit("wallpaper-applied", wallpaper.path);
+
+    console.log("✅ Wallpaper applied successfully");
+
+    // Hide picker
+    this.hide();
+
+  } catch (error) {
+    console.error("❌ Failed to apply wallpaper:", error);
+    this.errorMessage = `Failed to apply wallpaper: ${error}`;
+    this.emit("error-occurred", this.errorMessage);
+    throw error;
+  } finally {
+    this.isApplyingWallpaper = false;
+    console.log("🔓 Wallpaper lock released");
+  }
+}
 
   async applySelectedWallpaper(): Promise<boolean> {
     const selected = this.selectedWallpaper;

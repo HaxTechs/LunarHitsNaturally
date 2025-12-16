@@ -16,8 +16,22 @@
   border-radius: $shape-expressive-primary-lg;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
   border: 1px solid rgba($outline, 0.3);
-  // overflow: hidden; // GTK CSS doesn't support overflow
   animation: command-center-enter $duration-medium $easing-emphasized;
+}
+
+// Search pill container - stable, only shows when needed
+.search-pill-container {
+  padding: $space-3 $space-3 0 $space-3;
+  background: rgba($surface_container, 0.9);
+}
+
+// Navigation pill container - ALWAYS at the bottom, never moves
+.navigation-pill-container {
+  padding: 0 $space-3 $space-3 $space-3;
+  background: rgba($surface_container, 0.9);
+  border-top: 1px solid rgba($outline_variant, 0.3);
+  // Ensure this stays at the bottom
+  margin-top: auto;
 }
 
 .command-center-bottom {

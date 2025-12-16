@@ -28,7 +28,7 @@ $shape-circle: $radius-full;
 
 // Square 
 $shape-square: $radius-sm;
-$shape-square-lg: $radius-md;
+$shape-square-lg: $radius-xl;
 
 // Slanted - Asymmetric corner radii
 $shape-slanted-sm: 8px 12px 8px 12px;
@@ -59,13 +59,14 @@ $shape-pill: 999px;
 // $shape-arrow: See @mixin shape-arrow
 
 // Fan 
-$shape-fan-tl: $radius-full 0 0 0; // Top-left rounded
-$shape-fan-tr: 0 $radius-full 0 0; // Top-right rounded
-$shape-fan-bl: 0 0 0 $radius-full; // Bottom-left rounded
-$shape-fan-br: 0 0 $radius-full 0; // Bottom-right rounded
+$fan-main:199px 16px 16px 16px;
+$shape-fan-tl: $shape-pill $radius-lg $radius-lg $radius-lg; 
+$shape-fan-tr: 0 $radius-full 0 0; 
+$shape-fan-bl: 0 0 0 $radius-full; 
+$shape-fan-br: 0 0 $radius-full 0; 
 
 // Diamond 
-$shape-diamond: $radius-sm; // With transform: rotate(45deg)
+$shape-diamond: $radius-sm; 
 
 // Clamshell
 $shape-clamshell-sm: 8px 8px 16px 16px;

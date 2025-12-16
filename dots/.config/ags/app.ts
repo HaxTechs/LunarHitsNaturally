@@ -4,6 +4,7 @@ import { exec } from "ags/process";
 import { monitorFile } from "ags/file";
 
 import { Bar, CommandCenter } from "./src/widgets";
+import { getWallpaperCoordinator } from "./src/services/wallpaper";
 
 // Paths (inside ~/.config/ags/)
 const configDir = GLib.get_user_config_dir();
@@ -74,6 +75,10 @@ function main() {
 
   // Command Center 
   CommandCenter();
+
+  setTimeout(() => {
+    const coordinator = getWallpaperCoordinator();
+  }, 1000);
 
 }
 

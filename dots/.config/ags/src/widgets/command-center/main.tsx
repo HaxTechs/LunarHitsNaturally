@@ -159,7 +159,7 @@ export default function CommandCenter() {
             onClicked={() => setIsVisible(false)}
           />
 
-          {/* Main content card */}
+          {/* Main content card - VERTICAL LAYOUT */}
           <box
             cssClasses={["command-center-content"]}
             orientation={Gtk.Orientation.VERTICAL}
@@ -171,20 +171,23 @@ export default function CommandCenter() {
               activePage={activePage} 
             />
 
-            {/* Bottom UI stack */}
+            {/* Search pill (when visible) - STABLE CONTAINER */}
             <box
-              cssClasses={["command-center-bottom"]}
+              cssClasses={["search-pill-container"]}
               orientation={Gtk.Orientation.VERTICAL}
-              spacing={8}
             >
-              {/* Search pill (when visible) */}
               <SearchPill
                 visible={searchVisible.get()}
                 onSearch={(query) => setSearchQuery(query)}
                 placeholder={placeholderText.get()}
               />
+            </box>
 
-              {/* Navigation pill - Pass state directly */}
+            {/* Navigation pill - STABLE CONTAINER (always at bottom) */}
+            <box
+              cssClasses={["navigation-pill-container"]}
+              orientation={Gtk.Orientation.VERTICAL}
+            >
               <NavigationPill
                 pages={pages}
                 activePage={activePage}

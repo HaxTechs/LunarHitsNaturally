@@ -16,12 +16,17 @@
   padding: $space-2 $space-3;
   border: 1px solid rgba($outline_variant, 0.3);
   min-width: 400px;
-  // max-width: 600px; // GTK CSS doesn't support max-width
   transition: all $duration-short $easing-standard;
-
-  // &:focus-within { // GTK CSS doesn't support :focus-within
-  //   border-color: rgba($primary, 0.4);
-  // }
+  
+  &:hover {
+    border-color: rgba($outline, 0.4);
+  }
+  
+  label {
+    font-size: 14px;
+    font-weight: 500;
+    color: $on_surface;
+  }
 }
 
 .wallpaper-error-banner {

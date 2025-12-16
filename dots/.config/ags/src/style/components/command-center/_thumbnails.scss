@@ -22,18 +22,18 @@
     // border-radius via inline CSS
   }
   
-  &.shape-triangle {
-    // clip-path via inline CSS
+  &.shape-pill {
+    // border-radius via inline CSS
   }
 }
 
 button.wallpaper-thumbnail {
   background: rgba($surface_container, 0.8);
   border: 2px solid transparent;
-  border-radius: $shape-card;
+  border-radius: $shape-card-elevated;
   padding: $space-2;
   transition: all $duration-medium $easing-emphasized;
-  min-height: 150px;
+  min-height: 200px;
   
   &:hover {
     background: rgba($surface_container_high, 0.9);
@@ -48,8 +48,8 @@ button.wallpaper-thumbnail {
   
   &.selected {
     background: rgba($primary_container, 0.9);
-    border-color: rgba($primary, 0.8);
-    box-shadow: 0 8px 32px rgba($primary, 0.4);
+    border-color: rgba($primary, 0.2);
+    box-shadow: 0 2px 18px rgba($primary, 0.4);
     
     .thumbnail-name {
       color: $on_primary_container;

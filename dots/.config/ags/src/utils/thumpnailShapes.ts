@@ -7,19 +7,20 @@ export type ThumbnailShape =
   | "square" 
   | "arch"
   | "fan"
-  | "triangle";
+  | "pill";
 
 // Map shapes to CSS values from _variables.scss
 const SHAPE_MAP: Record<ThumbnailShape, string> = {
   circle: "100%",                  // $shape-circle
-  square: "12px",                  // $shape-square-lg
-  arch: "16px 16px 8px 8px",      // $shape-arch-md
-  fan: "100% 0 0 0",              // $shape-fan-tl
-  triangle: "0",                   // Triangle via clip-path
+  square: "20px",                  // $shape-square-lg
+  arch: "24px 24px 12px 12px",      // $shape-arch-lg
+  fan: "199px 16px 16px 16px",      // $fan-main
+  pill: "80%",                   // Triangle via clip-path
+
 };
 
 // All available shapes
-const ALL_SHAPES: ThumbnailShape[] = ["circle", "square", "arch", "fan", "triangle"];
+const ALL_SHAPES: ThumbnailShape[] = ["circle", "square", "arch", "fan", "pill"];
 
 /**
  * Get random shape for a thumbnail
@@ -34,10 +35,9 @@ export function getRandomShape(): ThumbnailShape {
 export function getShapeCSS(shape: ThumbnailShape): string {
   const borderRadius = SHAPE_MAP[shape];
   
-  if (shape === "triangle") {
+  if (shape === "pill") {
     return `
-      border-radius: 0;
-      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    transform: rotate(-35deg); 
     `;
   }
   
