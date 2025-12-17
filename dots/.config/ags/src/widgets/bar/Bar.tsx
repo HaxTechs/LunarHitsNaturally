@@ -1,13 +1,22 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
 import { Workspaces } from "./modules/Workspaces";
-import { getWallpaperCoordinator } from "../../services/wallpaper";
+import { Time } from "./modules/time";
+import { onCleanup } from "ags";
 
+/**
+ * Lunar Bar - Top status bar
+ */
 export default function Bar(gdkmonitor: Gdk.Monitor) {
-  const coordinator = getWallpaperCoordinator();
 
+    let win: Astal.Window;
+    onCleanup(() => {
+      win.destroy();
+    });
+  
   return (
     <window
+      $={(self) => (win = self)}
       visible={true}
       name="bar"
       cssClasses={["bar"]}
@@ -23,30 +32,25 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       <box cssClasses={["bar-container"]} hexpand>
         {/* Left section */}
         <box cssClasses={["bar-section", "bar-left"]} halign={Gtk.Align.START}>
-          
+          {/* Todo: System info, launcher, etc */}
         </box>
 
-        {/* Center section */}
-        <box cssClasses={["bar-section", "bar-center"]} halign={Gtk.Align.CENTER} hexpand>
+        {/* Center section - Workspaces */}
+        <box 
+          cssClasses={["bar-section", "bar-center"]} 
+          halign={Gtk.Align.CENTER} 
+          hexpand
+        >
           <Workspaces />
         </box>
 
-        {/* Right section */}
-        <box cssClasses={["bar-section", "bar-right"]} halign={Gtk.Align.END} spacing={8}>
-          {/* Wallpaper picker button */}
-          <button
-            cssClasses={["bar-button", "wallpaper-button"]}
-            onClicked={() => {
-              console.log("🖼️ Wallpaper button clicked");
-              coordinator.toggle();
-            }}
-            tooltipText="Wallpaper Picker (Super+W)"
-          >
-            <label label="🖼️" />
-          </button>
-
-          {/* Placeholder for time */}
-          <label label="06:37" cssClasses={["bar-time"]} />
+        {/* Right section Clock*/}
+        <box 
+          cssClasses={["bar-section", "bar-right"]} 
+          halign={Gtk.Align.END} 
+          spacing={8}
+        >
+          <Time format="%I:%M %p" />
         </box>
       </box>
     </window>

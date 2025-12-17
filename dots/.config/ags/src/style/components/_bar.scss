@@ -102,6 +102,152 @@ button.wallpaper-toggle-btn {
 
 // CLOCK & MISC STYLES
 
+// TIME MODULE
+.bar-time {
+  padding: $space-2 $space-3;
+  border-radius: $shape-pill;
+  transition: all $duration-short $easing-standard;
+
+  .time-icon {
+    font-size: 16px;
+    color: $on_surface_variant;
+    opacity: 0.8;
+    transition: all $duration-short $easing-standard;
+  }
+
+  .time-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: $on_surface;
+  }
+
+  // Hover state for menubutton variant
+  &.bar-time-menu:hover {
+    background: rgba($surface_container_high, 0.8);
+    transform: translateY(-1px);
+
+    .time-icon {
+      opacity: 1;
+      color: $primary;
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+// CALENDAR POPOVER
+
+.calendar-popover {
+  background: rgba($surface_container, 0.95);
+  border-radius: $shape-expressive-primary-lg;
+  border: 1px solid rgba($outline_variant, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  padding: $space-4;
+
+  .calendar-container {
+    min-width: 280px;
+  }
+
+  .calendar-date {
+    font-size: 15px;
+    font-weight: 600;
+    color: $on_surface;
+    padding-bottom: $space-2;
+    border-bottom: 1px solid rgba($outline_variant, 0.2);
+  }
+
+  // GTK Calendar widget styling
+  calendar.calendar-widget {
+    background: transparent;
+    color: $on_surface;
+    border-radius: $shape-pill;
+    padding: $space-2;
+    font-size: 13px;
+
+    // Calendar header (month/year)
+    header {
+      color: $on_surface;
+      font-weight: 600;
+      padding: $space-2;
+      
+      button {
+        background: transparent;
+        border: none;
+        color: $on_surface_variant;
+        border-radius: $radius-full;
+        padding: $space-1;
+        transition: all $duration-short $easing-standard;
+
+        &:hover {
+          background: rgba($surface_container_high, 0.6);
+          color: $primary;
+        }
+      }
+    }
+
+    // Day names (Mon, Tue, etc)
+    .day-name {
+      color: $on_surface_variant;
+      font-weight: 600;
+      font-size: 11px;
+      padding: $space-1;
+    }
+
+    // Day numbers
+    .day-number {
+      background: transparent;
+      color: $on_surface_variant;
+      border-radius: $radius-full;
+      min-width: 32px;
+      min-height: 32px;
+      padding: $space-1;
+      transition: all $duration-short $easing-standard;
+
+      &:hover {
+        background: rgba($surface_container_high, 0.6);
+        color: $on_surface;
+      }
+
+      // Today
+      &.today {
+        background: rgba($primary_container, 0.5);
+        color: $on_primary_container;
+        font-weight: 700;
+        border: 2px solid rgba($primary, 0.3);
+      }
+
+      // Selected date
+      &:selected,
+      &.selected {
+        background: rgba($primary, 0.9);
+        color: $on_primary;
+        font-weight: 600;
+      }
+
+      // Other month days (greyed out)
+      &.other-month {
+        opacity: 0.4;
+      }
+    }
+
+    // Navigation buttons
+    .navigation {
+      button {
+        background: transparent;
+        border: none;
+        color: $on_surface_variant;
+        transition: all $duration-short $easing-standard;
+
+        &:hover {
+          color: $primary;
+        }
+      }
+    }
+  }
+}
+
 .bar-section {
   padding: 2px 4px;
   min-height: 24px;
@@ -184,4 +330,31 @@ menubutton.clock:active box .clock-time {
   50% {
     opacity: 0.5;
   }
+}
+
+
+@keyframes bar-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes calendar-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.calendar-popover {
+  animation: calendar-pop $duration-short $easing-emphasized;
 }
