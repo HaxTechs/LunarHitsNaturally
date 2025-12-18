@@ -47,3 +47,23 @@
     background: rgba($surface_container_low, 0.5);
   }
 }
+
+// Wallpaper grid wrapper - full bleed container
+.wallpaper-grid-wrapper {
+  // Full bleed layout
+}
+
+// Bottom overlay container for wallpaper page
+.wallpaper-bottom-overlay {
+  padding: $space-3;
+  background: transparent;
+  // Gradient background applied via inline CSS from TSX
+  transition: background $duration-medium $easing-emphasized;
+}
+
+// Sections within wallpaper overlay
+.wallpaper-preview-section,
+.wallpaper-search-section,
+.wallpaper-nav-section {
+  // Spacing handled by parent box
+}
