@@ -5,7 +5,7 @@
 scrolledwindow.wallpaper-scrolled {
   min-height: 450px;
   border-radius: $shape-expressive-secondary;
-  background: $surface-container-low;
+  background: rgba($surface-container-low, 0.0);
   border: 1px solid $outline-variant;
   
   scrollbar {
