@@ -159,42 +159,41 @@ export default function CommandCenter() {
             onClicked={() => setIsVisible(false)}
           />
 
-          {/* Main content card - VERTICAL LAYOUT */}
-          <box
-            cssClasses={["command-center-content"]}
-            orientation={Gtk.Orientation.VERTICAL}
-            spacing={0}
-          >
-            {/* Content view (takes most space) - Pass state directly*/}
+          {/* Main content card */}
+        <box
+          cssClasses={["command-center-content"]}
+          orientation={Gtk.Orientation.VERTICAL}
+          spacing={0}
+        >
+          <box vexpand cssClasses={["content-view-wrapper"]}>
             <ContentView 
               pages={pages} 
               activePage={activePage} 
             />
-
-            {/* Search pill (when visible) - STABLE CONTAINER */}
-            <box
-              cssClasses={["search-pill-container"]}
-              orientation={Gtk.Orientation.VERTICAL}
-            >
-              <SearchPill
-                visible={searchVisible.get()}
-                onSearch={(query) => setSearchQuery(query)}
-                placeholder={placeholderText.get()}
-              />
-            </box>
-
-            {/* Navigation pill - STABLE CONTAINER (always at bottom) */}
-            <box
-              cssClasses={["navigation-pill-container"]}
-              orientation={Gtk.Orientation.VERTICAL}
-            >
-              <NavigationPill
-                pages={pages}
-                activePage={activePage}
-                onPageChange={handlePageChange}
-              />
-            </box>
           </box>
+
+          <box
+            cssClasses={["search-pill-container"]}
+            orientation={Gtk.Orientation.VERTICAL}
+          >
+            <SearchPill
+              visible={searchVisible.get()}
+              onSearch={(query) => setSearchQuery(query)}
+              placeholder={placeholderText.get()}
+            />
+          </box>
+
+          <box
+            cssClasses={["navigation-pill-container"]}
+            orientation={Gtk.Orientation.VERTICAL}
+          >
+            <NavigationPill
+              pages={pages}
+              activePage={activePage}
+              onPageChange={handlePageChange}
+            />
+          </box>
+        </box>
 
           {/* Bottom overlay close */}
           <button
