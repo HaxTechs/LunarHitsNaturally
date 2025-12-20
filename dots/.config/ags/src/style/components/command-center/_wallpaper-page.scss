@@ -65,19 +65,3 @@
     font-weight: 500;
   }
 }
-
-.wallpaper-scrolled {
-  padding: $space-4;
-}
-
-.wallpaper-preview-section {
-  padding: $space-3;
-}
-
-.wallpaper-color-preview {
-  background: rgba($surface_container_high, 0.9);
-  border-radius: $shape-pill;
-  padding: $space-2 $space-4;
-  border: 1px solid rgba($outline_variant, 0.3);
-  transition: all $duration-short $easing-standard;
-}

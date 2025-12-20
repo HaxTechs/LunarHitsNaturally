@@ -7,12 +7,11 @@ import { SearchPill } from "./components/searchPill";
 import { ContentView } from "./components/contentView";
 import { getWallpaperCoordinator } from "../../services/wallpaper";
 
-// Import ALL pages (including new placeholders)
 import { WallpaperPage } from "./pages/wallpaper";
 import { SettingsPage } from "./pages/settings";
 import { ClipboardPage } from "./pages/clipboard";
 import { AppsPage } from "./pages/apps";
-// import { ConfigPage } from "./pages/config"; // Uncomment if you create this
+import { ColorPreview } from "../wallpaper-picker/components/ColorPreview";
 
 // SVG icon paths
 const ICON_PATH = "src/global/assets/svg/navigation";
@@ -21,18 +20,13 @@ const settings_svg = `${ICON_PATH}/settings.svg`;
 const clipboard_svg = `${ICON_PATH}/clipboard.svg`;
 const apps_svg = `${ICON_PATH}/apps.svg`;
 
-/**
- * Lunar Command Center - Unified UI for all Lunar features
- * Single window with tab-based navigation
- */
+
 export default function CommandCenter() {
-  // LOCAL STATE - Using createState for component-level state
   const [activePage, setActivePage] = createState<PageId>("wallpaper");
   const [searchVisible, setSearchVisible] = createState(false);
   const [searchQuery, setSearchQuery] = createState("");
   const [isVisible, setIsVisible] = createState(false);
 
-  // Define all pages - NOW WITH REAL COMPONENTS!
   const pages: Page[] = [
     {
       id: "wallpaper",
@@ -62,7 +56,6 @@ export default function CommandCenter() {
       component: AppsPage, 
       searchable: false,
     },
-    //  when ConfigPage is implemented:
     // {
     //   id: "config",
     //   label: "Config",
@@ -96,7 +89,6 @@ export default function CommandCenter() {
       return true;
     }
     
-    // Alt+W/C/S/A for quick nav
     if (alt) {
       if (keyval === Gdk.KEY_w) { handlePageChange("wallpaper"); return true; }
       if (keyval === Gdk.KEY_c) { handlePageChange("clipboard"); return true; }
@@ -123,7 +115,7 @@ export default function CommandCenter() {
   return (
     <window
       name="command-center"
-      visible={isVisible}
+      // visible
       // anchor={Astal.WindowAnchor.CENTER}
       exclusivity={Astal.Exclusivity.IGNORE}
       keymode={Astal.Keymode.ON_DEMAND}
@@ -159,22 +151,48 @@ export default function CommandCenter() {
             onClicked={() => setIsVisible(false)}
           />
 
-          {/* Main content card */}
+         {/* Main content card */}
         <box
           cssClasses={["command-center-content"]}
           orientation={Gtk.Orientation.VERTICAL}
           spacing={0}
         >
-          <box vexpand cssClasses={["content-view-wrapper"]}>
-            <ContentView 
-              pages={pages} 
-              activePage={activePage} 
-            />
+        <overlay>
+        {/* MAIN CHILD */}
+        <box 
+          cssClasses={["content-view-wrapper"]}
+          vexpand
+          hexpand
+        >
+          <ContentView 
+            pages={pages} 
+            activePage={activePage} 
+          />
+        </box>
+
+        {/* OVERLAY CHILD - Bottom controls stack */}
+        <box
+          $type="overlay"
+          cssClasses={["bottom-overlay-container"]}
+          orientation={Gtk.Orientation.VERTICAL}
+          valign={Gtk.Align.END}
+          halign={Gtk.Align.CENTER}
+          spacing={12}
+        >
+          {/* Color preview - conditionally visible */}
+          <box 
+            cssClasses={["color-preview-overlay"]} 
+            halign={Gtk.Align.CENTER}
+            visible={activePage.as(page => page === "wallpaper")} 
+          >
+            <ColorPreview coordinator={getWallpaperCoordinator()} />
           </box>
 
-          <box
-            cssClasses={["search-pill-container"]}
-            orientation={Gtk.Orientation.VERTICAL}
+          {/* Search pill */}
+          <box 
+            cssClasses={["search-pill-overlay"]} 
+            halign={Gtk.Align.CENTER}
+            visible={searchVisible}  
           >
             <SearchPill
               visible={searchVisible.get()}
@@ -183,16 +201,16 @@ export default function CommandCenter() {
             />
           </box>
 
-          <box
-            cssClasses={["navigation-pill-container"]}
-            orientation={Gtk.Orientation.VERTICAL}
-          >
+          {/* Navigation pill */}
+          <box cssClasses={["navigation-pill-overlay"]} halign={Gtk.Align.CENTER}>
             <NavigationPill
               pages={pages}
               activePage={activePage}
               onPageChange={handlePageChange}
             />
           </box>
+        </box>
+      </overlay>
         </box>
 
           {/* Bottom overlay close */}

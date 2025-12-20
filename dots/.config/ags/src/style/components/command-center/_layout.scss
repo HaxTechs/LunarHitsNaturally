@@ -2,30 +2,24 @@
 
 @use "../../abstracts" as *;
 
-.command-center-layout {
-  // Full screen overlay
-}
-
 .command-center-container {
   min-width: 700px;
   min-height: 750px;
 }
 
 .command-center-content {
-  background: rgba($surface, 0.85);
+  background: rgba($surface_container_high, 0.85);
   border-radius: $shape-expressive-primary-lg;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
   border: 1px solid rgba($outline, 0.3);
   animation: command-center-enter $duration-medium $easing-emphasized;
 }
 
-// Search pill container - stable, only shows when needed
 .search-pill-container {
   padding: $space-3 $space-3 0 $space-3;
   background: rgba($surface_container, 0.9);
 }
 
-// Navigation pill container - ALWAYS at the bottom, never moves
 .navigation-pill-container {
   padding: 0 $space-3 $space-3 $space-3;
   border-top: 1px solid rgba($outline_variant, 0.3);
@@ -46,22 +40,15 @@
   }
 }
 
-// Wallpaper grid wrapper - full bleed container
-.wallpaper-grid-wrapper {
-  // Full bleed layout
-}
 
-// Bottom overlay container for wallpaper page
-.wallpaper-bottom-overlay {
+.bottom-overlay-container {
   padding: $space-3;
-  background: transparent;
-  // Gradient background applied via inline CSS from TSX
-  transition: background $duration-medium $easing-emphasized;
-}
-
-// Sections within wallpaper overlay
-.wallpaper-preview-section,
-.wallpaper-search-section,
-.wallpaper-nav-section {
-  // Spacing handled by parent box
+  
+  background: linear-gradient(
+    to top,
+    rgba($surface_container, 0.95) 0%,
+    rgba($surface_container, 0.85) 60%,
+    transparent 100%
+  );
+    min-width: 700px;
 }
