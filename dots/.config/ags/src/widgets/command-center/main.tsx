@@ -23,7 +23,6 @@ const apps_svg = `${ICON_PATH}/apps.svg`;
 
 export default function CommandCenter() {
   const [activePage, setActivePage] = createState<PageId>("wallpaper");
-  const [searchVisible, setSearchVisible] = createState(false);
   const [searchQuery, setSearchQuery] = createState("");
   const [isVisible, setIsVisible] = createState(false);
 
@@ -33,14 +32,14 @@ export default function CommandCenter() {
       label: "Wallpapers",
       icon: wallpaper_svg,
       component: WallpaperPage,
-      searchable: true,
+      searchable: true,  
     },
     {
       id: "settings",
       label: "Settings",
       icon: settings_svg,
       component: SettingsPage, 
-      searchable: false,
+      searchable: true,
     },
     {
       id: "clipboard",
@@ -56,14 +55,12 @@ export default function CommandCenter() {
       component: AppsPage, 
       searchable: false,
     },
-    // {
-    //   id: "config",
-    //   label: "Config",
-    //   icon: `${ICON_PATH}/config.svg`,
-    //   component: ConfigPage,
-    //   searchable: false,
-    // },
   ];
+
+  const searchVisible = createComputed([activePage], (pageId) => {
+    const page = pages.find(p => p.id === pageId);
+    return page?.searchable || false;
+  });
 
   const placeholderText = createComputed([activePage], (id) => {
     const page = pages.find(p => p.id === id);
@@ -72,13 +69,8 @@ export default function CommandCenter() {
 
   const handlePageChange = (pageId: PageId) => {
     setActivePage(pageId);
-    
-    // Show search for searchable pages
-    const page = pages.find(p => p.id === pageId);
-    setSearchVisible(page?.searchable || false);
     setSearchQuery("");
   };
-
   const handleKeyPress = (keyval: number, state: number) => {
     const ctrl = (state & Gdk.ModifierType.CONTROL_MASK) !== 0;
     const alt = (state & Gdk.ModifierType.ALT_MASK) !== 0;
@@ -96,13 +88,6 @@ export default function CommandCenter() {
       if (keyval === Gdk.KEY_a) { handlePageChange("apps"); return true; }
     }
     
-    // Ctrl+F for search
-    if (ctrl && keyval === Gdk.KEY_f) {
-      setSearchVisible(!searchVisible.get());
-      return true;
-    }
-    
-    // Pass to wallpaper coordinator for arrow navigation (only on wallpaper page)
     if (activePage.get() === "wallpaper") {
       const coordinator = getWallpaperCoordinator();
       const controlMod = ctrl;
@@ -112,11 +97,10 @@ export default function CommandCenter() {
     return false;
   };
 
+  
   return (
     <window
       name="command-center"
-      // visible
-      // anchor={Astal.WindowAnchor.CENTER}
       exclusivity={Astal.Exclusivity.IGNORE}
       keymode={Astal.Keymode.ON_DEMAND}
       application={app}
@@ -170,7 +154,6 @@ export default function CommandCenter() {
           />
         </box>
 
-        {/* OVERLAY CHILD - Bottom controls stack */}
         <box
           $type="overlay"
           cssClasses={["bottom-overlay-container"]}
@@ -179,7 +162,7 @@ export default function CommandCenter() {
           halign={Gtk.Align.CENTER}
           spacing={12}
         >
-          {/* Color preview - conditionally visible */}
+
           <box 
             cssClasses={["color-preview-overlay"]} 
             halign={Gtk.Align.CENTER}
@@ -195,11 +178,12 @@ export default function CommandCenter() {
             visible={searchVisible}  
           >
             <SearchPill
-              visible={searchVisible.get()}
+              visible={true}  
               onSearch={(query) => setSearchQuery(query)}
               placeholder={placeholderText.get()}
+              coordinator={activePage.get() === "wallpaper" ? getWallpaperCoordinator() : undefined}  
             />
-          </box>
+        </box>
 
           {/* Navigation pill */}
           <box cssClasses={["navigation-pill-overlay"]} halign={Gtk.Align.CENTER}>
@@ -220,7 +204,6 @@ export default function CommandCenter() {
           />
         </box>
 
-        {/* Right overlay close */}
         <button
           hexpand
           cssClasses={["overlay-close"]}
@@ -231,9 +214,7 @@ export default function CommandCenter() {
   );
 }
 
-/**
- * Toggle Command Center visibility
- */
+
 export function toggleCommandCenter() {
   const win = app.get_window("command-center");
   if (win) {

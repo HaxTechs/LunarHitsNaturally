@@ -8,18 +8,14 @@ const ICON_PATH = "src/global/assets/svg/navigation";
 const SEARCH_ICON = `${ICON_PATH}/search.svg`;
 const CLOSE_ICON = `${ICON_PATH}/close.svg`;
 
-/**
- * SearchPill - Floating search bar for Command Center
- */
+
 export function SearchPill({ 
   visible, 
   onSearch, 
   placeholder = "Search...",
   coordinator 
 }: SearchPillProps) {
-  
-  if (!visible) return <box />;
- 
+   
   return (
     <box 
       cssClasses={["search-pill"]} 
@@ -46,7 +42,7 @@ export function SearchPill({
         placeholderText={placeholder}
         hexpand
         onNotify={(self, param) => {
-          // Only update on text property changes
+
           if (param.name === "text") {
             const text = self.get_text();
             onSearch(text);
@@ -57,7 +53,7 @@ export function SearchPill({
           }
         }}
         $={(self) => {
-          // Setup coordinator reference if provided
+
           if (coordinator) {
             coordinator.searchEntry = self;
           }
@@ -66,12 +62,12 @@ export function SearchPill({
             self.grab_focus();
           }
 
-          // Setup keyboard controller for navigation
+
           const controller = new Gtk.EventControllerKey();
           controller.connect("key-pressed", (_ctrl, keyval, _keycode, _state) => {
             const { KEY_Left, KEY_Right, KEY_h, KEY_l } = Gdk;
             
-            // Let arrow keys pass through to parent for navigation
+
             if (keyval === KEY_Left || keyval === KEY_Right || 
                 keyval === KEY_h || keyval === KEY_l) {
               return false; 
@@ -85,7 +81,7 @@ export function SearchPill({
 
       {/* Clear button */}
       {coordinator ? (
-        // If we have coordinator, use reactive binding
+
         <With value={createBinding(coordinator, "searchText")}>
           {(text: string) =>
             text && text.length > 0 ? (
@@ -109,7 +105,7 @@ export function SearchPill({
           }
         </With>
       ) : (
-        // Fallback: always show clear button
+
         <button
           cssClasses={["search-clear"]}
           onClicked={() => onSearch("")}
