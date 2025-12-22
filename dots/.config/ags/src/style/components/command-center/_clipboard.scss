@@ -1,0 +1,161 @@
+// COMMAND CENTER - Clipboard Page
+
+@use "../../abstracts" as *;
+
+.clipboard-page {
+  padding: $space-3;
+}
+
+.clipboard-tabs {
+  padding: $space-2 0;
+  margin-bottom: $space-3;
+  
+  .tab-button {
+    padding: $space-2 $space-4;
+    border-radius: $shape-pill;
+    background: rgba($surface_container, 0.6);
+    transition: all $duration-short $easing-standard;
+    
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: $on_surface_variant;
+    }
+    
+    &:hover {
+      background: rgba($surface_container_high, 0.8);
+    }
+    
+    &.active {
+      background: rgba($primary_container, 0.9);
+      
+      label {
+        color: $on_primary_container;
+      }
+    }
+  }
+}
+
+.clipboard-scroll {
+  background: rgba($surface_container_low, 0.3);
+  border-radius: $shape-expressive-secondary;
+}
+
+.clipboard-grid-container {
+  padding: $space-3;
+}
+
+.clipboard-item-card {
+  background: rgba($surface_container, 0.8);
+  border-radius: $shape-expressive-secondary;
+  padding: $space-3;
+  transition: all $duration-short $easing-standard;
+  border: 1px solid rgba($outline_variant, 0.3);
+  
+  &:hover {
+    background: rgba($surface_container_high, 0.9);
+    border-color: rgba($outline, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+  
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+.clipboard-item-content {
+  // Layout handled by box
+}
+
+.clipboard-item-icon {
+  min-width: 48px;
+  min-height: 48px;
+  
+  .clipboard-thumbnail {
+    border-radius: $radius-sm;
+  }
+}
+
+.clipboard-item-text {
+  // Text content area
+}
+
+.clipboard-item-preview {
+  font-size: 14px;
+  color: $on_surface;
+  line-height: 1.4;
+}
+
+.clipboard-item-meta {
+  .clipboard-item-type {
+    font-size: 12px;
+    color: $primary;
+    font-weight: 500;
+  }
+  
+  .meta-separator {
+    font-size: 12px;
+    color: $on_surface_variant;
+  }
+  
+  .clipboard-item-time {
+    font-size: 12px;
+    color: $on_surface_variant;
+  }
+}
+
+.clipboard-delete-button {
+  padding: $space-2;
+  border-radius: $shape-circle;
+  background: rgba($error_container, 0.8);
+  transition: all $duration-short $easing-standard;
+  
+  &:hover {
+    background: rgba($error, 0.9);
+    transform: scale(1.1);
+  }
+  
+  .delete-icon {
+    color: $on_error_container;
+  }
+}
+
+.clipboard-empty {
+  .empty-icon {
+    opacity: 0.3;
+  }
+  
+  .empty-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: $on_surface;
+  }
+  
+  .empty-hint {
+    font-size: 14px;
+    color: $on_surface_variant;
+  }
+}
+
+.clipboard-actions {
+  padding: $space-3;
+  border-top: 1px solid rgba($outline_variant, 0.3);
+  
+  .clear-all-button {
+    padding: $space-2 $space-4;
+    border-radius: $shape-pill;
+    background: rgba($error_container, 0.6);
+    transition: all $duration-short $easing-standard;
+    
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: $on_error_container;
+    }
+    
+    &:hover {
+      background: rgba($error_container, 0.9);
+    }
+  }
+}

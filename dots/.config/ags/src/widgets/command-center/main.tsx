@@ -39,7 +39,7 @@ export default function CommandCenter() {
       label: "Settings",
       icon: settings_svg,
       component: SettingsPage, 
-      searchable: true,
+      searchable: false,
     },
     {
       id: "clipboard",
