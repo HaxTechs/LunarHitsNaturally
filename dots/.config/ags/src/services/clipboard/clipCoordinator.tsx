@@ -88,39 +88,126 @@ export class ClipboardCoordinator extends GObject.Object {
    * Initialize clipboard service
    */
 
-  private async initialize(): Promise<void> {
-    try {
-      // Load cached items
-      this.items = await this.cache.load();
+/**
+ * Initialize clipboard service
+ */
+private async initialize(): Promise<void> {
+  try {
+    let cachedItems = await this.cache.load();
 
-      // Clean up old items
-      this.items = await this.cache.cleanup(this.items);
-
-      // Sort by timestamp (newest first)
-      this.items.sort((a, b) => b.timestamp - a.timestamp);
-
-      // Limit to max items
-      if (this.items.length > this.maxItems) {
-        this.items = this.items.slice(0, this.maxItems);
-      }
-
-      this.filteredItems = this.items;
-      this.notify("items");
-      this.notify("filteredItems");
-
-      console.log(` Loaded ${this.items.length} clipboard items from cache`);
-
-      // Start monitoring for new clipboard items
-      await this.monitor.start();
-
-      // Save cleaned cache
-      await this.cache.save(this.items);
-    } catch (error) {
-      console.error("[ClipboardCoordinator] Initialization failed:", error);
-      this.errorMessage = "Failed to initialize clipboard";
-      this.notify("errorMessage");
+    if (cachedItems.length === 0) {
+      console.log("[ClipboardCoordinator] Cache empty, loading from cliphist...");
+      cachedItems = await this.loadFromCliphist();
     }
+
+    this.items = await this.cache.cleanup(cachedItems);
+
+    this.items.sort((a, b) => b.timestamp - a.timestamp);
+
+    // Limit to max items
+    if (this.items.length > this.maxItems) {
+      this.items = this.items.slice(0, this.maxItems);
+    }
+
+    this.filteredItems = this.items;
+    this.notify("items");
+    this.notify("filteredItems");
+
+    console.log(`✅ Loaded ${this.items.length} clipboard items`);
+
+    await this.monitor.start();
+
+    // Save to cache
+    if (this.items.length > 0) {
+      await this.cache.save(this.items);
+    }
+  } catch (error) {
+    console.error("[ClipboardCoordinator] Initialization failed:", error);
+    this.errorMessage = "Failed to initialize clipboard";
+    this.notify("errorMessage");
   }
+}
+
+/**
+ * Load clipboard items from cliphist
+ */
+private async loadFromCliphist(): Promise<ClipboardItem[]> {
+  try {
+    const output = await execAsync(["cliphist", "list"]);
+    const lines = output.split("\n").filter(Boolean);
+
+    const items: ClipboardItem[] = [];
+
+    for (const line of lines) {
+      const tabIndex = line.indexOf("\t");
+      if (tabIndex === -1) continue;
+
+      const cliphistId = line.substring(0, tabIndex);
+      const content = line.substring(tabIndex + 1);
+
+      const id = this.generateId(content);
+
+      const normalizedContent = content
+        .replace(/\n/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const preview = normalizedContent.length > 500
+        ? normalizedContent.slice(0, 500) + "..."
+        : normalizedContent;
+
+      const item: ClipboardItem = {
+        id,
+        type: "text", 
+        content: normalizedContent,
+        preview,
+        timestamp: Date.now() - (items.length * 1000), 
+        cliphistId,
+        description: this.getContentTypeDescription(normalizedContent),
+        size: normalizedContent.length,
+      };
+
+      items.push(item);
+    }
+
+    console.log(`[ClipboardCoordinator] Loaded ${items.length} items from cliphist`);
+    return items;
+  } catch (error) {
+    console.error("[ClipboardCoordinator] Failed to load from cliphist:", error);
+    return [];
+  }
+}
+
+
+private generateId(content: string): string {
+  let hash = 0;
+  for (let i = 0; i < content.length; i++) {
+    const char = content.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash = hash & hash;
+  }
+  return `clip_${Math.abs(hash).toString(36)}_${Date.now()}`;
+}
+
+
+private getContentTypeDescription(content: string): string {
+  if (content.match(/^https?:\/\//)) {
+    return "URL";
+  }
+  if (content.match(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) {
+    return "Email";
+  }
+  if (content.match(/^\d+$/)) {
+    return "Number";
+  }
+  if (content.match(/^[\d\s\-\+\(\)/]+$/) && content.length > 3) {
+    return "Phone/ID";
+  }
+  if (content.length >= 100) {
+    return "Long text";
+  }
+  return `Text (${content.length} chars)`;
+}
 
   /**
    * Called when new clipboard item is detected

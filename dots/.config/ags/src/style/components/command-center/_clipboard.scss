@@ -8,7 +8,7 @@
 
 .clipboard-tabs {
   padding: $space-2 0;
-  margin-bottom: $space-3;
+  margin-bottom: $space-1;
   
   .tab-button {
     padding: $space-2 $space-4;
@@ -24,10 +24,17 @@
     
     &:hover {
       background: rgba($surface_container_high, 0.8);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.318);
+      label {
+        color: $on_surface;
+      }
     }
     
     &.active {
       background: rgba($primary_container, 0.9);
+      box-shadow: 0 4px 8px rgba($on_primary_container, 0.25);
+      transform: translateY(-5px) scale(1);
       
       label {
         color: $on_primary_container;
@@ -107,13 +114,14 @@
 
 .clipboard-delete-button {
   padding: $space-2;
-  border-radius: $shape-circle;
+  border-radius: $shape-pill;
   background: rgba($error_container, 0.8);
   transition: all $duration-short $easing-standard;
   
   &:hover {
     background: rgba($error, 0.9);
     transform: scale(1.1);
+
   }
   
   .delete-icon {
