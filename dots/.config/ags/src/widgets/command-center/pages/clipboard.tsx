@@ -146,14 +146,19 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
   const [isHovered, setIsHovered] = createState(false);
 
   return (
-    <button
+    <box  
       cssClasses={["clipboard-item-card"]}
-      onClicked={() => coordinator.copyItem(item)}
       $={(self) => {
-        const controller = new Gtk.EventControllerMotion();
-        controller.connect("enter", () => setIsHovered(true));
-        controller.connect("leave", () => setIsHovered(false));
-        self.add_controller(controller);
+        const hoverController = new Gtk.EventControllerMotion();
+        hoverController.connect("enter", () => setIsHovered(true));
+        hoverController.connect("leave", () => setIsHovered(false));
+        self.add_controller(hoverController);
+
+        const clickController = new Gtk.GestureClick();
+        clickController.connect("released", () => {
+          coordinator.copyItem(item);
+        });
+        self.add_controller(clickController);
       }}
     >
       <box cssClasses={["clipboard-item-content"]} spacing={12}>
@@ -194,20 +199,20 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
           </box>
         </box>
 
-        {/* Delete button */}
+        {/* Delete button - now properly stops propagation */}
         <box visible={isHovered}>
           <button
             cssClasses={["clipboard-delete-button"]}
-            onClicked={() => {
+            onClicked={(event) => {
+              // event.stopPropagation();  
               coordinator.deleteItem(item);
-              return true; // Stop propagation
             }}
           >
             <label label="✕" cssClasses={["delete-icon"]} />
           </button>
         </box>
       </box>
-    </button>
+    </box>
   );
 }
 

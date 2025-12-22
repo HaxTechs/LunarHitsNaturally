@@ -5,15 +5,14 @@ import { monitorFile } from "ags/file";
 
 import { Bar, CommandCenter } from "./src/widgets";
 import { getWallpaperCoordinator } from "./src/services/wallpaper";
+import { getClipboardCoordinator } from "./src/services/clipboard";
 
 // Paths (inside ~/.config/ags/)
 const configDir = GLib.get_user_config_dir();
 const scss = `${configDir}/ags/src/style/index.scss`;
 const css = `${configDir}/ags/src/style/styles.css`;
 
-// -----------------------------------------------------------------------------
-// SCSS → CSS compiler
-// -----------------------------------------------------------------------------
+
 function compileCss() {
   try {
     exec(`sass ${scss} ${css}`);
@@ -24,9 +23,7 @@ function compileCss() {
   }
 }
 
-// -----------------------------------------------------------------------------
-// AGS request handler
-// -----------------------------------------------------------------------------
+
 function requestHandler(argv: string[], respond: (msg: string) => void) {
   const cmd = argv[0];
 
@@ -41,19 +38,19 @@ function requestHandler(argv: string[], respond: (msg: string) => void) {
       respond("Command Center launched");
       break;
 
+      case "clipboard-items":
+        getClipboardCoordinator();
+        respond("Clipboard items loaded");
+        break;
+
     default:
       respond(`Unknown command: ${cmd}`);
   }
 }
 
-// -----------------------------------------------------------------------------
-// Main init function
-// -----------------------------------------------------------------------------
 function main() {
-  // Compile once on startup
   compileCss();
 
-  // Watch SCSS folders for hot reload
   const styleDirs = ["abstracts", "base", "components", "layouts", "material"];
 
   for (const dir of styleDirs) {
@@ -62,7 +59,6 @@ function main() {
 
   monitorFile(scss, compileCss);
 
-  // Spawn Bar on every monitor
   const monitors = app.get_monitors();
   monitors.forEach((monitor, i) => {
     try {
@@ -73,7 +69,6 @@ function main() {
     }
   });
 
-  // Command Center 
   CommandCenter();
 
   setTimeout(() => {
@@ -82,9 +77,6 @@ function main() {
 
 }
 
-// -----------------------------------------------------------------------------
-// Start AGS app
-// -----------------------------------------------------------------------------
 app.start({
   instanceName: "lunar",
   css,

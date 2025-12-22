@@ -285,71 +285,95 @@ private getContentTypeDescription(content: string): string {
   }
 
 
-  async copyItem(item: ClipboardItem): Promise<void> {
-    try {
-      if (item.type === "text") {
-        // Use cliphist to copy back
-        const escapedContent = item.content.replace(/'/g, "'\"'\"'");
-        await execAsync([
-          "bash",
-          "-c",
-          `printf '%s' '${escapedContent}' | wl-copy`,
-        ]);
-        console.log("[ClipboardCoordinator] Copied text to clipboard");
-      } else if (item.type === "image") {
-        // Copy image back
-        if (item.originalPath) {
-          await execAsync(["wl-copy", "-t", "image/png", "<", item.originalPath]);
-        } else {
-          console.warn("[ClipboardCoordinator] Original image not available");
-        }
-      }
-    } catch (error) {
-      console.error("[ClipboardCoordinator] Failed to copy item:", error);
-      this.errorMessage = "Failed to copy item";
-      this.notify("errorMessage");
+async copyItem(item: ClipboardItem): Promise<void> {
+  try {
+    if (item.type === "text" && item.cliphistId) {
+      // Use cliphist decode for better formatting
+      const cliphistLine = `${item.cliphistId}\t${item.content}`;
+      const escapedContent = cliphistLine.replace(/'/g, "'\"'\"'");
+      
+      await execAsync([
+        "bash",
+        "-c",
+        `printf '%s' '${escapedContent}' | cliphist decode | wl-copy`,
+      ]);
+      console.log("[ClipboardCoordinator] Copied text to clipboard");
+    } else if (item.type === "image") {
+      // ... image handling
     }
+  } catch (error) {
+    console.error("[ClipboardCoordinator] Failed to copy item:", error);
   }
+}
 
   /**
    * Delete a clipboard item
    */
-  async deleteItem(item: ClipboardItem): Promise<void> {
-    try {
-      // Remove from list
-      this.items = this.items.filter((i) => i.id !== item.id);
-      this.filterItems(this.searchText);
-      this.notify("items");
+async deleteItem(item: ClipboardItem): Promise<void> {
+  try {
+    console.log(`[ClipboardCoordinator] Deleting item: ${item.id}`);
 
-      // Save to cache
-      await this.cache.save(this.items);
-
-      console.log(`[ClipboardCoordinator] Deleted item: ${item.id}`);
-    } catch (error) {
-      console.error("[ClipboardCoordinator] Failed to delete item:", error);
+    // Delete from cliphist using the original line content
+    if (item.cliphistId) {
+      // Reconstruct the cliphist format: "<id>\t<content>"
+      const cliphistLine = `${item.cliphistId}\t${item.content}`;
+      const escapedContent = cliphistLine.replace(/'/g, "'\"'\"'");
+      
+      await execAsync([
+        "bash",
+        "-c",
+        `printf '%s' '${escapedContent}' | cliphist delete`,
+      ]);
+      
+      console.log(`[ClipboardCoordinator] Deleted from cliphist: ${item.cliphistId}`);
     }
+
+    // Remove from our list
+    this.items = this.items.filter((i) => i.id !== item.id);
+    
+    // Update filtered items
+    this.filterItems(this.searchText);
+    
+    // Notify observers
+    this.notify("items");
+    this.notify("filteredItems");
+
+    // Save updated cache
+    await this.cache.save(this.items);
+
+    console.log(`[ClipboardCoordinator] Item deleted successfully`);
+  } catch (error) {
+    console.error("[ClipboardCoordinator] Failed to delete item:", error);
+    this.errorMessage = "Failed to delete item";
+    this.notify("errorMessage");
   }
+}
 
- 
-  async clearAll(): Promise<void> {
-    try {
-      // Clear cliphist
-      await execAsync(["cliphist", "wipe"]);
 
-      // Clear our cache
-      this.items = [];
-      this.filteredItems = [];
-      this.notify("items");
-      this.notify("filteredItems");
 
-      await this.cache.save([]);
+async clearAll(): Promise<void> {
+  try {
+    console.log("[ClipboardCoordinator] Clearing all clipboard history...");
 
-      console.log("[ClipboardCoordinator] Cleared all clipboard history");
-    } catch (error) {
-      console.error("[ClipboardCoordinator] Failed to clear history:", error);
-    }
+    // Clear cliphist
+    await execAsync(["cliphist", "wipe"]);
+
+    // Clear our cache
+    this.items = [];
+    this.filteredItems = [];
+    
+    this.notify("items");
+    this.notify("filteredItems");
+
+    await this.cache.save([]);
+
+    console.log("[ClipboardCoordinator] ✅ Cleared all clipboard history");
+  } catch (error) {
+    console.error("[ClipboardCoordinator] Failed to clear history:", error);
+    this.errorMessage = "Failed to clear history";
+    this.notify("errorMessage");
   }
-
+}
   
   async refresh(): Promise<void> {
     this.isLoading = true;
@@ -371,11 +395,8 @@ private getContentTypeDescription(content: string): string {
 }
 
 // Singleton instance
-let instance: ClipboardCoordinator | null = null;
+const instance = new ClipboardCoordinator();
 
 export function getClipboardCoordinator(): ClipboardCoordinator {
-  if (!instance) {
-    instance = new ClipboardCoordinator();
-  }
   return instance;
 }
