@@ -3,50 +3,52 @@ import { createBinding } from "ags";
 import { WallpaperCoordinator } from "../../../services/wallpaper";
 
 interface ColorPreviewProps {
-  coordinator: WallpaperCoordinator;
+    coordinator: WallpaperCoordinator;
 }
 
-/**
- * ColorPreview - Display dominant colors from selected wallpaper
- */
 export function ColorPreview({ coordinator }: ColorPreviewProps) {
-  return (
-    <box
-      cssClasses={["color-preview"]}
-      spacing={8}
-      visible={createBinding(coordinator, "previewColors").as(colors => colors.length > 0)}
-    >
-      <box
-      cssClasses={["cContainer"]}
-      >
-      <label cssClasses={["color-label"]} label="Colors:  " />
-      
-      <box cssClasses={["color-swatches"]} spacing={6}>
-        {/* render static slots and show/hide them */}
-        {Array.from({ length: 6 }).map((_, index) => (
-          <box
-            cssClasses={["color-swatch"]}
-            widthRequest={32}
-            heightRequest={32}
-            visible={createBinding(coordinator, "previewColors").as(
-              colors => index < colors.length
-            )}
-            css={createBinding(coordinator, "previewColors").as(colors => {
-              const color = colors[index] || "#000000";
-              return `
-                background-color: ${color};
-                border-radius: 8px;
-                border: 2px solid rgba(255, 255, 255, 0.1);
-                transition: all 200ms;
-              `;
-            })}
-            tooltipText={createBinding(coordinator, "previewColors").as(
-              colors => colors[index] || ""
-            )}
-          />
-        ))}
+    const previewColors = createBinding(coordinator, "previewColors");
+
+    return (
+        <box
+            cssClasses={["color-preview"]}
+            visible={previewColors.as(colors => colors.length > 0)}
+            halign={Gtk.Align.START}
+            overflow={Gtk.Overflow.VISIBLE}
+        >
+            <box 
+                cssClasses={["cContainer"]} 
+                valign={Gtk.Align.CENTER}
+                overflow={Gtk.Overflow.VISIBLE}
+            >
+                <label 
+                    cssClasses={["color-label"]} 
+                    label="Colors:  " 
+                    valign={Gtk.Align.CENTER}
+                />
+                
+                <box cssClasses={["color-swatches"]} spacing={0} valign={Gtk.Align.CENTER}>
+                    {Array.from({ length: 6 }).map((_, index) => (
+                        <revealer
+                            transitionType={Gtk.RevealerTransitionType.SLIDE_RIGHT}
+                            revealChild={previewColors.as(colors => index < colors.length)}
+                            transitionDuration={200}
+                            overflow={Gtk.Overflow.VISIBLE}
+                        >
+                            <box
+                                cssClasses={["color-swatch"]}
+                                widthRequest={32}
+                                heightRequest={32}
+                                css={previewColors.as(colors => `
+                                    margin-left: 4px;
+                                    background-color: ${colors[index] || "transparent"};
+                                `)}
+                                tooltipText={previewColors.as(colors => colors[index] || "")}
+                            />
+                        </revealer>
+                    ))}
+                </box>
+            </box>
         </box>
-      </box>
-    </box>
-  );
+    );
 }

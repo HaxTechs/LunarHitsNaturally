@@ -9,7 +9,7 @@
 }
 
 .color-preview {
-  transition: all $duration-medium $easing-emphasized;
+  transition: transform $duration-medium $easing-emphasized;
   padding: 6px 6px;
   background: $surface-container;
   border-radius: $shape-pill;
@@ -32,15 +32,18 @@ label.scheme-label {
 
 .color-swatches {
   // Swatches with M3E shapes
+  transition: width $duration-medium $easing-emphasized;
 }
 
 .color-swatch {
-  transition: all $duration-medium $easing-emphasized;
-  border-radius: $shape-chip;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+    border-radius: $radius-sm;
+    corner-shape: squircle;
+    border: 2px solid rgba($outline-variant, 0.3);
   
   &:hover {
-    transform: scale(1.1) translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transform: scale(1.15) translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 }
 
@@ -80,3 +83,4 @@ button.scheme-dropdown-btn {
     }
   }
 }
+
