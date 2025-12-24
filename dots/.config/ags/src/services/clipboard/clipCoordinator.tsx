@@ -4,6 +4,7 @@ import { ClipboardItem } from "./types";
 import { ClipboardCache } from "./clipboardCache";
 import { ClipboardMonitor } from "./clipboardMonitor";
 import GObject from "gi://GObject";
+import Gdk from "gi://Gdk";
 
 @register()
 export class ClipboardCoordinator extends GObject.Object {
@@ -17,6 +18,7 @@ export class ClipboardCoordinator extends GObject.Object {
   private cache: ClipboardCache;
   private monitor: ClipboardMonitor;
   private maxItems: number = 100;
+  private isCopyingInternally: boolean = false;
 
   constructor() {
     super();
@@ -180,10 +182,9 @@ export class ClipboardCoordinator extends GObject.Object {
     this.selectedIndex = 0;
   }
 
+
   async copyItem(item: ClipboardItem): Promise<void> {
     try {
-      console.log(`[ClipboardCoordinator] Copying item: ${item.id}`);
-
       if (item.type === "text") {
         const escapedContent = item.content.replace(/'/g, "'\"'\"'");
         await execAsync([
@@ -191,10 +192,18 @@ export class ClipboardCoordinator extends GObject.Object {
           "-c",
           `printf '%s' '${escapedContent}' | wl-copy`,
         ]);
-        console.log("[ClipboardCoordinator] ✅ Copied to clipboard");
+        console.log("[ClipboardCoordinator] Copied text to clipboard");
+      } else if (item.type === "image") {
+        if (item.originalPath) {
+          await execAsync(["wl-copy", "-t", "image/png", "<", item.originalPath]);
+        } else {
+          console.warn("[ClipboardCoordinator] Original image not available");
+        }
       }
     } catch (error) {
-      console.error("[ClipboardCoordinator] Failed to copy:", error);
+      console.error("[ClipboardCoordinator] Failed to copy item:", error);
+      this.errorMessage = "Failed to copy item";
+      this.notify("errorMessage");
     }
   }
 

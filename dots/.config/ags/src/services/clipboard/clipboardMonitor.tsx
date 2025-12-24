@@ -7,14 +7,19 @@ import { ClipboardItem } from "./types";
 export class ClipboardMonitor {
   private watcher: Process | null = null;
   private onNewItem: ((item: ClipboardItem) => void) | null = null;
+  private pollInterval: number | null = null;
+  private lastClipboardContent: string = "";
+  private cliphistDbPath: string;
+
 
   constructor(callback: (item: ClipboardItem) => void) {
     this.onNewItem = callback;
+    
+    const cacheDir = GLib.get_user_cache_dir();
+    this.cliphistDbPath = `${cacheDir}/cliphist/db`;
   }
 
-  /**
-   * Start monitoring clipboard with cliphist
-   */
+  
   async start(): Promise<boolean> {
     try {
       const cliphist = GLib.find_program_in_path("cliphist");
@@ -25,24 +30,25 @@ export class ClipboardMonitor {
         return false;
       }
 
-      if (await this.isWatcherRunning()) {
-        console.log("[ClipboardMonitor] Watcher already running");
-        return true;
+      // Ensure wl-paste --watch is running in background
+      if (!(await this.isWatcherRunning())) {
+        console.log("[ClipboardMonitor] Starting wl-paste watcher...");
+        this.watcher = subprocess(
+          ["wl-paste", "--watch", "cliphist", "store"],
+          () => {}, 
+          (stderr) => {
+            if (stderr.trim()) {
+              console.warn("[ClipboardMonitor] watcher stderr:", stderr);
+            }
+          }
+        );
       }
 
-      this.watcher = subprocess(
-        ["wl-paste", "--watch", "cliphist", "store"],
-        (stdout) => {
-          this.onClipboardChange();
-        },
-        (stderr) => {
-          if (stderr.trim()) {
-            console.warn("[ClipboardMonitor] stderr:", stderr);
-          }
-        }
-      );
+      this.startPolling();
 
-      console.log("[ClipboardMonitor] Started watching clipboard");
+      this.startFileWatcher();
+
+      console.log("[ClipboardMonitor] Started monitoring clipboard");
       return true;
     } catch (error) {
       console.error("[ClipboardMonitor] Failed to start:", error);
@@ -50,9 +56,72 @@ export class ClipboardMonitor {
     }
   }
 
-  /**
-   * Check if watcher process is already running
-   */
+  private startPolling(): void {
+    this.pollInterval = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+      this.checkForChanges();
+      return true; 
+    });
+
+    console.log("[ClipboardMonitor] Started polling");
+  }
+
+  private startFileWatcher(): void {
+    try {
+      const file = Gio.File.new_for_path(this.cliphistDbPath);
+      
+      if (!file.query_exists(null)) {
+        console.warn("[ClipboardMonitor] Cliphist db not found, using polling only");
+        return;
+      }
+
+      const monitor = file.monitor_file(Gio.FileMonitorFlags.NONE, null);
+      
+      monitor.connect("changed", () => {
+        console.log("[ClipboardMonitor] Cliphist db changed");
+        this.checkForChanges();
+      });
+
+      console.log("[ClipboardMonitor] Started file watcher");
+    } catch (error) {
+      console.warn("[ClipboardMonitor] File watcher failed, using polling only:", error);
+    }
+  }
+
+
+  private async checkForChanges(): Promise<void> {
+    try {
+      const output = await execAsync(["cliphist", "list"]);
+      const lines = output.split("\n").filter(Boolean);
+
+      if (lines.length === 0) {
+        return;
+      }
+
+
+      const latestLine = lines[0];
+      
+    
+      const tabIndex = latestLine.indexOf("\t");
+      if (tabIndex === -1) return;
+      
+      const content = latestLine.substring(tabIndex + 1);
+
+      if (content === this.lastClipboardContent) {
+        return;
+      }
+
+      this.lastClipboardContent = content;
+
+      const item = await this.parseCliphistLine(latestLine);
+
+      if (item && this.onNewItem) {
+        console.log("[ClipboardMonitor] New clipboard item detected");
+        this.onNewItem(item);
+      }
+    } catch (error) {
+    }
+  }
+
   private async isWatcherRunning(): Promise<boolean> {
     try {
       const output = await execAsync(["pgrep", "-f", "wl-paste.*cliphist"]);
@@ -62,35 +131,6 @@ export class ClipboardMonitor {
     }
   }
 
-  /**
-   * Called when clipboard changes - fetch latest item from cliphist
-   */
-  private async onClipboardChange(): Promise<void> {
-    try {
-      // Get latest clipboard item from cliphist
-      const output = await execAsync(["cliphist", "list"]);
-      const lines = output.split("\n").filter(Boolean);
-
-      if (lines.length === 0) {
-        return;
-      }
-
-      // Parse the first line (most recent)
-      const latestLine = lines[0];
-      const item = await this.parseCliphistLine(latestLine);
-
-      if (item && this.onNewItem) {
-        this.onNewItem(item);
-      }
-    } catch (error) {
-      console.error("[ClipboardMonitor] Failed to fetch latest item:", error);
-    }
-  }
-
-  /**
-   * Parse a cliphist line into ClipboardItem
-   * Format: "<id>\t<content>"
-   */
   private async parseCliphistLine(line: string): Promise<ClipboardItem | null> {
     try {
       const tabIndex = line.indexOf("\t");
@@ -101,24 +141,21 @@ export class ClipboardMonitor {
       const cliphistId = line.substring(0, tabIndex);
       const content = line.substring(tabIndex + 1);
 
-      // Generate unique ID based on content + timestamp
       const id = this.generateId(content);
 
-      // Detect if it's an image
       const isImage = await this.isImageContent(content);
 
       if (isImage) {
         return {
           id,
           type: "image",
-          content: content, // Image file path or data
-          preview: "", // Will be set when thumbnail is generated
+          content: content,
+          preview: "",
           timestamp: Date.now(),
           cliphistId,
           description: "Image",
         };
       } else {
-        // Text content
         const normalizedContent = content
           .replace(/\n/g, " ")
           .replace(/\s+/g, " ")
@@ -145,9 +182,7 @@ export class ClipboardMonitor {
     }
   }
 
-  /**
-   * Check if clipboard content is an image
-   */
+
   private async isImageContent(content: string): Promise<boolean> {
     try {
       // Check if it's a file path to an image
@@ -163,7 +198,6 @@ export class ClipboardMonitor {
       const clipboard = display.get_clipboard();
       const formats = clipboard.get_formats();
       
-      // Check for image mime types
       const mimeTypes = formats.get_mime_types() || [];
       return mimeTypes.some((mime: string) => mime.startsWith("image/"));
     } catch (error) {
@@ -171,9 +205,7 @@ export class ClipboardMonitor {
     }
   }
 
-  /**
-   * Generate ID from content hash
-   */
+
   private generateId(content: string): string {
     let hash = 0;
     for (let i = 0; i < content.length; i++) {
@@ -184,9 +216,7 @@ export class ClipboardMonitor {
     return `clip_${Math.abs(hash).toString(36)}_${Date.now()}`;
   }
 
-  /**
-   * Get content type description (from matshell)
-   */
+
   private getContentTypeDescription(content: string): string {
     if (content.match(/^https?:\/\//)) {
       return "URL";
@@ -206,14 +236,19 @@ export class ClipboardMonitor {
     return `Text (${content.length} chars)`;
   }
 
-  /**
-   * Stop monitoring
-   */
+
   stop(): void {
+    // Stop polling
+    if (this.pollInterval !== null) {
+      GLib.source_remove(this.pollInterval);
+      this.pollInterval = null;
+      console.log("[ClipboardMonitor] Stopped polling");
+    }
+
     if (this.watcher) {
       try {
         this.watcher.kill();
-        console.log("[ClipboardMonitor] Stopped watching clipboard");
+        console.log("[ClipboardMonitor] Stopped watcher process");
       } catch (error) {
         console.error("[ClipboardMonitor] Failed to stop watcher:", error);
       }
