@@ -4,16 +4,49 @@ import { getClipboardCoordinator } from "../../../services/clipboard";
 import { ClipboardItem } from "../../../services/clipboard/types";
 import { Icon } from "../../../global/components/Icon";
 
+function getClipboardTypeIcon(type: ClipboardItem["type"]) {
+  switch (type) {
+    case "image":
+      return IMAGE_ICON;
+    case "text":
+    default:
+      return textIcon;
+  }
+}
+
+
 // Icon paths
 const ICON_PATH = "src/global/assets/svg/navigation";
-const COPY_ICON = `${ICON_PATH}/copy.svg`;
-const DELETE_ICON = `${ICON_PATH}/close.svg`;
 const EMPTY_ICON = `${ICON_PATH}/empty.svg`;
-const All_ICON = `${ICON_PATH}/all.svg`;
+const ALL_ICON = `${ICON_PATH}/all.svg`;
 const IMAGE_ICON = `${ICON_PATH}/images.svg`;
+const textIcon = `${ICON_PATH}/text.svg`;
 
 type TabType = "all" | "images";
 
+/**
+ * Get icon and badge styling based on content type
+ */
+function getContentTypeBadge(description: string | undefined): { icon: string; label: string; cssClass: string } {
+  switch (description) {
+    case "url":
+      return { icon: "🔗", label: "URL", cssClass: "badge-url" };
+    case "email":
+      return { icon: "📧", label: "Email", cssClass: "badge-email" };
+    case "phone":
+      return { icon: "📞", label: "Phone", cssClass: "badge-phone" };
+    case "number":
+      return { icon: "#", label: "Number", cssClass: "badge-number" };
+    case "code":
+      return { icon: "⚡", label: "Code", cssClass: "badge-code" };
+    case "long-text":
+      return { icon: "📝", label: "Long text", cssClass: "badge-long" };
+    case "multi-line":
+      return { icon: "📄", label: "Multi-line", cssClass: "badge-multiline" };
+    default:
+      return { icon: "📋", label: "Text", cssClass: "badge-text" };
+  }
+}
 
 export function ClipboardPage() {
   const coordinator = getClipboardCoordinator();
@@ -26,7 +59,7 @@ export function ClipboardPage() {
       vexpand
       hexpand
     >
-
+      {/* Tabs */}
       <box cssClasses={["clipboard-tabs"]} spacing={8} halign={Gtk.Align.CENTER}>
         <button
           cssClasses={activeTab.as(tab => 
@@ -35,10 +68,9 @@ export function ClipboardPage() {
           onClicked={() => setActiveTab("all")}
         >
           <box spacing={8}>
-           <Icon icon={All_ICON} size={23} cssClasses={["empty-icon"]}/>
-          <label label="All" />
+            <Icon icon={ALL_ICON} size={20} cssClasses={["tab-icon"]}/>
+            <label label="All" />
           </box>
-         
         </button>
 
         <button
@@ -47,11 +79,11 @@ export function ClipboardPage() {
           )}
           onClicked={() => setActiveTab("images")}
         >
-        <box spacing={8}>
-           <Icon icon={IMAGE_ICON} size={23} cssClasses={["empty-icon"]}/>
-          <label label="Images" />
+          <box spacing={8}>
+            <Icon icon={IMAGE_ICON} size={20} cssClasses={["tab-icon"]}/>
+            <label label="Images" />
           </box>        
-          </button>
+        </button>
       </box>
 
       {/* Content area */}
@@ -63,13 +95,12 @@ export function ClipboardPage() {
           cssClasses={["clear-all-button"]}
           onClicked={() => coordinator.clearAll()}
         >
-          <label label="Clear All History" />
+          <label label="🗑️ Clear All History" />
         </button>
       </box>
     </box>
   );
 }
-
 
 interface ClipboardContentProps {
   activeTab: TabType;
@@ -102,8 +133,7 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
                 halign={Gtk.Align.CENTER}
                 valign={Gtk.Align.CENTER}
               >
-                  <Icon icon={EMPTY_ICON} size={64} cssClasses={["empty-icon"]}/>
-                
+                <Icon icon={EMPTY_ICON} size={64} cssClasses={["empty-icon"]}/>
                 <label
                   cssClasses={["empty-text"]}
                   label={activeTab === "images" ? "No images in clipboard" : "Clipboard is empty"}
@@ -120,14 +150,10 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
             <box
               cssClasses={["clipboard-grid-container"]}
               orientation={Gtk.Orientation.VERTICAL}
-              spacing={12}
+              spacing={8}
             >
               {displayItems.map((item) => (
-                <ClipboardItemCard
-                  // key={item.id}
-                  item={item}
-                  coordinator={coordinator}
-                />
+                <ClipboardItemCard item={item} coordinator={coordinator} />
               ))}
             </box>
           );
@@ -144,6 +170,7 @@ interface ClipboardItemCardProps {
 
 function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
   const [isHovered, setIsHovered] = createState(false);
+  const badge = item.type === "text" ? getContentTypeBadge(item.description) : null;
 
   return (
     <box  
@@ -156,40 +183,55 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
 
         const clickController = new Gtk.GestureClick();
         clickController.connect("released", () => {
+          console.log(`📋 Copying item (${item.content.length} chars)`);
           coordinator.copyItem(item);
         });
         self.add_controller(clickController);
       }}
     >
       <box cssClasses={["clipboard-item-content"]} spacing={12}>
-        {/* Icon or thumbnail */}
+        {/* Type indicator */}
         <box cssClasses={["clipboard-item-icon"]}>
-          <label
+          <Icon
+            icon={getClipboardTypeIcon(item.type)}
+            size={20}
             cssClasses={["clipboard-type-icon"]}
-            label={item.type === "image" ? "🖼️" : "📝"}
           />
         </box>
+
 
         {/* Content preview */}
         <box
           cssClasses={["clipboard-item-text"]}
           orientation={Gtk.Orientation.VERTICAL}
-          spacing={4}
+          spacing={6}
           hexpand
         >
+          {/* Smart badge */}
+          {badge && (
+            <box cssClasses={["content-badges"]} spacing={4}>
+              <box cssClasses={["content-badge", badge.cssClass]}>
+                <label label={badge.label} cssClasses={["badge-label"]} />
+              </box>
+            </box>
+          )}
+
+          {/* Preview text */}
           <label
             cssClasses={["clipboard-item-preview"]}
-            label={item.preview || item.content}
+            label={item.preview || item.content.substring(0, 100)}
             ellipsize={3}
-            maxWidthChars={60}
+            maxWidthChars={80}
             halign={Gtk.Align.START}
             wrap
+            lines={2}
           />
 
+          {/* Meta info */}
           <box cssClasses={["clipboard-item-meta"]} spacing={8}>
             <label
-              cssClasses={["clipboard-item-type"]}
-              label={item.description || item.type}
+              cssClasses={["clipboard-item-size"]}
+              label={item.type === "text" ? `${item.content.length} chars` : "Image"}
             />
             <label cssClasses={["meta-separator"]} label="•" />
             <label
@@ -199,14 +241,22 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
           </box>
         </box>
 
-        {/* Delete button - now properly stops propagation */}
-        <box visible={isHovered}>
+        {/* Delete button */}
+        <box 
+            visible={isHovered} 
+            cssClasses={["clipboard-actions-box"]}
+            valign={Gtk.Align.CENTER} 
+            vexpand={false}           
+        >
           <button
             cssClasses={["clipboard-delete-button"]}
-            onClicked={(event) => {
-              // event.stopPropagation();  
+            onClicked={() => {
+              console.log(`🗑️ Deleting item: ${item.id}`);
               coordinator.deleteItem(item);
             }}
+            tooltipText="Delete"
+            valign={Gtk.Align.CENTER} 
+            vexpand={false}           
           >
             <label label="✕" cssClasses={["delete-icon"]} />
           </button>

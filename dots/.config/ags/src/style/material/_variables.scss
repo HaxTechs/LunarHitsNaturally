@@ -44,7 +44,7 @@ $shape-arch-lg: 24px 24px 12px 12px;
 $shape-semicircle-top: $radius-full $radius-full $radius-md $radius-md;
 $shape-semicircle-bottom: $radius-md $radius-md $radius-full $radius-full;
 $shape-semicircle-left: $radius-full $radius-sm $radius-sm $radius-full;
-$shape-semicircle-right: $radius-md $radius-full $radius-full $radius-md;
+$shape-semicircle-right: $radius-lg $radius-full $radius-full $radius-lg;
 
 // Oval 
 $shape-oval: $radius-full; // Note for me: Apply to wider/taller elements

@@ -13,9 +13,7 @@ interface WallpaperThumbnailProps {
   key?: string;
 }
 
-/**
- * WallpaperThumbnail - Individual wallpaper item with lazy-loaded thumbnail
- */
+
 export function WallpaperThumbnail({
   wallpaper,
   itemIndex,
@@ -142,6 +140,10 @@ export function WallpaperThumbnail({
                       cssClasses={["thumbnail-image", `shape-${thumbnailShape}`]}
                       contentFit={Gtk.ContentFit.COVER}
                       css={getShapeCSS(thumbnailShape)}
+                      valign={Gtk.Align.CENTER} 
+                      halign={Gtk.Align.CENTER}
+                      vexpand={false}           
+                      hexpand={false}
                     />
                   </Adw.Clamp>
                 ) : (
@@ -151,23 +153,6 @@ export function WallpaperThumbnail({
             </With>
           </box>
         </box>
-
-        {/* Color strip
-        {wallpaper.previewColors && wallpaper.previewColors.length > 0 && (
-          <box cssClasses={["thumbnail-color-strip"]} spacing={1}>
-            {wallpaper.previewColors.slice(0, 4).map((color: string) => (
-              <box
-                cssClasses={["thumbnail-color"]}
-                css={`
-                  background: ${color};
-                  min-width: 40px;
-                  min-height: 4px;
-                  border-radius: 2px;
-                `}
-              />
-            ))}
-          </box>
-        )} */}
 
         {/* Wallpaper name */}
         <label

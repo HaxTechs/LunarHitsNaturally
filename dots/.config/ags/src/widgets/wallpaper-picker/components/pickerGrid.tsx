@@ -12,9 +12,7 @@ export interface WallpaperGridProps {
   coordinator: WallpaperCoordinator;
 }
 
-/**
- * WallpaperGrid - Grid display of wallpaper thumbnails
- */
+
 export function WallpaperGrid({ coordinator }: WallpaperGridProps) {
   return (
   <scrolledwindow

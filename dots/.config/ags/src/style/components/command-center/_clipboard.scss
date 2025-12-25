@@ -1,6 +1,13 @@
-// COMMAND CENTER - Clipboard Page
+// COMMAND CENTER - Enhanced Clipboard with Smart Detection
 
 @use "../../abstracts" as *;
+
+.clipboard-page {
+  padding: $space-3;
+}
+
+// TABS
+$easing-smooth: cubic-bezier(0.2, 0.0, 0, 1.0); 
 
 .clipboard-page {
   padding: $space-3;
@@ -13,18 +20,18 @@
   .tab-button {
     padding: $space-2 $space-4;
     border-radius: $shape-pill;
-    background: rgba($surface_container, 0.6);
+    background: $surface_container_lowest;
     transition: all $duration-short $easing-standard;
     
     label {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
       color: $on_surface_variant;
     }
     
     &:hover {
-      background: rgba($surface_container_high, 0.8);
-      transform: translateY(-2px);
+      background: $surface_container;
+      transform: translateY(-1px);
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.318);
       label {
         color: $on_surface;
@@ -33,18 +40,22 @@
     
     &.active {
       background: rgba($primary_container, 0.9);
-      box-shadow: 0 4px 8px rgba($on_primary_container, 0.25);
-      transform: translateY(-5px) scale(1);
+      box-shadow: 0 4px 8px rgba($primary, 0.15);
+      transform: translateY(-3px) scale(1);
       
       label {
         color: $on_primary_container;
+        font-weight: 600;
       }
     }
   }
 }
 
+// CONTENT AREA
+
 .clipboard-scroll {
-  background: rgba($surface_container_low, 0.3);
+  background: transparent;
+  border: 1px solid rgba($outline_variant, 0.5);
   border-radius: $shape-expressive-secondary;
 }
 
@@ -52,37 +63,141 @@
   padding: $space-3;
 }
 
+// ITEM CARDS
 .clipboard-item-card {
-  background: rgba($surface_container, 0.8);
+  background: rgba($surface_container, 0.7);
   border-radius: $shape-expressive-secondary;
   padding: $space-3;
-  transition: all $duration-short $easing-standard;
-  border: 1px solid rgba($outline_variant, 0.3);
+  transition: all $duration-short $easing-emphasized;
+  border: 1px solid transparent;
   
   &:hover {
     background: rgba($surface_container_high, 0.9);
-    border-color: rgba($outline, 0.5);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    border-color: rgba($primary, 0.5);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
   
   &:active {
-    transform: translateY(0) scale(0.98);
+    transform: translateX(2px) scale(0.99);
   }
 }
 
 .clipboard-item-content {
-  // Layout handled by box
+  // Layout handled by GTK box
 }
 
-.clipboard-item-icon {
-  min-width: 48px;
-  min-height: 48px;
+// Type indicator emoji
+.clipboard-item-indicator {
+  min-width: 40px;
   
-  .clipboard-thumbnail {
-    border-radius: $radius-sm;
+  .type-emoji {
+    font-size: 32px;
+    line-height: 1;
   }
 }
+
+// SMART BADGES
+
+.content-badges {
+  margin-bottom: $space-1;
+}
+
+.content-badge {
+  padding: $space-tin $space-2;
+  border-radius: $shape-pill;
+  border: 1px solid;
+  transition: all $duration-short $easing-standard;
+  
+  .badge-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  // URL badge
+  &.badge-url {
+    background: rgba(#3b82f6, 0.15);
+    border-color: rgba(#3b82f6, 0.4);
+    
+    .badge-label {
+      color: #3b82f6;
+    }
+  }
+  
+  // Email badge
+  &.badge-email {
+    background: rgba(#8b5cf6, 0.15);
+    border-color: rgba(#8b5cf6, 0.4);
+    
+    .badge-label {
+      color: #8b5cf6;
+    }
+  }
+  
+  // Phone badge
+  &.badge-phone {
+    background: rgba(#10b981, 0.15);
+    border-color: rgba(#10b981, 0.4);
+    
+    .badge-label {
+      color: #10b981;
+    }
+  }
+  
+  // Number badge
+  &.badge-number {
+    background: rgba(#f59e0b, 0.15);
+    border-color: rgba(#f59e0b, 0.4);
+    
+    .badge-label {
+      color: #f59e0b;
+    }
+  }
+  
+  // Code badge
+  &.badge-code {
+    background: rgba(#ef4444, 0.15);
+    border-color: rgba(#ef4444, 0.4);
+    
+    .badge-label {
+      color: #ef4444;
+    }
+  }
+  
+  // Long text badge
+  &.badge-long {
+    background: rgba($tertiary, 0.15);
+    border-color: rgba($tertiary, 0.4);
+    
+    .badge-label {
+      color: $tertiary;
+    }
+  }
+  
+  // Multi-line badge
+  &.badge-multiline {
+    background: rgba($secondary, 0.15);
+    border-color: rgba($secondary, 0.4);
+    
+    .badge-label {
+      color: $secondary;
+    }
+  }
+  
+  // Default text badge
+  &.badge-text {
+    background: rgba($on_surface_variant, 0.1);
+    border-color: rgba($on_surface_variant, 0.3);
+    
+    .badge-label {
+      color: $on_surface_variant;
+    }
+  }
+}
+
+// CONTENT TEXT
 
 .clipboard-item-text {
   // Text content area
@@ -91,25 +206,32 @@
 .clipboard-item-preview {
   font-size: 14px;
   color: $on_surface;
-  line-height: 1.4;
+  line-height: 1.5;
+  font-family: monospace; 
 }
 
 .clipboard-item-meta {
-  .clipboard-item-type {
-    font-size: 12px;
-    color: $primary;
+  .clipboard-item-size {
+    font-size: 11px;
+    color: $on_surface_variant;
     font-weight: 500;
   }
   
   .meta-separator {
-    font-size: 12px;
+    font-size: 11px;
     color: $on_surface_variant;
+    opacity: 0.5;
   }
   
   .clipboard-item-time {
-    font-size: 12px;
+    font-size: 11px;
     color: $on_surface_variant;
   }
+}
+
+// ACTION BUTTONS
+.clipboard-actions-box {
+  // Container for action buttons
 }
 
 .clipboard-delete-button {
@@ -117,6 +239,8 @@
   border-radius: $shape-pill;
   background: rgba($error_container, 0.8);
   transition: all $duration-short $easing-standard;
+  min-width: $space-3;
+  min-height: 40px;
   
   &:hover {
     background: rgba($error, 0.9);
@@ -129,6 +253,7 @@
   }
 }
 
+// EMPTY STATE
 .clipboard-empty {
   .empty-icon {
     opacity: 0.3;
@@ -138,32 +263,48 @@
     font-size: 18px;
     font-weight: 600;
     color: $on_surface;
+    opacity: 0.8;
   }
   
   .empty-hint {
     font-size: 14px;
     color: $on_surface_variant;
+    opacity: 0.6;
   }
 }
 
+// FOOTER ACTIONS
+
 .clipboard-actions {
   padding: $space-3;
-  border-top: 1px solid rgba($outline_variant, 0.3);
+  border-top: 1px solid rgba($outline_variant, 0.2);
   
   .clear-all-button {
     padding: $space-2 $space-4;
     border-radius: $shape-pill;
-    background: rgba($error_container, 0.6);
-    transition: all $duration-short $easing-standard;
+    background: rgba($error_container, 0.5);
+    border: 1px solid rgba($error, 0.3);
+    transition: all $duration-short $easing-emphasized;
     
     label {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: $on_error_container;
     }
     
     &:hover {
-      background: rgba($error_container, 0.9);
+      background: rgba($error, 0.8);
+      border-color: $error;
+      box-shadow: 0 4px 12px rgba($error, 0.3);
+      transform: translateY(-2px);
+      
+      label {
+        color: $on_error;
+      }
+    }
+    
+    &:active {
+      transform: translateY(0) scale(0.96);
     }
   }
 }

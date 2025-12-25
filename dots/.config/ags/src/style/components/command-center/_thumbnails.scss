@@ -23,13 +23,14 @@
   }
   
   &.shape-pill {
-     border-radius: $shape-pill 925px;
-    transform: rotate(-30deg);    
-    // border-radius via inline CSS
+
   }
   &.shape-semicircle {
      border-radius: $shape-semicircle-top;
     // border-radius via inline CSS
+  }
+  &.shape-semicircle_right {
+     border-radius: $shape-semicircle-right;
   }
 }
 

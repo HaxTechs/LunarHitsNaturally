@@ -38,7 +38,7 @@ label.scheme-label {
 .color-swatch {
     transition: transform 200ms ease, box-shadow 200ms ease;
     border-radius: $radius-sm;
-    corner-shape: squircle;
+    // corner-shape: squircle;
     border: 2px solid rgba($outline-variant, 0.3);
   
   &:hover {

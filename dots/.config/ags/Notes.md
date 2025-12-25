@@ -7,3 +7,8 @@
 - Add a feature for users to specify max workspace numbers.
 - Instead of designing an individual settings app, everything will one and will beb selected with tabs in pils shape
 
+CLipboard 
+- Add keyboard navigation
+- it should close after an item is clicked to recopy.
+
+

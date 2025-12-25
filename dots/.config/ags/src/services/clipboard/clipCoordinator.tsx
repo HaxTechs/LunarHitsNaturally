@@ -4,7 +4,7 @@ import { ClipboardItem } from "./types";
 import { ClipboardCache } from "./clipboardCache";
 import { ClipboardMonitor } from "./clipboardMonitor";
 import GObject from "gi://GObject";
-import Gdk from "gi://Gdk";
+import Gio from "gi://Gio";
 
 @register()
 export class ClipboardCoordinator extends GObject.Object {
@@ -18,11 +18,9 @@ export class ClipboardCoordinator extends GObject.Object {
   private cache: ClipboardCache;
   private monitor: ClipboardMonitor;
   private maxItems: number = 100;
-  private isCopyingInternally: boolean = false;
 
   constructor() {
     super();
-
     console.log("ClipboardCoordinator initialized");
 
     this.cache = new ClipboardCache();
@@ -75,28 +73,48 @@ export class ClipboardCoordinator extends GObject.Object {
         if (tabIndex === -1) continue;
 
         const cliphistId = line.substring(0, tabIndex);
-        const content = line.substring(tabIndex + 1);
-        const id = this.generateId(content);
+        const rawContent = line.substring(tabIndex + 1); // KEEP RAW!
+        const id = this.generateId(rawContent);
 
-        const normalizedContent = content
-          .replace(/\n/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
+        // Check if it's an image (cliphist stores base64 for images)
+        const isImage = this.detectImageContent(rawContent);
 
-        const preview = normalizedContent.length > 500
-          ? normalizedContent.slice(0, 500) + "..."
-          : normalizedContent;
+        if (isImage) {
+          // Handle image
+          const imagePath = await this.saveImageFromCliphist(rawContent, id);
+          items.push({
+            id,
+            type: "image",
+            content: rawContent, // Keep base64/path
+            preview: "Image",
+            timestamp: Date.now() - (items.length * 1000),
+            cliphistId,
+            description: "Image",
+            originalPath: imagePath,
+            thumbnailPath: imagePath, // Could generate thumbnail here
+          });
+        } else {
+          // Handle text - CRITICAL FIX: Keep original content!
+          const normalizedForSearch = rawContent
+            .replace(/\n/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
 
-        items.push({
-          id,
-          type: "text",
-          content: normalizedContent,
-          preview,
-          timestamp: Date.now() - (items.length * 1000),
-          cliphistId,
-          description: this.getContentTypeDescription(normalizedContent),
-          size: normalizedContent.length,
-        });
+          const preview = normalizedForSearch.length > 100
+            ? normalizedForSearch.slice(0, 100) + "..."
+            : normalizedForSearch;
+
+          items.push({
+            id,
+            type: "text",
+            content: rawContent, 
+            preview, 
+            timestamp: Date.now() - (items.length * 1000),
+            cliphistId,
+            description: this.getContentTypeDescription(rawContent),
+            size: rawContent.length,
+          });
+        }
       }
 
       console.log(`[ClipboardCoordinator] Loaded ${items.length} items from cliphist`);
@@ -104,6 +122,35 @@ export class ClipboardCoordinator extends GObject.Object {
     } catch (error) {
       console.error("[ClipboardCoordinator] Failed to load from cliphist:", error);
       return [];
+    }
+  }
+
+
+  private detectImageContent(content: string): boolean {
+    // Cliphist stores images with special markers
+    return content.includes("[[img]]") || 
+           content.startsWith("data:image/") ||
+           content.match(/\.(png|jpg|jpeg|gif|webp)$/i) !== null;
+  }
+
+
+  private async saveImageFromCliphist(content: string, itemId: string): Promise<string> {
+    try {
+      const imagePath = this.cache.getOriginalPath(itemId);
+      
+      if (content.match(/\.(png|jpg|jpeg|gif|webp)$/i)) {
+        return content;
+      }
+
+      const imageData = content.replace("[[img]]", "").trim();
+      
+      // Save to file
+      const file = Gio.File.new_for_path(imagePath);
+
+      return imagePath;
+    } catch (error) {
+      console.error("[ClipboardCoordinator] Failed to save image:", error);
+      return "";
     }
   }
 
@@ -117,13 +164,45 @@ export class ClipboardCoordinator extends GObject.Object {
     return `clip_${Math.abs(hash).toString(36)}_${Date.now()}`;
   }
 
+
   private getContentTypeDescription(content: string): string {
-    if (content.match(/^https?:\/\//)) return "URL";
-    if (content.match(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) return "Email";
-    if (content.match(/^\d+$/)) return "Number";
-    if (content.match(/^[\d\s\-\+\(\)/]+$/) && content.length > 3) return "Phone/ID";
-    if (content.length >= 100) return "Long text";
-    return `Text (${content.length} chars)`;
+    // URL 
+    if (content.match(/^https?:\/\/[^\s]+$/i)) {
+      return "url";
+    }
+    
+    // Email
+    if (content.match(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) {
+      return "email";
+    }
+    
+    // Phone number 
+    if (content.match(/^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}$/)) {
+      return "phone";
+    }
+    
+    // Pure number
+    if (content.match(/^\d+$/)) {
+      return "number";
+    }
+    
+    // Code 
+    if (content.match(/[{}();]/) && content.split("\n").length > 3) {
+      return "code";
+    }
+    
+    // Long text
+    if (content.length > 200) {
+      return "long-text";
+    }
+    
+    // Multi-line
+    if (content.split("\n").length > 3) {
+      return "multi-line";
+    }
+    
+    // Default
+    return "text";
   }
 
   private async onNewClipboardItem(item: ClipboardItem): Promise<void> {
@@ -149,7 +228,7 @@ export class ClipboardCoordinator extends GObject.Object {
 
       await this.cache.save(this.items);
 
-      console.log(`[ClipboardCoordinator] New item added: ${item.type}`);
+      console.log(`[ClipboardCoordinator] New item added: ${item.type} (${item.description})`);
     } catch (error) {
       console.error("[ClipboardCoordinator] Failed to add new item:", error);
     }
@@ -182,32 +261,45 @@ export class ClipboardCoordinator extends GObject.Object {
     this.selectedIndex = 0;
   }
 
-
+ 
   async copyItem(item: ClipboardItem): Promise<void> {
-    try {
-      if (item.type === "text") {
-        const escapedContent = item.content.replace(/'/g, "'\"'\"'");
-        await execAsync([
-          "bash",
-          "-c",
-          `printf '%s' '${escapedContent}' | wl-copy`,
-        ]);
-        console.log("[ClipboardCoordinator] Copied text to clipboard");
-      } else if (item.type === "image") {
-        if (item.originalPath) {
-          await execAsync(["wl-copy", "-t", "image/png", "<", item.originalPath]);
-        } else {
-          console.warn("[ClipboardCoordinator] Original image not available");
-        }
+  try {
+    if (item.type === "text") {
+      
+      const tempFile = `/tmp/lunar-clipboard-${Date.now()}`;
+      const file = Gio.File.new_for_path(tempFile);
+      
+      file.replace_contents(
+        item.content, 
+        null,
+        false,
+        Gio.FileCreateFlags.REPLACE_DESTINATION,
+        null
+      );
+      
+      // Copy
+      await execAsync(["bash", "-c", `wl-copy < '${tempFile}'`]);
+      
+      // Cleanup
+      file.delete(null);
+      
+      console.log(`[ClipboardCoordinator] Copied ${item.content.length} chars`);
+    } else if (item.type === "image") {
+      if (item.originalPath) {
+        await execAsync(["bash", "-c", `wl-copy -t image/png < '${item.originalPath}'`]);
+        console.log("[ClipboardCoordinator] Copied image");
+      } else {
+        console.warn("[ClipboardCoordinator] No image path available");
       }
-    } catch (error) {
-      console.error("[ClipboardCoordinator] Failed to copy item:", error);
-      this.errorMessage = "Failed to copy item";
-      this.notify("errorMessage");
     }
+  } catch (error) {
+    console.error("[ClipboardCoordinator] Failed to copy:", error);
+    this.errorMessage = "Failed to copy item";
+    this.notify("errorMessage");
   }
-
-  async deleteItem(item: ClipboardItem): Promise<void> {
+}
+ 
+async deleteItem(item: ClipboardItem): Promise<void> {
     try {
       console.log(`[ClipboardCoordinator] Deleting item: ${item.id}`);
 
@@ -224,6 +316,26 @@ export class ClipboardCoordinator extends GObject.Object {
         console.log(`[ClipboardCoordinator] Deleted from cliphist: ${item.cliphistId}`);
       }
 
+      // Delete associated files for images
+      if (item.type === "image") {
+        if (item.thumbnailPath) {
+          try {
+            const file = Gio.File.new_for_path(item.thumbnailPath);
+            if (file.query_exists(null)) {
+              file.delete(null);
+            }
+          } catch {}
+        }
+        if (item.originalPath) {
+          try {
+            const file = Gio.File.new_for_path(item.originalPath);
+            if (file.query_exists(null)) {
+              file.delete(null);
+            }
+          } catch {}
+        }
+      }
+
       this.items = this.items.filter((i) => i.id !== item.id);
       
       if (this.searchText.trim()) {
@@ -234,7 +346,6 @@ export class ClipboardCoordinator extends GObject.Object {
 
       await this.cache.save(this.items);
 
-      console.log(`[ClipboardCoordinator]  Deleted. Items: ${this.items.length}`);
     } catch (error) {
       console.error("[ClipboardCoordinator] Failed to delete:", error);
     }
@@ -246,12 +357,27 @@ export class ClipboardCoordinator extends GObject.Object {
 
       await execAsync(["cliphist", "wipe"]);
 
+      // Delete all image files
+      for (const item of this.items) {
+        if (item.type === "image") {
+          if (item.thumbnailPath) {
+            try {
+              Gio.File.new_for_path(item.thumbnailPath).delete(null);
+            } catch {}
+          }
+          if (item.originalPath) {
+            try {
+              Gio.File.new_for_path(item.originalPath).delete(null);
+            } catch {}
+          }
+        }
+      }
+
       this.items = [];
       this.filteredItems = [];
 
       await this.cache.save([]);
 
-      console.log("[ClipboardCoordinator] Cleared all");
     } catch (error) {
       console.error("[ClipboardCoordinator] Failed to clear:", error);
     }
