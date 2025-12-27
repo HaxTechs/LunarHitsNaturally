@@ -16,6 +16,7 @@ export class ClipboardCoordinator extends GObject.Object {
   private pollInterval: number | null = null;
   private lastItemCount: number = 0;
   private monitor: Gio.FileMonitor | null = null;
+  private isDeleting = false;
 
   constructor() {
     super();
@@ -38,6 +39,8 @@ private startPolling(): void {
         // Monitor the database file for changes
         this.monitor = file.monitor_file(Gio.FileMonitorFlags.NONE, null);
         this.monitor.connect("changed", (m, f, other, eventType) => {
+            if (this.isDeleting) return;
+
             if (eventType === Gio.FileMonitorEvent.CHANGES_DONE_HINT || 
                 eventType === Gio.FileMonitorEvent.ATTRIBUTE_CHANGED) {
                 console.log("📋 Database file changed, refreshing...");
@@ -47,7 +50,8 @@ private startPolling(): void {
         console.log(`📋 File monitor active on: ${cachePath}`);
     } catch (e) {
         console.error("📋 Monitor failed, falling back to 5s poll", e);
-        // Fallback to a much slower poll if file monitor fails
+        
+        // Fallback
         GLib.timeout_add(GLib.PRIORITY_DEFAULT, 5000, () => {
             this.refresh();
             return true;
@@ -156,13 +160,24 @@ async copyItem(item: ClipboardItem): Promise<void> {
 
 async deleteItem(item: ClipboardItem): Promise<void> {
     try {
-        console.log(` Deleting item #${item.cliphistId}...`);
+      this.isDeleting = true;
+        console.log(`🗑️ Optimistically deleting item #${item.cliphistId}`);
+      
+        // 1. Immediate UI Update: Remove from local arrays first
+        this.items = this.items.filter((i) => i.id !== item.id);
+        this.filteredItems = this.filteredItems.filter((i) => i.id !== item.id);
+        this.lastItemCount = this.items.length;
+        
+
         await execAsync(["cliphist", "delete"], item.content);
 
-        this.items = this.items.filter((i) => i.id !== item.id);
-        this.filteredItems = [...this.items];
+        setTimeout(() => { this.isDeleting = false; }, 500);
+
+
     } catch (error) {
+      this.isDeleting = false;
         console.error(" Delete failed:", error);
+      this.refresh(); // 
     }
 }
 
