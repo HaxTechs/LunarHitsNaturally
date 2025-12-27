@@ -27,24 +27,24 @@ type TabType = "all" | "images";
 /**
  * Get icon and badge styling based on content type
  */
-function getContentTypeBadge(description: string | undefined): { icon: string; label: string; cssClass: string } {
+function getContentTypeBadge(description: string | undefined): { label: string; cssClass: string } {
   switch (description) {
     case "url":
-      return { icon: "🔗", label: "URL", cssClass: "badge-url" };
+      return {label: "URL", cssClass: "badge-url" };
     case "email":
-      return { icon: "📧", label: "Email", cssClass: "badge-email" };
+      return { label: "Email", cssClass: "badge-email" };
     case "phone":
-      return { icon: "📞", label: "Phone", cssClass: "badge-phone" };
+      return { label: "Phone", cssClass: "badge-phone" };
     case "number":
-      return { icon: "#", label: "Number", cssClass: "badge-number" };
+      return { label: "Number", cssClass: "badge-number" };
     case "code":
-      return { icon: "⚡", label: "Code", cssClass: "badge-code" };
+      return { label: "Code", cssClass: "badge-code" };
     case "long-text":
-      return { icon: "📝", label: "Long text", cssClass: "badge-long" };
+      return { label: "Long text", cssClass: "badge-long" };
     case "multi-line":
-      return { icon: "📄", label: "Multi-line", cssClass: "badge-multiline" };
+      return { label: "Multi-line", cssClass: "badge-multiline" };
     default:
-      return { icon: "📋", label: "Text", cssClass: "badge-text" };
+      return { label: "Text", cssClass: "badge-text" };
   }
 }
 
