@@ -3,10 +3,8 @@ import { execAsync } from "ags/process";
 import { ClipboardItem } from "./types";
 import GObject from "gi://GObject";
 import GLib from "gi://GLib";
+import Gio from "gi://Gio";
 
-/**
- * ClipboardCoordinator 
- */
 @register()
 export class ClipboardCoordinator extends GObject.Object {
   @property(Array) items: ClipboardItem[] = [];
@@ -17,6 +15,7 @@ export class ClipboardCoordinator extends GObject.Object {
 
   private pollInterval: number | null = null;
   private lastItemCount: number = 0;
+  private monitor: Gio.FileMonitor | null = null;
 
   constructor() {
     super();
@@ -27,52 +26,51 @@ export class ClipboardCoordinator extends GObject.Object {
   private async initialize(): Promise<void> {
     // Load initial items
     await this.refresh();
-    
-    // Start polling cliphist for changes every 1 second
     this.startPolling();
   }
 
-  /**
-   * Poll cliphist for changes
-   * Simple and effective - no complex file watching needed
-   */
-  private startPolling(): void {
-    this.pollInterval = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
-      this.checkForUpdates();
-      return true; // Continue polling
-    });
-    
-    console.log("📋 Started polling cliphist");
-  }
+// POLLING MECHANISM
+private startPolling(): void {
+    const cachePath = GLib.get_user_cache_dir() + "/cliphist/db";
+    const file = Gio.File.new_for_path(cachePath);
 
-  /**
-   * Check if cliphist has new items
-   */
-  private async checkForUpdates(): Promise<void> {
     try {
-      const output = await execAsync(["cliphist", "list"]);
-      const lines = output.split("\n").filter(Boolean);
-      
-      // Only refresh if count changed
-      if (lines.length !== this.lastItemCount) {
-        console.log(`📋 Clipboard updated: ${this.lastItemCount} → ${lines.length} items`);
-        await this.refresh();
-      }
-    } catch (error) {
-      // Ignore errors during polling
+        // Monitor the database file for changes
+        this.monitor = file.monitor_file(Gio.FileMonitorFlags.NONE, null);
+        this.monitor.connect("changed", (m, f, other, eventType) => {
+            if (eventType === Gio.FileMonitorEvent.CHANGES_DONE_HINT || 
+                eventType === Gio.FileMonitorEvent.ATTRIBUTE_CHANGED) {
+                console.log("📋 Database file changed, refreshing...");
+                this.refresh();
+            }
+        });
+        console.log(`📋 File monitor active on: ${cachePath}`);
+    } catch (e) {
+        console.error("📋 Monitor failed, falling back to 5s poll", e);
+        // Fallback to a much slower poll if file monitor fails
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 5000, () => {
+            this.refresh();
+            return true;
+        });
     }
-  }
+}
 
-  /**
-   * Load items from cliphist
-   * Simple: just parse the list for display
-   */
+// REFRESH LOGIC
   async refresh(): Promise<void> {
     this.isLoading = true;
     
     try {
       const output = await execAsync(["cliphist", "list"]);
       const lines = output.split("\n").filter(Boolean);
+
+      // No change optimization: update if first change
+      if (lines.length === this.lastItemCount && lines[0] === this.items[0]?.content) {
+            this.isLoading = false;
+            return;
+        }
+
+        const recentLines = lines.slice(0, 200);
+
 
       this.items = lines.map((line, index) => {
         // Parse cliphist format: "ID\tPREVIEW"
@@ -88,9 +86,9 @@ export class ClipboardCoordinator extends GObject.Object {
         return {
           id: `clip_${cliphistId}_${Date.now()}`,
           type: isImage ? "image" : "text",
-          content: line, // Store full line for cliphist operations
-          preview: preview.substring(0, 100), // Truncate for UI
-          timestamp: Date.now() - (index * 1000), // Approximate
+          content: line, 
+          preview: preview.trim(),
+          timestamp: Date.now() - (index * 1000),
           cliphistId,
           description: this.getContentType(preview),
           size: preview.length,
@@ -105,7 +103,7 @@ export class ClipboardCoordinator extends GObject.Object {
       console.error("❌ Failed to load from cliphist:", error);
       this.errorMessage = "Failed to load clipboard";
       this.items = [];
-      this.filteredItems = [];
+      this.setSearchText(this.searchText); 
     } finally {
       this.isLoading = false;
     }
@@ -142,59 +140,31 @@ export class ClipboardCoordinator extends GObject.Object {
     }
   }
 
-  /**
-   * Copy item to clipboard
-   * THE RIGHT WAY: Use cliphist decode to get FULL original content!
-   */
-  async copyItem(item: ClipboardItem): Promise<void> {
+
+async copyItem(item: ClipboardItem): Promise<void> {
     try {
-      console.log(`📋 Copying item #${item.cliphistId}`);
-
-      if (item.type === "image") {
-        // For images, decode and copy
+        console.log(` Copying item #${item.cliphistId}...`);
         await execAsync([
-          "bash", "-c",
-          `echo "${item.cliphistId}" | cliphist decode | wl-copy`
+            "bash", "-c", 
+            `printf "%s" "${item.cliphistId}" | cliphist decode | wl-copy`
         ]);
-        console.log("✅ Image copied");
-      } else {
-        // For text, decode preserves ALL formatting!
-        await execAsync([
-          "bash", "-c",
-          `echo "${item.cliphistId}" | cliphist decode | wl-copy`
-        ]);
-        console.log("✅ Text copied (with original formatting)");
-      }
     } catch (error) {
-      console.error("❌ Failed to copy:", error);
-      this.errorMessage = "Failed to copy item";
+        console.error(" Copy failed:", error);
     }
-  }
+}
 
-  /**
-   * Delete item from history
-   */
-  async deleteItem(item: ClipboardItem): Promise<void> {
+
+async deleteItem(item: ClipboardItem): Promise<void> {
     try {
-      console.log(`🗑️ Deleting item #${item.cliphistId}`);
+        console.log(` Deleting item #${item.cliphistId}...`);
+        await execAsync(["cliphist", "delete"], item.content);
 
-      // Use the full line for deletion
-      const escapedContent = item.content.replace(/'/g, "'\"'\"'");
-      await execAsync([
-        "bash", "-c",
-        `printf '%s' '${escapedContent}' | cliphist delete`
-      ]);
-
-      // Remove from local list
-      this.items = this.items.filter((i) => i.id !== item.id);
-      this.filteredItems = this.filteredItems.filter((i) => i.id !== item.id);
-      this.lastItemCount = this.items.length;
-
-      console.log("✅ Deleted");
+        this.items = this.items.filter((i) => i.id !== item.id);
+        this.filteredItems = [...this.items];
     } catch (error) {
-      console.error("❌ Failed to delete:", error);
+        console.error(" Delete failed:", error);
     }
-  }
+}
 
   /**
    * Clear all history
