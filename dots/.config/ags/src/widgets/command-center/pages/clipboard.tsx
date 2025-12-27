@@ -3,6 +3,7 @@ import { createBinding, createState, With } from "ags";
 import { getClipboardCoordinator } from "../../../services/clipboard";
 import { ClipboardItem } from "../../../services/clipboard/types";
 import { Icon } from "../../../global/components/Icon";
+import Pango from "gi://Pango";
 
 function getClipboardTypeIcon(type: ClipboardItem["type"]) {
   switch (type) {
@@ -206,6 +207,8 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
         clickController.connect("released", () => {
           console.log(`📋 Copying item (${item.content.length} chars)`);
           coordinator.copyItem(item);
+          self.add_css_class("copied-flash");
+          setTimeout(() => self.remove_css_class("copied-flash"), 500);
         });
         self.add_controller(clickController);
       }}
@@ -239,13 +242,13 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
 
           {/* Preview text */}
           <label
-            cssClasses={["clipboard-item-preview"]}
-            label={item.preview || item.content.substring(0, 100)}
-            ellipsize={3}
+            cssClasses={["clipboard-item-preview", item.description === "code" ? "code-font" : ""]}
+            label={item.preview.replace(/\n/g, " ↵ ")}
+            ellipsize={Pango.EllipsizeMode.END}
             maxWidthChars={80}
             halign={Gtk.Align.START}
-            wrap
             lines={2}
+            wrap={false} 
           />
 
           {/* Meta info */}
@@ -264,7 +267,7 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
 
         {/* Delete button */}
         <box 
-            visible={isHovered} 
+            opacity={isHovered.as(h => h ? 1 : 0)}  
             cssClasses={["clipboard-actions-box"]}
             valign={Gtk.Align.CENTER} 
             vexpand={false}           
