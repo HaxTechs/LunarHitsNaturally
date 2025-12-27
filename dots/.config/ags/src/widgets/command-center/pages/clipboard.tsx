@@ -108,6 +108,8 @@ interface ClipboardContentProps {
 }
 
 function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
+    const [renderLimit, setRenderLimit] = createState(50);
+
   return (
     <scrolledwindow
       cssClasses={["clipboard-scroll"]}
@@ -115,13 +117,21 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
       hexpand
       vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC}
       hscrollbarPolicy={Gtk.PolicyType.NEVER}
+
+      onEdgeReached={(self, pos) => {
+        if (pos === Gtk.PositionType.BOTTOM) {
+          setRenderLimit(prev => prev + 50);
+        }
+      }}
     >
       <With value={createBinding(coordinator, "filteredItems")}>
         {(items: ClipboardItem[]) => {
-          // Filter by tab type
-          const displayItems = activeTab === "images"
+        // 3. Filter items based on tab
+          const tabItems = activeTab === "images"
             ? items.filter(item => item.type === "image")
             : items;
+
+          const displayItems = tabItems.slice(0, renderLimit.get());
 
           if (displayItems.length === 0) {
             return (
@@ -153,8 +163,18 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
               spacing={8}
             >
               {displayItems.map((item) => (
-                <ClipboardItemCard item={item} coordinator={coordinator} />
-              ))}
+                
+                <ClipboardItemCard key={item.id} item={item} coordinator={coordinator} />
+               ))}
+
+               {tabItems.length > renderLimit.get() && (
+                <button 
+                   cssClasses={["load-more-btn"]} 
+                   onClicked={() => setRenderLimit(prev => prev + 100)}
+                >
+                  <label label={`Load more (${tabItems.length - renderLimit.get()} remaining)...`} />
+                </button>
+              )}
             </box>
           );
         }}
@@ -164,6 +184,7 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
 }
 
 interface ClipboardItemCardProps {
+  key: string;
   item: ClipboardItem;
   coordinator: any;
 }
