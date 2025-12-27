@@ -22,8 +22,21 @@ const EMPTY_ICON = `${ICON_PATH}/empty.svg`;
 const ALL_ICON = `${ICON_PATH}/all.svg`;
 const IMAGE_ICON = `${ICON_PATH}/images.svg`;
 const textIcon = `${ICON_PATH}/text.svg`;
+const codeIcon = `${ICON_PATH}/code.svg`;
+const linkIcon = `${ICON_PATH}/link.svg`;
+const emailIcon = `${ICON_PATH}/email.svg`;
+const phoneIcon = `${ICON_PATH}/phone.svg`;
 
-type TabType = "all" | "images";
+type TabType = "all" | "images" | "url" | "code" | "email" | "phone";
+
+const TABS: { id: TabType, label: string, icon: string }[] = [
+    { id: "all", label: "All", icon: ALL_ICON },
+    { id: "images", label: "Images", icon: IMAGE_ICON },
+    { id: "url", label: "Links", icon: linkIcon },
+    { id: "code", label: "Code", icon: codeIcon },
+    { id: "email", label: "Emails", icon: emailIcon },
+    { id: "phone", label: "Phones", icon: phoneIcon },
+];
 
 /**
  * Get icon and badge styling based on content type
@@ -61,7 +74,22 @@ export function ClipboardPage() {
       hexpand
     >
       {/* Tabs */}
-      <box cssClasses={["clipboard-tabs"]} spacing={8} halign={Gtk.Align.CENTER}>
+      <box cssClasses={["clipboard-tabs"]} spacing={8}
+      halign={Gtk.Align.CENTER}
+      >
+        {TABS.map(tab => (
+            <button
+                cssClasses={activeTab.as(curr => curr === tab.id ? ["tab-button", "active"] : ["tab-button"])}
+                onClicked={() => setActiveTab(tab.id)}
+            >
+                <box spacing={4}>
+                    <Icon icon={tab.icon} />
+                    <label label={tab.label} />
+                </box>
+            </button>
+        ))}
+    </box>
+      {/* <box cssClasses={["clipboard-tabs"]} spacing={8} halign={Gtk.Align.CENTER}>
         <button
           cssClasses={activeTab.as(tab => 
             tab === "all" ? ["tab-button", "active"] : ["tab-button"]
@@ -85,7 +113,7 @@ export function ClipboardPage() {
             <label label="Images" />
           </box>        
         </button>
-      </box>
+      </box> */}
 
       {/* Content area */}
       <ClipboardContent activeTab={activeTab.get()} coordinator={coordinator} />
@@ -112,6 +140,7 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
     const [renderLimit, setRenderLimit] = createState(50);
 
   return (
+    
     <scrolledwindow
       cssClasses={["clipboard-scroll"]}
       vexpand

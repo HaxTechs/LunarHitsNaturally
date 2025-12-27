@@ -17,6 +17,7 @@ export class ClipboardCoordinator extends GObject.Object {
   private lastItemCount: number = 0;
   private monitor: Gio.FileMonitor | null = null;
   private isDeleting = false;
+  private thumbCache = new Map<string, string>();
 
   constructor() {
     super();
@@ -143,6 +144,20 @@ private startPolling(): void {
       );
     }
   }
+
+  async getThumbnail(id: string): Promise<string> {
+    if (this.thumbCache.has(id)) return this.thumbCache.get(id)!;
+
+    const tmpPath = `/tmp/clip_${id}.png`;
+    try {
+        
+        await execAsync(['bash', '-c', `cliphist decode ${id} > ${tmpPath}`]);
+        this.thumbCache.set(id, tmpPath);
+        return tmpPath;
+    } catch (e) {
+        return "";
+    }
+}
 
 
 async copyItem(item: ClipboardItem): Promise<void> {
