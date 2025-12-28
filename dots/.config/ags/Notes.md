@@ -12,3 +12,9 @@
 - Add keyboard navigation
 - it should close after an item is clicked to recopy.
 
+
+- yay -S aylurs-gtk-shell-git #to install ags
+- yay -S libastal-meta
+- Fix the install script to do this.
+- Same for the 
+

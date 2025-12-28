@@ -23,8 +23,10 @@ scrolledwindow.wallpaper-scrolled {
 }
 
 .wallpaper-grid-container {
+  margin-bottom: $space-8;
   padding: $space-3;
-}
+  border-radius: $shape-expressive-primary-lg;
+  }
 
 .wallpaper-grid {
   // Grid layout

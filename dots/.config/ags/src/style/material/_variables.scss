@@ -182,27 +182,27 @@ $shape-snackbar: $radius-sm;
 // MATUGEN DERIVED COLORS - Dynamic workspace and component colors
 
 // Fallback colors when matugen hasn't generated them yet
-$primary: #8aadf4;
-$on-primary: #1e1e2e;
-$secondary: #b7bdf8;
-$surface: #1e1e2e;
-$on-surface: #cdd6f4;
-$background: #1e1e2e;
-$error: #ed8796;
-$outline: #585b70;
-$inactive: #6f707a41;     // Subtle Gray
-$fg-color: #b0b6c9c4;
+// $primary: #8aadf4;
+// $on-primary: #1e1e2e;
+// $secondary: #b7bdf8;
+// $surface: #1e1e2e;
+// $on-surface: #cdd6f4;
+// $background: #1e1e2e;
+// $error: #ed8796;
+// $outline: #585b70;
+// $inactive: #6f707a41;     // Subtle Gray
+// $fg-color: #b0b6c9c4;
 
-// These are computed from matugen base colors for consistency
-// (Will be overridden when matugen generates colors)
+// // These are computed from matugen base colors for consistency
+// // (Will be overridden when matugen generates colors)
 
-// Workspace-specific colors 
+// // Workspace-specific colors 
 
-$workspace-empty: if(meta.variable-exists(outline), $outline, #6f707a41);
-$workspace-occupied: if(meta.variable-exists(secondary), $secondary, #b7bdf8);
-$workspace-focused: if(meta.variable-exists(primary), $primary, #8aadf4);
-$workspace-focused-text: if(meta.variable-exists(on-primary), $on-primary, #1e1e2e);
-$bar-bg: if(meta.variable-exists(surface), color.adjust($surface, $alpha: -0.1), rgba(30, 30, 46, 0.9));
+// $workspace-empty: if(meta.variable-exists(outline), $outline, #6f707a41);
+// $workspace-occupied: if(meta.variable-exists(secondary), $secondary, #b7bdf8);
+// $workspace-focused: if(meta.variable-exists(primary), $primary, #8aadf4);
+// $workspace-focused-text: if(meta.variable-exists(on-primary), $on-primary, #1e1e2e);
+// $bar-bg: if(meta.variable-exists(surface), color.adjust($surface, $alpha: -0.1), rgba(30, 30, 46, 0.9));
 
 
 

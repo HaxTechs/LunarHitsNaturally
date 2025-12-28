@@ -6,10 +6,13 @@
 .command-center-container {
   min-width: 700px;
   min-height: 750px;
+  border-radius: $shape-expressive-primary-lg;
+  border: 2px solid $primary;
+
+  
 }
 
 .command-center-content {
-  // Reduced opacity from 0.85 to 0.3 to show Hyprland blur
   background: rgba($surface_container_high, 0.3);
   border-radius: $shape-expressive-primary-lg;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
@@ -19,7 +22,6 @@
 
 .search-pill-container {
   padding: $space-3 $space-3 0 $space-3;
-  // Reduced opacity to show blur through
   background: rgba($surface_container, 0.2);
 }
 
@@ -44,13 +46,12 @@
 }
 
 .bottom-overlay-container {
-  padding: $space-3;
-  border-radius: 0 0 41px 41px;
+  // padding: $space-1;
+  border-radius: 0 0 22px 21px;
   
-  // Updated gradient with lower opacity to show blur
   background: linear-gradient(
     to top,
-    rgba($surface_container, 0.4) 0%,
+    $surface_container 6%,
     rgba($surface_container, 0.25) 60%,
     transparent 100%
   );
