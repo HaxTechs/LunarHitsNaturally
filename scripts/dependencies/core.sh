@@ -7,6 +7,7 @@ declare -A REQUIRED_DEPS=(
     ["hyprpaper"]="Wallpaper Manager"
     ["hypridle"]="Idle Daemon"
     ["hyprlock"]="Screen Lock"
+    ["libgtop"]="System Information Library"
 )
 
 # Core packages that need special handling
@@ -25,18 +26,18 @@ get_core_deps() {
         "arch")
             deps=(
                 "hyprland" "hyprpaper" "hypridle" "hyprlock"
-                "wlroots" "wayland" "wayland-protocols"
+                "wlroots" "wayland" "wayland-protocols" "libgtop"
             )
             ;;
         "fedora")
             deps=(
                 "hyprland" "hyprland-wayland" "hyprpaper"
-                "hypridle" "hyprlock"
+                "hypridle" "hyprlock" "libgtop"
             )
             ;;
         "debian")
             deps=(
-                "wayland" "wlroots" "libwlroots-dev"
+                "wayland" "wlroots" "libwlroots-dev" "libgtop2-dev"
             )
             ;;
         *)

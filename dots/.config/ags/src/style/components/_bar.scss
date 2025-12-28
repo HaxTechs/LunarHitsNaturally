@@ -278,6 +278,68 @@ button label {
   font-size: inherit;
 }
 
+// SYSTEM MONITORING MODULES
+
+.bar-hw-cpu-box,
+.bar-hw-ram-box {
+  min-width: 40px;
+  min-height: 40px;
+  margin: 2px 4px;
+}
+
+.circular-progress {
+  min-width: 40px;
+  min-height: 40px;
+  color: $primary;
+}
+
+.cpu-inner,
+.ram-inner,
+.net-inner {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  min-width: 32px;
+  min-height: 32px;
+  transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+  
+  label.material-icon {
+    font-family: "Material Symbols Rounded";
+    font-size: 18px;
+    color: $on_surface;
+  }
+
+  &:hover {
+    background: rgba($surface_container_high, 0.4);
+    
+    label {
+      color: $primary;
+    }
+  }
+
+  &:active {
+    background: rgba($primary_container, 0.6);
+    transform: scale(0.95);
+  }
+}
+
+.net.module {
+  // -gtk-icon-size: 20px;
+  color: $on_surface;
+  margin: 0 4px;
+  opacity: 0.9;
+  
+  &:hover {
+    opacity: 1;
+    color: $primary;
+  }
+  &:active {
+    color: $on_primary_container;
+    transform: scale(0.8);
+  }
+}
+
 .bar-time {
   font-size: 12px;
   font-weight: 500;
