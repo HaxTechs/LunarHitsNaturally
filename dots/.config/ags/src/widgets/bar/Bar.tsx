@@ -7,9 +7,7 @@ import { Mem } from "./modules/Mem";
 import { Net } from "./modules/Network";
 import { onCleanup } from "ags";
 
-/**
- * Lunar Bar - Top status bar
- */
+
 export default function Bar(gdkmonitor: Gdk.Monitor) {
   let win: Astal.Window;
   
@@ -20,7 +18,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
   return (
     <window
       $={(self) => (win = self)}
-      visible={true}
+      visible
       name="bar"
       namespace="bar"
       cssClasses={["bar"]}
@@ -33,36 +31,48 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       }
       application={app}
     >
-      <box cssClasses={["bar-container"]} hexpand>
+      <centerbox cssClasses={["bar-container"]}>
         {/* Left section - System Monitoring */}
-        <box 
+        <box
+         $type="start" 
           cssClasses={["bar-section", "bar-left"]} 
           halign={Gtk.Align.START}
           spacing={4}
         >
+          <label label={"TEST (Left)"} />
+          {/* new suff will be here  */}
+          <box hexpand />
           <Cpu />
           <Mem />
           <Net />
+        
+
         </box>
 
         {/* Center section - Workspaces */}
-        <box 
+        <box
+          $type="center" 
           cssClasses={["bar-section", "bar-center"]} 
-          halign={Gtk.Align.CENTER} 
-          hexpand
+          halign={Gtk.Align.CENTER}
         >
           <Workspaces />
         </box>
 
         {/* Right section - Clock */}
-        <box 
+        <box
+          $type="end" 
           cssClasses={["bar-section", "bar-right"]} 
           halign={Gtk.Align.END} 
           spacing={8}
         >
           <Time format="%I:%M %p" />
+
+        <box hexpand />
+        {/* new suff will be here  */}
+          <label label={"TEST (Right)"} />
         </box>
-      </box>
+
+      </centerbox>
     </window>
   );
 }
