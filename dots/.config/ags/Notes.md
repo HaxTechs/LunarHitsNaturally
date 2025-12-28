@@ -2,13 +2,13 @@
 - When I switch to a workspace, there should be a visual feedback. 
   A giant workspace number or id shows up in the center of te screen with smooth a animation effect and glassy transparent vibe kinda thing.
 - Alt + left arrow to go back, helpful for some workflow.
-
+- Instead of color at the color preview, we can change that to a drop down that would help to change the color scheme
+`
 **#LunarSettings App**
 - Add a feature for users to specify max workspace numbers.
 - Instead of designing an individual settings app, everything will one and will beb selected with tabs in pils shape
 
-CLipboard 
+**#CLipboard**
 - Add keyboard navigation
 - it should close after an item is clicked to recopy.
-
 
