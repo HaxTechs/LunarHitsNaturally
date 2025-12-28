@@ -1,4 +1,5 @@
 // Bar Styles - Material 3 with Matugen Colors
+// Updated for Hyprland blur integration
 
 @use "../abstracts" as *;
 
@@ -10,13 +11,14 @@ window.bar {
 
 .bar-container {
   min-height: 20px;
+  // Reduced opacity from 0.95 to 0.25 to show Hyprland blur
   background: linear-gradient(
     180deg,
-    rgba($primary, 0.05) 0%,
+    rgba($primary, 0.03) 0%,
     transparent 100%
   ),
-  rgba($surface_container, 0.95);
-  border: 1px solid $outline;
+  rgba($surface_container, 0.25);
+  border: 1px solid rgba($outline, 0.4);
   border-radius: $shape-arch-lg;
   padding: 2px 4px;
   margin: 2px;
@@ -37,12 +39,12 @@ window.bar {
   }
 
   &:hover {
-    background: $surface_container_high;
+    background: rgba($surface_container_high, 0.4);
     color: $primary;
   }
 
   &:active {
-    background: $primary_container;
+    background: rgba($primary_container, 0.6);
     color: $on_primary_container;
     transform: scale(0.95);
   }
@@ -62,12 +64,12 @@ window.bar {
   }
 
   &:hover {
-    background: $surface_container_high;
+    background: rgba($surface_container_high, 0.4);
     color: $primary;
   }
 
   &:active {
-    background: $primary_container;
+    background: rgba($primary_container, 0.6);
     color: $on_primary_container;
     transform: scale(0.95);
   }
@@ -89,12 +91,12 @@ button.wallpaper-toggle-btn {
   }
 
   &:hover {
-    background: $surface_container_high;
+    background: rgba($surface_container_high, 0.4);
     color: $primary;
   }
 
   &:active {
-    background: $primary_container;
+    background: rgba($primary_container, 0.6);
     color: $on_primary_container;
     transform: scale(0.95);
   }
@@ -123,7 +125,7 @@ button.wallpaper-toggle-btn {
 
   // Hover state for menubutton variant
   &.bar-time-menu:hover {
-    background: rgba($surface_container_high, 0.8);
+    background: rgba($surface_container_high, 0.5);
     transform: translateY(-1px);
 
     .time-icon {
@@ -140,9 +142,9 @@ button.wallpaper-toggle-btn {
 // CALENDAR POPOVER
 
 .calendar-popover {
-  background: rgba($surface_container, 0.95);
+  background: rgba($surface_container, 0.3);
   border-radius: $shape-expressive-primary-lg;
-  border: 1px solid rgba($outline_variant, 0.3);
+  border: 1px solid rgba($outline_variant, 0.4);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   padding: $space-4;
 
@@ -181,7 +183,7 @@ button.wallpaper-toggle-btn {
         transition: all $duration-short $easing-standard;
 
         &:hover {
-          background: rgba($surface_container_high, 0.6);
+          background: rgba($surface_container_high, 0.4);
           color: $primary;
         }
       }
@@ -206,13 +208,13 @@ button.wallpaper-toggle-btn {
       transition: all $duration-short $easing-standard;
 
       &:hover {
-        background: rgba($surface_container_high, 0.6);
+        background: rgba($surface_container_high, 0.4);
         color: $on_surface;
       }
 
       // Today
       &.today {
-        background: rgba($primary_container, 0.5);
+        background: rgba($primary_container, 0.4);
         color: $on_primary_container;
         font-weight: 700;
         border: 2px solid rgba($primary, 0.3);
@@ -221,7 +223,7 @@ button.wallpaper-toggle-btn {
       // Selected date
       &:selected,
       &.selected {
-        background: rgba($primary, 0.9);
+        background: rgba($primary, 0.7);
         color: $on_primary;
         font-weight: 600;
       }
@@ -306,7 +308,7 @@ menubutton.clock box .clock-time {
 }
 
 menubutton.clock:hover {
-  background: $surface_container_high;
+  background: rgba($surface_container_high, 0.4);
 }
 
 menubutton.clock:hover box icon {
@@ -315,7 +317,7 @@ menubutton.clock:hover box icon {
 }
 
 menubutton.clock:active {
-  background: $primary_container;
+  background: rgba($primary_container, 0.6);
 }
 
 menubutton.clock:active box .clock-time {
@@ -331,7 +333,6 @@ menubutton.clock:active box .clock-time {
     opacity: 0.5;
   }
 }
-
 
 @keyframes bar-slide-down {
   from {

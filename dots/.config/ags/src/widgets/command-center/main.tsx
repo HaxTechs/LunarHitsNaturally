@@ -101,6 +101,7 @@ export default function CommandCenter() {
   return (
     <window
       name="command-center"
+      namespace="command-center"
       exclusivity={Astal.Exclusivity.IGNORE}
       keymode={Astal.Keymode.ON_DEMAND}
       application={app}

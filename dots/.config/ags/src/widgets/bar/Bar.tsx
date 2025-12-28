@@ -19,6 +19,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       $={(self) => (win = self)}
       visible={true}
       name="bar"
+      namespace="bar"
       cssClasses={["bar"]}
       gdkmonitor={gdkmonitor}
       exclusivity={Astal.Exclusivity.EXCLUSIVE}
