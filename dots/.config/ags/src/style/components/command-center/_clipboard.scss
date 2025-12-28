@@ -197,6 +197,22 @@ $easing-smooth: cubic-bezier(0.2, 0.0, 0, 1.0);
   }
 }
 
+.clipboard-image-preview {
+  min-width: 64px;
+  min-height: 64px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.copied-flash {
+  background-color: rgba(76, 175, 80, 0.3); /* Subtle green flash */
+  transition: background-color 0.2s ease-in-out;
+}
+
+
 // CONTENT TEXT
 
 .clipboard-item-text {

@@ -19,6 +19,8 @@ export class ClipboardCoordinator extends GObject.Object {
   private isDeleting = false;
   private thumbCache = new Map<string, string>();
 
+  
+
   constructor() {
     super();
     console.log("📋 ClipboardCoordinator initialized (simple mode)");
@@ -64,6 +66,7 @@ private startPolling(): void {
   async refresh(): Promise<void> {
     this.isLoading = true;
     
+    
     try {
       const output = await execAsync(["cliphist", "list"]);
       const lines = output.split("\n").filter(Boolean);
@@ -75,6 +78,15 @@ private startPolling(): void {
         }
 
         const recentLines = lines.slice(0, 200);
+        const categoryMap = {
+          "url": "links",
+          "code": "code",
+          "email": "email",
+          "phone": "phone",
+          "long-text": "text",
+          "multi-line": "text",
+          "text": "text"
+        };
 
 
       this.items = lines.map((line, index) => {
@@ -102,7 +114,6 @@ private startPolling(): void {
 
       this.lastItemCount = this.items.length;
       this.filteredItems = [...this.items];
-
       console.log(`📋 Loaded ${this.items.length} items from cliphist`);
     } catch (error) {
       console.error("❌ Failed to load from cliphist:", error);
@@ -184,7 +195,7 @@ async deleteItem(item: ClipboardItem): Promise<void> {
         this.lastItemCount = this.items.length;
         
 
-        await execAsync(["cliphist", "delete"], item.content);
+        await execAsync(["cliphist", "delete", item.cliphistId!]);
 
         setTimeout(() => { this.isDeleting = false; }, 500);
 

@@ -24,18 +24,18 @@ const IMAGE_ICON = `${ICON_PATH}/images.svg`;
 const textIcon = `${ICON_PATH}/text.svg`;
 const codeIcon = `${ICON_PATH}/code.svg`;
 const linkIcon = `${ICON_PATH}/link.svg`;
-const emailIcon = `${ICON_PATH}/email.svg`;
+const emailIcon = `${ICON_PATH}/emails.svg`;
 const phoneIcon = `${ICON_PATH}/phone.svg`;
 
 type TabType = "all" | "images" | "url" | "code" | "email" | "phone";
 
 const TABS: { id: TabType, label: string, icon: string }[] = [
     { id: "all", label: "All", icon: ALL_ICON },
-    { id: "images", label: "Images", icon: IMAGE_ICON },
-    { id: "url", label: "Links", icon: linkIcon },
-    { id: "code", label: "Code", icon: codeIcon },
-    { id: "email", label: "Emails", icon: emailIcon },
-    { id: "phone", label: "Phones", icon: phoneIcon },
+    // { id: "images", label: "Images", icon: IMAGE_ICON },
+    // { id: "url", label: "Links", icon: linkIcon },
+    // { id: "code", label: "Code", icon: codeIcon },
+    // { id: "email", label: "Emails", icon: emailIcon },
+    // { id: "phone", label: "Phones", icon: phoneIcon },
 ];
 
 /**
@@ -137,71 +137,46 @@ interface ClipboardContentProps {
 }
 
 function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
-    const [renderLimit, setRenderLimit] = createState(50);
+  const [renderLimit, setRenderLimit] = createState(50);
 
   return (
-    
     <scrolledwindow
       cssClasses={["clipboard-scroll"]}
-      vexpand
-      hexpand
+      vexpand hexpand
       vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC}
       hscrollbarPolicy={Gtk.PolicyType.NEVER}
-
-      onEdgeReached={(self, pos) => {
-        if (pos === Gtk.PositionType.BOTTOM) {
-          setRenderLimit(prev => prev + 50);
-        }
+      onEdgeReached={(_, pos) => {
+        if (pos === Gtk.PositionType.BOTTOM) setRenderLimit(prev => prev + 50);
       }}
     >
       <With value={createBinding(coordinator, "filteredItems")}>
         {(items: ClipboardItem[]) => {
-        // 3. Filter items based on tab
-          const tabItems = activeTab === "images"
-            ? items.filter(item => item.type === "image")
-            : items;
+          const tabItems = items.filter(item => {
+            if (activeTab === "all") return true;
+            if (activeTab === "images") return item.type === "image";
+            // This matches tabs like "url", "code", "email", "phone"
+            return item.description === activeTab;
+          });
 
           const displayItems = tabItems.slice(0, renderLimit.get());
 
           if (displayItems.length === 0) {
             return (
-              <box
-                cssClasses={["clipboard-empty"]}
-                orientation={Gtk.Orientation.VERTICAL}
-                spacing={16}
-                vexpand
-                halign={Gtk.Align.CENTER}
-                valign={Gtk.Align.CENTER}
-              >
-                <Icon icon={EMPTY_ICON} size={64} cssClasses={["empty-icon"]}/>
-                <label
-                  cssClasses={["empty-text"]}
-                  label={activeTab === "images" ? "No images in clipboard" : "Clipboard is empty"}
-                />
-                <label
-                  cssClasses={["empty-hint"]}
-                  label="Copy something to see it here"
-                />
+              <box cssClasses={["clipboard-empty"]} orientation={Gtk.Orientation.VERTICAL} vexpand halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER} spacing={16}>
+                <Icon icon={EMPTY_ICON} size={64} />
+                <label cssClasses={["empty-text"]} label={`No ${activeTab} items found`} />
               </box>
             );
           }
 
           return (
-            <box
-              cssClasses={["clipboard-grid-container"]}
-              orientation={Gtk.Orientation.VERTICAL}
-              spacing={8}
-            >
+            <box cssClasses={["clipboard-grid-container"]} orientation={Gtk.Orientation.VERTICAL} spacing={8}>
               {displayItems.map((item) => (
-                
                 <ClipboardItemCard key={item.id} item={item} coordinator={coordinator} />
-               ))}
+              ))}
 
-               {tabItems.length > renderLimit.get() && (
-                <button 
-                   cssClasses={["load-more-btn"]} 
-                   onClicked={() => setRenderLimit(prev => prev + 100)}
-                >
+              {tabItems.length > renderLimit.get() && (
+                <button cssClasses={["load-more-btn"]} onClicked={() => setRenderLimit(prev => prev + 100)}>
                   <label label={`Load more (${tabItems.length - renderLimit.get()} remaining)...`} />
                 </button>
               )}
@@ -213,6 +188,7 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
   );
 }
 
+
 interface ClipboardItemCardProps {
   key: string;
   item: ClipboardItem;
@@ -221,103 +197,84 @@ interface ClipboardItemCardProps {
 
 function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
   const [isHovered, setIsHovered] = createState(false);
+  const [thumbPath, setThumbPath] = createState(""); 
   const badge = item.type === "text" ? getContentTypeBadge(item.description) : null;
+
+  if (item.type === "image" && thumbPath.get() === "") {
+    coordinator.getThumbnail(item.cliphistId).then((path: string) => {
+      if (path) setThumbPath(path);
+    });
+  }
 
   return (
     <box  
       cssClasses={["clipboard-item-card"]}
       $={(self) => {
-        const hoverController = new Gtk.EventControllerMotion();
-        hoverController.connect("enter", () => setIsHovered(true));
-        hoverController.connect("leave", () => setIsHovered(false));
-        self.add_controller(hoverController);
+        const hover = new Gtk.EventControllerMotion();
+        hover.connect("enter", () => setIsHovered(true));
+        hover.connect("leave", () => setIsHovered(false));
+        self.add_controller(hover);
 
-        const clickController = new Gtk.GestureClick();
-        clickController.connect("released", () => {
-          console.log(`📋 Copying item (${item.content.length} chars)`);
+        const click = new Gtk.GestureClick();
+        click.connect("released", () => {
           coordinator.copyItem(item);
           self.add_css_class("copied-flash");
           setTimeout(() => self.remove_css_class("copied-flash"), 500);
         });
-        self.add_controller(clickController);
+        self.add_controller(click);
       }}
     >
-      <box cssClasses={["clipboard-item-content"]} spacing={12}>
-        {/* Type indicator */}
-        <box cssClasses={["clipboard-item-icon"]}>
-          <Icon
-            icon={getClipboardTypeIcon(item.type)}
-            size={20}
-            cssClasses={["clipboard-type-icon"]}
-          />
+      <box cssClasses={["clipboard-item-content"]} spacing={12} hexpand>
+        
+        <box cssClasses={["clipboard-item-visual"]}>
+          {item.type === "image" && thumbPath.as(p => p !== "") ? (
+            <box 
+              cssClasses={["clipboard-image-preview"]}
+              css={thumbPath.as(p => `background-image: url('${p}');`)}
+            />
+          ) : (
+            <Icon icon={getClipboardTypeIcon(item.type)} size={24} />
+          )}
         </box>
 
-
-        {/* Content preview */}
-        <box
-          cssClasses={["clipboard-item-text"]}
-          orientation={Gtk.Orientation.VERTICAL}
-          spacing={6}
-          hexpand
-        >
-          {/* Smart badge */}
+        {/* Center: Preview and Meta */}
+        <box orientation={Gtk.Orientation.VERTICAL} spacing={4} hexpand>
           {badge && (
-            <box cssClasses={["content-badges"]} spacing={4}>
-              <box cssClasses={["content-badge", badge.cssClass]}>
-                <label label={badge.label} cssClasses={["badge-label"]} />
-              </box>
+            <box cssClasses={["content-badge", badge.cssClass]} halign={Gtk.Align.START}>
+              <label label={badge.label} cssClasses={["badge-label"]} />
             </box>
           )}
 
-          {/* Preview text */}
           <label
             cssClasses={["clipboard-item-preview", item.description === "code" ? "code-font" : ""]}
-            label={item.preview.replace(/\n/g, " ↵ ")}
+            label={item.type === "image" ? "Image Data" : item.preview.replace(/\n/g, " ↵ ")}
             ellipsize={Pango.EllipsizeMode.END}
-            maxWidthChars={80}
+            maxWidthChars={60}
             halign={Gtk.Align.START}
-            lines={2}
+            lines={item.type === "image" ? 1 : 2}
             wrap={false} 
           />
 
-          {/* Meta info */}
           <box cssClasses={["clipboard-item-meta"]} spacing={8}>
-            <label
-              cssClasses={["clipboard-item-size"]}
-              label={item.type === "text" ? `${item.content.length} chars` : "Image"}
-            />
-            <label cssClasses={["meta-separator"]} label="•" />
-            <label
-              cssClasses={["clipboard-item-time"]}
-              label={formatTimestamp(item.timestamp)}
-            />
+             <label label={item.type === "text" ? `${item.size} chars` : "Binary"} />
+             <label label="•" />
+             <label label={formatTimestamp(item.timestamp)} />
           </box>
         </box>
 
-        {/* Delete button */}
-        <box 
-            opacity={isHovered.as(h => h ? 1 : 0)}  
-            cssClasses={["clipboard-actions-box"]}
-            valign={Gtk.Align.CENTER} 
-            vexpand={false}           
-        >
+         <box opacity={isHovered.as(h => h ? 1 : 0)} valign={Gtk.Align.CENTER}>
           <button
             cssClasses={["clipboard-delete-button"]}
-            onClicked={() => {
-              console.log(`🗑️ Deleting item: ${item.id}`);
-              coordinator.deleteItem(item);
-            }}
-            tooltipText="Delete"
-            valign={Gtk.Align.CENTER} 
-            vexpand={false}           
+            onClicked={() => coordinator.deleteItem(item)}
           >
-            <label label="✕" cssClasses={["delete-icon"]} />
+            <label label="✕" />
           </button>
         </box>
       </box>
     </box>
   );
 }
+
 
 /**
  * Format timestamp as relative time
