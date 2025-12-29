@@ -5,8 +5,8 @@ import { Time } from "./modules/time";
 import { Cpu } from "./modules/Cpu";
 import { Mem } from "./modules/Mem";
 import { Net } from "./modules/Network";
+import { SystemMenuButton } from "./modules/sysmenu";
 import { onCleanup } from "ags";
-
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
   let win: Astal.Window;
@@ -34,19 +34,14 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       <centerbox cssClasses={["bar-container"]}>
         {/* Left section - System Monitoring */}
         <box
-         $type="start" 
+          $type="start" 
           cssClasses={["bar-section", "bar-left"]} 
           halign={Gtk.Align.START}
           spacing={4}
         >
-          <label label={"TEST (Left)"} />
-          {/* new suff will be here  */}
-          <box hexpand />
           <Cpu />
           <Mem />
           <Net />
-        
-
         </box>
 
         {/* Center section - Workspaces */}
@@ -58,7 +53,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           <Workspaces />
         </box>
 
-        {/* Right section - Clock */}
+        {/* Right section - Time + System Menu */}
         <box
           $type="end" 
           cssClasses={["bar-section", "bar-right"]} 
@@ -66,12 +61,8 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           spacing={8}
         >
           <Time format="%I:%M %p" />
-
-        <box hexpand />
-        {/* new suff will be here  */}
-          <label label={"TEST (Right)"} />
+          <SystemMenuButton/>
         </box>
-
       </centerbox>
     </window>
   );
