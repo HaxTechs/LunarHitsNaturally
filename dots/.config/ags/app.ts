@@ -3,7 +3,11 @@ import GLib from "gi://GLib";
 import { exec } from "ags/process";
 import { monitorFile } from "ags/file";
 
-import { Bar, CommandCenter } from "./src/widgets";
+import { Bar,
+         CommandCenter, 
+         SystemMenu
+         } 
+      from "./src/widgets";
 import { getWallpaperCoordinator } from "./src/services/wallpaper";
 import { getClipboardCoordinator } from "./src/services/clipboard";
 
@@ -70,6 +74,7 @@ function main() {
   });
 
   CommandCenter();
+  SystemMenu();
 
   setTimeout(() => {
     const coordinator = getWallpaperCoordinator();

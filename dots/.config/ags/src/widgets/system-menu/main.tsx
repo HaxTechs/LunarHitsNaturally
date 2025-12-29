@@ -5,7 +5,6 @@ import { Toggles } from "./modules/Toggles";
 import { BatteryBox } from "./modules/BatteryBox";
 
 export default function SystemMenu() {
-  console.log("🏗️  SystemMenu: Initializing...");
   
   const { TOP, RIGHT } = Astal.WindowAnchor;
 
@@ -14,16 +13,12 @@ export default function SystemMenu() {
       name="system-menu"
       namespace="system-menu"
       application={app}
-      layer={Astal.Layer.OVERLAY}
       anchor={TOP | RIGHT}
       keymode={Astal.Keymode.ON_DEMAND}
       exclusivity={Astal.Exclusivity.IGNORE}
-      visible={false}
       cssClasses={["system-menu-window"]}
       $={(self) => {
-        console.log("✅ SystemMenu window created:", self.name);
-        console.log("📍 Window anchor:", self.anchor);
-        console.log("🎨 Window layer:", self.layer);
+        self.set_visible(false);
       }}
     >
       <box

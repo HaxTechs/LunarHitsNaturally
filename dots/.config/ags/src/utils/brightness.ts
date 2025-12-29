@@ -4,7 +4,6 @@ import { exec, execAsync } from "ags/process";
 import { onCleanup } from "ags";
 import GLib from "gi://GLib";
 
-// @ts-expect-error - AGS decorator works at runtime, TypeScript type checking limitation
 @register({ GTypeName: "Brightness" })
 export default class Brightness extends GObject.Object {
   // @ts-ignore - notify method is provided by GObject at runtime
@@ -54,8 +53,8 @@ export default class Brightness extends GObject.Object {
         return;
       }
 
-      // Set hasBacklight flag BEFORE reading initial value
-      // (readCurrentValue checks this flag)
+      // Set initial value
+      this.#screen = Number(exec(`brightnessctl -d ${this.#interface} get`)) / this.#screenMax;
       this.#hasBacklight = true;
 
       // Read initial value
@@ -63,7 +62,7 @@ export default class Brightness extends GObject.Object {
 
       console.log(`Brightness initialized: ${this.#interface}, max: ${this.#screenMax}, current: ${this.#screen}`);
 
-      // Monitor file for external changes (e.g., keyboard brightness keys)
+      // Monitor file for external changes 
       this.#screenMonitor = monitorFile(
         `/sys/class/backlight/${this.#interface}/brightness`,
         async (f) => {
@@ -71,7 +70,6 @@ export default class Brightness extends GObject.Object {
             const v = await readFileAsync(f);
             const newValue = Number(v) / this.#screenMax;
             
-            // Threshold check prevents reacting to our own writes and infinite loops
             if (Math.abs(this.#screen - newValue) > 0.01) {
               this.#screen = newValue;
               this.notify("screen");
@@ -126,12 +124,12 @@ export default class Brightness extends GObject.Object {
     // Clamp value
     percent = Math.max(0.01, Math.min(1, percent));
 
-    // Skip redundant writes (threshold check prevents jitter)
+    // Skip redundant writes to hardware
     if (Math.abs(this.#screen - percent) < 0.01) return;
 
     // Update local value immediately for responsive UI
-    this.#screen = percent;
-    this.notify("screen");
+    // this.#screen = percent;
+    // this.notify("screen");
 
     // Debounced write to hardware (reduces rapid writes during slider drag)
     if (this.#writeTimeout !== null) {
