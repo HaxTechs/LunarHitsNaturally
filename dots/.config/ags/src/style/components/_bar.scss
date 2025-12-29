@@ -21,8 +21,8 @@ window.bar {
   rgba($surface_container, 0.25);
   border: 1px solid rgba($outline, 0.4);
   border-radius: $shape-arch-lg;
-  padding: 2px 15px;
-  margin: 2px;
+  padding: 2px 10px;
+  margin: 4px;
   margin-bottom: 0px;
 }
 
@@ -31,20 +31,20 @@ window.bar {
 
 // TIME MODULE
 .bar-time {
-  padding: $space-2 $space-3;
+  padding: $space-tin $space-2;
   border-radius: $shape-pill;
   transition: all $duration-short $easing-standard;
 
   .time-icon {
-    font-size: 16px;
+    font-size: 14px;
     color: $on_surface_variant;
     opacity: 0.8;
     transition: all $duration-short $easing-standard;
   }
 
   .time-label {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     color: $on_surface;
   }
 
@@ -225,13 +225,13 @@ button label {
   border: none;
   border-radius: 999px;
   padding: 0;
-  min-width: 12px;
-  min-height: 12px;
+  min-width: 18px;
+  min-height: 18px;
   transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
   
   label.material-icon {
     font-family: "Material Symbols Rounded";
-    font-size: 18px;
+    font-size: 14px;
     color: $on_surface;
   }
 
@@ -275,7 +275,7 @@ button label {
 }
 
 menubutton.clock {
-  padding: 4px 8px;
+  padding: 2px 6px;
   border-radius: 999px;
   background: transparent;
   transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);

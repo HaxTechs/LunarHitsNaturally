@@ -9,18 +9,13 @@ export function SystemMenuButton() {
     <button
       cssClasses={["system-menu-button", "bar-button"]}
       onClicked={() => {
-        console.log("🔘 System menu button clicked!");
         const win = app.get_window("system-menu");
-        console.log("📦 Window object:", win);
         
         if (win) {
           const currentVisible = win.get_visible();
-          console.log("👁️  Current visibility:", currentVisible);
-          console.log("🔄 Setting visibility to:", !currentVisible);
           win.set_visible(!currentVisible);
         } else {
-          console.error("❌ System menu window not found!");
-          console.log("📋 Available windows:", app.get_windows().map(w => w.name));
+          console.error(" System menu window not found!");
         }
       }}
       tooltipText="Quick Settings"
