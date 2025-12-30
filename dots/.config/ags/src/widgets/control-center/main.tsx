@@ -15,12 +15,12 @@ export default function SystemMenu() {
       anchor={TOP | RIGHT}
       keymode={Astal.Keymode.ON_DEMAND}
       exclusivity={Astal.Exclusivity.IGNORE}
-      marginTop={42}
-      marginRight={12}
       cssClasses={["system-menu-window"]}
       $={(self: Astal.Window) => {
+        // Set window initially hidden
         self.set_visible(false);
 
+        // Add keyboard event controller for Escape key
         const keyController = new Gtk.EventControllerKey();
         keyController.connect("key-pressed", (_ctrl: Gtk.EventControllerKey, keyval: number) => {
           if (keyval === Gdk.KEY_Escape) {
@@ -30,23 +30,42 @@ export default function SystemMenu() {
           return false;
         });
         self.add_controller(keyController);
+
+        // Add click controller on the window itself for outside clicks
+        const windowClickController = new Gtk.GestureClick();
+        windowClickController.connect("pressed", (_gesture: Gtk.GestureClick, _nPress: number, x: number, y: number) => {
+          // Get the menu box (the actual visible menu content)
+          const overlay = self.get_child() as Gtk.Overlay;
+          if (!overlay) return;
+          
+          // Get the menu content box (second child of overlay)
+          const menuBox = overlay.get_child() as Gtk.Box;
+          if (!menuBox) return;
+
+          // Get the allocation (position and size) of the menu box
+          const allocation = menuBox.get_allocation();
+          
+          // Check if click is outside the menu box bounds
+          const isOutside = (
+            x < allocation.x ||
+            x > allocation.x + allocation.width ||
+            y < allocation.y ||
+            y > allocation.y + allocation.height
+          );
+
+          if (isOutside) {
+            self.set_visible(false);
+          }
+        });
+        self.add_controller(windowClickController);
       }}
     >
       <overlay>
-        {/* Invisible full-screen overlay to catch outside clicks */}
+        {/* Invisible full-screen overlay to fill window space */}
         <box
           hexpand
           vexpand
-          $={(self: Gtk.Box) => {
-            const clickController = new Gtk.GestureClick();
-            clickController.connect("pressed", () => {
-              const win = app.get_window("system-menu");
-              if (win) {
-                win.set_visible(false);
-              }
-            });
-            self.add_controller(clickController);
-          }}
+          cssClasses={["system-menu-overlay"]}
         />
 
         {/* Actual menu content as overlay child */}
@@ -57,9 +76,10 @@ export default function SystemMenu() {
           halign={Gtk.Align.END}
           valign={Gtk.Align.START}
           $={(self: Gtk.Box) => {
+            // Stop click propagation on the menu itself
             const clickController = new Gtk.GestureClick();
             clickController.connect("pressed", () => {
-              return true; // Consume the event, don't propagate to overlay
+              return true; 
             });
             self.add_controller(clickController);
           }}
