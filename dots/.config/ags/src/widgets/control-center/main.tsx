@@ -11,78 +11,42 @@ export default function SystemMenu() {
     <window
       name="system-menu"
       namespace="system-menu"
+      cssClasses={["system-menu-window"]}
       application={app}
-      anchor={TOP | RIGHT}
+      anchor={TOP | RIGHT}      
       keymode={Astal.Keymode.ON_DEMAND}
       exclusivity={Astal.Exclusivity.IGNORE}
-      cssClasses={["system-menu-window"]}
-      $={(self: Astal.Window) => {
-        // Set window initially hidden
-        self.set_visible(false);
-
-        // Add keyboard event controller for Escape key
+      layer={Astal.Layer.OVERLAY}
+      visible={false}
+      $={(self) => {
         const keyController = new Gtk.EventControllerKey();
-        keyController.connect("key-pressed", (_ctrl: Gtk.EventControllerKey, keyval: number) => {
+        keyController.connect("key-pressed", (_, keyval) => {
           if (keyval === Gdk.KEY_Escape) {
-            self.set_visible(false);
+            self.hide();
             return true;
           }
           return false;
         });
         self.add_controller(keyController);
 
-        // Add click controller on the window itself for outside clicks
-        const windowClickController = new Gtk.GestureClick();
-        windowClickController.connect("pressed", (_gesture: Gtk.GestureClick, _nPress: number, x: number, y: number) => {
-          // Get the menu box (the actual visible menu content)
-          const overlay = self.get_child() as Gtk.Overlay;
-          if (!overlay) return;
-          
-          // Get the menu content box (second child of overlay)
-          const menuBox = overlay.get_child() as Gtk.Box;
-          if (!menuBox) return;
-
-          // Get the allocation (position and size) of the menu box
-          const allocation = menuBox.get_allocation();
-          
-          // Check if click is outside the menu box bounds
-          const isOutside = (
-            x < allocation.x ||
-            x > allocation.x + allocation.width ||
-            y < allocation.y ||
-            y > allocation.y + allocation.height
-          );
-
-          if (isOutside) {
-            self.set_visible(false);
-          }
+        const focusController = new Gtk.EventControllerFocus();
+        focusController.connect("leave", () => {
+          self.hide();
         });
-        self.add_controller(windowClickController);
+        self.add_controller(focusController);
       }}
     >
       <overlay>
-        {/* Invisible full-screen overlay to fill window space */}
-        <box
-          hexpand
-          vexpand
-          cssClasses={["system-menu-overlay"]}
-        />
 
-        {/* Actual menu content as overlay child */}
+
+        {/* 3. MENU CONTENT: Positioned with margins */}
         <box
+          halign={Gtk.Align.END}
+          valign={Gtk.Align.START}
+          marginTop={55} 
           cssClasses={["system-menu"]}
           orientation={Gtk.Orientation.VERTICAL}
           spacing={8}
-          halign={Gtk.Align.END}
-          valign={Gtk.Align.START}
-          $={(self: Gtk.Box) => {
-            // Stop click propagation on the menu itself
-            const clickController = new Gtk.GestureClick();
-            clickController.connect("pressed", () => {
-              return true; 
-            });
-            self.add_controller(clickController);
-          }}
         >
           <Toggles />
           <Sliders />
@@ -96,13 +60,11 @@ export default function SystemMenu() {
 export function toggleSystemMenu() {
   const win = app.get_window("system-menu");
   if (win) {
-    const isVisible = win.get_visible();
-    win.set_visible(!isVisible);
-    
-    if (!isVisible) {
-      win.present();
+    if (win.visible) {
+      win.hide();
+    } else {
+      win.set_visible(true);
+      win.present(); 
     }
-  } else {
-    console.error("System menu window not found!");
   }
 }
