@@ -1,6 +1,7 @@
 node_modules/
 @girs/
 Guides.md
+check.md
 matugen_intG.md
 IMPLEMENTATION_SUMMARY.md
 error.log

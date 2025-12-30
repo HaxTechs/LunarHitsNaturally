@@ -7,6 +7,25 @@ window.system-menu-window {
   background: transparent;
 }
 
+.system-menu-window {
+  background-color: transparent;
+  
+  // The invisible overlay layer
+  > box:first-child {
+    background-color: transparent;
+  }
+}
+
+.system-menu {
+  background-color: rgba(0, 0, 0, 0.9);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px;
+  
+  // Optional: Add a subtle shadow
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
 // Main Container
 .system-menu {
   min-width: 320px;
