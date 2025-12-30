@@ -34,7 +34,7 @@ export function NetworkItem({ network }: { network: any }) {
     >
       <box hexpand spacing={8}>
         {/* WiFi Signal Icon */}
-        <icon iconName={apManager.displayInfo.as((info) => info.iconName)} />
+        <image iconName={apManager.displayInfo.as((info) => info.iconName)} />
         
         {/* Network Name */}
         <label

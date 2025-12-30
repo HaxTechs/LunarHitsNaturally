@@ -1,18 +1,17 @@
-import { Gtk } from "ags/gtk4"; 
-import Gdk from 'gi://Gdk'; 
-
 interface IconProps {
-  icon: string;       
-  size?: number;      
+  icon: string;
+  size?: number;
   cssClasses?: string[];
+  visible?: boolean;
 }
 
-export function Icon({ icon, size = 20, cssClasses = [] }: IconProps) {
+export function Icon({ icon, size = 20, cssClasses = [], visible = true }: IconProps) {
   return (
     <image
       file={icon}
-      pixelSize={size} 
+      pixelSize={size}
       cssClasses={cssClasses}
+      visible={visible}
     />
   );
 }

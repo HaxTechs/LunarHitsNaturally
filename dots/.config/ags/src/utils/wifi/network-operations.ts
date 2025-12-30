@@ -17,7 +17,8 @@ export const connectToNetwork = async (
     return new Promise<boolean>((resolve) => {
       let command = "";
       if (password) {
-        command = `echo '${password}' | nmcli device wifi connect "${ssid}" --ask`;
+        // ✅ FIXED: Direct password parameter, no stdin pipe
+        command = `nmcli device wifi connect "${ssid}" password "${password}"`;
       } else {
         command = `nmcli connection up "${ssid}" || nmcli device wifi connect "${ssid}"`;
       }
@@ -33,29 +34,22 @@ export const connectToNetwork = async (
         .catch((error) => {
           console.error("Connection error:", error);
           setIsConnecting(false);
-          setErrorMessage("Check Password");
+          setErrorMessage("Connection failed");
 
-          // Clean up failed connection attempt
-          execAsync([
-            "bash",
-            "-c",
-            `nmcli connection show "${ssid}" 2>/dev/null`,
-          ])
+          // Clean up failed connection
+          execAsync(["bash", "-c", `nmcli connection show "${ssid}" 2>/dev/null`])
             .then((output) => {
               if (output) forgetNetwork(ssid);
             })
-            .catch(() => {
-              // Network wasn't saved (expected)
-            });
+            .catch(() => {});
 
           resolve(false);
         });
     });
   };
 
-  // If already connected to a network, disconnect first
+  // Disconnect from current network if needed
   if (currentSsid && currentSsid !== ssid) {
-    console.log(`Disconnecting from ${currentSsid} before connecting to ${ssid}`);
     try {
       await execAsync(["bash", "-c", `nmcli connection down "${currentSsid}"`]);
       await new Promise((resolve) => setTimeout(resolve, 500));
