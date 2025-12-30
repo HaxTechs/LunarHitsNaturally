@@ -4,41 +4,30 @@
 
 // Window Background
 window.system-menu-window {
-  background: transparent;
-  min-width: 1920px;
-  min-height: 1080px;
+  // background: red;
+  min-height: 600px;
+  min-width: 400px;
 }
 
 .system-menu-window {
   background-color: transparent;
   
-  // The invisible overlay layer
   > box:first-child {
     background-color: transparent;
   }
 }
 
-.system-menu {
-  background-color: rgba(0, 0, 0, 0.9);
-  border-radius: 12px;
-  padding: 16px;
-  margin: 12px;
-  
-  // Optional: Add a subtle shadow
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-}
-
 // Main Container
 .system-menu {
   min-width: 320px;
-  background: rgba($surface_container_high, 0.3);
+  background: rgba($surface_container_high, 0.75);
   border-radius: $shape-expressive-primary-lg;
   padding: $space-3;
   margin: $space-2;
   border: 1px solid rgba($outline, 0.3);
   box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.4),
-    0 2px 8px rgba(0, 0, 0, 0.2);
+    0 8px 32px rgba(0, 0, 0, 0.482),
+    0 2px 8px rgba(0, 0, 0, 0.344);
   animation: system-menu-slide $duration-short $easing-emphasized;
 }
 
@@ -147,8 +136,8 @@ window.system-menu-window {
 
 // SLIDERS SECTION
 .sliders {
-  background: rgba($surface_container, 0.2);
-  border-radius: $shape-pill;
+  background: rgba($surface_container, 0.6);
+  border-radius: $radius-3xl;
   padding: $space-3;
   margin-top: $space-2;
 }
