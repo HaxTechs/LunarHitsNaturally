@@ -3,6 +3,7 @@ import { createBinding } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
 import Network from "gi://AstalNetwork";
 import { Icon } from "../../../global/components/Icon";
+import { WiFiBox } from "./wifi/WiFiBox";
 
 const ICON_PATH = "src/global/assets/svg/Qs";
 const wifi_svg = `${ICON_PATH}/wifi.svg`;
@@ -38,24 +39,28 @@ export function Toggles() {
       {/* WiFi Toggle */}
       {wifi && (
         <box cssClasses={["toggle-row", "wifi-toggle"]}>
+          {network?.wifi && <WiFiBox />}
+{/* 
           <button
             cssClasses={createBinding(wifi, "enabled").as(
               enabled => enabled ? ["toggle-button", "active"] : ["toggle-button"]
             )}
             onClicked={() => wifi.set_enabled(!wifi.enabled)}
+            
           >
             <Icon icon={wifi_svg} size={20} cssClasses={["toggle-icon"]} />
-          </button>
+           */}
           
-          <button
+          {/* <button
             cssClasses={["toggle-info"]}
             hexpand
             onClicked={() => {
+              <WiFiBox />
               // TODO: Open WiFi networks list
               console.log("Open WiFi settings");
             }}
-          >
-            <box>
+          > */}
+            {/* <box>
               <label
                 cssClasses={["toggle-label"]}
                 hexpand
@@ -63,8 +68,8 @@ export function Toggles() {
                 label={createBinding(wifi, "ssid").as(() => getWifiLabel())}
               />
               <Icon icon={arrow_svg} size={16} cssClasses={["arrow-icon"]} />
-            </box>
-          </button>
+            </box> */}
+          
         </box>
       )}
 

@@ -1,0 +1,67 @@
+import Pango from "gi://Pango";
+import { Gtk } from "ags/gtk4";
+import { Icon } from "../../../../global/components/Icon";
+import {
+  setSelectedNetwork,
+  setShowPasswordDialog,
+  setPasswordInput,
+  createAccessPointManager,
+} from "../../../../utils/wifi";
+
+const ICON_PATH = "src/global/assets/svg/wifi";
+const lock_svg = `${ICON_PATH}/lock.svg`;
+const check_svg = `${ICON_PATH}/check.svg`;
+
+export function NetworkItem({ network }: { network: any }) {
+  const apManager = createAccessPointManager(network);
+
+  return (
+    <button
+      hexpand
+      cssClasses={apManager.connectionClasses}
+      sensitive={apManager.canConnect}
+      onClicked={() => {
+        if (!apManager.canConnect.get()) return;
+
+        if (apManager.requiresPasswordDialog()) {
+          setSelectedNetwork(network);
+          setShowPasswordDialog(true);
+          setPasswordInput("");
+        } else {
+          apManager.connect();
+        }
+      }}
+    >
+      <box hexpand spacing={8}>
+        {/* WiFi Signal Icon */}
+        <icon iconName={apManager.displayInfo.as((info) => info.iconName)} />
+        
+        {/* Network Name */}
+        <label
+          label={apManager.displayInfo.as((info) => info.ssid)}
+          maxWidthChars={20}
+          ellipsize={Pango.EllipsizeMode.END}
+          halign={Gtk.Align.START}
+        />
+        
+        <box hexpand />
+
+        {/* Secured Icon */}
+        <Icon
+          icon={lock_svg}
+          size={16}
+          cssClasses={["network-status-icon"]}
+          visible={apManager.displayInfo.as((info) => info.secured)}
+        />
+        
+        {/* Active/Connected Icon */}
+        <Icon
+          icon={check_svg}
+          size={16}
+          cssClasses={["network-status-icon", "active"]}
+          visible={apManager.displayInfo.as((info) => info.isActive)}
+        />
+      </box>
+    </button>
+  );
+}
