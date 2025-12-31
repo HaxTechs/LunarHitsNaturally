@@ -13,7 +13,7 @@ export class BluetoothDeviceManager {
   }
 
   async connect(): Promise<boolean> {
-    if (!this.canConnect.get()) return false;
+    if (!this.canConnect.peek()) return false;
 
     return new Promise((resolve) => {
       setIsConnecting(true);
@@ -43,7 +43,7 @@ export class BluetoothDeviceManager {
   async pair(): Promise<boolean> {
     return new Promise(async (resolve) => {
       let agentWasStarted = false;
-      if (!hasBluetoothAgent.get()) {
+      if (!hasBluetoothAgent.peek()) {
         try {
           const agentStarted = await ensureBluetoothAgent();
           if (!agentStarted) {
@@ -63,7 +63,7 @@ export class BluetoothDeviceManager {
       let resolved = false;
 
       const unsubscribe = pairedBinding.subscribe(() => {
-        const paired = pairedBinding.get();
+        const paired = pairedBinding.peek();
         if (paired && !resolved) {
           resolved = true;
           console.log(`Successfully paired with ${this.device.name}`);
@@ -171,8 +171,8 @@ export class BluetoothDeviceManager {
 
   get displayInfo() {
     return createComputed(() => {
-      const connected = this.isConnected.get();
-      const battery = this.batteryPercentage.get();
+      const connected = this.isConnected.peek();
+      const battery = this.batteryPercentage.peek();
       
       return {
         name: this.device.name || "Unknown Device",
@@ -184,16 +184,16 @@ export class BluetoothDeviceManager {
 
   get canConnect() {
     return createComputed(() => {
-      const paired = this.isPaired.get();
-      const connecting = this.isConnecting.get();
+      const paired = this.isPaired.peek();
+      const connecting = this.isConnecting.peek();
       return paired && !connecting;
     });
   }
 
   get connectionIcon() {
     return createComputed((): BluetoothIconType => {
-      const connected = this.isConnected.get();
-      const connecting = this.isConnecting.get();
+      const connected = this.isConnected.peek();
+      const connecting = this.isConnecting.peek();
       
       if (connected) return "bluetooth-active-symbolic";
       if (connecting) return "bluetooth-acquiring-symbolic";
@@ -203,21 +203,21 @@ export class BluetoothDeviceManager {
 
   get trustIcon() {
     return createComputed(() => {
-      const trusted = this.isTrusted.get();
+      const trusted = this.isTrusted.peek();
       return trusted ? "security-high-symbolic" : "security-low-symbolic";
     });
   }
 
   get pairIcon() {
     return createComputed(() => {
-      const paired = this.isPaired.get();
+      const paired = this.isPaired.peek();
       return paired ? "network-transmit-receive-symbolic" : "network-offline-symbolic";
     });
   }
 
   get connectionClasses() {
     return createComputed(() => {
-      const connected = this.isConnected.get();
+      const connected = this.isConnected.peek();
       return connected
         ? ["network-item-active", "bt-item"]
         : ["network-item", "bt-item"];
@@ -226,21 +226,21 @@ export class BluetoothDeviceManager {
 
   get connectionTooltip() {
     return createComputed(() => {
-      const connected = this.isConnected.get();
+      const connected = this.isConnected.peek();
       return connected ? "Disconnect" : "Connect";
     });
   }
 
   get trustTooltip() {
     return createComputed(() => {
-      const trusted = this.isTrusted.get();
+      const trusted = this.isTrusted.peek();
       return trusted ? "Untrust" : "Trust";
     });
   }
 
   get pairTooltip() {
     return createComputed(() => {
-      const paired = this.isPaired.get();
+      const paired = this.isPaired.peek();
       return paired ? "Unpair" : "Pair";
     });
   }

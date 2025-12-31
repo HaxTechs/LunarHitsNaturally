@@ -88,7 +88,7 @@ export default function CommandCenter() {
       if (keyval === Gdk.KEY_a) { handlePageChange("apps"); return true; }
     }
     
-    if (activePage.get() === "wallpaper") {
+    if (activePage.peek() === "wallpaper") {
       const coordinator = getWallpaperCoordinator();
       const controlMod = ctrl;
       return coordinator.handleKeyPress({ key: keyval, controlMod });
@@ -181,8 +181,8 @@ export default function CommandCenter() {
             <SearchPill
               visible={true}  
               onSearch={(query) => setSearchQuery(query)}
-              placeholder={placeholderText.get()}
-              coordinator={activePage.get() === "wallpaper" ? getWallpaperCoordinator() : undefined}  
+              placeholder={placeholderText.peek()}
+              coordinator={activePage.peek() === "wallpaper" ? getWallpaperCoordinator() : undefined}  
             />
         </box>
 

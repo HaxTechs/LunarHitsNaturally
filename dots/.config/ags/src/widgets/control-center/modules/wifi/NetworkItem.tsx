@@ -21,7 +21,7 @@ export function NetworkItem({ network }: { network: any }) {
       cssClasses={apManager.connectionClasses}
       sensitive={apManager.canConnect}
       onClicked={() => {
-        if (!apManager.canConnect.get()) return;
+        if (!apManager.canConnect.peek()) return;
 
         if (apManager.requiresPasswordDialog()) {
           setSelectedNetwork(network);

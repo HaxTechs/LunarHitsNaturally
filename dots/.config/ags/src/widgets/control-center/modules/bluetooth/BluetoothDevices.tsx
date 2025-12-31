@@ -14,23 +14,23 @@ export function BluetoothDevices() {
   const devices = createBinding(bluetooth, "devices");
   
   const connectedDevices = createComputed(() =>
-    devices.get().filter((device) => device.name != null && device.connected)
+    devices.peek().filter((device) => device.name != null && device.connected)
   );
   
   const pairedDevices = createComputed(() =>
-    devices.get().filter((device) => device.name != null && device.paired && !device.connected)
+    devices.peek().filter((device) => device.name != null && device.paired && !device.connected)
   );
   
   const unpairedDevices = createComputed(() =>
-    devices.get().filter((device) => device.name != null && !device.paired)
+    devices.peek().filter((device) => device.name != null && !device.paired)
   );
   
   const hasDevices = createComputed(() =>
-    devices.get().filter((device) => device.name != null).length > 0
+    devices.peek().filter((device) => device.name != null).length > 0
   );
   
   const hasKnownDevices = createComputed(() =>
-    connectedDevices.get().length > 0 || pairedDevices.get().length > 0
+    connectedDevices.peek().length > 0 || pairedDevices.peek().length > 0
   );
 
   return (

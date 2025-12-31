@@ -23,8 +23,8 @@ export function PasswordDialog() {
   };
 
   const handleConnect = () => {
-    const network = selectedNetwork.get();
-    const password = passwordInput.get();
+    const network = selectedNetwork.peek();
+    const password = passwordInput.peek();
     if (network && password) {
       connectToNetwork(network.ssid, password);
     }
@@ -53,7 +53,7 @@ export function PasswordDialog() {
           cssClasses={["password-entry"]}
           onNotifyText={(self) => {
             setPasswordInput(self.text);
-            scanTimer.get()?.cancel();
+            scanTimer.peek()?.cancel();
             setScanTimer(null);
           }}
           onActivate={handleConnect}

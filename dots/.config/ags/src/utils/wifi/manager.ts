@@ -13,24 +13,24 @@ export class AccessPointManager {
 
   // Actions
   async connect(password?: string) {
-    if (!this.canConnect.get()) return false;
+    if (!this.canConnect.peek()) return false;
     return connectToNetwork(this.network.ssid, password);
   }
 
-  async forget() {
+  async forpeek() {
     return forgetNetwork(this.network.ssid);
   }
 
   // Check if password is needed before attempting connection
   requiresPasswordDialog() {
-    const info = this.displayInfo.get();
+    const info = this.displayInfo.peek();
     return info.secured && !info.isSaved;
   }
 
   get displayInfo() {
     return createComputed(() => {
-      const saved = savedNetworks.get();
-      const active = activeNetwork.get();
+      const saved = savedNetworks.peek();
+      const active = activeNetwork.peek();
       
       return {
         ssid: this.network.ssid,
@@ -44,19 +44,19 @@ export class AccessPointManager {
   }
 
   get canConnect() {
-    return createComputed(() => !this.displayInfo.get().isActive);
+    return createComputed(() => !this.displayInfo.peek().isActive);
   }
 
   get needsPassword() {
     return createComputed(() => {
-      const info = this.displayInfo.get();
+      const info = this.displayInfo.peek();
       return info.secured && !info.isSaved;
     });
   }
 
   get connectionClasses() {
     return createComputed(() => {
-      const info = this.displayInfo.get();
+      const info = this.displayInfo.peek();
       return info.isActive
         ? ["network-item", "network-item-active"]
         : ["network-item"];
@@ -65,7 +65,7 @@ export class AccessPointManager {
 
   get statusIcon() {
     return createComputed(() => {
-      const info = this.displayInfo.get();
+      const info = this.displayInfo.peek();
       if (info.isActive) return "object-select-symbolic";
       if (info.secured) return "network-wireless-encrypted-symbolic";
       return null;

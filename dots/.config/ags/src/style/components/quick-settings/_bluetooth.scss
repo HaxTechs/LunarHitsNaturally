@@ -322,35 +322,6 @@
 }
 
 
-// DEVICE TYPE INDICATORS (Optional Enhancement)
-
-
-// classes to device items based on device type
-// .bt-device-audio {
-//   .toggle-icon {
-//     color: $tertiary !important;
-//   }
-// }
-
-// .bt-device-computer {
-//   .toggle-icon {
-//     color: $primary !important;
-//   }
-// }
-
-// .bt-device-phone {
-//   .toggle-icon {
-//     color: $secondary !important;
-//   }
-// }
-
-// .bt-device-input {
-//   .toggle-icon {
-//     color: rgba($primary, 0.8) !important;
-//   }
-// }
-
-
 // BATTERY INDICATOR (For devices with battery info)
 
 
@@ -374,9 +345,7 @@
 }
 
 
-// SIGNAL STRENGTH INDICATOR (Optional)
-
-
+// SIGNAL STRENGTH INDICATOR 
 .bt-signal-indicator {
   -gtk-icon-size: 14px;
   margin-left: $space-1;

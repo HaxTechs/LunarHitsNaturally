@@ -41,14 +41,14 @@ export function BluetoothItem({ device }: { device: any }) {
         transitionType={Gtk.RevealerTransitionType.SLIDE_DOWN}
         $={() => {
           const unsubscribeParent = isExpanded.subscribe(() => {
-            if (!isExpanded.get()) setItemButtonsRevealed(false);
+            if (!isExpanded.peek()) setItemButtonsRevealed(false);
           });
 
           const windowListener = app.connect("window-toggled", (_, window) => {
             if (
               window.name === "system-menu" &&
               !window.visible &&
-              itemButtonsRevealed.get()
+              itemButtonsRevealed.peek()
             ) {
               setItemButtonsRevealed(false);
             }
@@ -75,7 +75,7 @@ export function BluetoothItem({ device }: { device: any }) {
             )}
             visible={deviceManager.isPaired}
             onClicked={() => {
-              deviceManager.isConnected.get()
+              deviceManager.isConnected.peek()
                 ? deviceManager.disconnect()
                 : deviceManager.connect();
             }}
@@ -108,7 +108,7 @@ export function BluetoothItem({ device }: { device: any }) {
                 : ["icon-button"]
             )}
             onClicked={() => {
-              deviceManager.isPaired.get()
+              deviceManager.isPaired.peek()
                 ? deviceManager.unpair()
                 : deviceManager.pair();
             }}

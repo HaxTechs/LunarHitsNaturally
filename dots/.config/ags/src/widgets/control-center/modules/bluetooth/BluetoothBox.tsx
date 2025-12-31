@@ -65,7 +65,7 @@ export function BluetoothBox() {
             if (
               window.name === "system-menu" &&
               !window.visible &&
-              isExpanded.get()
+              isExpanded.peek()
             ) {
               setIsExpanded(false);
             }

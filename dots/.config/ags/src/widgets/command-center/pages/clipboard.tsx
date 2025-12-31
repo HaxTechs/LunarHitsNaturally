@@ -116,7 +116,7 @@ export function ClipboardPage() {
       </box> */}
 
       {/* Content area */}
-      <ClipboardContent activeTab={activeTab.get()} coordinator={coordinator} />
+      <ClipboardContent activeTab={activeTab.peek()} coordinator={coordinator} />
 
       {/* Clear all button */}
       <box cssClasses={["clipboard-actions"]} halign={Gtk.Align.CENTER}>
@@ -158,7 +158,7 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
             return item.description === activeTab;
           });
 
-          const displayItems = tabItems.slice(0, renderLimit.get());
+          const displayItems = tabItems.slice(0, renderLimit.peek());
 
           if (displayItems.length === 0) {
             return (
@@ -175,9 +175,9 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
                 <ClipboardItemCard key={item.id} item={item} coordinator={coordinator} />
               ))}
 
-              {tabItems.length > renderLimit.get() && (
+              {tabItems.length > renderLimit.peek() && (
                 <button cssClasses={["load-more-btn"]} onClicked={() => setRenderLimit(prev => prev + 100)}>
-                  <label label={`Load more (${tabItems.length - renderLimit.get()} remaining)...`} />
+                  <label label={`Load more (${tabItems.length - renderLimit.peek()} remaining)...`} />
                 </button>
               )}
             </box>
@@ -200,7 +200,7 @@ function ClipboardItemCard({ item, coordinator }: ClipboardItemCardProps) {
   const [thumbPath, setThumbPath] = createState(""); 
   const badge = item.type === "text" ? getContentTypeBadge(item.description) : null;
 
-  if (item.type === "image" && thumbPath.get() === "") {
+  if (item.type === "image" && thumbPath.peek() === "") {
     coordinator.getThumbnail(item.cliphistId).then((path: string) => {
       if (path) setThumbPath(path);
     });

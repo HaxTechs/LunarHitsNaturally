@@ -177,7 +177,7 @@ export async function startBluetoothAgent(): Promise<BluetoothAgent | null> {
 }
 
 export const ensureBluetoothAgent = async (): Promise<boolean> => {
-  if (bluetoothAgent.get() === null) {
+  if (bluetoothAgent.peek() === null) {
     console.log("Starting Bluetooth agent");
     const agent = await startBluetoothAgent();
     if (agent) {
@@ -191,7 +191,7 @@ export const ensureBluetoothAgent = async (): Promise<boolean> => {
 };
 
 export const stopBluetoothAgent = async (): Promise<boolean> => {
-  const agent = bluetoothAgent.get();
+  const agent = bluetoothAgent.peek();
   if (agent) {
     console.log("Stopping Bluetooth agent");
     if (await agent.unregister()) {

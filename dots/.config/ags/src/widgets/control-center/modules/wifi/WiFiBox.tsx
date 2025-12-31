@@ -50,7 +50,7 @@ export function WiFiBox() {
           onClicked={() => {
             if (network.wifi.enabled) {
               setIsExpanded((prev) => !prev);
-              if (!isExpanded.get()) {
+              if (!isExpanded.peek()) {
                 scanNetworks();
                 getSavedNetworks();
               }
@@ -84,10 +84,10 @@ export function WiFiBox() {
         revealChild={isExpanded}
         $={() => {
           const unsubscribeExpanded = isExpanded.subscribe(() => {
-            const expanded = isExpanded.get();
+            const expanded = isExpanded.peek();
 
             if (expanded) {
-              scanTimer.get()?.cancel();
+              scanTimer.peek()?.cancel();
               setScanTimer(null);
 
               if (network.wifi?.enabled) {
@@ -98,7 +98,7 @@ export function WiFiBox() {
                 setScanTimer(newTimer);
               }
             } else {
-              scanTimer.get()?.cancel();
+              scanTimer.peek()?.cancel();
               setScanTimer(null);
             }
           });
@@ -107,14 +107,14 @@ export function WiFiBox() {
             if (
               window.name === "system-menu" &&
               !window.visible &&
-              isExpanded.get()
+              isExpanded.peek()
             ) {
               setIsExpanded(false);
             }
           });
 
           onCleanup(() => {
-            scanTimer.get()?.cancel();
+            scanTimer.peek()?.cancel();
             setScanTimer(null);
             app.disconnect(windowListener);
             unsubscribeExpanded();
@@ -164,7 +164,7 @@ export function WiFiBox() {
             orientation={Gtk.Orientation.VERTICAL}
             visible={savedNetworks.as((saved) => {
               const filtered = saved.filter(
-                (ssid) => !availableNetworks.get().some((n) => n.ssid === ssid)
+                (ssid) => !availableNetworks.peek().some((n) => n.ssid === ssid)
               );
               return filtered.length > 0;
             })}
@@ -177,7 +177,7 @@ export function WiFiBox() {
             <For each={savedNetworks}>
               {(ssid) => {
                 const shouldShow = !availableNetworks
-                  .get()
+                  .peek()
                   .some((n) => n.ssid === ssid);
                 return (
                   <box cssClasses={["saved-network"]} visible={shouldShow}>
@@ -216,7 +216,7 @@ export function WiFiBox() {
               cssClasses={["disconnect-button", "secondary-button"]}
               visible={activeNetwork.as((active) => active !== null)}
               onClicked={() => {
-                const active = activeNetwork.get();
+                const active = activeNetwork.peek();
                 if (active) disconnectNetwork(active.ssid);
               }}
             />

@@ -6,8 +6,8 @@ const isPowered = createBinding(bluetooth, "isPowered");
 const isConnected = createBinding(bluetooth, "isConnected");
 
 export const bluetoothIcon = createComputed(() => {
-  const powered = isPowered.get();
-  const connected = isConnected.get();
+  const powered = isPowered.peek();
+  const connected = isConnected.peek();
   
   if (!powered) return "bluetooth-disabled-symbolic";
   if (connected) return "bluetooth-active-symbolic";
@@ -15,7 +15,7 @@ export const bluetoothIcon = createComputed(() => {
 });
 
 export const bluetoothTooltip = createComputed(() => {
-  const powered = isPowered.get();
+  const powered = isPowered.peek();
   return powered ? "Bluetooth on" : "Bluetooth off";
 });
 
