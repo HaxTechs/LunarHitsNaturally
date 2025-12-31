@@ -94,7 +94,11 @@ export function BluetoothDevices() {
             (scanning) => scanning ? "Stop Scan" : "Scan"
           )}
         >
-          <box spacing={8}>
+          <box 
+          spacing={8}
+          halign={Gtk.Align.CENTER}
+          valign={Gtk.Align.CENTER}
+          >
             <image
               iconName={isScanning.as(
                 (scanning) => scanning ? "process-stop-symbolic" : "view-refresh-symbolic"

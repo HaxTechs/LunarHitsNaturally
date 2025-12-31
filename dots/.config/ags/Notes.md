@@ -18,3 +18,8 @@
 - Fix the install script to do this.
 - Same for the 
 
+DEV NOTE
+- Always remember to use 
+```tsx
+createState // for reactives
+``` 
