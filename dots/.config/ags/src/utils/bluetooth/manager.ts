@@ -1,10 +1,8 @@
 import { createBinding, createComputed } from "ags";
 import { timeout } from "ags/time";
 import Bluetooth from "gi://AstalBluetooth";
-import type { BluetoothIconType } from "./types";
 import { setIsConnecting, hasBluetoothAgent } from "./state";
 import { ensureBluetoothAgent, stopBluetoothAgent } from "./agent";
-import { Icon } from "../../global/components/Icon";
 
 
 export class BluetoothDeviceManager {
