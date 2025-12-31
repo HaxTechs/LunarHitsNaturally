@@ -18,6 +18,7 @@ import {
   disconnectNetwork,
   forgetNetwork,
 } from "../../../../utils/wifi";
+import { createComputed } from "ags";
 
 const ICON_PATH = "src/global/assets/svg/wifi";
 const wifi_svg = `${ICON_PATH}/wifi.svg`;
@@ -57,23 +58,30 @@ export function WiFiBox() {
             }
           }}
         >
-          <box>
-            <label
-              cssClasses={["toggle-label"]}
-              hexpand
-              halign={Gtk.Align.START}
-              label={createBinding(network.wifi, "ssid").as(
-                (ssid) => ssid || (network.wifi.enabled ? "Not Connected" : "WiFi Off")
-              )}
-            />
-            <Icon 
-              icon={arrow_svg} 
-              size={16} 
-              cssClasses={isExpanded.as(exp => 
-                exp ? ["arrow-icon", "expanded"] : ["arrow-icon"]
-              )}
-            />
-          </box>
+          <label
+          cssClasses={["toggle-label"]}
+          hexpand
+          halign={Gtk.Align.START}
+          label={createComputed(() => {
+            const wifi = network.wifi;
+            const wired = network.wired;
+            
+
+            if (wifi.enabled && wifi.ssid) {
+              return wifi.ssid;  
+            }
+            
+            if (wired && wired.internet === Network.Internet.CONNECTED) {
+              return "Ethernet Connected";
+            }
+            
+            if (wifi.enabled) {
+              return "Not Connected";
+            }
+            
+            return "WiFi Off";
+          })}
+        />
         </button>
       </box>
 
