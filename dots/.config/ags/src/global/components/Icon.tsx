@@ -1,11 +1,18 @@
+import { Accessor } from "ags";
+
 interface IconProps {
-  icon: string;
+  icon: string | Accessor<string>;
   size?: number;
-  cssClasses?: string[];
-  visible?: boolean;
+  cssClasses?: string[] | Accessor<string[]>;
+  visible?: boolean | Accessor<boolean>;
 }
 
-export function Icon({ icon, size = 20, cssClasses = [], visible = true }: IconProps) {
+export function Icon({ 
+  icon, 
+  size = 20, 
+  cssClasses = [], 
+  visible = true 
+}: IconProps) {
   return (
     <image
       file={icon}
