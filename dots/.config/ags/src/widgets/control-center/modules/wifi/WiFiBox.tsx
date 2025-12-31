@@ -58,15 +58,15 @@ export function WiFiBox() {
             }
           }}
         >
-          <label
+          <box>
+            <label
           cssClasses={["toggle-label"]}
           hexpand
           halign={Gtk.Align.START}
           label={createComputed(() => {
             const wifi = network.wifi;
             const wired = network.wired;
-            
-
+      
             if (wifi.enabled && wifi.ssid) {
               return wifi.ssid;  
             }
@@ -78,10 +78,18 @@ export function WiFiBox() {
             if (wifi.enabled) {
               return "Not Connected";
             }
-            
+
             return "WiFi Off";
           })}
         />
+            <Icon 
+              icon={arrow_svg} 
+              size={16} 
+              cssClasses={isExpanded.as(exp => 
+                exp ? ["arrow-icon", "expanded"] : ["arrow-icon"]
+              )}
+            />
+          </box>
         </button>
       </box>
 
