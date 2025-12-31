@@ -1,41 +1,54 @@
 import Bluetooth from "gi://AstalBluetooth";
+import { setIsScanning } from "./state";
+import { updateDeviceLists } from "./device-list";
 
 export const scanDevices = (): boolean => {
   const bluetooth = Bluetooth.get_default();
   if (bluetooth?.adapter) {
     try {
       if (bluetooth.adapter.discovering) {
-        console.log("Bluetooth discovery already in progress");
+        console.log("ℹ️  Already scanning");
         return true;
       }
       
       bluetooth.adapter.start_discovery();
-      console.log("Started Bluetooth device discovery");
+      setIsScanning(true);
+      
+      updateDeviceLists();
+      
       return true;
     } catch (error) {
-      console.error("Failed to start discovery:", error);
+      console.error(" Failed to start scan:", error);
+      setIsScanning(false);
       return false;
     }
   }
-  console.warn("No Bluetooth adapter available");
   return false;
 };
 
 export const stopScan = (): boolean => {
   const bluetooth = Bluetooth.get_default();
   if (bluetooth?.adapter) {
+    const discovering = bluetooth.adapter.discovering;
+    console.log(`🔍 Discovering state: ${discovering}`);
+    
+    if (!discovering) {
+      setIsScanning(false);
+      console.log("ℹ️  Not scanning, nothing to stop");
+      return true;
+    }
+    
     try {
-      if (!bluetooth.adapter.discovering) {
-        console.log("Bluetooth discovery not active, nothing to stop");
-        return true;  // Return true since desired state is achieved
-      }
-      
       bluetooth.adapter.stop_discovery();
-      console.log("Stopped Bluetooth device discovery");
+      setIsScanning(false);
+      console.log("Stopped Bluetooth scan");
+      
+      updateDeviceLists();
+      
       return true;
     } catch (error) {
-      console.error("Failed to stop discovery:", error);
-
+      console.error(" Failed to stop scan:", error);
+      setIsScanning(false);
       return true;
     }
   }

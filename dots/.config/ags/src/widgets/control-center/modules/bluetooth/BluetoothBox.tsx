@@ -4,7 +4,8 @@ import { createBinding, createState, onCleanup } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
 import { Icon } from "../../../../global/components/Icon";
 import { BluetoothDevices } from "./BluetoothDevices";
-import { bluetoothIcon, bluetoothTooltip } from "../../../../utils/bluetooth";
+import { bluetoothTooltip } from "../../../../utils/bluetooth";
+import { startDeviceMonitoring } from "../../../../utils/bluetooth/device-list";
 
 const ICON_PATH = "src/global/assets/svg/bluetooth";
 const bluetooth_svg = `${ICON_PATH}/bluetooth.svg`;
@@ -18,6 +19,13 @@ export function BluetoothBox() {
     <box
       orientation={Gtk.Orientation.VERTICAL}
       cssClasses={["bluetooth-box", "expandable-section"]}
+      $={() => {
+        const cleanup = startDeviceMonitoring();
+        
+        onCleanup(() => {
+          if (cleanup) cleanup();
+        });
+      }}
     >
       {/* Bluetooth Toggle Header */}
       <box cssClasses={["bluetooth-header"]}>
@@ -49,7 +57,9 @@ export function BluetoothBox() {
             <Icon 
               icon={arrow_svg} 
               size={16} 
-              cssClasses={["arrow-icon"]}
+              cssClasses={isExpanded.as(exp => 
+                exp ? ["arrow-icon", "expanded"] : ["arrow-icon"]
+              )}
             />
           </box>
         </button>

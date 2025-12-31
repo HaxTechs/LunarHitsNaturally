@@ -3,6 +3,8 @@ import { timeout } from "ags/time";
 import Bluetooth from "gi://AstalBluetooth";
 import { setIsConnecting, hasBluetoothAgent } from "./state";
 import { ensureBluetoothAgent, stopBluetoothAgent } from "./agent";
+import { updateDeviceLists } from "./device-list";
+
 
 
 export class BluetoothDeviceManager {
@@ -23,6 +25,7 @@ export class BluetoothDeviceManager {
         console.log(
           `Connection ${success ? "successful" : "failed"} for ${this.device.name}`,
         );
+      updateDeviceLists();
         resolve(success);
       });
     });
@@ -35,6 +38,8 @@ export class BluetoothDeviceManager {
         console.log(
           `Disconnection ${success ? "successful" : "failed"} for ${this.device.name}`,
         );
+
+      updateDeviceLists();
         resolve(success);
       });
     });
@@ -68,6 +73,7 @@ export class BluetoothDeviceManager {
           resolved = true;
           console.log(`Successfully paired with ${this.device.name}`);
           unsubscribe();
+      updateDeviceLists();
 
           if (agentWasStarted) {
             console.log("Pairing successful, stopping Bluetooth agent");

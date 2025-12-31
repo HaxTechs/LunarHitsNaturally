@@ -1,37 +1,19 @@
 import Bluetooth from "gi://AstalBluetooth";
-import { createBinding, createComputed } from "ags";
+import { createBinding } from "ags";
+import { bluetoothLabel } from "./state";
 
 const bluetooth = Bluetooth.get_default();
 const isPowered = createBinding(bluetooth, "isPowered");
 const isConnected = createBinding(bluetooth, "isConnected");
-const devices = createBinding(bluetooth, "devices");
 
-export const bluetoothIcon = createComputed(() => {
-  const powered = isPowered.peek();
-  const connected = isConnected.peek();
-  
+export const bluetoothIcon = isPowered.as((powered) => {
   if (!powered) return "bluetooth-disabled-symbolic";
+  const connected = isConnected.peek();
   if (connected) return "bluetooth-active-symbolic";
   return "bluetooth-disconnected-symbolic";
 });
 
-export const bluetoothTooltip = createComputed(() => {
-  const powered = isPowered.peek();
-  const connected = isConnected.peek();
-  const deviceList = devices.peek();  // Get reactive devices list
-  
-  if (!powered) return "Bluetooth off";
-  
-  if (connected && deviceList && deviceList.length > 0) {
-    // Find the first connected device
-    const connectedDevice = deviceList.find(d => d.connected && d.name);
-    if (connectedDevice) {
-      return connectedDevice.name;
-    }
-  }
-  
-  return "Bluetooth on";
-});
+export { bluetoothLabel as bluetoothTooltip };
 
 export const getBluetoothDeviceText = (device: Bluetooth.Device): string => {
   let batteryText = "";
