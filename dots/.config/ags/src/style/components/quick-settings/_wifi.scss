@@ -102,10 +102,22 @@
   padding-top: $space-3;
 }
 
+// Connected WiFi network highlighting
+.network-item {
+  &.connected,
+  &.network-item-active {
+    background: rgba($success, 0.2); 
+    border-color: rgba(0, 105, 51, 0.6);
+    border-width: 2px;  
+    
+    box-shadow: 
+      0 2px 8px rgba(0, 0, 0, 0.15),
+      0 0 10px rgba($success, 0.5); 
+  }
+}
+
 
 // SECTION LABELS
-
-
 .section-label {
   font-size: 12px;
   font-weight: 600;
