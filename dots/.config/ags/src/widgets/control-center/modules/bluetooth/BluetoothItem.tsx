@@ -9,6 +9,9 @@ const ICON_PATH = "src/global/assets/svg/bluetooth";
 const connect_svg = `${ICON_PATH}/connect.svg`;
 const trust_svg = `${ICON_PATH}/trust.svg`;
 const pair_svg = `${ICON_PATH}/pair.svg`;
+const connected_svg = `${ICON_PATH}/bluetooth_connected.svg`;
+const disconnect_svg = `${ICON_PATH}/bluetooth_disabled.svg`;
+const unpair_svg = `${ICON_PATH}/unpair.svg`;
 
 export function BluetoothItem({ device }: { device: any }) {
   const [itemButtonsRevealed, setItemButtonsRevealed] = createState(false);
@@ -65,13 +68,11 @@ export function BluetoothItem({ device }: { device: any }) {
           cssClasses={["bt-button-container"]}
           homogeneous
         >
-          {/* Connect/Disconnect Button */}
+         {/* Connect/Disconnect Button */}
           <button
             hexpand
             cssClasses={deviceManager.isConnected.as((connected) =>
-              connected
-                ? ["icon-button", "active"]
-                : ["icon-button"]
+              connected ? ["icon-button", "active"] : ["icon-button"]
             )}
             visible={deviceManager.isPaired}
             onClicked={() => {
@@ -88,24 +89,22 @@ export function BluetoothItem({ device }: { device: any }) {
           <button
             hexpand
             cssClasses={deviceManager.isTrusted.as((trusted) =>
-              trusted
-                ? ["icon-button", "active"]
-                : ["icon-button"]
+              trusted ? ["icon-button", "active"] : ["icon-button"]
             )}
             visible={deviceManager.isPaired}
             onClicked={() => deviceManager.toggleTrust()}
             tooltipText={deviceManager.trustTooltip}
           >
-            <image iconName={deviceManager.trustIcon} />
+            <image 
+              iconName={deviceManager.trustIcon.as(icon => icon)} 
+            />
           </button>
 
           {/* Pair/Unpair Button */}
           <button
             hexpand
             cssClasses={deviceManager.isPaired.as((paired) =>
-              paired
-                ? ["icon-button", "active"]
-                : ["icon-button"]
+              paired ? ["icon-button", "active"] : ["icon-button"]
             )}
             onClicked={() => {
               deviceManager.isPaired.peek()
@@ -114,7 +113,9 @@ export function BluetoothItem({ device }: { device: any }) {
             }}
             tooltipText={deviceManager.pairTooltip}
           >
-            <image iconName={deviceManager.pairIcon} />
+            <image 
+              iconName={deviceManager.pairIcon.as(icon => icon)} 
+            />
           </button>
         </box>
       </revealer>

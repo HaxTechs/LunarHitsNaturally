@@ -4,6 +4,8 @@ import Bluetooth from "gi://AstalBluetooth";
 import type { BluetoothIconType } from "./types";
 import { setIsConnecting, hasBluetoothAgent } from "./state";
 import { ensureBluetoothAgent, stopBluetoothAgent } from "./agent";
+import { Icon } from "../../global/components/Icon";
+
 
 export class BluetoothDeviceManager {
   private device: Bluetooth.Device;
@@ -191,15 +193,15 @@ export class BluetoothDeviceManager {
   }
 
   get connectionIcon() {
-    return createComputed((): BluetoothIconType => {
+  return createComputed((): string => {  
       const connected = this.isConnected.peek();
       const connecting = this.isConnecting.peek();
       
-      if (connected) return "bluetooth-active-symbolic";
+      if (connected) return "connect_svg";
       if (connecting) return "bluetooth-acquiring-symbolic";
-      return "bluetooth-disconnected-symbolic";
+      return "disconnect_svg";
     });
-  }
+  }   
 
   get trustIcon() {
     return createComputed(() => {
