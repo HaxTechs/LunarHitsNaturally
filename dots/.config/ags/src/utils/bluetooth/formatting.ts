@@ -6,18 +6,28 @@ const isPowered = createBinding(bluetooth, "isPowered");
 const isConnected = createBinding(bluetooth, "isConnected");
 const devices = createBinding(bluetooth, "devices");
 
+export const bluetoothIcon = createComputed(() => {
+  const powered = isPowered.peek();
+  const connected = isConnected.peek();
+  
+  if (!powered) return "bluetooth-disabled-symbolic";
+  if (connected) return "bluetooth-active-symbolic";
+  return "bluetooth-disconnected-symbolic";
+});
 
 export const bluetoothTooltip = createComputed(() => {
   const powered = isPowered.peek();
   const connected = isConnected.peek();
+  const deviceList = devices.peek();  // Get reactive devices list
   
   if (!powered) return "Bluetooth off";
-  if (!connected) return "Bluetooth on";
   
-  // Find first connected device
-  const connectedDevice = devices.peek().find(d => d.connected);
-  if (connectedDevice && connectedDevice.name) {
-    return connectedDevice.name;
+  if (connected && deviceList && deviceList.length > 0) {
+    // Find the first connected device
+    const connectedDevice = deviceList.find(d => d.connected && d.name);
+    if (connectedDevice) {
+      return connectedDevice.name;
+    }
   }
   
   return "Bluetooth on";

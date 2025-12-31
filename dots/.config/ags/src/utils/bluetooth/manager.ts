@@ -193,15 +193,16 @@ export class BluetoothDeviceManager {
   }
 
   get connectionIcon() {
-  return createComputed((): string => {  
+    return createComputed((): string => {
       const connected = this.isConnected.peek();
       const connecting = this.isConnecting.peek();
       
-      if (connected) return "connect_svg";
-      if (connecting) return "bluetooth-acquiring-symbolic";
-      return "disconnect_svg";
+      // Return icon names 
+      if (connected) return "connected";
+      if (connecting) return "connecting";
+      return "disconnected";
     });
-  }   
+  }
 
   get trustIcon() {
     return createComputed(() => {

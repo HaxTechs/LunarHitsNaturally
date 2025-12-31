@@ -6,12 +6,6 @@ import { Icon } from "../../../../global/components/Icon";
 import { createDeviceManager, isExpanded } from "../../../../utils/bluetooth";
 
 const ICON_PATH = "src/global/assets/svg/bluetooth";
-const connect_svg = `${ICON_PATH}/connect.svg`;
-const trust_svg = `${ICON_PATH}/trust.svg`;
-const pair_svg = `${ICON_PATH}/pair.svg`;
-const connected_svg = `${ICON_PATH}/bluetooth_connected.svg`;
-const disconnect_svg = `${ICON_PATH}/bluetooth_disabled.svg`;
-const unpair_svg = `${ICON_PATH}/unpair.svg`;
 
 export function BluetoothItem({ device }: { device: any }) {
   const [itemButtonsRevealed, setItemButtonsRevealed] = createState(false);
@@ -68,7 +62,7 @@ export function BluetoothItem({ device }: { device: any }) {
           cssClasses={["bt-button-container"]}
           homogeneous
         >
-         {/* Connect/Disconnect Button */}
+          {/* Connect/Disconnect Button */}
           <button
             hexpand
             cssClasses={deviceManager.isConnected.as((connected) =>
@@ -82,7 +76,15 @@ export function BluetoothItem({ device }: { device: any }) {
             }}
             tooltipText={deviceManager.connectionTooltip}
           >
-            <image iconName={deviceManager.connectionIcon} />
+            {/* Use custom SVG icons */}
+            <Icon 
+              icon={deviceManager.isConnected.as(connected => 
+                connected 
+                  ? `${ICON_PATH}/bluetooth_disabled.svg`
+                  : `${ICON_PATH}/bluetooth_connected.svg`
+              )}
+              size={20}
+            />
           </button>
 
           {/* Trust Button */}
@@ -95,6 +97,7 @@ export function BluetoothItem({ device }: { device: any }) {
             onClicked={() => deviceManager.toggleTrust()}
             tooltipText={deviceManager.trustTooltip}
           >
+            {/* Trust icon using GTK symbolic */}
             <image 
               iconName={deviceManager.trustIcon.as(icon => icon)} 
             />
@@ -113,8 +116,14 @@ export function BluetoothItem({ device }: { device: any }) {
             }}
             tooltipText={deviceManager.pairTooltip}
           >
-            <image 
-              iconName={deviceManager.pairIcon.as(icon => icon)} 
+            {/* Custom pair/unpair icons */}
+            <Icon 
+              icon={deviceManager.isPaired.as(paired => 
+                paired 
+                  ? `${ICON_PATH}/unpair.svg`  // (to unpair)
+                  : `${ICON_PATH}/pair.svg`  //  (to pair)
+              )}
+              size={20}
             />
           </button>
         </box>

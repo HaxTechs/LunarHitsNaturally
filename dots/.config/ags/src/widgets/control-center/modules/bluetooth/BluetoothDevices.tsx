@@ -95,7 +95,9 @@ export function BluetoothDevices() {
       {/* Control Buttons */}
       <box cssClasses={["bluetooth-actions"]} spacing={8}>
         <button
-          cssClasses={["icon-button"]}
+          cssClasses={createBinding(bluetooth.adapter, "discovering").as(
+            (discovering) => discovering ? ["icon-button", "scanning"] : ["icon-button"]
+          )}
           onClicked={() => {
             bluetooth.adapter?.discovering ? stopScan() : scanDevices();
           }}
@@ -103,11 +105,19 @@ export function BluetoothDevices() {
             (discovering) => discovering ? "Stop Scan" : "Scan"
           )}
         >
-          <image
-            iconName={createBinding(bluetooth.adapter, "discovering").as(
-              (discovering) => discovering ? "process-stop-symbolic" : "view-refresh-symbolic"
-            )}
-          />
+          <box spacing={8}>
+            <image
+              iconName={createBinding(bluetooth.adapter, "discovering").as(
+                (discovering) => discovering ? "process-stop-symbolic" : "view-refresh-symbolic"
+              )}
+            />
+            {/* Show text when scanning */}
+            <label
+              label="Scanning..."
+              cssClasses={["scanning-label"]}
+              visible={createBinding(bluetooth.adapter, "discovering")}
+            />
+          </box>
         </button>
 
         <box hexpand />
