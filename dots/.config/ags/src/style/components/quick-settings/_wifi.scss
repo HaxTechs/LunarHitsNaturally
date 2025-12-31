@@ -1,0 +1,519 @@
+@use "../../abstracts" as *;
+
+// WIFI BOX CONTAINER
+
+.wifi-box {
+  transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+// WiFi Toggle Icon Button (Left side)
+.wifi-header .toggle-button {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: $shape-pill;
+  background: rgba($surface_container_low, 0.5);
+  border: 2px solid rgba($outline_variant, 0.3);
+  margin-right: $space-2;
+  transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  .toggle-icon {
+    -gtk-icon-size: 20px;
+    color: $on_surface_variant;
+    opacity: 0.8;
+  }
+
+  &:hover {
+    background: rgba($surface_container, 0.7);
+    transform: scale(1.05);
+    border-color: rgba($outline_variant, 0.5);
+
+    .toggle-icon {
+      opacity: 1;
+      color: $on_surface;
+    }
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  // Active/WiFi On State
+  &.active {
+    background: rgba($primary_container, 0.7);
+    border-color: rgba($primary, 0.6);
+
+    .toggle-icon {
+      color: $primary;
+      opacity: 1;
+    }
+
+    &:hover {
+      background: rgba($primary_container, 0.85);
+      border-color: $primary;
+    }
+  }
+}
+
+// WiFi Info Button (Right side - SSID + Arrow)
+.wifi-header .toggle-info {
+  background: transparent;
+  border: none;
+  padding: $space-2 $space-3;
+  border-radius: $shape-button-text;
+  transition: background 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  &:hover {
+    background: rgba($surface_container_high, 0.4);
+  }
+
+  &:active {
+    background: rgba($primary_container, 0.3);
+  }
+
+  .toggle-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: $on_surface;
+  }
+
+  .arrow-icon {
+    -gtk-icon-size: 16px;
+    color: $on_surface_variant;
+    opacity: 0.7;
+    margin-left: $space-2;
+    transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+    
+    // Expanded state (arrow points down)
+    &.expanded {
+      transform: rotate(180deg);
+      color: $primary;
+      opacity: 1;
+    }
+  }
+
+  &:hover .arrow-icon {
+    opacity: 1;
+    color: $primary;
+  }
+}
+
+.wifi-content {
+  padding: $space-2;
+  padding-top: $space-3;
+}
+
+
+// SECTION LABELS
+
+
+.section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: $on_surface_variant;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
+  margin-bottom: $space-2;
+  margin-top: $space-2;
+}
+
+
+// NETWORK ITEM (Available Networks)
+
+.network-item {
+  min-height: 30px;
+  padding: $space-2;
+  border-radius: $shape-button-text;
+  background: rgba($surface_container_low, 0.3);
+  border: 1px solid rgba($outline_variant, 0.2);
+  margin-bottom: $space-1;
+  transition: all 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  &:hover {
+    background: rgba($surface_container_high, 0.5);
+    border-color: rgba($primary, 0.3);
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  &:active {
+    transform: scale(0.98) translateX(4px);
+  }
+
+  // Connected network
+  &.connected {
+    background: rgba($primary_container, 0.4);
+    border-color: rgba($primary, 0.5);
+
+    .network-ssid {
+      color: $primary;
+      font-weight: 600;
+    }
+
+    .check-icon {
+      color: $primary;
+      opacity: 1;
+    }
+
+    &:hover {
+      background: rgba($primary_container, 0.55);
+      border-color: $primary;
+    }
+  }
+}
+
+// Network SSID label
+.network-ssid {
+  font-size: 14px;
+  font-weight: 500;
+  color: $on_surface;
+}
+
+// WiFi Signal Icon
+.signal-icon {
+  -gtk-icon-size: 20px;
+  color: $on_surface_variant;
+  margin-right: $space-2;
+  opacity: 0.8;
+
+  .network-item:hover & {
+    opacity: 1;
+    color: $primary;
+  }
+
+  .network-item.connected & {
+    color: $primary;
+    opacity: 1;
+  }
+}
+
+// Lock Icon (Secured Networks)
+.lock-icon {
+  -gtk-icon-size: 16px;
+  color: $on_surface_variant;
+  margin-left: $space-1;
+  opacity: 0.6;
+
+  .network-item:hover & {
+    opacity: 0.8;
+  }
+}
+
+// Check Icon (Connected)
+.check-icon {
+  -gtk-icon-size: 18px;
+  color: $tertiary;
+  margin-left: $space-2;
+  opacity: 0.9;
+}
+
+
+// SAVED NETWORKS (Not Currently Visible)
+.saved-network {
+  min-height: 30px;
+  padding: $space-2;
+  border-radius: $shape-button-text;
+  background: rgba($surface_container_low, 0.2);
+  border: 1px dashed rgba($outline_variant, 0.3);
+  margin-bottom: $space-1;
+  transition: all 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  label {
+    font-size: 14px;
+    color: $on_surface_variant;
+    opacity: 0.8;
+  }
+
+  &:hover {
+    background: rgba($surface_container_high, 0.35);
+    border-style: solid;
+    border-color: rgba($outline_variant, 0.5);
+
+    label {
+      opacity: 1;
+      color: $on_surface;
+    }
+  }
+}
+
+.forget-button {
+  min-height: 32px;
+  padding: 0 $space-3;
+  border-radius: $shape-pill;
+  background: rgba($error_container, 0.3);
+  border: 1px solid rgba($error, 0.4);
+  color: $error;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  &:hover {
+    background: rgba($error_container, 0.5);
+    border-color: $error;
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+
+// PASSWORD DIALOG
+.password-dialog {
+  padding: $space-3;
+  background: rgba($surface_container_highest, 0.6);
+  border-radius: $shape-expressive-primary-lg;
+  border: 1px solid rgba($primary, 0.3);
+  margin-bottom: $space-2;
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba($surface, 0.1);
+  animation: dialog-slide-down 250ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.password-dialog-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: $primary;
+  margin-bottom: $space-1;
+}
+
+// Password Input Container
+.password-input-box {
+  background: rgba($surface_container_low, 0.5);
+  border-radius: $shape-button-text;
+  border: 2px solid rgba($outline_variant, 0.4);
+  padding: $space-1 $space-2;
+  min-height: 35px;
+  transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  &:focus-within {
+    border-color: $primary;
+    background: rgba($surface_container_low, 0.7);
+    box-shadow: 0 0 0 4px rgba($primary, 0.12);
+  }
+
+  .password-icon {
+    -gtk-icon-size: 18px;
+    color: $on_surface_variant;
+    margin-right: $space-2;
+    opacity: 0.7;
+  }
+
+  &:focus-within .password-icon {
+    color: $primary;
+    opacity: 1;
+  }
+}
+
+// Password Entry Field
+.password-entry {
+  background: transparent;
+  border: none;
+  color: $on_surface;
+  font-size: 14px;
+  caret-color: $primary;
+  
+  // Remove default entry styling
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  // Placeholder text
+  selection {
+    background-color: rgba($primary, 0.3);
+  }
+}
+
+// Error Message
+.error-message {
+  font-size: 13px;
+  color: $error;
+  font-weight: 500;
+  padding: $space-1 $space-2;
+  background: rgba($error_container, 0.3);
+  border-radius: $shape-button-text;
+  border-left: 3px solid $error;
+  animation: error-shake 300ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+// Connect Button
+.connect-button {
+  min-height: 35px;
+  padding: 0 $space-4;
+  border-radius: $shape-pill;
+  background: rgba($primary_container, 0.8);
+  border: 2px solid rgba($primary, 0.6);
+  color: $primary;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  &:hover {
+    background: $primary;
+    color: $on_primary;
+    border-color: $primary;
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba($primary, 0.4);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  // Disabled state (while connecting)
+  &:disabled {
+    background: rgba($surface_container, 0.5);
+    border-color: rgba($outline_variant, 0.3);
+    color: $on_surface_variant;
+    opacity: 0.6;
+  }
+}
+
+// Cancel Button
+.cancel-button {
+  min-height: 40px;
+  padding: 0 $space-3;
+  border-radius: $shape-pill;
+  background: rgba($surface_container_high, 0.5);
+  border: 1px solid rgba($outline_variant, 0.4);
+  color: $on_surface_variant;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  &:hover {
+    background: rgba($surface_container_highest, 0.7);
+    border-color: $outline;
+    color: $on_surface;
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+
+// WIFI ACTIONS (Bottom Buttons)
+
+.wifi-actions {
+  margin-top: $space-2;
+  padding-top: $space-2;
+  border-top: 1px solid rgba($outline_variant, 0.4);
+}
+
+// Icon Button (Refresh)
+.icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: $shape-pill;
+  background: rgba($surface_container_high, 0.4);
+  border: 1px solid rgba($outline_variant, 0.3);
+  padding: 0;
+  transition: all 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  icon {
+    -gtk-icon-size: 18px;
+    color: $on_surface_variant;
+    opacity: 0.8;
+  }
+
+  &:hover {
+    background: rgba($primary_container, 0.5);
+    border-color: rgba($primary, 0.4);
+    transform: scale(1.05);
+
+    icon {
+      color: $primary;
+      opacity: 1;
+      animation: icon-spin 600ms cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+// Disconnect Button
+.disconnect-button {
+  min-height: 36px;
+  padding: 0 $space-4;
+  border-radius: $shape-pill;
+  background: rgba($error_container, 0.4);
+  border: 1px solid rgba($error, 0.5);
+  color: $error;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 150ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  &:hover {
+    background: rgba($error_container, 0.6);
+    border-color: $error;
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba($error, 0.3);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+
+// EMPTY STATE
+.empty-label {
+  font-size: 14px;
+  color: $on_surface_variant;
+  opacity: 0.6;
+  padding: $space-4 0;
+  font-style: italic;
+}
+
+
+// ANIMATIONS
+@keyframes dialog-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes error-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+@keyframes icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+
+// LOADING STATE
+.icon-button.scanning {
+  icon {
+    animation: icon-spin 1s linear infinite;
+  }
+}
+
+// Connecting state animation
+.connect-button.connecting {
+  animation: button-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes button-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
