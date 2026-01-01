@@ -40,7 +40,7 @@ export function NetworkItem({ network }: { network: any }) {
         {/* Network Name */}
         <label
           label={apManager.displayInfo.as((info) => info.ssid)}
-          maxWidthChars={20}
+          maxWidthChars={15}
           ellipsize={Pango.EllipsizeMode.END}
           halign={Gtk.Align.START}
         />

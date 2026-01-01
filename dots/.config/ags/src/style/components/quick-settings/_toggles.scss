@@ -1,53 +1,21 @@
-// ============================================================================
-// QUICK SETTINGS TOGGLES - iOS Control Center Style
-// Matching Figma design with WiFi/Bluetooth expandable and quick toggles
-// ============================================================================
-
 @use "../../abstracts" as *;
 
-// ============================================================================
 // MAIN TOGGLES CONTAINER
-// ============================================================================
-
 .toggles {
   background: rgba($surface_container, 0.3);
   border-radius: $shape-expressive-primary-lg;
   padding: $space-3;
-  spacing: $space-2;
 }
 
-// ============================================================================
-// QUICK TOGGLES GRID (DND, Night Light, Caffeine)
-// ============================================================================
-
-.quick-toggles {
-  spacing: $space-2;
-  
-  // Each toggle takes equal space
-  > * {
-    hexpand: true;
-  }
-}
-
-// ============================================================================
-// BASE QUICK TOGGLE - Square Tiles (DND, Night, Caffeine)
-// ============================================================================
-
+// BASE QUICK TOGGLE
 .quick-toggle {
-  min-height: 80px;
-  min-width: 80px;
+  min-height: 35px;
+  min-width: 35px;
   padding: $space-3;
-  background: rgba($surface_container_high, 0.5);
-  border: 1px solid rgba($outline_variant, 0.2);
+  background: rgba($primary, 0.5);
   border-radius: $radius-xl;
   transition: all $duration-short $easing-emphasized;
   
-  // Inner box for vertical layout
-  > box {
-    spacing: $space-2;
-  }
-  
-  // Hover state
   &:hover {
     background: rgba($surface_container_high, 0.65);
     border-color: rgba($outline, 0.3);
@@ -55,31 +23,30 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
   
-  // Active/Pressed state
   &:active {
     transform: scale(0.96);
     transition-duration: 100ms;
   }
   
-  // ACTIVE STATE (Toggle is ON) - Primary color pill for icon
+  // ACTIVE STATE 
   &.active {
     background: rgba($primary_container, 0.4);
     border-color: rgba($primary, 0.3);
     
-    // Icon container - Primary color pill background
+    // Icon container
     > box > image,
     > box > box > image {
-      background: linear-gradient(
-        135deg,
-        rgba($primary, 0.9),
-        rgba($primary, 0.7)
-      );
+      // background: linear-gradient(
+      //   135deg,
+      //   rgba($primary, 0.9),
+      //   rgba($primary, 0.7)
+      // );
       color: $on_primary;
       border-radius: $radius-md;
       padding: $space-2;
-      box-shadow: 
-        0 2px 8px rgba($primary, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      // box-shadow: 
+      //   0 2px 8px rgba($primary, 0.3),
+      //   inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
     
     .toggle-label {
@@ -102,7 +69,6 @@
   -gtk-icon-size: 24px;
   color: $on_surface_variant;
   opacity: 0.9;
-  margin: 0 auto;
   transition: all $duration-short $easing-standard;
   
   .quick-toggle:hover & {
@@ -122,7 +88,6 @@
   font-weight: 600;
   color: $on_surface_variant;
   opacity: 0.85;
-  margin: 0 auto;
   transition: all $duration-short $easing-standard;
   
   .quick-toggle:hover & {
@@ -131,20 +96,13 @@
   }
 }
 
-// ============================================================================
-// POWER MODE TOGGLE - Large Square Tile
-// ============================================================================
+// POWER MODE TOGGLE 
+.power-mode-toggle {  
 
-.power-mode-toggle {
-  min-width: 100%;
-  
-  // Main toggle button - Full width
+  // Main toggle button
   > .quick-toggle {
-    min-height: 64px;
-    
-    > box {
-      spacing: $space-3;
-    }
+    min-height: 35px;
+    // background-color: $surface_container_low;
     
     // Make icon bigger for power mode
     .toggle-icon {
@@ -158,8 +116,8 @@
   
   // Power profiles dropdown menu
   .power-profiles-menu {
-    background: rgba($surface_container_highest, 0.95);
-    border: 1px solid rgba($outline, 0.3);
+    background: rgba($surface_container_highest, 0.65);
+    // border: 1px solid rgba($outline, 0.3);
     border-radius: $shape-expressive-secondary;
     margin-top: $space-2;
     padding: $space-2;
@@ -168,13 +126,12 @@
       0 2px 8px rgba(0, 0, 0, 0.2),
       inset 0 1px 0 rgba($surface, 0.1);
     animation: power-menu-slide $duration-short $easing-emphasized;
-    spacing: $space-1;
     
     .profile-item {
-      min-height: 48px;
+      min-height: 25px;
       padding: $space-2 $space-3;
       background: rgba($surface_container_low, 0.3);
-      border: 1px solid rgba($outline_variant, 0.2);
+      // border: 1px solid rgba($outline_variant, 0.2);
       border-radius: $radius-md;
       transition: all $duration-short $easing-standard;
       
@@ -236,14 +193,9 @@
   }
 }
 
-// ============================================================================
 // EXPANDABLE SECTIONS (WiFi & Bluetooth)
-// ============================================================================
-
 .expandable-section {
-  // These use their own styles from _wifi.scss and _bluetooth.scss
-  // But we ensure consistent spacing
-  margin-bottom: $space-2;
+  min-width: 35px;
   
   &:last-child {
     margin-bottom: 0;
@@ -253,10 +205,10 @@
 // WiFi and Bluetooth boxes
 .wifi-box,
 .bluetooth-box {
-  background: rgba($surface_container_high, 0.45);
+  background: rgba($surface_container_high, 0.95);
   border: 1px solid rgba($outline_variant, 0.25);
   border-radius: $radius-xl;
-  padding: $space-2;
+  padding: $space-tin;
   transition: all $duration-short $easing-standard;
   
   &:hover {
@@ -268,10 +220,9 @@
 // WiFi/Bluetooth header styling
 .wifi-header,
 .bluetooth-header {
-  min-height: 64px;
+  min-height: 44px;
   padding: $space-2;
   border-radius: $radius-md;
-  spacing: $space-2;
   transition: background $duration-short $easing-standard;
 
   &:hover {
@@ -285,7 +236,6 @@
     border-radius: $radius-md;
     background: rgba($surface_container_low, 0.4);
     border: 1px solid rgba($outline_variant, 0.25);
-    padding: 0;
     transition: all $duration-short $easing-emphasized;
 
     .toggle-icon {
@@ -309,7 +259,7 @@
       transform: scale(0.95);
     }
 
-    // Active/On State - Icon in primary pill
+    
     &.active {
       background: linear-gradient(
         135deg,
@@ -340,13 +290,11 @@
     }
   }
 
-  // Info button (right side - expands list)
+  // Info button
   .toggle-info {
     background: transparent;
-    border: none;
     padding: $space-2 $space-3;
     border-radius: $radius-md;
-    hexpand: true;
     transition: all $duration-short $easing-standard;
 
     &:hover {
@@ -362,7 +310,6 @@
       font-size: 14px;
       font-weight: 600;
       color: $on_surface;
-      halign: start;
     }
 
     .arrow-icon {
@@ -386,10 +333,7 @@
   }
 }
 
-// ============================================================================
 // ANIMATIONS
-// ============================================================================
-
 @keyframes power-menu-slide {
   from {
     opacity: 0;
@@ -418,10 +362,7 @@
   animation: toggle-activate 300ms $easing-emphasized;
 }
 
-// ============================================================================
 // ACCESSIBILITY
-// ============================================================================
-
 // High contrast mode
 @media (prefers-contrast: more) {
   .quick-toggle,
@@ -442,25 +383,8 @@
   }
 }
 
-// Reduced motion
-@media (prefers-reduced-motion: reduce) {
-  .quick-toggle,
-  .toggle-button,
-  .toggle-info,
-  .profile-item,
-  .arrow-icon {
-    transition: none;
-    animation: none;
-  }
-  
-  .arrow-icon.expanded {
-    transition: transform 0ms;
-  }
-}
 
-// ============================================================================
 // DARK/LIGHT MODE ADJUSTMENTS
-// ============================================================================
 
 @media (prefers-color-scheme: dark) {
   .quick-toggle {

@@ -49,8 +49,12 @@ export function PowerModeToggle() {
           (profile) => `Power Mode: ${formatProfileName(profile)}`
         )}
       >
-        <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
-          {/* Icon - Using custom SVG */}
+        <box 
+          orientation={Gtk.Orientation.HORIZONTAL}
+          spacing={8}
+          halign={Gtk.Align.CENTER}
+         >
+          {/* Icon */}
           <Icon
             icon={activeProfile.as(getProfileIcon)}
             size={24}

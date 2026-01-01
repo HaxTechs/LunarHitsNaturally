@@ -57,15 +57,14 @@ export function CaffeineToggle() {
       )}
     >
       <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
-        {/* Icon - Using custom SVG */}
         <Icon
           icon={caffeine_svg}
           size={24}
           cssClasses={["toggle-icon"]}
         />
-        
+
         {/* Label */}
-        <label label="Caffeine" cssClasses={["toggle-label"]} />
+        {/* <label label="Caffeine" cssClasses={["toggle-label"]} /> */}
       </box>
     </button>
   );

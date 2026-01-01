@@ -23,8 +23,8 @@
 
   // Bluetooth Toggle Button (Left side)
   .toggle-button {
-    min-width: 48px;
-    min-height: 48px;
+    min-width: 35px;
+    min-height: 35px;
     border-radius: $shape-pill;
     background: rgba($surface_container_low, 0.5);
     border: 2px solid rgba($outline_variant, 0.3);
@@ -130,7 +130,7 @@
 
   // Device Name Button
   > button {
-    min-height: 30px;
+    min-height: 28px;
     padding: $space-2 $space-3;
     border-radius: $shape-button-text;
     background: rgba($surface_container_low, 0.3);
@@ -291,8 +291,8 @@
   border-top: 1px solid rgba($outline_variant, 0.2);
 
   .icon-button {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 35px;
+    min-height: 38px;
     border-radius: $shape-pill;
     background: rgba($surface_container_high, 0.4);
     border: 1px solid rgba($outline_variant, 0.3);
@@ -473,12 +473,12 @@
 
 // When bluetooth box is very narrow (unlikely but good practice)
 .bluetooth-box {
-  min-width: 320px;
+  min-width: 35px;
 
   .bt-button-container {
     // Ensure buttons don't get too small
     .icon-button {
-      min-width: 80px;
+      min-width: 35px;
     }
   }
 }
@@ -494,11 +494,3 @@
   }
 }
 
-@keyframes bt-loading-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}

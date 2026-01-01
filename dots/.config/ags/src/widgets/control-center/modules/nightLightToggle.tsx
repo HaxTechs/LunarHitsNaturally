@@ -68,7 +68,7 @@ export function NightLightToggle() {
         />
         
         {/* Label */}
-        <label label="Night" cssClasses={["toggle-label"]} />
+        {/* <label label="Night" cssClasses={["toggle-label"]} /> */}
       </box>
     </button>
   );

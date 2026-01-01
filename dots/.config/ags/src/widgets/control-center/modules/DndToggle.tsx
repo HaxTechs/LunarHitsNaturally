@@ -34,10 +34,10 @@ export function DndToggle() {
         />
         
         {/* Label */}
-        <label
+        {/* <label
           label="DND"
           cssClasses={["toggle-label"]}
-        />
+        /> */}
       </box>
     </button>
   );

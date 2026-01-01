@@ -3,13 +3,13 @@
 // WIFI BOX CONTAINER
 
 .wifi-box {
-  transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+  transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1)
 }
 
 // WiFi Toggle Icon Button (Left side)
 .wifi-header .toggle-button {
-  min-width: 48px;
-  min-height: 48px;
+  min-width: 35px;
+  min-height: 35px;
   border-radius: $shape-pill;
   background: rgba($surface_container_low, 0.5);
   border: 2px solid rgba($outline_variant, 0.3);
@@ -54,7 +54,7 @@
   }
 }
 
-// WiFi Info Button (Right side - SSID + Arrow)
+// WiFi Info Button 
 .wifi-header .toggle-info {
   background: transparent;
   border: none;
@@ -73,7 +73,7 @@
   .toggle-label {
     font-size: 14px;
     font-weight: 500;
-    color: $on_surface;
+    color: $primary
   }
 
   .arrow-icon {
@@ -85,7 +85,7 @@
     
     // Expanded state (arrow points down)
     &.expanded {
-      transform: rotate(180deg);
+      transform: rotate(90deg);
       color: $primary;
       opacity: 1;
     }
@@ -99,7 +99,6 @@
 
 .wifi-content {
   padding: $space-2;
-  padding-top: $space-3;
 }
 
 // Connected WiFi network highlighting
@@ -178,7 +177,7 @@
 .network-ssid {
   font-size: 14px;
   font-weight: 500;
-  color: $on_surface;
+  color: $primary;
 }
 
 // WiFi Signal Icon

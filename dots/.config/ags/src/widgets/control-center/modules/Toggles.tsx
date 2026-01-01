@@ -17,28 +17,30 @@ export function Toggles() {
   const powerProfiles = PowerProfiles.get_default();
 
   return (
-    <box cssClasses={["toggles"]} orientation={Gtk.Orientation.VERTICAL} spacing={8}>
-      {/* Top Row: WiFi and Bluetooth (Side by side) */}
-      <box cssClasses={["top-row"]} spacing={8} homogeneous>
-        {/* WiFi Box - Expandable */}
+    <box 
+      cssClasses={["toggles"]} 
+      orientation={Gtk.Orientation.VERTICAL} 
+      spacing={8}
+    >
+      {/* Row 1: WiFi and Bluetooth */}
+      <box cssClasses={["expandable-row"]} spacing={8} >
         {network?.wifi && <WiFiBox />}
-
-        {/* Bluetooth Box - Expandable */}
+        {notifd && <DndToggle />}
+        <NightLightToggle />
+      </box>
+      <box cssClasses={["expandable-row"]} spacing={8} >
         {bluetooth.adapter && <BluetoothBox />}
+        <CaffeineToggle />
+        <NightLightToggle />
       </box>
 
-      {/* Bottom Row: Quick Toggles Grid (4 tiles) */}
-      <box cssClasses={["quick-toggles-row"]} spacing={8} homogeneous>
-        {/* DND Toggle */}
-        {notifd && <DndToggle />}
+      {/* Row 2: Quick Toggles (DND, Night, Caffeine) */}
+      <box cssClasses={["quick-toggles-row"]} spacing={8} >
+        
+      </box>
 
-        {/* Night Light Toggle */}
-        <NightLightToggle />
-
-        {/* Caffeine Toggle */}
-        <CaffeineToggle />
-
-        {/* Power Mode Toggle */}
+      {/* Row 3: Power Profile (Full Width, Separate) */}
+      <box cssClasses={["power-row"]}>
         {powerProfiles && <PowerModeToggle />}
       </box>
     </box>
