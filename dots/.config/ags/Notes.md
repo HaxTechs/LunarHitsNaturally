@@ -17,6 +17,10 @@
 - yay -S libastal-meta
 - Fix the install script to do this.
 - Same for the 
+- sudo pacman -S wlsunset power-profiles-daemon
+sudo systemctl enable --now power-profiles-daemon
+
+add to install script/\
 
 DEV NOTE
 - Always remember to use 

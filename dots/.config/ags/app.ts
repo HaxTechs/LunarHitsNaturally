@@ -3,13 +3,15 @@ import GLib from "gi://GLib";
 import { exec } from "ags/process";
 import { monitorFile } from "ags/file";
 
-import { Bar,
-         CommandCenter, 
-         SystemMenu
-         } 
-      from "./src/widgets";
+import {
+  Bar,
+  CommandCenter, 
+  SystemMenu
+} 
+from "./src/widgets";
 import { getWallpaperCoordinator } from "./src/services/wallpaper";
 import { getClipboardCoordinator } from "./src/services/clipboard";
+import { restoreToggleStates } from "./src/utils/toggleUtils";
 
 // Paths (inside ~/.config/ags/)
 const configDir = GLib.get_user_config_dir();
@@ -77,6 +79,7 @@ function main() {
   SystemMenu();
 
   setTimeout(() => {
+    restoreToggleStates();
     const coordinator = getWallpaperCoordinator();
   }, 1000);
 
