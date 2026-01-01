@@ -1,6 +1,10 @@
 import { Gtk } from "ags/gtk4";
 import { createState, onCleanup } from "ags";
+import { Icon } from "../../../global/components/Icon";
 import { CaffeineManager, ToggleStateManager, sendNotification } from "../../../utils/toggleUtils";
+
+const ICON_PATH = "src/global/assets/svg/Qs";
+const caffeine_svg = `${ICON_PATH}/caffeine.svg`;
 
 export function CaffeineToggle() {
   const caffeine = CaffeineManager.getInstance();
@@ -52,16 +56,15 @@ export function CaffeineToggle() {
           : "Enable Caffeine Mode\nPrevent system from sleeping"
       )}
     >
-      <box orientation={Gtk.Orientation.VERTICAL} spacing={4}>
-        <image
-          iconName={isActive.as(
-            (active) => active 
-              ? "emoji-nature-symbolic" 
-              : "system-run-symbolic"
-          )}
-          pixelSize={24}
+      <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+        {/* Icon - Using custom SVG */}
+        <Icon
+          icon={caffeine_svg}
+          size={24}
           cssClasses={["toggle-icon"]}
         />
+        
+        {/* Label */}
         <label label="Caffeine" cssClasses={["toggle-label"]} />
       </box>
     </button>

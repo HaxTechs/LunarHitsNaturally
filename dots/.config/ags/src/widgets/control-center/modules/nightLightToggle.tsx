@@ -1,6 +1,11 @@
 import { Gtk } from "ags/gtk4";
 import { createState, onCleanup } from "ags";
+import { Icon } from "../../../global/components/Icon";
 import { NightLightManager, ToggleStateManager, sendNotification } from "../../../utils/toggleUtils";
+
+const ICON_PATH = "src/global/assets/svg/Qs";
+const nightlight_svg = `${ICON_PATH}/nightlight.svg`;
+const nightlight_off_svg = `${ICON_PATH}/nightlight_off.svg`;
 
 export function NightLightToggle() {
   const nightLight = NightLightManager.getInstance();
@@ -37,7 +42,6 @@ export function NightLightToggle() {
 
   // Cleanup
   onCleanup(() => {
-    // Optional: save current state
     stateManager.updateState("nightLight", isActive.peek());
   });
 
@@ -53,16 +57,17 @@ export function NightLightToggle() {
           : "Enable Night Light\nClick to warm screen temperature"
       )}
     >
-      <box orientation={Gtk.Orientation.VERTICAL} spacing={4}>
-        <image
-          iconName={isActive.as(
-            (active) => active 
-              ? "night-light-symbolic" 
-              : "weather-clear-night-symbolic"
+      <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+        {/* Icon - Using custom SVG */}
+        <Icon
+          icon={isActive.as(
+            (active) => active ? nightlight_svg : nightlight_off_svg
           )}
-          pixelSize={24}
+          size={24}
           cssClasses={["toggle-icon"]}
         />
+        
+        {/* Label */}
         <label label="Night" cssClasses={["toggle-label"]} />
       </box>
     </button>

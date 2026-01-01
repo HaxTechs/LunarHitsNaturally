@@ -1,25 +1,31 @@
 import { Gtk } from "ags/gtk4";
-import { createBinding, createState, onCleanup, createComputed } from "ags";
+import { createBinding, createState, onCleanup } from "ags";
 import PowerProfiles from "gi://AstalPowerProfiles";
 import app from "ags/gtk4/app";
+import { Icon } from "../../../global/components/Icon";
+
+const ICON_PATH = "src/global/assets/svg/Qs";
+const saver_svg = `${ICON_PATH}/saver.svg`;
+const balance_svg = `${ICON_PATH}/balance.svg`;
+const performance_svg = `${ICON_PATH}/performance.svg`; 
 
 export function PowerModeToggle() {
   const powerProfiles = PowerProfiles.get_default();
   const [isExpanded, setIsExpanded] = createState(false);
 
-  // Get profiles using the method call, not as a property
+  // Get profiles using the method call
   const profilesList = powerProfiles.get_profiles();
 
   const getProfileIcon = (profile: string) => {
     switch (profile) {
       case "power-saver":
-        return "battery-level-50-symbolic";
+        return saver_svg;
       case "balanced":
-        return "battery-level-70-symbolic";
+        return balance_svg;
       case "performance":
-        return "battery-level-100-charging-symbolic";
+        return performance_svg;
       default:
-        return "battery-symbolic";
+        return balance_svg;
     }
   };
 
@@ -43,11 +49,11 @@ export function PowerModeToggle() {
           (profile) => `Power Mode: ${formatProfileName(profile)}`
         )}
       >
-        <box orientation={Gtk.Orientation.VERTICAL} spacing={4}>
-          {/* Icon */}
-          <image
-            iconName={activeProfile.as(getProfileIcon)}
-            pixelSize={24}
+        <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+          {/* Icon - Using custom SVG */}
+          <Icon
+            icon={activeProfile.as(getProfileIcon)}
+            size={24}
             cssClasses={["toggle-icon"]}
           />
           
@@ -111,15 +117,19 @@ export function PowerModeToggle() {
               }}
             >
               <box spacing={8} halign={Gtk.Align.START}>
-                <image
-                  iconName={getProfileIcon(profile.profile)}
-                  pixelSize={20}
+                {/* Profile Icon */}
+                <Icon
+                  icon={getProfileIcon(profile.profile)}
+                  size={20}
                 />
+                
+                {/* Profile Name */}
                 <label
                   label={formatProfileName(profile.profile)}
                   halign={Gtk.Align.START}
                   hexpand
                 />
+                
                 {/* Checkmark for active profile */}
                 <image
                   iconName="object-select-symbolic"

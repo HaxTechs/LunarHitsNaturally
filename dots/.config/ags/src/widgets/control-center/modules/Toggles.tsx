@@ -17,15 +17,18 @@ export function Toggles() {
   const powerProfiles = PowerProfiles.get_default();
 
   return (
-    <box cssClasses={["toggles"]} orientation={Gtk.Orientation.VERTICAL} spacing={6}>
-      {/* WiFi Box - Expandable */}
-      {network?.wifi && <WiFiBox />}
+    <box cssClasses={["toggles"]} orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+      {/* Top Row: WiFi and Bluetooth (Side by side) */}
+      <box cssClasses={["top-row"]} spacing={8} homogeneous>
+        {/* WiFi Box - Expandable */}
+        {network?.wifi && <WiFiBox />}
 
-      {/* Bluetooth Box - Expandable */}
-      {bluetooth.adapter && <BluetoothBox />}
+        {/* Bluetooth Box - Expandable */}
+        {bluetooth.adapter && <BluetoothBox />}
+      </box>
 
-      {/* Quick Toggles Row */}
-      <box cssClasses={["quick-toggles"]} spacing={6}>
+      {/* Bottom Row: Quick Toggles Grid (4 tiles) */}
+      <box cssClasses={["quick-toggles-row"]} spacing={8} homogeneous>
         {/* DND Toggle */}
         {notifd && <DndToggle />}
 
