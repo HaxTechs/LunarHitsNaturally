@@ -32,7 +32,7 @@ export default function SystemMenu() {
       }}
     >
       <overlay>
-        {/* BACKDROP - Transparent button for click-outside-to-close */}
+        {/* BACKDROP */}
         <button
           cssClasses={["system-menu-backdrop"]}
           hexpand
@@ -42,7 +42,7 @@ export default function SystemMenu() {
           }}
         />
 
-        {/* MENU CONTENT - Positioned with margins, stops click propagation */}
+        {/* MENU CONTENT  */}
         <box
           $type="overlay"
           halign={Gtk.Align.END}
@@ -52,7 +52,6 @@ export default function SystemMenu() {
           orientation={Gtk.Orientation.VERTICAL}
           spacing={8}
           $={(self) => {
-            // Stop propagation - clicks inside menu don't reach backdrop
             const stopPropagation = new Gtk.GestureClick();
             stopPropagation.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
             stopPropagation.connect("pressed", () => {
