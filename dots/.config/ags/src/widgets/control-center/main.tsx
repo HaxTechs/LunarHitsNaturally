@@ -29,11 +29,6 @@ export default function SystemMenu() {
         });
         self.add_controller(keyController);
 
-        // const focusController = new Gtk.EventControllerFocus();
-        // focusController.connect("leave", () => {
-        //   self.hide();
-        // });
-        // self.add_controller(focusController);
       }}
     >
       <overlay>

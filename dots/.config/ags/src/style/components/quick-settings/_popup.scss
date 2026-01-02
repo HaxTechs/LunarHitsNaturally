@@ -1,6 +1,11 @@
 @use "../../abstracts" as *;
 
 // Popup window containers
+
+.popup-backdrop {
+   
+}
+
 .wifi-popup-window,
 .bluetooth-popup-window {
   min-width: 300px;

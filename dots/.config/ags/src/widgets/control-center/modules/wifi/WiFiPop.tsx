@@ -30,15 +30,18 @@ export function WiFiPopup() {
       name="wifi-popup"
       namespace="wifi-popup"
       layer={Astal.Layer.OVERLAY}
-      exclusivity={Astal.Exclusivity.NORMAL}
+      exclusivity={Astal.Exclusivity.IGNORE}
       keymode={Astal.Keymode.ON_DEMAND}
       visible={false}
       anchor={
         Astal.WindowAnchor.TOP |
+        Astal.WindowAnchor.BOTTOM |
+        Astal.WindowAnchor.LEFT |
         Astal.WindowAnchor.RIGHT
       }
       application={app}
-      $={(self: Astal.Window) => {
+      $={(self) => {
+        // Setup timer for scanning
         const setupTimer = () => {
           scanTimer.peek()?.cancel();
           setScanTimer(null);
@@ -54,11 +57,11 @@ export function WiFiPopup() {
 
         setupTimer();
 
-        // Keyboard handler for ESC
+        // ESC key handler
         const keyController = new Gtk.EventControllerKey();
-        keyController.connect("key-pressed", (_ctrl, keyval) => {
+        keyController.connect("key-pressed", (_, keyval) => {
           if (keyval === Gdk.KEY_Escape) {
-            self.set_visible(false);
+            self.hide();
             return true;
           }
           return false;
@@ -72,131 +75,137 @@ export function WiFiPopup() {
         });
       }}
     >
-      <box
-        hexpand
-        vexpand
-        $={() => {
-          const win = app.get_window("wifi-popup");
-          if (win) win.set_visible(false);
-          return false;
-        }}
-      >
-        <box hexpand vexpand>
-          <box hexpand />
-          
+      <overlay>
+        {/* BASE LAYER */}
+        <button
+          cssClasses={["popup-backdrop"]}
+          hexpand
+          vexpand
+          onClicked={() => {
+            app.get_window("wifi-popup")?.hide();
+          }}
+        />
+
+        {/* OVERLAY LAYER */}
+        <box
+          $type="overlay"
+          cssClasses={["wifi-popup-window"]}
+          halign={Gtk.Align.END}
+          valign={Gtk.Align.START}
+          $={(self) => {
+            const stopPropagation = new Gtk.GestureClick();
+            
+            stopPropagation.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+            
+            stopPropagation.connect("pressed", () => {
+            });
+            
+            self.add_controller(stopPropagation);
+          }}
+        >
           <box
-            cssClasses={["wifi-popup-window"]}
-            valign={Gtk.Align.START}
-            halign={Gtk.Align.END}
+            orientation={Gtk.Orientation.VERTICAL}
+            cssClasses={["wifi-content"]}
           >
-            <box
-              $={() => true}
-            >
+            {/* Password Dialog */}
+            <box visible={showPasswordDialog}>
+              <PasswordDialog />
+            </box>
+
+            {/* Available Networks */}
+            <box orientation={Gtk.Orientation.VERTICAL}>
+              <label 
+                label="Available Networks" 
+                cssClasses={["section-label"]}
+                halign={Gtk.Align.START}
+              />
+
+              {/* Empty State */}
+              <box visible={availableNetworks.as((networks) => networks.length === 0)}>
+                <label
+                  label="No networks found"
+                  cssClasses={["empty-label"]}
+                  halign={Gtk.Align.CENTER}
+                  hexpand
+                />
+              </box>
+
+              {/* Networks List */}
               <box
                 orientation={Gtk.Orientation.VERTICAL}
-                cssClasses={["wifi-content"]}
+                visible={availableNetworks.as((networks) => networks.length > 0)}
               >
-                {/* Password Dialog */}
-                <box visible={showPasswordDialog}>
-                  <PasswordDialog />
-                </box>
-
-                {/* Available Networks */}
-                <box orientation={Gtk.Orientation.VERTICAL}>
-                  <label 
-                    label="Available Networks" 
-                    cssClasses={["section-label"]}
-                    halign={Gtk.Align.START}
-                  />
-
-                  {/* Empty State */}
-                  <box visible={availableNetworks.as((networks) => networks.length === 0)}>
-                    <label
-                      label="No networks found"
-                      cssClasses={["empty-label"]}
-                      halign={Gtk.Align.CENTER}
-                      hexpand
-                    />
-                  </box>
-
-                  {/* Networks List */}
-                  <box
-                    orientation={Gtk.Orientation.VERTICAL}
-                    visible={availableNetworks.as((networks) => networks.length > 0)}
-                  >
-                    <For each={availableNetworks}>
-                      {(network) => <NetworkItem network={network} />}
-                    </For>
-                  </box>
-                </box>
-
-                {/* Saved Networks */}
-                <box
-                  orientation={Gtk.Orientation.VERTICAL}
-                  visible={savedNetworks.as((saved) => {
-                    const filtered = saved.filter(
-                      (ssid) => !availableNetworks.peek().some((n) => n.ssid === ssid)
-                    );
-                    return filtered.length > 0;
-                  })}
-                >
-                  <label 
-                    label="Saved Networks" 
-                    cssClasses={["section-label"]}
-                    halign={Gtk.Align.START}
-                  />
-                  <For each={savedNetworks}>
-                    {(ssid) => {
-                      const shouldShow = !availableNetworks
-                        .peek()
-                        .some((n) => n.ssid === ssid);
-                      return (
-                        <box cssClasses={["saved-network"]} visible={shouldShow}>
-                          <label label={ssid} halign={Gtk.Align.START} />
-                          <box hexpand />
-                          <button
-                            label="Forget"
-                            cssClasses={["forget-button", "secondary-button"]}
-                            onClicked={() => forgetNetwork(ssid)}
-                          />
-                        </box>
-                      );
-                    }}
-                  </For>
-                </box>
-
-                {/* Action Buttons */}
-                <box cssClasses={["wifi-actions"]} spacing={8}>
-                  {/* Refresh Button */}
-                  <button
-                    cssClasses={["icon-button"]}
-                    onClicked={() => {
-                      scanNetworks();
-                      getSavedNetworks();
-                    }}
-                    tooltipText="Refresh"
-                  >
-                    <Icon icon={refresh_svg} size={18} />
-                  </button>
-
-                  <box hexpand />
-
-                  {/* Disconnect Button */}
-                  <button
-                    label="Disconnect"
-                    cssClasses={["disconnect-button", "secondary-button"]}
-                    visible={activeNetwork.as((active) => active !== null)}
-                    onClicked={() => {
-                      const active = activeNetwork.peek();
-                      if (active) disconnectNetwork(active.ssid);
-                    }}
-                  />
-                </box>
+                <For each={availableNetworks}>
+                  {(network) => <NetworkItem network={network} />}
+                </For>
               </box>
+            </box>
+
+            {/* Saved Networks */}
+            <box
+              orientation={Gtk.Orientation.VERTICAL}
+              visible={savedNetworks.as((saved) => {
+                const filtered = saved.filter(
+                  (ssid) => !availableNetworks.peek().some((n) => n.ssid === ssid)
+                );
+                return filtered.length > 0;
+              })}
+            >
+              <label 
+                label="Saved Networks" 
+                cssClasses={["section-label"]}
+                halign={Gtk.Align.START}
+              />
+              <For each={savedNetworks}>
+                {(ssid) => {
+                  const shouldShow = !availableNetworks
+                    .peek()
+                    .some((n) => n.ssid === ssid);
+                  return (
+                    <box cssClasses={["saved-network"]} visible={shouldShow}>
+                      <label label={ssid} halign={Gtk.Align.START} />
+                      <box hexpand />
+                      <button
+                        label="Forget"
+                        cssClasses={["forget-button", "secondary-button"]}
+                        onClicked={() => forgetNetwork(ssid)}
+                      />
+                    </box>
+                  );
+                }}
+              </For>
+            </box>
+
+            {/* Action Buttons */}
+            <box cssClasses={["wifi-actions"]} spacing={8}>
+              {/* Refresh Button */}
+              <button
+                cssClasses={["icon-button"]}
+                onClicked={() => {
+                  scanNetworks();
+                  getSavedNetworks();
+                }}
+                tooltipText="Refresh"
+              >
+                <Icon icon={refresh_svg} size={18} />
+              </button>
+
+              <box hexpand />
+
+              {/* Disconnect Button */}
+              <button
+                label="Disconnect"
+                cssClasses={["disconnect-button", "secondary-button"]}
+                visible={activeNetwork.as((active) => active !== null)}
+                onClicked={() => {
+                  const active = activeNetwork.peek();
+                  if (active) disconnectNetwork(active.ssid);
+                }}
+              />
             </box>
           </box>
         </box>
-      </box>
+      </overlay>
     </window>
   );
 }

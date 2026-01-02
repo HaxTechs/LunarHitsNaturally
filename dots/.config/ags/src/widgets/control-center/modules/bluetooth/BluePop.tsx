@@ -1,6 +1,5 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
-import { onCleanup } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
 import { BluetoothDevices } from "./BluetoothDevices";
 
@@ -12,55 +11,61 @@ export function BluetoothPopup() {
       name="bluetooth-popup"
       namespace="bluetooth-popup"
       layer={Astal.Layer.OVERLAY}
-      exclusivity={Astal.Exclusivity.NORMAL}
+      exclusivity={Astal.Exclusivity.IGNORE}
       keymode={Astal.Keymode.ON_DEMAND}
       visible={false}
       anchor={
         Astal.WindowAnchor.TOP |
+        Astal.WindowAnchor.BOTTOM |
+        Astal.WindowAnchor.LEFT |
         Astal.WindowAnchor.RIGHT
       }
       application={app}
-      $={(self: Astal.Window) => {
-        // Keyboard handler for ESC
+      $={(self) => {
+        // ESC key handler
         const keyController = new Gtk.EventControllerKey();
-        keyController.connect("key-pressed", (_ctrl, keyval) => {
+        keyController.connect("key-pressed", (_, keyval) => {
           if (keyval === Gdk.KEY_Escape) {
-            self.set_visible(false);
+            self.hide();
             return true;
           }
           return false;
         });
-
         self.add_controller(keyController);
       }}
     >
-      {/* Backdrop for click-outside-to-close */}
-      <box
-        hexpand
-        vexpand
-        $={() => {
-          const win = app.get_window("bluetooth-popup");
-          if (win) win.set_visible(false);
-          return false;
-        }}
-      >
-        <box hexpand vexpand>
-          <box hexpand />
-          
-          {/* Popup container positioned top-right */}
-          <box
-            cssClasses={["bluetooth-popup-window"]}
-            valign={Gtk.Align.START}
-            halign={Gtk.Align.END}
-          >
-            <box
-              $={() => true}
-            >
-              <BluetoothDevices />
-            </box>
-          </box>
+      <overlay>
+        {/* BASE LAYER */}
+        <button
+          cssClasses={["popup-backdrop"]}
+          hexpand
+          vexpand
+          onClicked={() => {
+            app.get_window("bluetooth-popup")?.hide();
+          }}
+        />
+
+        {/* OVERLAY LAYER */}
+        <box
+          $type="overlay"
+          cssClasses={["bluetooth-popup-window"]}
+          halign={Gtk.Align.END}
+          valign={Gtk.Align.START}
+          $={(self) => {
+            const stopPropagation = new Gtk.GestureClick();
+            
+            stopPropagation.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+            
+            stopPropagation.connect("pressed", () => {
+
+            });
+            
+            self.add_controller(stopPropagation);
+          }}
+        >
+          <BluetoothDevices />
         </box>
-      </box>
+      </overlay>
     </window>
   );
 }

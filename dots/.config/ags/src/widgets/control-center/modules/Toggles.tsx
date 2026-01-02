@@ -33,12 +33,12 @@ export function Toggles() {
         <CaffeineToggle />
       </box>
 
-      {/* Row 2: Quick Toggles (DND, Night, Caffeine) */}
+      {/* Row 2: Quick Toggles */}
       <box cssClasses={["quick-toggles-row"]} spacing={8} >
         
       </box>
 
-      {/* Row 3: Power Profile (Full Width, Separate) */}
+      {/* Row 3: Power Profile  */}
       <box cssClasses={["power-row"]}>
         {powerProfiles && <PowerModeToggle />}
       </box>
