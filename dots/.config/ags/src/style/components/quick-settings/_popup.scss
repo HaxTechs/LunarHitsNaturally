@@ -1,11 +1,5 @@
 @use "../../abstracts" as *;
 
-// Popup window containers
-
-.popup-backdrop {
-   
-}
-
 .wifi-popup-window,
 .bluetooth-popup-window {
   min-width: 300px;
@@ -18,6 +12,8 @@
   .bluetooth-content {
     min-width: 230px;
     min-height: 230px;
+    margin-top: 60px; 
+
     background: $surface_container_high;
     border-radius: $shape-expressive-primary-lg;
     border: 1px solid rgba($outline, 0.35);

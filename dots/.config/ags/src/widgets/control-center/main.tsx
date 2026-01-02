@@ -19,6 +19,7 @@ export default function SystemMenu() {
       layer={Astal.Layer.OVERLAY}
       visible={false}
       $={(self) => {
+        // ESC key to close
         const keyController = new Gtk.EventControllerKey();
         keyController.connect("key-pressed", (_, keyval) => {
           if (keyval === Gdk.KEY_Escape) {
@@ -28,20 +29,37 @@ export default function SystemMenu() {
           return false;
         });
         self.add_controller(keyController);
-
       }}
     >
       <overlay>
+        {/* BACKDROP - Transparent button for click-outside-to-close */}
+        <button
+          cssClasses={["system-menu-backdrop"]}
+          hexpand
+          vexpand
+          onClicked={() => {
+            app.get_window("system-menu")?.hide();
+          }}
+        />
 
-
-        {/* 3. MENU CONTENT: Positioned with margins */}
+        {/* MENU CONTENT - Positioned with margins, stops click propagation */}
         <box
+          $type="overlay"
           halign={Gtk.Align.END}
           valign={Gtk.Align.START}
           marginTop={55} 
           cssClasses={["system-menu"]}
           orientation={Gtk.Orientation.VERTICAL}
           spacing={8}
+          $={(self) => {
+            // Stop propagation - clicks inside menu don't reach backdrop
+            const stopPropagation = new Gtk.GestureClick();
+            stopPropagation.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+            stopPropagation.connect("pressed", () => {
+              // Event consumed here, won't bubble to backdrop
+            });
+            self.add_controller(stopPropagation);
+          }}
         >
           <Toggles />
           <Sliders />
