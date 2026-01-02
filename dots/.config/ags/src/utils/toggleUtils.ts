@@ -1,27 +1,57 @@
+/**
+ * FIXED Utility functions for toggle components
+ * Location: src/utils/toggleUtils.ts
+ */
+
 import { exec, execAsync } from "ags/process";
 import GLib from "gi://GLib";
 
 /**
  * Check if a process is running by name
+ * Uses pgrep which is more reliable than pidof
  */
 export function isProcessRunning(processName: string): boolean {
   try {
-    exec(`pidof ${processName}`);
-    return true;
+    const result = exec(`pgrep -x ${processName}`);
+    return result.trim().length > 0;
   } catch {
     return false;
   }
 }
 
 /**
- * Kill a process by name
+ * Kill a process by name - IMPROVED with multiple methods
  */
 export function killProcess(processName: string): boolean {
   try {
-    exec(`pkill ${processName}`);
+    // Try SIGTERM first (graceful)
+    exec(`pkill -TERM ${processName}`);
+    
+    // Wait a tiny bit to see if it worked
+    GLib.usleep(10000); // 100ms
+    
+    // Check if still running
+    if (isProcessRunning(processName)) {
+      // Force kill with SIGKILL if still running
+      exec(`pkill -KILL ${processName}`);
+    }
+    
     return true;
   } catch (err) {
     console.error(`Failed to kill process ${processName}:`, err);
+    return false;
+  }
+}
+
+/**
+ * Kill all instances of a process - for stubborn processes
+ */
+export function killAllProcesses(processName: string): boolean {
+  try {
+    exec(`killall -9 ${processName}`);
+    return true;
+  } catch (err) {
+    console.error(`Failed to killall ${processName}:`, err);
     return false;
   }
 }
@@ -45,6 +75,7 @@ export async function startProcess(command: string): Promise<boolean> {
 export class NightLightManager {
   private static instance: NightLightManager;
   private configPath = `${GLib.get_user_config_dir()}/lunar/nightlight.json`;
+  private processCheckInterval: number | null = null;
   
   private constructor() {}
   
@@ -119,21 +150,86 @@ export class NightLightManager {
   
   /**
    * Start wlsunset with current settings
+   * FIXED: More aggressive process cleanup before starting
    */
   async start(): Promise<boolean> {
+    // Kill any existing instances first
+    this.stop();
+    
+    // Wait a moment for cleanup
+    await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
+      resolve(null);
+      return false;
+    }));
+    
     const command = this.buildCommand();
+    console.log(`Starting wlsunset: ${command}`);
     return await startProcess(command);
   }
   
   /**
    * Stop wlsunset
+   * FIXED: More aggressive killing strategy
    */
   stop(): boolean {
-    return killProcess("wlsunset");
+    console.log("Stopping wlsunset...");
+    
+    if (!this.isActive()) {
+      console.log("wlsunset not running, nothing to stop");
+      return true;
+    }
+    
+    // Try multiple kill methods
+    let success = false;
+    
+    // Method 1: pkill with TERM
+    try {
+      exec("pkill -TERM wlsunset");
+      success = true;
+    } catch (err) {
+      console.warn("pkill -TERM failed:", err);
+    }
+    
+    // Wait a moment
+    GLib.usleep(150000); // 150ms
+    
+    // Method 2: If still running, force kill
+    if (this.isActive()) {
+      try {
+        exec("pkill -KILL wlsunset");
+        success = true;
+      } catch (err) {
+        console.warn("pkill -KILL failed:", err);
+      }
+    }
+    
+    // Method 3: If STILL running, use killall
+    GLib.usleep(100000); // 100ms
+    if (this.isActive()) {
+      try {
+        exec("killall -9 wlsunset");
+        success = true;
+      } catch (err) {
+        console.warn("killall failed:", err);
+      }
+    }
+    
+    // Final check
+    GLib.usleep(100000); // 100ms
+    const stillRunning = this.isActive();
+    
+    if (stillRunning) {
+      console.error("Failed to stop wlsunset after multiple attempts");
+      return false;
+    }
+    
+    console.log("wlsunset stopped successfully");
+    return success;
   }
   
   /**
    * Check if wlsunset is running
+   * FIXED: Use pgrep for more reliable checking
    */
   isActive(): boolean {
     return isProcessRunning("wlsunset");
@@ -142,6 +238,7 @@ export class NightLightManager {
 
 /**
  * Caffeine Mode Manager
+ * FIXED: Optimistic UI updates
  */
 export class CaffeineManager {
   private static instance: CaffeineManager;
@@ -164,22 +261,51 @@ export class CaffeineManager {
   
   /**
    * Enable caffeine mode (stop hypridle)
+   * FIXED: More aggressive killing
    */
   enable(): boolean {
-    if (isProcessRunning("hypridle")) {
-      return killProcess("hypridle");
+    console.log("Enabling caffeine mode...");
+    
+    if (!isProcessRunning("hypridle")) {
+      console.log("hypridle not running, caffeine already active");
+      return true;
     }
-    return true; // Already enabled
+    
+    // Try multiple methods
+    let success = false;
+    
+    try {
+      exec("pkill -TERM hypridle");
+      success = true;
+    } catch {}
+    
+    GLib.usleep(100000); // 100ms
+    
+    if (isProcessRunning("hypridle")) {
+      try {
+        exec("pkill -KILL hypridle");
+        success = true;
+      } catch {}
+    }
+    
+    console.log("Caffeine mode enabled");
+    return success;
   }
   
   /**
    * Disable caffeine mode (start hypridle)
    */
   async disable(): Promise<boolean> {
-    if (!isProcessRunning("hypridle")) {
-      return await startProcess("hypridle");
+    console.log("Disabling caffeine mode...");
+    
+    if (isProcessRunning("hypridle")) {
+      console.log("hypridle already running");
+      return true;
     }
-    return true; // Already disabled
+    
+    const success = await startProcess("hypridle");
+    console.log("Caffeine mode disabled");
+    return success;
   }
   
   /**
@@ -281,8 +407,6 @@ export async function restoreToggleStates() {
     caffeine.enable();
     console.log("Caffeine mode restored: ON");
   }
-  
-  // Power profile is managed by power-profiles-daemon, no need to restore
 }
 
 /**
@@ -298,24 +422,4 @@ export function sendNotification(summary: string, body: string, icon?: string) {
   } catch (err) {
     console.error("Failed to send notification:", err);
   }
-}
-
-/**
- * Example usage for debugging
- */
-export function testToggles() {
-  console.log("Testing toggle utilities...");
-  
-  console.log("hypridle running:", isProcessRunning("hypridle"));
-  console.log("wlsunset running:", isProcessRunning("wlsunset"));
-  
-  const nightLight = NightLightManager.getInstance();
-  console.log("Night Light settings:", nightLight.loadSettings());
-  console.log("Night Light command:", nightLight.buildCommand());
-  
-  const caffeine = CaffeineManager.getInstance();
-  console.log("Caffeine active:", caffeine.isActive());
-  
-  const stateManager = ToggleStateManager.getInstance();
-  console.log("Toggle states:", stateManager.loadStates());
 }

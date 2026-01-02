@@ -31,7 +31,7 @@ export function Toggles() {
       <box cssClasses={["expandable-row"]} spacing={8} >
         {bluetooth.adapter && <BluetoothBox />}
         <CaffeineToggle />
-        <NightLightToggle />
+        {/* i want an empty toggle here*/}
       </box>
 
       {/* Row 2: Quick Toggles (DND, Night, Caffeine) */}
