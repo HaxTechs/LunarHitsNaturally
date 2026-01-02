@@ -5,3 +5,5 @@ export { default as WorkspaceIndicator } from "./workspace-indicator/workspaceIn
 export { default as SystemMenu } from "./control-center/main";
 export { WiFiPopup } from "./control-center/modules/wifi/WiFiPop";
 export { BluetoothPopup } from "./control-center/modules/bluetooth/BluePop";
+export { default as NotificationPanel } from "./notification-panel/main";
+export { default as NotificationPopups } from "./notification-popups/main";

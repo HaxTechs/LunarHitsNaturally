@@ -7,6 +7,8 @@ import { Mem } from "./modules/Mem";
 import { Net } from "./modules/Network";
 import { SystemMenuButton } from "./modules/sysmenu";
 import { onCleanup } from "ags";
+import { NotificationBell } from "./modules/NotificationBell";
+
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
   let win: Astal.Window;
@@ -62,6 +64,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
         >
           <Time format="%I:%M %p" />
           <SystemMenuButton/>
+          <NotificationBell />
         </box>
       </centerbox>
     </window>

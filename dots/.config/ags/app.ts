@@ -6,7 +6,9 @@ import { monitorFile } from "ags/file";
 import {
   Bar,
   CommandCenter, 
-  SystemMenu
+  SystemMenu, 
+  NotificationPanel,    
+  NotificationPopups,   
 } 
 from "./src/widgets";
 import { getWallpaperCoordinator } from "./src/services/wallpaper";
@@ -81,6 +83,10 @@ function main() {
   SystemMenu();
   WiFiPopup();
   BluetoothPopup();
+  NotificationPanel();
+  NotificationPopups();
+  console.log("[UI] Notification system initialized");
+
 
   setTimeout(() => {
     restoreToggleStates();

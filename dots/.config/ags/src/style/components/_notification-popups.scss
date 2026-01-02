@@ -1,0 +1,201 @@
+@use "../abstracts" as *;
+
+// NOTIFICATION POPUPS - Live Notifications
+
+window.notification-popups-window {
+  background: transparent;
+}
+
+.notification-popups {
+  margin: $space-3;
+  margin-top: $space-4;
+}
+
+// LIVE NOTIFICATION
+
+.live-notification {
+  background: rgba($surface_container_highest, 0.95);
+  border: 1px solid rgba($outline, 0.4);
+  border-radius: $shape-expressive-primary;
+  padding: $space-3;
+  margin-bottom: $space-2;
+  box-shadow: 
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+  animation: notification-popup-slide $duration-medium $easing-emphasized;
+  
+  &:hover {
+    background: rgba($surface_container_highest, 1);
+    border-color: rgba($primary, 0.6);
+    box-shadow: 
+      0 12px 32px rgba(0, 0, 0, 0.5),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  
+  // Critical urgency
+  &.critical {
+    border: 2px solid rgba($error, 0.6);
+    background: rgba($error_container, 0.9);
+    
+    .header .app-name {
+      color: $error;
+    }
+  }
+}
+
+// BASE NOTIFICATION STYLES (shared between live & stored)
+
+.base-notification {
+  .notification-container {
+    padding: $space-3;
+  }
+  
+  // Header
+  .header {
+    margin-bottom: $space-2;
+    
+    .app-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: $on_surface;
+      opacity: 0.9;
+    }
+    
+    .time {
+      font-size: 12px;
+      color: $on_surface_variant;
+      opacity: 0.7;
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .dismiss-button {
+      min-width: 24px;
+      min-height: 24px;
+      border-radius: $shape-circle;
+      background: rgba($surface_container, 0.4);
+      border: none;
+      transition: all $duration-short $easing-standard;
+      
+      image {
+        color: $on_surface_variant;
+        opacity: 0.7;
+      }
+      
+      &:hover {
+        background: rgba($error_container, 0.6);
+        transform: scale(1.1);
+        
+        image {
+          color: $error;
+          opacity: 1;
+        }
+      }
+      
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+  }
+  
+  .notification-separator {
+    background: rgba($outline_variant, 0.3);
+    min-height: 1px;
+    margin: $space-2 0;
+  }
+  
+  // Content
+  .content {
+    .thumb {
+      margin-right: $space-3;
+      
+      image {
+        min-width: 48px;
+        min-height: 48px;
+        border-radius: $shape-expressive-tertiary;
+      }
+    }
+    
+    .text-content {
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        color: $on_surface;
+        margin-bottom: $space-1;
+      }
+      
+      .body {
+        font-size: 13px;
+        color: $on_surface_variant;
+        opacity: 0.9;
+        line-height: 1.4;
+      }
+    }
+  }
+  
+  // Actions
+  .actions {
+    margin-top: $space-3;
+    gap: $space-2;
+    
+    .action-button {
+      padding: $space-2 $space-3;
+      background: rgba($primary_container, 0.4);
+      border: 1px solid rgba($primary, 0.3);
+      border-radius: $shape-button-text;
+      transition: all $duration-short $easing-standard;
+      
+      label {
+        font-size: 13px;
+        font-weight: 500;
+        color: $primary;
+      }
+      
+      &:hover {
+        background: rgba($primary_container, 0.6);
+        border-color: rgba($primary, 0.5);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba($primary, 0.2);
+      }
+      
+      &:active {
+        transform: scale(0.98);
+      }
+    }
+  }
+}
+
+// ANIMATIONS
+
+@keyframes notification-popup-slide {
+  from {
+    opacity: 0;
+    transform: translateX(100%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+// Urgency-specific animations
+.base-notification {
+  &.critical {
+    animation: 
+      notification-popup-slide $duration-medium $easing-emphasized,
+      notification-pulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes notification-pulse {
+  0%, 100% {
+    box-shadow: 
+      0 8px 24px rgba(0, 0, 0, 0.4),
+      0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    box-shadow: 
+      0 8px 24px rgba($error, 0.4),
+      0 2px 8px rgba($error, 0.3),
+      0 0 20px rgba($error, 0.3);
+  }
+}

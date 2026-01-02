@@ -1,0 +1,275 @@
+@use "../abstracts" as *;
+
+// NOTIFICATION PANEL - Material 3 Design
+
+// Window Background
+window.notification-panel-window {
+  min-height: 2160px;
+  min-width: 3840px;
+}
+
+.notification-panel-window {
+  background-color: transparent;
+  
+  > box:first-child {
+    background-color: transparent;
+  }
+}
+
+// Backdrop (for click-to-close)
+.notification-panel-backdrop {
+  background: transparent;
+  border: none;
+}
+
+// Main Panel Container
+.notification-panel {
+  min-width: 380px;
+  max-width: 420px;
+  max-height: 600px;
+  background: rgba($surface_container_high, 0.75);
+  border-radius: $shape-expressive-primary-lg;
+  padding: 0;
+  margin: $space-2;
+  border: 1px solid rgba($outline, 0.3);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.48),
+    0 2px 8px rgba(0, 0, 0, 0.34);
+  animation: notification-panel-slide $duration-short $easing-emphasized;
+}
+
+// PANEL CONTENT
+
+.notification-panel-content {
+  padding: $space-4;
+}
+
+// HEADER
+
+.notification-header {
+  padding-bottom: $space-2;
+}
+
+.notification-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: $on_surface;
+}
+
+.unread-badge {
+  background: rgba($primary, 0.9);
+  border-radius: $shape-pill;
+  padding: $space-tin $space-2;
+  min-width: 24px;
+  
+  .unread-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: $on_primary;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.dnd-toggle {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: $shape-pill;
+  background: rgba($surface_container, 0.4);
+  border: 1px solid rgba($outline_variant, 0.3);
+  transition: all $duration-short $easing-standard;
+  
+  image {
+    color: $on_surface_variant;
+    opacity: 0.8;
+  }
+  
+  &:hover {
+    background: rgba($surface_container_high, 0.6);
+    transform: scale(1.05);
+    
+    image {
+      opacity: 1;
+      color: $on_surface;
+    }
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+  
+  &.active {
+    background: rgba($error_container, 0.6);
+    border-color: rgba($error, 0.5);
+    
+    image {
+      color: $error;
+      opacity: 1;
+    }
+    
+    &:hover {
+      background: rgba($error_container, 0.8);
+    }
+  }
+}
+
+// SEPARATOR
+
+.panel-separator {
+  background: rgba($outline_variant, 0.4);
+  min-height: 1px;
+  margin: $space-2 0;
+}
+
+// NOTIFICATION LIST
+
+.notification-list-container {
+  min-height: 200px;
+  max-height: 500px;
+}
+
+.notification-scrolled {
+  border-radius: $shape-expressive-secondary;
+  
+  > scrollbar {
+    background: transparent;
+    
+    slider {
+      background: rgba($on_surface, 0.2);
+      border-radius: $radius-full;
+      min-width: 6px;
+      transition: all $duration-short $easing-standard;
+      
+      &:hover {
+        background: rgba($on_surface, 0.3);
+        min-width: 8px;
+      }
+    }
+  }
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: $primary;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: $space-2 $space-1;
+}
+
+.more-notifications {
+  padding: $space-2;
+  background: rgba($surface_container, 0.4);
+  border-radius: $shape-button-text;
+  margin-top: $space-2;
+  
+  .more-text {
+    font-size: 13px;
+    color: $on_surface_variant;
+    opacity: 0.8;
+  }
+}
+
+// EMPTY STATE
+
+.empty-state {
+  min-height: 300px;
+  padding: $space-8;
+}
+
+.empty-icon {
+  color: $on_surface_variant;
+  opacity: 0.4;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $on_surface;
+}
+
+.empty-subtitle {
+  font-size: 14px;
+  color: $on_surface_variant;
+  opacity: 0.7;
+}
+
+// FOOTER
+
+.notification-footer {
+  padding-top: $space-3;
+  border-top: 1px solid rgba($outline_variant, 0.3);
+  margin-top: $space-2;
+}
+
+.footer-button {
+  padding: $space-2 $space-3;
+  background: rgba($surface_container, 0.4);
+  border: 1px solid rgba($outline_variant, 0.3);
+  border-radius: $shape-button-text;
+  transition: all $duration-short $easing-standard;
+  
+  box {
+    image {
+      color: $on_surface_variant;
+    }
+    
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: $on_surface;
+    }
+  }
+  
+  &:hover {
+    background: rgba($surface_container_high, 0.6);
+    border-color: rgba($outline, 0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    
+    box image {
+      color: $primary;
+    }
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// PANEL NOTIFICATIONS (inside the panel)
+
+.panel-notification {
+  margin: $space-1 0;
+  background: rgba($surface_container_low, 0.6);
+  border: 1px solid rgba($outline_variant, 0.2);
+  border-radius: $shape-expressive-secondary;
+  transition: all $duration-short $easing-standard;
+  
+  &:hover {
+    background: rgba($surface_container, 0.8);
+    border-color: rgba($outline, 0.4);
+    transform: translateX(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+  
+  &.notification-new {
+    border-left: 3px solid $primary;
+  }
+  
+  &.notification-read {
+    opacity: 0.85;
+  }
+}
+
+// ANIMATIONS
+
+@keyframes notification-panel-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
