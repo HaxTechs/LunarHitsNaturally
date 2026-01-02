@@ -1,107 +1,35 @@
-
 @use "../../abstracts" as *;
 
-// POPUP BACKDROP (Click outside to close)
-
-.wifi-popup-backdrop,
-.bluetooth-popup-backdrop {
-  background: transparent;
-}
-
-// POPUP CONTAINER (Positioning)
-
-.wifi-popup-container,
-.bluetooth-popup-container {
-
-  margin-right: 12px;
-}
-
-// MAIN POPUP WINDOW
-
-.wifi-popup,
-.bluetooth-popup {
-  min-width: 380px;
+// Popup window containers
+.wifi-popup-window,
+.bluetooth-popup-window {
+  min-width: 300px;
   min-height: 300px;
-  
-  background: linear-gradient(
-    135deg,
-    rgba($surface_container_high, 0.98),
-    rgba($surface_container, 0.95)
-  );
-  
-  border-radius: $shape-expressive-primary-lg;
-  
-  box-shadow: 
-    0 12px 48px rgba(0, 0, 0, 0.5),
-    0 4px 16px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba($surface, 0.1);
-  
-  border: 1px solid rgba($outline, 0.35);
-  
-  // Smooth entrance animation
-  animation: popup-slide-in $duration-medium $easing-emphasized;
-}
+  margin-top: 60px; 
+  margin-right: 35px;
 
-// POPUP HEADER
-
-.wifi-popup-header,
-.bluetooth-popup-header {
-  min-height: 56px;
-  padding: $space-3 $space-4;
-  background: rgba($surface_container_highest, 0.5);
-  border-bottom: 1px solid rgba($outline_variant, 0.3);
-  // border-radius: $shape-expressive-primary-lg $shape-expressive-primary-lg 0 0;
-}
-
-.popup-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: $on_surface;
-  letter-spacing: 0.3px;
-}
-
-.close-button {
-  min-width: 32px;
-  min-height: 32px;
-  border-radius: $shape-pill;
-  background: rgba($surface_container_low, 0.5);
-  border: 1px solid rgba($outline_variant, 0.3);
-  padding: 0;
-  transition: all $duration-short $easing-standard;
   
-  image {
-    -gtk-icon-size: 16px;
-    color: $on_surface_variant;
-    opacity: 0.85;
-  }
-  
-  &:hover {
-    background: rgba($error_container, 0.5);
-    border-color: rgba($error, 0.5);
-    transform: scale(1.1);
+  .wifi-content,
+  .bluetooth-content {
+    min-width: 230px;
+    min-height: 230px;
+    background: $surface_container_high;
+    border-radius: $shape-expressive-primary-lg;
+    border: 1px solid rgba($outline, 0.35);
     
-    image {
-      color: $error;
-      opacity: 1;
-    }
-  }
-  
-  &:active {
-    transform: scale(0.95);
-  }
+    box-shadow: 
+      0 12px 48px rgba(0, 0, 0, 0.5),
+      0 4px 16px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba($surface, 0.1);
+    
+    // Smooth entrance
+    animation: popup-slide $duration-medium $easing-emphasized;
+    
+   }
 }
 
-// POPUP CONTENT
-
-.wifi-popup-content,
-.bluetooth-popup-content {
-  padding: $space-3;
-  
-}
-
-// ANIMATIONS
-
-@keyframes popup-slide-in {
+// Slide-in animation
+@keyframes popup-slide {
   from {
     opacity: 0;
     transform: translateY(-20px) scale(0.95);
@@ -112,81 +40,9 @@
   }
 }
 
-// EXPANDABLE CLASS FOR WIFI/BLUETOOTH TOGGLES
-
-.quick-toggle.expandable {
-  // Cursor indicates it opens something
-  
-  &:hover {
-    // Slightly different hover for expandable toggles
-    transform: translateY(-3px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-  }
-  
-  &.active {
-    // When active, show it has content to open
-    &::after {
-      content: "";
-      position: absolute;
-      bottom: $space-1;
-      right: $space-1;
-      min-width: 4px;
-      min-height: 4px;
-      border-radius: 999px;
-      background: $primary;
-      box-shadow: 0 0 8px rgba($primary, 0.6);
-    }
-  }
-}
-
-// ACCESSIBILITY
-
-@media (prefers-contrast: more) {
-  .wifi-popup,
-  .bluetooth-popup {
-    border-width: 2px;
-    border-color: $outline;
-  }
-  
-  .close-button {
-    border-width: 2px;
-  }
-}
-
-// DARK/LIGHT MODE
-@media (prefers-color-scheme: dark) {
-  .wifi-popup,
-  .bluetooth-popup {
-    background: linear-gradient(
-      135deg,
-      rgba($surface_container_highest, 0.98),
-      rgba($surface_container_high, 0.96)
-    );
-    
-    box-shadow: 
-      0 12px 48px rgba(0, 0, 0, 0.6),
-      0 4px 16px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba($surface, 0.15);
-  }
-}
-
-@media (prefers-color-scheme: light) {
-  .wifi-popup,
-  .bluetooth-popup {
-    background: linear-gradient(
-      135deg,
-      rgba($surface_container_high, 0.95),
-      rgba($surface_container, 0.92)
-    );
-    
-    border-color: rgba($outline, 0.5);
-  }
-}
-
-// SCROLLBAR STYLING (For overflow content)
-
-.wifi-popup-content,
-.bluetooth-popup-content {
+// Scrollbar styling for popup content
+.wifi-popup-window .wifi-content,
+.bluetooth-popup-window .bluetooth-content {
   scrollbar {
     background: transparent;
     min-width: 8px;

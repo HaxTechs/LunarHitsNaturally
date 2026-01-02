@@ -16,12 +16,6 @@
   margin-right: $space-2;
   transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
 
-  .toggle-icon {
-    -gtk-icon-size: 20px;
-    color: $on_surface_variant;
-    opacity: 0.8;
-  }
-
   &:hover {
     background: rgba($surface_container, 0.7);
     transform: scale(1.05);
@@ -40,7 +34,6 @@
   // Active/WiFi On State
   &.active {
     background: rgba($primary_container, 0.7);
-    border-color: rgba($primary, 0.6);
 
     .toggle-icon {
       color: $primary;

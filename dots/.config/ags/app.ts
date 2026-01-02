@@ -12,6 +12,8 @@ from "./src/widgets";
 import { getWallpaperCoordinator } from "./src/services/wallpaper";
 import { getClipboardCoordinator } from "./src/services/clipboard";
 import { restoreToggleStates } from "./src/utils/toggleUtils";
+import { WiFiPopup } from "./src/widgets/control-center/modules/wifi/WiFiPop";
+import { BluetoothPopup } from "./src/widgets/control-center/modules/bluetooth/BluePop";
 
 // Paths (inside ~/.config/ags/)
 const configDir = GLib.get_user_config_dir();
@@ -77,6 +79,8 @@ function main() {
 
   CommandCenter();
   SystemMenu();
+  WiFiPopup();
+  BluetoothPopup();
 
   setTimeout(() => {
     restoreToggleStates();

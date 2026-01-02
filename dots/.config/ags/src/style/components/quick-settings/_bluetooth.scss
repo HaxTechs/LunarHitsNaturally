@@ -27,12 +27,10 @@
     min-height: 35px;
     border-radius: $shape-pill;
     background: rgba($surface_container_low, 0.5);
-    border: 2px solid rgba($outline_variant, 0.3);
     margin-right: $space-2;
     transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
 
     .toggle-icon {
-      -gtk-icon-size: 20px;
       color: $on_surface_variant;
       opacity: 0.8;
     }
@@ -55,7 +53,6 @@
     // Active/Bluetooth On State
     &.active {
       background: rgba($primary_container, 0.7);
-      border-color: rgba($primary, 0.6);
 
       .toggle-icon {
         color: $primary;

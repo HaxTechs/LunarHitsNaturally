@@ -4,7 +4,7 @@ import Network from "gi://AstalNetwork";
 import Notifd from "gi://AstalNotifd";
 import PowerProfiles from "gi://AstalPowerProfiles";
 import { WiFiBox } from "./wifi/WiFiBox";
-import { BluetoothBox } from "./bluetooth/BluetoothBox";
+import { BluetoothBox } from "./bluetooth/BlueBox";
 import { DndToggle } from "./DndToggle";
 import { NightLightToggle } from "./nightLightToggle";
 import { CaffeineToggle } from "./CaffeineToggle";
@@ -31,7 +31,6 @@ export function Toggles() {
       <box cssClasses={["expandable-row"]} spacing={8} >
         {bluetooth.adapter && <BluetoothBox />}
         <CaffeineToggle />
-        {/* i want an empty toggle here*/}
       </box>
 
       {/* Row 2: Quick Toggles (DND, Night, Caffeine) */}

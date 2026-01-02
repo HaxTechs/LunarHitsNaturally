@@ -1,9 +1,8 @@
 import app from "ags/gtk4/app";
 import { Gtk } from "ags/gtk4";
-import { createBinding, createState, onCleanup } from "ags";
+import { createBinding, onCleanup } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
 import { Icon } from "../../../../global/components/Icon";
-import { BluetoothDevices } from "./BluetoothDevices";
 import { bluetoothTooltip } from "../../../../utils/bluetooth";
 import { startDeviceMonitoring } from "../../../../utils/bluetooth/device-list";
 
@@ -13,11 +12,9 @@ const arrow_svg = `${ICON_PATH}/arrow.svg`;
 
 export function BluetoothBox() {
   const bluetooth = Bluetooth.get_default();
-  const [isExpanded, setIsExpanded] = createState(false);
 
   return (
     <box
-      orientation={Gtk.Orientation.VERTICAL}
       cssClasses={["bluetooth-box", "expandable-section"]}
       $={() => {
         const cleanup = startDeviceMonitoring();
@@ -29,6 +26,7 @@ export function BluetoothBox() {
     >
       {/* Bluetooth Toggle Header */}
       <box cssClasses={["bluetooth-header"]}>
+        {/* Icon button */}
         <button
           cssClasses={createBinding(bluetooth, "isPowered").as(
             (powered) => powered ? ["toggle-button", "active"] : ["toggle-button"]
@@ -38,12 +36,17 @@ export function BluetoothBox() {
           <Icon icon={bluetooth_svg} size={20} cssClasses={["toggle-icon"]} />
         </button>
         
+        {/* Label button */}
         <button
           cssClasses={["toggle-info"]}
           hexpand
           onClicked={() => {
             if (bluetooth.isPowered) {
-              setIsExpanded((prev) => !prev);
+              // Open Bluetooth popup
+              const popup = app.get_window("bluetooth-popup");
+              if (popup) {
+                popup.set_visible(true);
+              }
             }
           }}
         >
@@ -57,37 +60,11 @@ export function BluetoothBox() {
             <Icon 
               icon={arrow_svg} 
               size={16} 
-              cssClasses={isExpanded.as(exp => 
-                exp ? ["arrow-icon", "expanded"] : ["arrow-icon"]
-              )}
+              cssClasses={["arrow-icon"]}
             />
           </box>
         </button>
       </box>
-
-      {/* Devices List Revealer */}
-      <revealer
-        transitionType={Gtk.RevealerTransitionType.SLIDE_DOWN}
-        transitionDuration={250}
-        revealChild={isExpanded}
-        $={() => {
-          const windowListener = app.connect("window-toggled", (_, window) => {
-            if (
-              window.name === "system-menu" &&
-              !window.visible &&
-              isExpanded.peek()
-            ) {
-              setIsExpanded(false);
-            }
-          });
-
-          onCleanup(() => {
-            app.disconnect(windowListener);
-          });
-        }}
-      >
-        <BluetoothDevices />
-      </revealer>
     </box>
   );
 }

@@ -41,6 +41,7 @@ export function PowerModeToggle() {
 
   return (
     <box cssClasses={["power-mode-toggle"]} orientation={Gtk.Orientation.VERTICAL}>
+      
       {/* Toggle Button */}
       <button
         cssClasses={["quick-toggle"]}
@@ -49,10 +50,12 @@ export function PowerModeToggle() {
           (profile) => `Power Mode: ${formatProfileName(profile)}`
         )}
       >
+        <box cssClasses={["container-2deco"]}
+        >
         <box 
+          halign={Gtk.Align.CENTER}
           orientation={Gtk.Orientation.HORIZONTAL}
           spacing={8}
-          halign={Gtk.Align.CENTER}
          >
           {/* Icon */}
           <Icon
@@ -79,7 +82,9 @@ export function PowerModeToggle() {
             cssClasses={["toggle-label"]}
           />
         </box>
+        </box>
       </button>
+      
 
       {/* Expandable Profile Selector */}
       <revealer
