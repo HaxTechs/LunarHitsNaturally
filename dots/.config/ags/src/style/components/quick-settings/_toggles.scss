@@ -99,7 +99,9 @@
     padding: $space-2;
     border-radius: $radius-md;
   }
-  
+
+
+
   // Power profiles dropdown menu
   .power-profiles-menu {
     background: rgba($surface_container_highest, 0.65);
@@ -217,8 +219,8 @@
   
   // Icon toggle button (left side)
   .toggle-button {
-    min-width: 48px;
-    min-height: 48px;
+    min-width: 45px;
+    min-height: 45px;
     border-radius: $radius-md;
     background: rgba($surface_container_low, 0.4);
     border: 1px solid rgba($outline_variant, 0.25);

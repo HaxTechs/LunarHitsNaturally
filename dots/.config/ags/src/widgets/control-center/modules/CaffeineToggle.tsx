@@ -46,6 +46,7 @@ export function CaffeineToggle() {
 
   return (
     <button
+
       cssClasses={isActive.as(
         (active) => active ? ["quick-toggle", "active"] : ["quick-toggle"]
       )}
@@ -56,7 +57,11 @@ export function CaffeineToggle() {
           : "Enable Caffeine Mode\nPrevent system from sleeping"
       )}
     >
-      <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+      <box 
+      orientation={Gtk.Orientation.VERTICAL}
+      halign={Gtk.Align.CENTER}
+      valign={Gtk.Align.CENTER}
+      >
         <Icon
           icon={caffeine_svg}
           size={24}

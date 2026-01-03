@@ -57,7 +57,12 @@ export function NightLightToggle() {
           : "Enable Night Light\nClick to warm screen temperature"
       )}
     >
-      <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+      <box 
+      orientation={Gtk.Orientation.VERTICAL} 
+      spacing={8}
+      halign={Gtk.Align.CENTER}
+      valign={Gtk.Align.CENTER}
+      >
         {/* Icon - Using custom SVG */}
         <Icon
           icon={isActive.as(

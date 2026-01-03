@@ -23,7 +23,12 @@ export function DndToggle() {
         (dnd) => dnd ? "Disable Do Not Disturb" : "Enable Do Not Disturb"
       )}
     >
-      <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+      <box 
+      // orientation={Gtk.Orientation.VERTICAL} 
+      // spacing={8}
+      halign={Gtk.Align.CENTER}
+      valign={Gtk.Align.CENTER}
+      >
         {/* Icon - Using custom SVG */}
         <Icon
           icon={createBinding(notifd, "dontDisturb").as(

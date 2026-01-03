@@ -40,10 +40,15 @@ export function PowerModeToggle() {
   const activeProfile = createBinding(powerProfiles, "activeProfile");
 
   return (
-    <box cssClasses={["power-mode-toggle"]} orientation={Gtk.Orientation.VERTICAL}>
+    <box 
+    cssClasses={["power-mode-toggle"]} 
+    orientation={Gtk.Orientation.VERTICAL}
+    >
       
       {/* Toggle Button */}
       <button
+      vexpand
+      hexpand
         cssClasses={["quick-toggle"]}
         onClicked={() => setIsExpanded((prev) => !prev)}
         tooltipText={activeProfile.as(
@@ -51,12 +56,18 @@ export function PowerModeToggle() {
         )}
       >
         <box cssClasses={["container-2deco"]}
+        hexpand
+        vexpand
         >
-        <box 
-          halign={Gtk.Align.CENTER}
-          orientation={Gtk.Orientation.HORIZONTAL}
-          spacing={8}
-         >
+        <box  
+               halign={Gtk.Align.CENTER}
+      valign={Gtk.Align.CENTER}
+      hexpand 
+      vexpand
+      cssClasses={["content-container"]}
+       orientation={Gtk.Orientation.HORIZONTAL}
+       spacing={8}
+      >
           {/* Icon */}
           <Icon
             icon={activeProfile.as(getProfileIcon)}
