@@ -52,13 +52,15 @@ window.notification-popups-window {
   
   // Header
   .header {
-    margin-bottom: $space-2;
+    margin-bottom: $space-1;
     
     .app-name {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       color: $on_surface;
       opacity: 0.9;
+      margin: $space-2 0 0 $space-5;
+
     }
     
     .time {
@@ -66,6 +68,7 @@ window.notification-popups-window {
       color: $on_surface_variant;
       opacity: 0.7;
       font-variant-numeric: tabular-nums;
+      margin: $space-2 $space-5 0 0;
     }
     
     .dismiss-button {
@@ -75,6 +78,7 @@ window.notification-popups-window {
       background: rgba($surface_container, 0.4);
       border: none;
       transition: all $duration-short $easing-standard;
+      margin: $space-2 $space-3 0 0;
       
       image {
         color: $on_surface_variant;
@@ -106,12 +110,13 @@ window.notification-popups-window {
   // Content
   .content {
     .thumb {
-      margin-right: $space-3;
+      background: rgba($primary, 0.5);
+      border-radius: $radius-md;
+      padding: $space-2;
+      margin: $space-tin $space-3 $space-3 $space-3;
       
       image {
-        min-width: 48px;
-        min-height: 48px;
-        border-radius: $shape-expressive-tertiary;
+        // nothing for now 
       }
     }
     
@@ -123,11 +128,11 @@ window.notification-popups-window {
         margin-bottom: $space-1;
       }
       
-      .body {
+      .noti-body {
         font-size: 13px;
         color: $on_surface_variant;
         opacity: 0.9;
-        line-height: 1.4;
+        // line-height: 1.4;
       }
     }
   }
@@ -138,9 +143,9 @@ window.notification-popups-window {
     
     .action-button {
       padding: $space-2 $space-3;
+      margin: 0 $space-3 $space-2 $space-2;
       background: rgba($primary_container, 0.4);
-      border: 1px solid rgba($primary, 0.3);
-      border-radius: $shape-button-text;
+      border-radius: $shape-pill;
       transition: all $duration-short $easing-standard;
       
       label {

@@ -205,7 +205,7 @@ export function NotificationList() {
                       onHover={() => setHoveredId(notification.id)}
                       onHoverLost={() => setHoveredId(null)}
                       maxWidth={360}
-                      cssClasses={["panel-notification", "notification-new"]}
+                      cssClasses={["noti-card", "notification-new"]}
                     />
                   )}
                 </For>
@@ -237,7 +237,7 @@ export function NotificationList() {
                       onHover={() => setHoveredId(notification.id)}
                       onHoverLost={() => setHoveredId(null)}
                       maxWidth={360}
-                      cssClasses={["panel-notification", "notification-read"]}
+                      cssClasses={["noti-card", "notification-read"]}
                     />
                   )}
                 </For>

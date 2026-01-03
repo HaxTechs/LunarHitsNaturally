@@ -253,6 +253,8 @@ window.notification-panel-window {
 // NOTIFICATION LIST
 .notification-list-container {
   min-height: 200px;
+  // background-color: red;
+  // padding: $space-4;
 }
 
 .notification-scrolled {
@@ -365,17 +367,20 @@ window.notification-panel-window {
 
 // PANEL NOTIFICATIONS LIST
 
-.panel-notification {
+.noti-card {
   margin: $space-1 0;
-  background: rgba($surface_container_low, 0.6);
+  background-color: $surface_container;
   border: 1px solid rgba($outline_variant, 0.2);
-  border-radius: $shape-expressive-secondary;
-  transition: all $duration-short $easing-standard;
+  border-radius: $radius-2xl;
+  animation: notification-slide-in $duration-medium $easing-emphasized;
+  transition: all $duration-long $easing-emphasized;
+
   
   &:hover {
     background: rgba($surface_container, 0.8);
     border-color: rgba($outline, 0.4);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transform: translateY(-5px);
   }
   
   &.notification-new {

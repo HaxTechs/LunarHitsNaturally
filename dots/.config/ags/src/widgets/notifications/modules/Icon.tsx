@@ -15,7 +15,7 @@ export function fileExists(path: string) {
 
 export function NotificationIcon(notification: any) {
   if (notification.image && fileExists(notification.image)) {
-    return <image file={notification.image} cssClasses={["notification-image"]} />;
+    return <image file={notification.image} cssClasses={["notification-image"]} pixelSize={48}/>;
   }
   
   if (notification.image && isIcon(notification.image)) {
@@ -26,7 +26,7 @@ export function NotificationIcon(notification: any) {
     return (
       <image
         iconName={notification.appIcon || notification.desktopEntry}
-        pixelSize={48}
+        pixelSize={38}
       />
     );
   }

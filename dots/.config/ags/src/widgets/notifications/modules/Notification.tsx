@@ -156,7 +156,9 @@ export function BaseNotification({
           >
             <label
               cssClasses={["title"]}
-              valign={START}
+              valign={Gtk.Align.START}
+              halign={START}
+
               wrap={true}
               wrapMode={Pango.WrapMode.WORD_CHAR}
               label={notification.summary}
@@ -165,8 +167,9 @@ export function BaseNotification({
             />
             {notification.body && (
               <label
-                cssClasses={["body"]}
+                cssClasses={["noti-body"]}
                 valign={START}
+                halign={START}
                 wrap={true}
                 wrapMode={Pango.WrapMode.WORD_CHAR}
                 label={notification.body}
