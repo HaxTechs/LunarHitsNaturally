@@ -1,5 +1,26 @@
 import Notifd from "gi://AstalNotifd";
-import type { DisplayNotification, StoredNotification } from "./types.ts";
+import type { DisplayNotification, StoredNotification } from "./types";
+
+
+//some little branding adjustments
+function formatAppName(appName: string | null): string {
+  if (!appName) return "System";
+  
+  const name = appName.toLowerCase().trim();
+  
+  const nameReplacements: Record<string, string> = {
+    "notify-send": "Lunar",
+    "notification": "System",
+    "system": "System",
+    "libnotify": "System",   
+  };
+  
+  if (nameReplacements[name]) {
+    return nameReplacements[name];
+  }
+  
+  return appName.charAt(0).toUpperCase() + appName.slice(1);
+}
 
 export function liveToDisplay(
   notification: Notifd.Notification,
@@ -11,7 +32,7 @@ export function liveToDisplay(
 
   return {
     id: notification.id,
-    appName: notification.appName || "Unknown",
+    appName: formatAppName(notification.appName),
     summary: notification.summary || "",
     body: notification.body,
     appIcon: notification.appIcon,
@@ -33,7 +54,7 @@ export function liveToStored(
 
   return {
     id: notification.id,
-    appName: notification.appName || "Unknown",
+    appName: formatAppName(notification.appName),
     summary: notification.summary || "",
     body: notification.body,
     appIcon: notification.appIcon,

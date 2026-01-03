@@ -3,13 +3,13 @@ export type {
   DisplayNotification,
   StoredNotification,
   TimeoutManager,
-} from "./types.ts";
+} from "./types";
 
 // Manager and singleton
-export { NotificationManager, notificationManager } from "./manager.ts";
+export { NotificationManager, notificationManager } from "./manager";
 
 // Utilities
-export { createTimeoutManager } from "./timeout.ts";
-export { createNotificationTimeLabel, urgency } from "./formatting.ts";
-export { isIcon, fileExists } from "./validation.ts";
-export { liveToStored, liveToDisplay } from "./adapters.ts";
+export { createTimeoutManager } from "./timeout";
+export { createNotificationTimeLabel, urgency } from "./formatting";
+export { isIcon, fileExists } from "./validation";
+export { liveToStored, liveToDisplay } from "./adapters";

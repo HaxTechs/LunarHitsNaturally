@@ -1,5 +1,5 @@
 import GLib from "gi://GLib?version=2.0";
-import type { TimeoutManager } from "./types.ts";
+import type { TimeoutManager } from "./types";
 
 export const createTimeoutManager = (
   dismissCallback: () => void,
