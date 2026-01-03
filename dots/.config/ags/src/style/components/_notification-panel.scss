@@ -1,7 +1,5 @@
 @use "../abstracts" as *;
 
-// NOTIFICATION PANEL - Material 3 Design
-
 // Window Background
 window.notification-panel-window {
   min-height: 2160px;
@@ -16,7 +14,7 @@ window.notification-panel-window {
   }
 }
 
-// Backdrop (for click-to-close)
+// Backdrop 
 .notification-panel-backdrop {
   background: transparent;
   border: none;
@@ -24,11 +22,10 @@ window.notification-panel-window {
 
 // Main Panel Container
 .notification-panel {
-  min-width: 380px;
-  max-width: 420px;
-  max-height: 600px;
-  background: rgba($surface_container_high, 0.75);
-  border-radius: $shape-expressive-primary-lg;
+  min-width: 330px;
+  min-height: 550px;
+  background: rgba($surface_container_high, 0.50);
+  border-radius: $shape-expressive-primary-lg-2;
   padding: 0;
   margin: $space-2;
   border: 1px solid rgba($outline, 0.3);
@@ -39,33 +36,33 @@ window.notification-panel-window {
 }
 
 // PANEL CONTENT
-
 .notification-panel-content {
   padding: $space-4;
 }
 
 // HEADER
-
 .notification-header {
-  padding-bottom: $space-2;
+  padding-bottom: $space-tin;
 }
 
 .notification-title {
-  font-size: 18px;
+  font-size: 24px;
+  margin: 0 14px 0 14px;
   font-weight: 700;
-  color: $on_surface;
+  color: $on_surface_variant;
 }
 
 .unread-badge {
-  background: rgba($primary, 0.9);
-  border-radius: $shape-pill;
+  background: rgba($primary, 0.55);
+  border-radius: $radius-sm;
   padding: $space-tin $space-2;
   min-width: 24px;
   
   .unread-count {
-    font-size: 12px;
+    font-size: 14px;
+    margin-left: $space-1;
     font-weight: 600;
-    color: $on_primary;
+    color: $surface_container;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -113,18 +110,15 @@ window.notification-panel-window {
 }
 
 // SEPARATOR
-
 .panel-separator {
-  background: rgba($outline_variant, 0.4);
+  background: rgba($outline_variant, 0.55);
   min-height: 1px;
   margin: $space-2 0;
 }
 
 // NOTIFICATION LIST
-
 .notification-list-container {
   min-height: 200px;
-  max-height: 500px;
 }
 
 .notification-scrolled {
@@ -148,10 +142,9 @@ window.notification-panel-window {
 }
 
 .section-label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: $primary;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   margin: $space-2 $space-1;
 }
@@ -170,21 +163,20 @@ window.notification-panel-window {
 }
 
 // EMPTY STATE
-
-.empty-state {
+.noti-empty-state {
   min-height: 300px;
   padding: $space-8;
 }
 
-.empty-icon {
+.noti-empty-icon {
   color: $on_surface_variant;
   opacity: 0.4;
 }
 
 .empty-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
-  color: $on_surface;
+  color: $on_surface_variant;
 }
 
 .empty-subtitle {
@@ -202,10 +194,10 @@ window.notification-panel-window {
 }
 
 .footer-button {
-  padding: $space-2 $space-3;
-  background: rgba($surface_container, 0.4);
+  padding: $space-2 $space-5;
+  background: rgba($surface_container, 0.6);
   border: 1px solid rgba($outline_variant, 0.3);
-  border-radius: $shape-button-text;
+  border-radius: $shape-pill;
   transition: all $duration-short $easing-standard;
   
   box {
@@ -233,10 +225,11 @@ window.notification-panel-window {
   
   &:active {
     transform: scale(0.98);
+    border-radius: $radius-sm;
   }
 }
 
-// PANEL NOTIFICATIONS (inside the panel)
+// PANEL NOTIFICATIONS LIST
 
 .panel-notification {
   margin: $space-1 0;
@@ -248,12 +241,12 @@ window.notification-panel-window {
   &:hover {
     background: rgba($surface_container, 0.8);
     border-color: rgba($outline, 0.4);
-    transform: translateX(-4px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
   
   &.notification-new {
-    border-left: 3px solid $primary;
+    border: 1px solid rgba($primary, 0.45);
+    // background-color: rgba($primary 0.50);
   }
   
   &.notification-read {

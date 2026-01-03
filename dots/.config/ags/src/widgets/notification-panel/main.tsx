@@ -30,7 +30,7 @@ export default function NotificationPanel() {
       }}
     >
       <overlay>
-        {/* BACKDROP - Click outside to close */}
+        {/* BACKDROP */}
         <button
           cssClasses={["notification-panel-backdrop"]}
           hexpand
@@ -40,12 +40,12 @@ export default function NotificationPanel() {
           }}
         />
 
-        {/* PANEL CONTENT - Positioned below system menu */}
+        {/* PANEL CONTENT */}
         <box
           $type="overlay"
           halign={Gtk.Align.END}
           valign={Gtk.Align.START}
-          marginTop={75} // Position below system menu (55 + 20 spacing)
+          marginTop={60} 
           cssClasses={["notification-panel"]}
           orientation={Gtk.Orientation.VERTICAL}
           $={(self) => {

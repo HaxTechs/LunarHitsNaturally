@@ -5,6 +5,6 @@
 @forward "command-center";
 @forward "./workspace-indicator";
 @forward "./system-menu";
-@forward 'notification-panel';     // ← ADD THIS
-@forward 'notification-popups';    // ← ADD THIS
-@forward 'notifications';          // ← ADD THIS (shared styles)
+@forward 'notification-panel';     
+@forward 'notification-popups';    
+@forward 'notifications';          
