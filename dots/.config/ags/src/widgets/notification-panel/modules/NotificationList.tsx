@@ -86,8 +86,9 @@ export function NotificationList() {
           }}
         >
           {/* Stack Background Layers (for depth effect) */}
-          <box cssClasses={["stack-layer", "stack-layer-3"]} />
           <box cssClasses={["stack-layer", "stack-layer-2"]} />
+          <box cssClasses={["stack-layer", "stack-layer-3"]} />
+          <box cssClasses={["stack-layer"]} />
           
           {/* Top Card with Count Badge */}
           <box cssClasses={["stack-top-card"]}>
@@ -101,7 +102,7 @@ export function NotificationList() {
                   iconName={topNotification.as((notif) => 
                     notif?.appIcon || "application-x-executable-symbolic"
                   )}
-                  pixelSize={32}
+                  pixelSize={35}
                   cssClasses={["stack-app-icon"]}
                 />
                 <box orientation={Gtk.Orientation.VERTICAL} hexpand>
@@ -130,12 +131,12 @@ export function NotificationList() {
               {/* Expand Indicator */}
               <box cssClasses={["expand-indicator"]}>
                 <label
-                  label="Tap to expand"
+                tooltipText={'Tab to expand'}
                   cssClasses={["expand-hint"]}
                 />
                 <image
                   iconName="pan-down-symbolic"
-                  pixelSize={16}
+                  pixelSize={20}
                   cssClasses={["expand-arrow"]}
                 />
               </box>
@@ -160,7 +161,11 @@ export function NotificationList() {
             cssClasses={["collapse-button"]}
             onClicked={() => setIsExpanded(false)}
           >
-            <box spacing={8}>
+            <box spacing={8}
+            halign={Gtk.Align.CENTER}
+            valign={Gtk.Align.CENTER}
+            >
+              
               <image iconName="pan-up-symbolic" pixelSize={16} />
               <label label="Collapse" cssClasses={["collapse-text"]} />
             </box>

@@ -35,6 +35,140 @@ window.notification-panel-window {
   animation: notification-panel-slide $duration-short $easing-emphasized;
 }
 
+.notification-stack-wrapper {
+  // Everything is fine without this for now
+}
+
+.notification-stack {
+  margin: $space-1;
+  transition: all $duration-short $easing-emphasized;
+}
+
+.stack-layer {
+  background: rgba($surface_container, 0.87);
+  border-radius: $radius-2xl;
+  min-height: 80px;
+  margin-bottom: -100px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12),
+              0 1px 4px rgba(0, 0, 0, 0.2);
+  transform: all 5s $easing-emphasized;
+}
+
+.stack-layer-3 {
+  transform: scale(0.9);
+  background: rgba($surface_container, 0.5);
+  margin-bottom: -115px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12),
+              0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.stack-layer-2 {
+  background: rgba($surface_container, 0.4);
+  transform: scale(0.8);
+  margin-bottom: -132px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.318),
+              0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.stack-top-card {
+  min-height: 80px;
+  background-color: $surface_container;
+  padding: $space-1;
+  border-radius: $radius-2xl;
+  box-shadow: 0 1px 6px rgba($primary, 0.23),
+              0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: all $duration-short $easing-emphasized;
+}
+
+.stacked-notification-preview {
+  padding: $space-2;
+}
+
+.stack-preview-header {
+//nothing for now
+
+.stack-app-icon{
+  background: rgba($primary, 0.5);
+  padding: $space-2;
+  margin: $space-1 $space-4 $space-1 0;
+  border-radius: $radius-md;
+  }
+
+  .stack-app-name {
+    margin-top: $space-2;
+    font-size: 14px;
+    font-weight: 600;
+    color: $on_surface;
+  }
+
+  .stack-summary{
+    font-size: 13px;
+    color: $on_surface_variant;
+    margin-top: $space-1;
+  }
+ 
+}
+
+.notification-count-badge {
+  background: rgba($primary_container, 0.65);
+  border-radius: $radius-full;
+  padding: $space-1;
+  min-width: 24px;
+  margin: $space-5 0 $space-5 0;
+  
+  .count-text {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 $space-2;
+    color: $on_surface_variant;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.expand-indicator {
+  image {
+    color: $on_surface_variant;
+    opacity: 0.6;
+    margin: 0 $space-2;
+    animation: bounce-arrow 2s infinite;
+  }
+
+  .expand-arrow {
+   animation: bounce-arrow 2s infinite;
+
+  }
+}
+
+.notification-expanded {
+    animation: expand-slide $duration-long$easing-emphasized;
+}
+
+.collapse-button {
+  margin: 0 0 $space-3 0;
+  padding: $space-2 $space-4;
+  background: rgba($surface_container, 0.5);
+  border-radius: $shape-pill;
+  border: 1px solid rgba($outline_variant, 0.3);
+
+  &:hover {
+    background: rgba($surface_container_high, 0.7);
+    border-color: rgba($outline, 0.4);
+    transform: translateY(-1px);
+  }
+
+  image {
+    color: $on_surface_variant;
+    opacity: 0.6;
+  }
+}
+
+.collapse-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: $on_surface_variant;
+}
+
+
 // PANEL CONTENT
 .notification-panel-content {
   padding: $space-4;
@@ -256,13 +390,22 @@ window.notification-panel-window {
 
 // ANIMATIONS
 
-@keyframes notification-panel-slide {
+@keyframes expand-slide {
   from {
     opacity: 0;
-    transform: translateY(-12px) scale(0.96);
+    transform: translateY(-14px) scale(0.75);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bounce-arrow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
   }
 }
