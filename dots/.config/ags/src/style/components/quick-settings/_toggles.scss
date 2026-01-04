@@ -203,6 +203,12 @@
     background: rgba($surface_container_high, 0.55);
     border-color: rgba($outline, 0.35);
   }
+
+  &:active {
+    transform: scale(0.97);
+    transition-duration: 100ms;
+    border-radius: $radius-full;
+  }
 }
 
 // WiFi/Bluetooth header styling
@@ -216,12 +222,17 @@
   &:hover {
     background: rgba($surface_container_highest, 0.2);
   }
+
+  &:active {
+    transform: scale(0.98);
+    transition-duration: 200ms;
+  }
   
   // Icon toggle button (left side)
   .toggle-button {
     min-width: 45px;
     min-height: 45px;
-    border-radius: $radius-md;
+    border-radius: $radius-full;
     background: rgba($surface_container_low, 0.4);
     border: 1px solid rgba($outline_variant, 0.25);
     transition: all $duration-short $easing-emphasized;
@@ -246,6 +257,9 @@
     
     &.active {
       background: rgba($primary, 0.55);
+      border-radius: $radius-md;
+      transition: all $duration-short $easing-emphasized;
+      
       &:hover {
         background: linear-gradient(
           135deg,
