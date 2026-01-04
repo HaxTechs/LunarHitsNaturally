@@ -9,6 +9,7 @@ import { SystemMenuButton } from "./modules/sysmenu";
 import { onCleanup } from "ags";
 import { NotificationBell } from "./modules/NotificationBell";
 import { Clients } from "./modules/Clients";
+import { SysTray } from "./modules/Systray";
 import { getCompositor } from "../../utils/compositor/hyprland";
 
 
@@ -66,6 +67,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           halign={Gtk.Align.END} 
           spacing={8}
         >
+          <SysTray/>
           <Time format="%I:%M %p" />
           <SystemMenuButton/>
           <NotificationBell />

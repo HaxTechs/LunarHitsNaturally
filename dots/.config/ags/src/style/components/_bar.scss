@@ -297,6 +297,134 @@ button label {
   animation: client-slide-in $duration-short $easing-emphasized;
 }
 
+// SYSTEM TRAY MODULE 
+.systray-container {
+  margin: 0 $space-1;
+  
+  .systray-visible {
+    // Container for visible tray items
+  }
+
+  .tray-item {
+    background: transparent;
+    border: none;
+    border-radius: $shape-pill;
+    padding: $space-1;
+    margin: 0 $space-tin;
+    transition: all $duration-short $easing-standard;
+    min-width: 24px;
+    min-height: 24px;
+
+    image {
+      -gtk-icon-size: 16px;
+      color: $on_surface_variant;
+      opacity: 0.85;
+      transition: all $duration-short $easing-standard;
+    }
+
+    // Hover state
+    &:hover {
+      background: rgba($surface_container_high, 0.4);
+      transform: translateY(-1px);
+
+      image {
+        opacity: 1;
+        color: $primary;
+        -gtk-icon-size: 18px;
+      }
+    }
+
+    // Active/pressed state
+    &:active {
+      background: rgba($primary_container, 0.5);
+      transform: scale(0.95) translateY(0);
+
+      image {
+        color: $on_primary_container;
+      }
+    }
+  }
+
+  // Expand/collapse toggle button
+  .systray-toggle {
+    background: rgba($surface_container_high, 0.25);
+    border: 1px solid rgba($outline_variant, 0.2);
+    border-radius: $shape-pill;
+    padding: $space-tin $space-2;
+    margin: 0 $space-tin;
+    transition: all $duration-short $easing-standard;
+    min-height: 24px;
+
+    box {
+      transition: all $duration-short $easing-standard;
+    }
+
+    .systray-count {
+      font-size: 10px;
+      font-weight: 600;
+      color: $on_surface_variant;
+      opacity: 0.8;
+      transition: all $duration-short $easing-standard;
+    }
+
+    .systray-arrow {
+      font-family: "Material Symbols Rounded";
+      font-size: 14px;
+      color: $on_surface_variant;
+      opacity: 0.7;
+      transition: all $duration-short $easing-standard;
+    }
+
+    // Hover state
+    &:hover {
+      background: rgba($surface_container_high, 0.45);
+      border-color: rgba($primary, 0.3);
+      transform: translateY(-1px);
+
+      .systray-count,
+      .systray-arrow {
+        opacity: 1;
+        color: $primary;
+      }
+    }
+
+    // Active state
+    &:active {
+      background: rgba($primary_container, 0.4);
+      border-color: rgba($primary, 0.5);
+      transform: scale(0.96) translateY(0);
+    }
+  }
+}
+
+// Separator dot before systray (optional)
+.separator-dot {
+  min-width: 4px;
+  min-height: 4px;
+  max-width: 4px;
+  max-height: 4px;
+  background: rgba($outline, 0.4);
+  border-radius: $radius-full;
+  margin: 0 $space-2;
+  opacity: 0.6;
+}
+
+// Animation for tray items appearing
+@keyframes tray-item-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tray-item {
+  animation: tray-item-pop 200ms $easing-emphasized;
+}
+
 // SYSTEM MONITORING MODULES
 
 .bar-hw-cpu-box,
