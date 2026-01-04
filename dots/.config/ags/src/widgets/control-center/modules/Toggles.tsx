@@ -9,6 +9,7 @@ import { DndToggle } from "./DndToggle";
 import { NightLightToggle } from "./nightLightToggle";
 import { CaffeineToggle } from "./CaffeineToggle";
 import { PowerModeToggle } from "./PowerModeToggle";
+import { ThemeModeToggle } from "./ThemeToggle";
 
 export function Toggles() {
   const bluetooth = Bluetooth.get_default();
@@ -29,6 +30,7 @@ export function Toggles() {
         <NightLightToggle />
       </box>
       <box cssClasses={["expandable-row"]} spacing={8} >
+         <ThemeModeToggle />
         {bluetooth.adapter && <BluetoothBox />}
         <CaffeineToggle />
       </box>
