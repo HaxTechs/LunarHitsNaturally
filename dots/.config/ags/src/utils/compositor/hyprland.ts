@@ -19,6 +19,17 @@ export interface Monitor {
   scale: number;
 }
 
+export interface Client {
+  address: string;
+  title: string;
+  class: string;
+  workspace: number;
+  monitor: string;
+  floating: boolean;
+  fullscreen: boolean;
+  focused: boolean;
+}
+
 // Lazy import Hyprland
 let Hyprland: any = null;
 function getHyprland() {
@@ -39,6 +50,8 @@ class HyprlandCompositor {
   readonly workspaces: ReturnType<typeof createBinding>;
   readonly focusedMonitor: ReturnType<typeof createBinding>;
   readonly monitors: ReturnType<typeof createBinding>;
+  readonly focusedClient: ReturnType<typeof createBinding>;
+  readonly clients: ReturnType<typeof createConnection>;
 
   constructor() {
     const HyprlandModule = getHyprland();
@@ -104,10 +117,61 @@ class HyprlandCompositor {
         }));
       }
     );
+
+    // Reactive focused client
+    this.focusedClient = createBinding(
+      this.hyprland,
+      "focused-client"
+    ).as((client: any | null): Client | null => {
+      if (!client) return null;
+      return {
+        address: client.get_address(),
+        title: client.get_title(),
+        class: client.get_class(),
+        workspace: client.get_workspace()?.get_id() || 0,
+        monitor: client.get_monitor()?.get_name() || "",
+        floating: client.get_floating(),
+        fullscreen: client.get_fullscreen() !== 0,
+        focused: true,
+      };
+    });
+
+    // Reactive clients list with proper event handling
+    const getClientsList = (): Client[] => {
+      const focused = this.hyprland.get_focused_client();
+      return this.hyprland.get_clients().map((client: any) => ({
+        address: client.get_address(),
+        title: client.get_title(),
+        class: client.get_class(),
+        workspace: client.get_workspace()?.get_id() || 0,
+        monitor: client.get_monitor()?.get_name() || "",
+        floating: client.get_floating(),
+        fullscreen: client.get_fullscreen() !== 0,
+        focused: client === focused,
+      }));
+    };
+
+    this.clients = createConnection(
+      getClientsList(),
+      [this.hyprland, "client-added", getClientsList],
+      [this.hyprland, "client-moved", getClientsList],
+      [this.hyprland, "client-removed", getClientsList],
+      [this.hyprland, "notify::focused-client", getClientsList],
+    );
   }
 
   focusWorkspace(id: string | number): void {
     this.hyprland.dispatch("workspace", String(id));
+  }
+
+  focusClient(address: string): void {
+    try {
+      // Hyprland expects address without 0x prefix in some cases
+      const cleanAddress = address.startsWith("0x") ? address.slice(2) : address;
+      this.hyprland.dispatch("focuswindow", `address:0x${cleanAddress}`);
+    } catch (e) {
+      console.error("Failed to focus client:", e);
+    }
   }
 
   isAvailable(): boolean {

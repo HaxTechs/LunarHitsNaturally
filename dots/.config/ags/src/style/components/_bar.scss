@@ -198,6 +198,105 @@ button label {
   font-size: inherit;
 }
 
+
+// ACTIVE APP / CLIENTS MODULE
+.clients-container {
+
+  .client-empty {
+    opacity: 0;
+    transition: opacity $duration-short $easing-standard;
+  }
+
+  .client-info {
+    // background: rgba($surface_container_high, 0.3);
+    border: 1px solid rgba($outline_variant, 0.25);
+    border-radius: $shape-pill;
+    padding: $space-1 $space-3;
+    margin: $space-tin 0;
+    transition: all $duration-short $easing-standard;
+    min-height: 28px;
+
+    box {
+      transition: all $duration-short $easing-standard;
+    }
+
+    .client-icon {
+      min-width: 20px;
+      min-height: 20px;
+      -gtk-icon-size: 20px;
+      color: $primary;
+      opacity: 0.9;
+      transition: all $duration-short $easing-standard;
+    }
+
+    .client-text {
+      margin-left: $space-1;
+    }
+
+    .client-class {
+      font-size: 11px;
+      font-weight: 600;
+      color: $on_surface;
+      opacity: 0.95;
+      letter-spacing: 0.3px;
+    }
+
+    .client-title {
+      font-size: 10px;
+      font-weight: 400;
+      color: $on_surface_variant;
+      opacity: 0.8;
+      margin-top: -2px;
+    }
+
+    // Hover state
+    &:hover {
+      background: rgba($surface_container_high, 0.5);
+      border-color: rgba($primary, 0.3);
+      transform: translateY(-1px);
+
+      .client-icon {
+        opacity: 1;
+        color: $primary;
+        -gtk-icon-size: 22px;
+      }
+
+      .client-class {
+        color: $primary;
+        opacity: 1;
+      }
+
+      .client-title {
+        opacity: 0.95;
+      }
+    }
+
+    // Active/pressed state
+    &:active {
+      background: rgba($primary_container, 0.4);
+      border-color: rgba($primary, 0.5);
+      transform: scale(0.98) translateY(0);
+    }
+  }
+}
+
+
+// Smooth animation for client changes
+@keyframes client-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.client-info {
+  animation: client-slide-in $duration-short $easing-emphasized;
+}
+
 // SYSTEM MONITORING MODULES
 
 .bar-hw-cpu-box,

@@ -8,10 +8,13 @@ import { Net } from "./modules/Network";
 import { SystemMenuButton } from "./modules/sysmenu";
 import { onCleanup } from "ags";
 import { NotificationBell } from "./modules/NotificationBell";
+import { Clients } from "./modules/Clients";
+import { getCompositor } from "../../utils/compositor/hyprland";
 
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
   let win: Astal.Window;
+  const compositor = getCompositor();
   
   onCleanup(() => {
     win.destroy();
@@ -34,13 +37,14 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       application={app}
     >
       <centerbox cssClasses={["bar-container"]}>
-        {/* Left section - System Monitoring */}
+        {/* Left section - Active App + System Monitoring */}
         <box
           $type="start" 
           cssClasses={["bar-section", "bar-left"]} 
           halign={Gtk.Align.START}
-          spacing={4}
+          spacing={8}
         >
+          <Clients gdkmonitor={gdkmonitor} />
           <Cpu />
           <Mem />
           <Net />
