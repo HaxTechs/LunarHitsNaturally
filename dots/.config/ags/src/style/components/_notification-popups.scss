@@ -13,10 +13,10 @@ window.notification-popups-window {
 
 // LIVE NOTIFICATION
 .live-notification {
-  background: rgba($surface_container_highest, 0.95);
+  background: $surface;
   border: 1px solid rgba($outline, 0.4);
-  border-radius: $shape-expressive-primary;
-  padding: $space-3;
+  border-radius: $radius-2xl;
+  padding: $space-1;
   margin-bottom: $space-2;
   box-shadow: 
     0 8px 24px rgba(0, 0, 0, 0.4),
