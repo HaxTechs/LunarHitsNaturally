@@ -26,7 +26,7 @@ function SysTrayItem({ item }: { item: any }) {
 
 export function SysTray() {
   const [expanded, setExpanded] = createState(false);
-  const MAX_VISIBLE = 2; 
+  const MAX_VISIBLE = 3; 
 
   const allItems = createBinding(tray, "items");
   

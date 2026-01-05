@@ -350,10 +350,11 @@ button label {
     background: rgba($surface_container_high, 0.25);
     border: 1px solid rgba($outline_variant, 0.2);
     border-radius: $shape-pill;
-    padding: $space-tin $space-2;
-    margin: 0 $space-tin;
+    padding: $space-tin $space-1;
+    margin: $space-1 $space-1 $space-1 $space-2;
     transition: all $duration-short $easing-standard;
     min-height: 24px;
+    transform: rotate(35deg);
 
     box {
       transition: all $duration-short $easing-standard;
@@ -361,6 +362,7 @@ button label {
 
     .systray-count {
       font-size: 10px;
+      transform: rotate(-35deg);
       font-weight: 600;
       color: $on_surface_variant;
       opacity: 0.8;
@@ -383,6 +385,7 @@ button label {
 
       .systray-count,
       .systray-arrow {
+        transform: rotate(6deg);
         opacity: 1;
         color: $primary;
       }
@@ -397,17 +400,116 @@ button label {
   }
 }
 
-// Separator dot before systray (optional)
-.separator-dot {
-  min-width: 4px;
-  min-height: 4px;
-  max-width: 4px;
-  max-height: 4px;
-  background: rgba($outline, 0.4);
-  border-radius: $radius-full;
-  margin: 0 $space-2;
-  opacity: 0.6;
+
+
+// ============================================================================
+// TRAY ITEM MENU STYLING (DBus Menus)
+// ============================================================================
+
+// Menu popover container
+.tray-item menu,
+.tray-item popover.menu {
+  background: rgba($surface_container, 0.95);
+  border: 1px solid rgba($outline_variant, 0.5);
+  border-radius: $shape-expressive-primary;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  padding: $space-1;
+  min-width: 180px;
 }
+
+// Menu items
+.tray-item menuitem {
+  background: transparent;
+  border-radius: $shape-pill;
+  padding: $space-2 $space-3;
+  margin: $space-tin;
+  transition: all $duration-short $easing-standard;
+  color: $on_surface;
+  font-size: 13px;
+  
+  // Menu item label
+  label {
+    color: $on_surface_variant;
+    font-weight: 500;
+  }
+
+  // Hover state
+  &:hover {
+    background: rgba($surface_container_high, 0.6);
+    color: $primary;
+
+    label {
+      color: $primary;
+    }
+  }
+
+  // Active/pressed state
+  &:active {
+    background: rgba($primary_container, 0.5);
+    color: $on_primary_container;
+
+    label {
+      color: $on_primary_container;
+    }
+  }
+
+  // Disabled state
+  &:disabled {
+    opacity: 0.4;
+    
+    label {
+      color: $on_surface_variant;
+    }
+  }
+}
+
+// Menu separators
+.tray-item separator {
+  background: rgba($outline_variant, 0.3);
+  min-height: 1px;
+  margin: $space-1 $space-2;
+}
+
+// Menu arrows for submenus
+.tray-item menuitem arrow {
+  color: $on_surface_variant;
+  opacity: 0.6;
+  transition: all $duration-short $easing-standard;
+  
+  &:hover {
+    opacity: 1;
+    color: $primary;
+  }
+}
+
+// Menu check/radio items
+.tray-item check,
+.tray-item radio {
+  color: $primary;
+  
+  &:checked {
+    color: $primary;
+  }
+}
+
+// Animation for menu appearance
+@keyframes menu-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.tray-item menu,
+.tray-item popover.menu {
+  animation: menu-pop-in 150ms $easing-emphasized;
+}
+
+
 
 // Animation for tray items appearing
 @keyframes tray-item-pop {
