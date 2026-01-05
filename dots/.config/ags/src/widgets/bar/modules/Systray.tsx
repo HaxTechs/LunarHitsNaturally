@@ -34,6 +34,7 @@ export function SysTray() {
     const items = allItems();
     return expanded() ? items : items.slice(0, MAX_VISIBLE);
   });
+  const isVisible = createComputed(() => allItems().length > 0);
 
   const hasOverflow = createComputed(() => allItems().length > MAX_VISIBLE);
   
@@ -42,7 +43,7 @@ export function SysTray() {
   return (
     <box 
       cssClasses={["systray-container"]}
-      visible={hasTrayItems}
+      visible={isVisible}
       spacing={4}
     >
       {/* Visible tray items */}
