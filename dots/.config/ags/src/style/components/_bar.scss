@@ -5,20 +5,14 @@
 
 window.bar {
   background: transparent;
-  color: $on_surface;
-  font-weight: 500;
-  min-height: 20px;
-  min-width: 20px;
 }
 
 .bar-container {
-  // min-width: 30px;
+  min-height: 24px;
   background: rgba($surface_container, 0.65);
   border: 1px solid rgba($outline, 0.4);
   border-radius: $shape-arch-lg;
-  padding: 2px 10px;
-  margin: 4px;
-  margin-bottom: 0px;
+  padding: $space-2 $space-2;
 }
 
 
@@ -297,10 +291,7 @@ button label {
   animation: client-slide-in $duration-short $easing-emphasized;
 }
 
-// ============================================================================
 // CLIENT CONTEXT MENU STYLING
-// ============================================================================
-// Add this to your _bar.scss after the .clients-container section
 
 menu.client-context-menu {
   background: rgba($surface_container, 0.95);
@@ -311,8 +302,7 @@ menu.client-context-menu {
     0 2px 8px rgba(0, 0, 0, 0.2);
   padding: $space-2;
   min-width: 220px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+
 
   // Menu section labels (e.g., "Move to Workspace")
   .menu-section-label {

@@ -1,33 +1,27 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
+import { createBinding } from "ags";
 import { Workspaces } from "./modules/Workspaces";
 import { Time } from "./modules/time";
 import { Cpu } from "./modules/Cpu";
 import { Mem } from "./modules/Mem";
 import { Net } from "./modules/Network";
 import { SystemMenuButton } from "./modules/sysmenu";
-import { onCleanup } from "ags";
 import { NotificationBell } from "./modules/NotificationBell";
 import { Clients } from "./modules/Clients";
 import { SysTray } from "./modules/Systray";
-import { getCompositor } from "../../utils/compositor/hyprland";
-
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
-  let win: Astal.Window;
-  const compositor = getCompositor();
-  
-  onCleanup(() => {
-    win.destroy();
-  });
+
+  // Prepare for different bar styles (e.g., floating, full-width, etc.)
+  const barStyle = "floating"; 
 
   return (
     <window
-      $={(self) => (win = self)}
       visible
-      name="bar"
+      name={`bar-${gdkmonitor.get_connector()}`}
       namespace="bar"
-      cssClasses={["bar"]}
+      cssClasses={["bar", `bar-style-${barStyle}`]}
       gdkmonitor={gdkmonitor}
       exclusivity={Astal.Exclusivity.EXCLUSIVE}
       anchor={
@@ -35,44 +29,38 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
         Astal.WindowAnchor.LEFT |
         Astal.WindowAnchor.RIGHT
       }
+      // Dynamic margins: if floating, add a gap from the top/sides
+      marginTop={barStyle === "floating" ? 4 : 0}
+      marginLeft={barStyle === "floating" ? 8 : 0}
+      marginRight={barStyle === "floating" ? 8 : 0}
       application={app}
     >
-      <centerbox cssClasses={["bar-container"]}>
-        {/* Left section - Active App + System Monitoring */}
-        <box
-          $type="start" 
-          cssClasses={["bar-section", "bar-left"]} 
-          halign={Gtk.Align.START}
-          spacing={8}
-        >
-          <Clients gdkmonitor={gdkmonitor} />
-          <Cpu />
-          <Mem />
-          <Net />
+      <overlay>
+        {/* Prepare for Cava visualizer  */}
+        <box $type="overlay" canTarget={false} visible={false}>
+          {/* <Cava /> */}
         </box>
 
-        {/* Center section - Workspaces */}
-        <box
-          $type="center" 
-          cssClasses={["bar-section", "bar-center"]} 
-          halign={Gtk.Align.CENTER}
-        >
-          <Workspaces />
-        </box>
+          <centerbox cssClasses={["bar-container"]}>
+          <box $type="start" cssClasses={["bar-left"]} halign={Gtk.Align.START} spacing={8}>
+            <Clients gdkmonitor={gdkmonitor} />
+            <Cpu />
+            <Mem />
+            <Net />
+          </box>
 
-        {/* Right section - Time + System Menu */}
-        <box
-          $type="end" 
-          cssClasses={["bar-section", "bar-right"]} 
-          halign={Gtk.Align.END} 
-          spacing={8}
-        >
-          <SysTray/>
-          <Time format="%I:%M %p" />
-          <SystemMenuButton/>
-          <NotificationBell />
-        </box>
-      </centerbox>
+          <box $type="center" cssClasses={["bar-center"]} halign={Gtk.Align.CENTER}>
+            <Workspaces />
+          </box>
+
+          <box $type="end" cssClasses={["bar-right"]} halign={Gtk.Align.END} spacing={8}>
+            <SysTray />
+            <Time format="%I:%M %p" />
+            <SystemMenuButton />
+            <NotificationBell />
+          </box>
+        </centerbox>
+      </overlay>
     </window>
   );
 }
