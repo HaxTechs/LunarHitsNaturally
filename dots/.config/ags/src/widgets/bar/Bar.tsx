@@ -10,6 +10,7 @@ import { SystemMenuButton } from "./modules/sysmenu";
 import { NotificationBell } from "./modules/NotificationBell";
 import { Clients } from "./modules/Clients";
 import { SysTray } from "./modules/Systray";
+import { Media } from "./modules/media";
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
 
@@ -54,6 +55,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           </box>
 
           <box $type="end" cssClasses={["bar-right"]} halign={Gtk.Align.END} spacing={8}>
+            <Media />
             <SysTray />
             <Time format="%I:%M %p" />
             <SystemMenuButton />

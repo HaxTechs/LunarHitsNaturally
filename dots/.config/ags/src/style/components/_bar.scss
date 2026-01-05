@@ -1,6 +1,3 @@
-// Bar Styles - Material 3 with Matugen Colors
-// Updated for Hyprland blur integration
-
 @use "../abstracts" as *;
 
 window.bar {
@@ -563,9 +560,7 @@ menu.client-context-menu {
 
 
 
-// ============================================================================
 // TRAY ITEM MENU STYLING (DBus Menus)
-// ============================================================================
 
 // Menu popover container
 .tray-item menu,
@@ -795,6 +790,93 @@ menubutton.clock:active {
 menubutton.clock:active box .clock-time {
   color: $on_primary_container;
 }
+
+// MEDIA PLAYER BAR WIDGET 
+
+.media-container {
+  margin: 0 $space-2;
+  
+  .media-button {
+    // background: rgba($surface_container_high, 0.3);
+    border: 1px solid rgba($outline_variant, 0.25);
+    border-radius: $shape-pill;
+    padding: $space-1 $space-3;
+    transition: all $duration-short $easing-standard;
+
+    .media-content {
+      transition: all $duration-short $easing-standard;
+    }
+
+    // Album cover thumbnail
+    .media-cover-container {
+      padding: $space-1 0 $space-1 0;
+      // background: rgba($surface_variant, 0.5);
+    }
+
+    .media-cover {
+      border-radius: $radius-sm; // Squircle-ish
+      -gtk-icon-size: 32px;
+    }
+
+    // Track info text
+    .media-track-info {
+      font-size: 12px;
+      font-weight: 500;
+      color: $on_surface;
+      opacity: 0.95;
+      margin: 0 $space-2;
+    }
+
+    // Play/pause icon
+    .media-play-icon {
+      -gtk-icon-size: 16px;
+      color: $primary;
+      opacity: 0.8;
+      transition: all $duration-short $easing-standard;
+    }
+
+    // Hover state
+    &:hover {
+      background: rgba($surface_container_high, 0.5);
+      border-color: rgba($primary, 0.3);
+      transform: translateY(-1px);
+
+      .media-play-icon {
+        opacity: 1;
+        color: $primary;
+        -gtk-icon-size: 18px;
+      }
+
+      .media-track-info {
+        color: $primary;
+      }
+    }
+
+    // Active/pressed state
+    &:active {
+      background: rgba($primary_container, 0.4);
+      border-color: rgba($primary, 0.5);
+      transform: scale(0.98) translateY(0);
+    }
+  }
+}
+
+// Animation
+@keyframes media-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.media-container {
+  animation: media-slide-in $duration-short $easing-emphasized;
+}
+
 
 @keyframes pulse {
   0%,

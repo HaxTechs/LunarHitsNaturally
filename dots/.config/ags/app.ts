@@ -2,7 +2,6 @@ import app from "ags/gtk4/app";
 import GLib from "gi://GLib";
 import { exec } from "ags/process";
 import { monitorFile } from "ags/file";
-
 import {
   Bar,
   CommandCenter, 
@@ -16,6 +15,7 @@ import { getClipboardCoordinator } from "./src/services/clipboard";
 import { restoreToggleStates } from "./src/utils/toggleUtils";
 import { WiFiPopup } from "./src/widgets/control-center/modules/wifi/WiFiPop";
 import { BluetoothPopup } from "./src/widgets/control-center/modules/bluetooth/BluePop";
+import MusicPlayer from "./src/widgets/media/main";
 
 // Paths (inside ~/.config/ags/)
 const configDir = GLib.get_user_config_dir();
@@ -74,6 +74,8 @@ function main() {
     try {
       Bar(monitor);
       console.log(`[UI] Bar initialized on monitor ${i}`);
+      MusicPlayer(monitor);
+      console.log(`[UI] Music Player initialized on monitor ${i}`);
     } catch (err) {
       console.error(`[UI] Failed to load Bar on monitor ${i}:`, err);
     }
