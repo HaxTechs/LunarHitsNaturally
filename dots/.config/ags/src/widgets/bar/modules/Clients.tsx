@@ -4,18 +4,13 @@ import Gio from "gi://Gio";
 import { getCompositor, Client } from "../../../utils/compositor/hyprland";
 import { getAppIcon } from "../../../utils/clients";
 
-interface ClientsProps {
-  gdkmonitor?: Gdk.Monitor;
-}
-
-export function Clients({ gdkmonitor }: ClientsProps = {}) {
+export function Clients({ gdkmonitor }: { gdkmonitor?: Gdk.Monitor } = {}) {
   const compositor = getCompositor();
   const monitorName = gdkmonitor?.get_connector() || null;
 
   const focusedClient = compositor.focusedClient((client: any) => {
     const c = client as Client | null;
-    if (!c) return null;
-    if (monitorName && c.monitor !== monitorName) return null;
+    if (!c || (monitorName && c.monitor !== monitorName)) return null;
     return c;
   });
 
@@ -38,8 +33,6 @@ export function Clients({ gdkmonitor }: ClientsProps = {}) {
         {(client: Client) => {
           if (!client) return <box visible={false} />;
 
-          const iconName = getAppIcon(client.class, false);
-          
           return (
             <button
               cssClasses={["client-info"]}
@@ -47,27 +40,29 @@ export function Clients({ gdkmonitor }: ClientsProps = {}) {
                 const menuModel = new Gio.Menu();
                 const actions = new Gio.SimpleActionGroup();
 
-                // --- Define Actions ---
                 const addAction = (name: string, callback: () => void) => {
                   const action = new Gio.SimpleAction({ name });
                   action.connect("activate", callback);
                   actions.add_action(action);
                 };
 
-                // Add Workspaces
+                // Workspaces
                 const wsSection = new Gio.Menu();
-                [1, 2, 3, 4].forEach(i => {
+                [1, 2, 3, 4, 5].forEach(i => {
                   wsSection.append(`Workspace ${i}`, `actions.move-${i}`);
                   addAction(`move-${i}`, () => dispatch("movetoworkspacesilent", `${i},${getAddr(client)}`));
                 });
                 menuModel.append_section("Move to Workspace", wsSection);
 
-                // Add Utilities
+                // Actions
                 menuModel.append("Toggle Floating", "actions.float");
                 addAction("float", () => dispatch("togglefloating", getAddr(client)));
 
                 menuModel.append("Close Window", "actions.close");
                 addAction("close", () => dispatch("closewindow", getAddr(client)));
+
+                menuModel.append("Force Kill", "actions.kill");
+                addAction("kill", () => dispatch("killactive", ""));
 
                 const popover = Gtk.PopoverMenu.new_from_model(menuModel);
                 popover.set_parent(self);
@@ -77,29 +72,34 @@ export function Clients({ gdkmonitor }: ClientsProps = {}) {
 
                 const gesture = Gtk.GestureClick.new();
                 gesture.set_button(Gdk.BUTTON_SECONDARY);
-                gesture.connect("released", () => {
-                  popover.popup();
-                });
-                
+                gesture.connect("released", () => popover.popup());
                 self.add_controller(gesture);
+                
+                self.connect("unrealize", () => {
+                  if (popover.get_parent() === self) {
+                    popover.unparent();
+                  }
+                });
               }}
             >
-              <box spacing={8} halign={Gtk.Align.START}>
-                <image iconName={iconName} cssClasses={["client-icon"]} />
+              <box 
+              spacing={8} 
+              halign={Gtk.Align.START}
+              >
+                <image 
+                iconName={getAppIcon(client.class, false)} 
+                cssClasses={["client-icon"]} 
+                />
                 <box vexpand halign={Gtk.Align.START}>
                   <label 
-                    label={client.class || "Unknown"}
-                    cssClasses={["client-class"]}
-                    halign={Gtk.Align.START}
-                    ellipsize={3} // ELLIPSIZE_END
-                    maxWidthChars={25}
+                  label={client.class || "Unknown"} 
+                  cssClasses={["client-class"]} 
+                  ellipsize={3} 
                   />
                   <label 
-                    label={client.title || "Unknown"}
-                    cssClasses={["client-title"]}
-                    halign={Gtk.Align.START}
-                    ellipsize={3}
-                    maxWidthChars={35}
+                  label={client.title || "Unknown"} 
+                  cssClasses={["client-title"]} 
+                  ellipsize={3} maxWidthChars={35} 
                   />
                 </box>
               </box>
