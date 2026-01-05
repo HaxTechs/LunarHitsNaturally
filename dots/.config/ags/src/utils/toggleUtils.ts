@@ -1,8 +1,3 @@
-/**
- * FIXED Utility functions for toggle components
- * Location: src/utils/toggleUtils.ts
- */
-
 import { exec, execAsync } from "ags/process";
 import GLib from "gi://GLib";
 
