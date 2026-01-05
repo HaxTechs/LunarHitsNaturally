@@ -297,6 +297,181 @@ button label {
   animation: client-slide-in $duration-short $easing-emphasized;
 }
 
+// ============================================================================
+// CLIENT CONTEXT MENU STYLING
+// ============================================================================
+// Add this to your _bar.scss after the .clients-container section
+
+menu.client-context-menu {
+  background: rgba($surface_container, 0.95);
+  border: 1px solid rgba($outline_variant, 0.5);
+  border-radius: $shape-expressive-primary;
+  box-shadow: 
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.2);
+  padding: $space-2;
+  min-width: 220px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  // Menu section labels (e.g., "Move to Workspace")
+  .menu-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: $on_surface_variant;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: $space-1 $space-3;
+    opacity: 0.7;
+  }
+
+  // Menu items
+  menuitem {
+    background: transparent;
+    border-radius: $shape-pill;
+    padding: $space-2 $space-3;
+    margin: $space-tin;
+    transition: all $duration-short $easing-standard;
+    min-height: 36px;
+
+    label {
+      color: $on_surface;
+      font-size: 13px;
+      font-weight: 500;
+
+      &.material-icon {
+        font-family: "Material Symbols Rounded";
+        font-size: 16px;
+        color: $on_surface_variant;
+      }
+    }
+
+    // Hover state
+    &:hover {
+      background: rgba($surface_container_high, 0.6);
+
+      label {
+        color: $primary;
+
+        &.material-icon {
+          color: $primary;
+        }
+      }
+    }
+
+    // Active/pressed state
+    &:active {
+      background: rgba($primary_container, 0.5);
+      transform: scale(0.98);
+
+      label {
+        color: $on_primary_container;
+
+        &.material-icon {
+          color: $on_primary_container;
+        }
+      }
+    }
+
+    // Disabled state
+    &:disabled {
+      opacity: 0.4;
+      
+      label {
+        color: $on_surface_variant;
+      }
+    }
+
+    // Warning items (Close)
+    &.menu-item-warning {
+      label {
+        color: $warning;
+
+        &.material-icon {
+          color: $warning;
+        }
+      }
+
+      &:hover {
+        background: rgba($warning, 0.15);
+
+        label {
+        }
+      }
+
+      &:active {
+        background: rgba($warning, 0.25);
+      }
+    }
+
+    // Danger items (Kill)
+    &.menu-item-danger {
+      label {
+        color: $error;
+
+        &.material-icon {
+          color: $error;
+        }
+      }
+
+      &:hover {
+        background: rgba($error, 0.15);
+
+        label {
+          // color: co  lor.adjust($error, $lightness: 10%);
+        }
+      }
+
+      &:active {
+        background: rgba($error, 0.25);
+      }
+    }
+  }
+
+  // Separators
+  separator {
+    background: rgba($outline_variant, 0.3);
+    min-height: 1px;
+    margin: $space-1 $space-2;
+  }
+}
+
+// Animation for menu appearance
+@keyframes client-menu-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.client-context-menu {
+  animation: client-menu-pop 180ms $easing-emphasized;
+}
+
+// Update client-info to work as menubutton
+.client-info {
+  // Keep existing styles, just ensure it works as menubutton
+  cursor: pointer;
+
+  // Add right-click indicator (optional)
+  &:hover::after {
+    content: "";
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 3px;
+    background: rgba($primary, 0.5);
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+} 
+
 // SYSTEM TRAY MODULE 
 .systray-container {
   margin: 0 $space-1;
