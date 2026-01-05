@@ -12,37 +12,26 @@ export function CaffeineToggle() {
   
   const [isActive, setIsActive] = createState(caffeine.isActive());
 
-  // Restore state on mount
-  const savedState = stateManager.getState("caffeine", false);
-  if (savedState && !isActive.peek()) {
-    caffeine.enable();
-    setIsActive(true);
-  }
-
-  const toggle = async () => {
-    const currentState = isActive.peek();
+ const toggle = async () => {
+    const nextState = !isActive.peek();
     
-    if (currentState) {
-      const success = await caffeine.disable();
-      if (success) {
-        setIsActive(false);
-        stateManager.updateState("caffeine", false);
-        sendNotification("Caffeine Mode", "Disabled - Idle management resumed", "system-run-symbolic");
-      }
-    } else {
-      const success = caffeine.enable();
-      if (success) {
-        setIsActive(true);
+    setIsActive(nextState);
+    
+    try {
+      if (nextState) {
+        caffeine.enable();
         stateManager.updateState("caffeine", true);
-        sendNotification("Caffeine Mode", "Enabled - System will stay awake", "emoji-nature-symbolic");
+        sendNotification("Caffeine", "System will stay awake", "emoji-nature-symbolic");
+      } else {
+        await caffeine.disable();
+        stateManager.updateState("caffeine", false);
+        sendNotification("Caffeine", "Idle management resumed", "system-run-symbolic");
       }
+    } catch (e) {
+      setIsActive(!nextState);
     }
   };
 
-  // Cleanup
-  onCleanup(() => {
-    stateManager.updateState("caffeine", isActive.peek());
-  });
 
   return (
     <button

@@ -116,8 +116,8 @@ window.bar {
       background: transparent;
       color: $on_surface_variant;
       border-radius: $radius-full;
-      min-width: 32px;
-      min-height: 32px;
+      // min-width: 32px;
+      // min-height: 32px;
       padding: $space-1;
       transition: all $duration-short $easing-standard;
 
@@ -442,25 +442,21 @@ menu.client-context-menu {
   animation: client-menu-pop 180ms $easing-emphasized;
 }
 
-// Update client-info to work as menubutton
-.client-info {
-  // Keep existing styles, just ensure it works as menubutton
-  cursor: pointer;
+// .client-info {
 
-  // Add right-click indicator (optional)
-  &:hover::after {
-    content: "";
-    position: absolute;
-    right: 4px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 3px;
-    background: rgba($primary, 0.5);
-    border-radius: 50%;
-    opacity: 0.6;
-  }
-} 
+//   &:hover::after {
+//     content: "";
+//     position: absolute;
+//     right: 4px;
+//     top: 50%;
+//     transform: translateY(-50%);
+//     width: 3px;
+//     height: 3px;
+//     background: rgba($primary, 0.5);
+//     border-radius: 50%;
+//     opacity: 0.6;
+//   }
+// } 
 
 // SYSTEM TRAY MODULE 
 .systray-container {

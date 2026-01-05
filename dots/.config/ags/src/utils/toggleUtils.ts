@@ -19,27 +19,12 @@ export function isProcessRunning(processName: string): boolean {
   }
 }
 
-/**
- * Kill a process by name - IMPROVED with multiple methods
- */
-export function killProcess(processName: string): boolean {
+
+export async function killProcess(processName: string) {
   try {
-    // Try SIGTERM first (graceful)
-    exec(`pkill -TERM ${processName}`);
-    
-    // Wait a tiny bit to see if it worked
-    GLib.usleep(10000); // 100ms
-    
-    // Check if still running
-    if (isProcessRunning(processName)) {
-      // Force kill with SIGKILL if still running
-      exec(`pkill -KILL ${processName}`);
-    }
-    
-    return true;
+    await execAsync(`pkill -TERM ${processName}`).catch(() => {});
   } catch (err) {
     console.error(`Failed to kill process ${processName}:`, err);
-    return false;
   }
 }
 
@@ -126,6 +111,7 @@ export class NightLightManager {
     }
   }
   
+  
   /**
    * Build wlsunset command with current settings
    */
@@ -148,85 +134,34 @@ export class NightLightManager {
     return cmd;
   }
   
-  /**
-   * Start wlsunset with current settings
-   * FIXED: More aggressive process cleanup before starting
-   */
-  async start(): Promise<boolean> {
-    // Kill any existing instances first
-    this.stop();
-    
-    // Wait a moment for cleanup
-    await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
-      resolve(null);
-      return false;
-    }));
-    
-    const command = this.buildCommand();
-    console.log(`Starting wlsunset: ${command}`);
-    return await startProcess(command);
-  }
+  // Inside NightLightManager class
+async start(): Promise<boolean> {
+  // 1. Kill any existing instance immediately without a long wait
+  try {
+    await execAsync("pkill -9 wlsunset").catch(() => {});
+  } catch (e) {}
+
+  const command = this.buildCommand();
+  console.log(`Starting wlsunset: ${command}`);
   
-  /**
-   * Stop wlsunset
-   * FIXED: More aggressive killing strategy
-   */
-  stop(): boolean {
-    console.log("Stopping wlsunset...");
-    
-    if (!this.isActive()) {
-      console.log("wlsunset not running, nothing to stop");
+  // 2. Use execAsync (ensure startProcess uses execAsync internally)
+  return await execAsync(command)
+    .then(() => true)
+    .catch(() => false);
+}
+
+async stop(): Promise<boolean> {
+  // Use Async to avoid freezing the UI thread
+  return execAsync("pkill -KILL wlsunset")
+    .then(() => {
+      console.log("wlsunset stopped");
       return true;
-    }
-    
-    // Try multiple kill methods
-    let success = false;
-    
-    // Method 1: pkill with TERM
-    try {
-      exec("pkill -TERM wlsunset");
-      success = true;
-    } catch (err) {
-      console.warn("pkill -TERM failed:", err);
-    }
-    
-    // Wait a moment
-    GLib.usleep(150000); // 150ms
-    
-    // Method 2: If still running, force kill
-    if (this.isActive()) {
-      try {
-        exec("pkill -KILL wlsunset");
-        success = true;
-      } catch (err) {
-        console.warn("pkill -KILL failed:", err);
-      }
-    }
-    
-    // Method 3: If STILL running, use killall
-    GLib.usleep(100000); // 100ms
-    if (this.isActive()) {
-      try {
-        exec("killall -9 wlsunset");
-        success = true;
-      } catch (err) {
-        console.warn("killall failed:", err);
-      }
-    }
-    
-    // Final check
-    GLib.usleep(100000); // 100ms
-    const stillRunning = this.isActive();
-    
-    if (stillRunning) {
-      console.error("Failed to stop wlsunset after multiple attempts");
-      return false;
-    }
-    
-    console.log("wlsunset stopped successfully");
-    return success;
-  }
-  
+    })
+    .catch((err) => {
+      console.warn("wlsunset stop failed or was not running", err);
+      return true; // Return true because it's effectively not running
+    });
+}
   /**
    * Check if wlsunset is running
    * FIXED: Use pgrep for more reliable checking
