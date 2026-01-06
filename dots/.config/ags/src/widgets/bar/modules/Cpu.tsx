@@ -16,15 +16,9 @@ export function Cpu() {
       <CircularProgress
         percentage={createBinding(sysmon.cpu, "load")}
         size={40}
-        radiusFilled={true}
-        inverted={true}
-        startAt={-0.75}
-        endAt={0.25}
-        lineWidth={3.5}
-        lineCap={Gsk.LineCap.ROUND}
       >
         <button
-          cssClasses={["cpu-inner", "icon-button"]}
+          cssClasses={["cpu-inner"]}
           tooltipText={createBinding(sysmon.cpu, "frequency").as(
             (f) => `CPU: ${Math.round(f)} MHz`
           )}

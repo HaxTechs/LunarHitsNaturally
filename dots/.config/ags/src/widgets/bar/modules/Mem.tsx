@@ -16,15 +16,9 @@ export function Mem() {
       <CircularProgress
         percentage={createBinding(sysmon.memory, "utilization")}
         size={40}
-        radiusFilled={true}
-        inverted={true}
-        startAt={-0.75}
-        endAt={0.25}
-        lineWidth={3.5}
-        lineCap={Gsk.LineCap.ROUND}
       >
         <button
-          cssClasses={["ram-inner", "icon-button"]}
+          cssClasses={["ram-inner"]}
           tooltipText={createBinding(sysmon.memory, "used").as(
             (used) => `RAM: ${used}`
           )}
