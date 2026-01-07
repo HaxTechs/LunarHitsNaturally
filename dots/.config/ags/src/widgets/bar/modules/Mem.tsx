@@ -10,22 +10,23 @@ const memory_svg = `${ICON_PATH}/memory.svg`;
 
 export function Mem() {
   const sysmon = SystemMonitor.get_default();
+  const memUsage = createBinding(sysmon.memory, "utilization");
 
   return (
-    <box cssClasses={["bar-hw-ram-box", "module"]}>
-      <CircularProgress
-        percentage={createBinding(sysmon.memory, "utilization")}
-        size={40}
-      >
-        <button
-          cssClasses={["ram-inner"]}
+    <box cssClasses={["bar-hw-module"]} spacing={4}>
+      <CircularProgress percentage={memUsage} size={20}>
+        <box cssClasses={["ram-inner"]}
           tooltipText={createBinding(sysmon.memory, "used").as(
             (used) => `RAM: ${used}`
           )}
         >
-          <Icon icon={memory_svg} cssClasses={["material-icon"]} />
-        </button>
+          <Icon icon={memory_svg} size={12} />
+        </box>
       </CircularProgress>
+      <label 
+        cssClasses={["hw-percentage-label"]}
+        label={memUsage.as(v => `${Math.round(v * 100)}`)} 
+      />
     </box>
   );
 }

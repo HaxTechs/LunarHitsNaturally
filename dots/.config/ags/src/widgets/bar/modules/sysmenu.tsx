@@ -20,7 +20,7 @@ export function SystemMenuButton() {
       }}
       tooltipText="Quick Settings"
     >
-      <Icon icon={menu_svg} size={18} cssClasses={["menu-icon"]} />
+      <Icon icon={menu_svg} size={14} cssClasses={["menu-icon"]} />
     </button>
   );
 }

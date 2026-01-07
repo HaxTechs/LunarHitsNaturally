@@ -56,16 +56,13 @@ export function Net() {
   );
 
   return (
-    <box cssClasses={["bar-hw-net-box", "module"]}>
+    <box 
+    cssClasses={["bar-hw-net-box", "module"]}
+    spacing={4}
+    >
       <CircularProgress
         percentage={networkUsage}
-        size={40}
-        radiusFilled={true}
-        inverted={true}
-        startAt={-0.75}
-        endAt={0.25}
-        lineWidth={3.5}
-        lineCap={Gsk.LineCap.ROUND}
+        size={21}
       >
         <button
           cssClasses={["net-inner", "hw-icon-button"]}
@@ -78,9 +75,16 @@ export function Net() {
             }
           )}
         >
-          <Icon icon={network_svg} cssClasses={["material-icon"]} />
+          <Icon 
+          size={12  }
+          icon={network_svg} 
+          cssClasses={["material-icon"]} />
         </button>
       </CircularProgress>
+      <label 
+        cssClasses={["hw-percentage-label"]}
+        label={createBinding(sysmon.network, "downloadFormatted")} 
+      />
     </box>
   );
 }

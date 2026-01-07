@@ -10,22 +10,30 @@ const cpu_svg = `${ICON_PATH}/cpu.svg`;
 
 export function Cpu() {
   const sysmon = SystemMonitor.get_default();
+  const cpuLoad = createBinding(sysmon.cpu, "load");
 
   return (
-    <box cssClasses={["bar-hw-cpu-box", "module"]}>
-      <CircularProgress
-        percentage={createBinding(sysmon.cpu, "load")}
-        size={40}
-      >
-        <button
-          cssClasses={["cpu-inner"]}
-          tooltipText={createBinding(sysmon.cpu, "frequency").as(
+    <box cssClasses={["bar-hw-module"]} spacing={4}
+              tooltipText={createBinding(sysmon.cpu, "frequency").as(
             (f) => `CPU: ${Math.round(f)} MHz`
           )}
+
+    >
+      <CircularProgress percentage={cpuLoad} size={20}>
+        <box 
+        cssClasses={["cpu-inner"]}
+        halign={Gtk.Align.CENTER}
+        valign={Gtk.Align.CENTER}
+        hexpand
+        vexpand
         >
-          <Icon icon={cpu_svg} cssClasses={["material-icon"]} />
-        </button>
+          <Icon icon={cpu_svg} size={12} />
+        </box>
       </CircularProgress>
+      <label 
+        cssClasses={["hw-percentage-label"]}
+        label={cpuLoad.as(v => `${Math.round(v * 100)}`)} 
+      />
     </box>
   );
 }

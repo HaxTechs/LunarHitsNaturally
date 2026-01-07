@@ -5,11 +5,11 @@ window.bar {
 }
 
 .bar-container {
-  min-height: 24px;
+  min-height: 20px;
   background: rgba($surface_container, 0.65);
   border: 1px solid rgba($outline, 0.4);
   border-radius: $shape-arch-lg;
-  padding: $space-2 $space-2;
+  padding: 0 $space-2;
 }
 
 
@@ -192,6 +192,7 @@ button label {
 
 // ACTIVE APP / CLIENTS MODULE
 .clients-container {
+margin: $wp-space-2 0;
 
   .client-empty {
     opacity: 0;
@@ -202,19 +203,14 @@ button label {
     // background: rgba($surface_container_high, 0.3);
     border: 1px solid rgba($outline_variant, 0.25);
     border-radius: $shape-pill;
-    padding: $space-1 $space-3;
-    margin: $space-tin 0;
+    padding-left: $space-2;
+    padding-right: $space-2;
     transition: all $duration-short $easing-standard;
-    min-height: 28px;
-
     box {
       transition: all $duration-short $easing-standard;
     }
 
     .client-icon {
-      min-width: 20px;
-      min-height: 20px;
-      -gtk-icon-size: 20px;
       color: $primary;
       opacity: 0.9;
       transition: all $duration-short $easing-standard;
@@ -249,7 +245,7 @@ button label {
       .client-icon {
         opacity: 1;
         color: $primary;
-        -gtk-icon-size: 22px;
+        -gtk-icon-size: 20px;
       }
 
       .client-class {
@@ -470,8 +466,7 @@ menu.client-context-menu {
     padding: $space-1;
     margin: 0 $space-tin;
     transition: all $duration-short $easing-standard;
-    min-width: 24px;
-    min-height: 24px;
+
 
     image {
       -gtk-icon-size: 16px;
@@ -508,8 +503,8 @@ menu.client-context-menu {
     background: rgba($surface_container_high, 0.25);
     border: 1px solid rgba($outline_variant, 0.2);
     border-radius: $shape-pill;
-    padding: $space-tin $space-1;
-    margin: $space-1 $space-1 $space-1 $space-2;
+    // padding: $space-tin $space-1;
+    // margin: $space-1 $space-1 $space-1 $space-2;
     transition: all $duration-short $easing-standard;
     min-height: 24px;
     transform: rotate(35deg);
@@ -690,8 +685,6 @@ menu.client-context-menu {
 }
 
 .circular-progress {
-  // min-width: 10px;
-  // min-height: 10px;
   color: $primary;
 }
 
@@ -764,7 +757,6 @@ menubutton.clock:active box .clock-time {
   margin: 0 $space-2;
   
   .media-button {
-    // background: rgba($surface_container_high, 0.3);
     border: 1px solid rgba($outline_variant, 0.25);
     border-radius: $shape-pill;
     padding: $space-1 $space-3;
@@ -776,13 +768,14 @@ menubutton.clock:active box .clock-time {
 
     // Album cover thumbnail
     .media-cover-container {
-      padding: $space-1 0 $space-1 0;
-      // background: rgba($surface_variant, 0.5);
+      min-width: 25px;
+      min-height: 25px;
+
     }
 
     .media-cover {
       border-radius: $radius-sm; // Squircle-ish
-      -gtk-icon-size: 32px;
+      -gtk-icon-size: 25px;
     }
 
     // Track info text
