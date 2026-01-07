@@ -47,7 +47,7 @@ export default function SystemMenu() {
           $type="overlay"
           halign={Gtk.Align.END}
           valign={Gtk.Align.START}
-          marginTop={55} 
+          marginTop={44} 
           cssClasses={["system-menu"]}
           orientation={Gtk.Orientation.VERTICAL}
           spacing={8}

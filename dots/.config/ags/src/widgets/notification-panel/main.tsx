@@ -45,7 +45,7 @@ export default function NotificationPanel() {
           $type="overlay"
           halign={Gtk.Align.END}
           valign={Gtk.Align.START}
-          marginTop={60} 
+          marginTop={43} 
           cssClasses={["notification-panel"]}
           orientation={Gtk.Orientation.VERTICAL}
           $={(self) => {
