@@ -755,69 +755,94 @@ menubutton.clock:active box .clock-time {
 
 .media-container {
   margin: 0 $wp-space-2;
-  
-  .media-button {
-    border: 1px solid rgba($outline_variant, 0.25);
+
+  .media-content-box {
+    background: rgba($surface_container_high, 0.3);
     border-radius: $shape-pill;
-    padding: $space-1 $space-3;
+    padding: 0; 
     transition: all $duration-short $easing-standard;
 
-    .media-content {
-      transition: all $duration-short $easing-standard;
-    }
-
-    // Album cover thumbnail
-    .media-cover-container {
-      // min-width: 28px;
-      min-height: 28px;
-
-    }
-
-    .media-cover {
-      border-radius: $radius-sm; // Squircle-ish
-      -gtk-icon-size: 28px;
-    }
-
-    // Track info text
-    .media-track-info {
-      font-size: 12px;
-      font-weight: 500;
-      color: $on_surface;
-      opacity: 0.95;
-      margin: 0 $space-2;
-    }
-
-    // Play/pause icon
-    .media-play-icon {
-      -gtk-icon-size: 16px;
-      color: $primary;
-      opacity: 0.8;
-      transition: all $duration-short $easing-standard;
-    }
-
-    // Hover state
     &:hover {
       background: rgba($surface_container_high, 0.5);
       border-color: rgba($primary, 0.3);
       transform: translateY(-1px);
+    }
+  }
 
-      .media-play-icon {
-        opacity: 1;
-        color: $primary;
-        -gtk-icon-size: 18px;
-      }
+  // Common button reset
+  button {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
 
+  .media-info-btn {
+    border-radius: $shape-pill;
+    padding: $space-1 $space-2 $space-1 $space-1;
+    
+    &:hover {
+      background: rgba($on_surface, 0.05);
+      
       .media-track-info {
         color: $primary;
       }
     }
 
-    // Active/pressed state
     &:active {
-      background: rgba($primary_container, 0.4);
-      border-color: rgba($primary, 0.5);
-      transform: scale(0.98) translateY(0);
+      background: rgba($on_surface, 0.1);
     }
+  }
+
+  .media-control-btn {
+    border-radius: $shape-pill;
+    padding: 0 $space-2;
+    margin-right: $space-tin; // Diny Tiny gap from right edge
+    min-width: 28px;
+
+    &:hover {
+      background: rgba($primary, 0.15);
+      
+      .media-play-icon {
+        color: $primary;
+        transform: scale(1.1);
+      }
+    }
+
+    &:active {
+      background: rgba($primary, 0.25);
+      
+      .media-play-icon {
+        transform: scale(0.9);
+      }
+    }
+  }
+
+  // Album cover thumbnail
+  .media-cover-container {
+    min-height: 28px;
+  }
+
+  .media-cover {
+      border-radius: $radius-sm; // Squircle-ish
+      -gtk-icon-size: 28px;
+  }
+
+  // Track info text
+  .media-track-info {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba($on_primary_container, 0.7);
+    opacity: 0.9;
+    transition: color $duration-short $easing-standard;
+  }
+
+  // Play/pause icon
+  .media-play-icon {
+    -gtk-icon-size: 16px;
+    color: rgba($primary, 0.7);
+    transition: all $duration-short $easing-standard;
   }
 }
 

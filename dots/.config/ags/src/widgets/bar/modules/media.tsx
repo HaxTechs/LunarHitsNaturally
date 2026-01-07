@@ -1,8 +1,10 @@
 import { Gtk } from "ags/gtk4";
+import App from "ags/gtk4/app";
 import { createBinding, With } from "ags";
+import Mpris from "gi://AstalMpris"; 
 import { firstActivePlayer, hasActivePlayers } from "../../../utils/mpris";
 
-function Cover({ player }: { player: any }) {
+function Cover({ player }: { player: Mpris.Player }) {
   return (
     <box cssClasses={["media-cover-container"]}>
       <image
@@ -14,9 +16,9 @@ function Cover({ player }: { player: any }) {
   );
 }
 
-function TrackInfo({ player }: { player: any }) {
+function TrackInfo({ player }: { player: Mpris.Player }) {
   const trackText = createBinding(player, "metadata")(() => {
-    if (!player.title) return "";
+    if (!player.title) return "No Media";
     const artist = player.artist || "Unknown Artist";
     const title = player.title || "Unknown Track";
     return `${artist} - ${title}`;
@@ -26,33 +28,49 @@ function TrackInfo({ player }: { player: any }) {
     <label
       cssClasses={["media-track-info"]}
       label={trackText}
-      ellipsize={3} 
+      ellipsize={3} // End
       maxWidthChars={30}
     />
   );
 }
 
-function PlayPauseIcon({ player }: { player: any }) {
+function PlayPauseButton({ player }: { player: Mpris.Player }) {
   const iconName = createBinding(player, "playbackStatus")((status) => {
-    return status === 2 // Mpris.PlaybackStatus.PLAYING = 2
+    return status === Mpris.PlaybackStatus.PLAYING
       ? "media-playback-pause-symbolic"
       : "media-playback-start-symbolic";
   });
 
   return (
-    <image
-      cssClasses={["media-play-icon"]}
-      iconName={iconName}
-    />
+    <button
+      cssClasses={["media-control-btn"]}
+      onClicked={() => player.play_pause()}
+      tooltipText={createBinding(player, "playbackStatus")((s) => 
+        s === Mpris.PlaybackStatus.PLAYING ? "Pause" : "Play"
+      )}
+    >
+      <image
+        cssClasses={["media-play-icon"]}
+        iconName={iconName}
+      />
+    </button>
   );
 }
 
-function MediaBox({ player }: { player: any }) {
+function MediaContent({ player }: { player: Mpris.Player }) {
   return (
-    <box cssClasses={["media-content"]} spacing={8}>
-      <Cover player={player} />
-      <TrackInfo player={player} />
-      <PlayPauseIcon player={player} />
+    <box cssClasses={["media-content-box"]} spacing={4}>
+      <button
+        cssClasses={["media-info-btn"]}
+        onClicked={() => App.toggle_window("music-player")}
+      >
+        <box spacing={8}>
+          <Cover player={player} />
+          <TrackInfo player={player} />
+        </box>
+      </button>
+
+      <PlayPauseButton player={player} />
     </box>
   );
 }
@@ -66,15 +84,7 @@ export function Media() {
       <With value={firstActivePlayer}>
         {(player) => {
           if (!player) return <box />;
-          
-          return (
-            <button
-              cssClasses={["media-button"]}
-              onClicked={() => player.play_pause()}
-            >
-              <MediaBox player={player} />
-            </button>
-          );
+          return <MediaContent player={player} />;
         }}
       </With>
     </box>
