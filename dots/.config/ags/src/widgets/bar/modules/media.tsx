@@ -70,7 +70,7 @@ function MediaContent({ player }: { player: Mpris.Player }) {
         </box>
       </button>
 
-      <PlayPauseButton player={player} />
+        <PlayPauseButton player={player} />
     </box>
   );
 }

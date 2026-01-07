@@ -2,10 +2,10 @@
 @use "sass:color";
 
 window.music-player {
-  background: transparent;
+  // background: transparent;
   
   & > box {
-    background: transparent;
+    // background: transparent;
     border-radius: $shape-expressive-primary-lg;
   }
 
@@ -24,8 +24,8 @@ window.music-player {
 
   // Album cover
   .cover {
-    background-position: center;
-    background-size: cover;
+    // background-position: center;
+    // background-size: cover;
     border-radius: $shape-expressive-primary;
     box-shadow: 
       0 8px 24px rgba(0, 0, 0, 0.4),
