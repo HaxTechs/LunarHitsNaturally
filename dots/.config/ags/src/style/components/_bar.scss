@@ -754,7 +754,7 @@ menubutton.clock:active box .clock-time {
 // MEDIA PLAYER BAR WIDGET 
 
 .media-container {
-  margin: 0 $space-2;
+  margin: 0 $wp-space-2;
   
   .media-button {
     border: 1px solid rgba($outline_variant, 0.25);
@@ -768,14 +768,14 @@ menubutton.clock:active box .clock-time {
 
     // Album cover thumbnail
     .media-cover-container {
-      min-width: 25px;
-      min-height: 25px;
+      // min-width: 28px;
+      min-height: 28px;
 
     }
 
     .media-cover {
       border-radius: $radius-sm; // Squircle-ish
-      -gtk-icon-size: 25px;
+      -gtk-icon-size: 28px;
     }
 
     // Track info text
