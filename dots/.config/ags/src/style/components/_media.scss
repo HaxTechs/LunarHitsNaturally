@@ -2,7 +2,7 @@
 
 window.music.window {
   border-radius: $shape-expressive-primary-lg-2;
-  margin-right: $space-10;
+  margin-left: $space-10;
 
   .cover { 
     border: 1px solid rgba($outline, 0.3);
@@ -105,7 +105,7 @@ window.music.window {
   // Playback controls
   .controls {
     button {
-      border: 1px solid rgba($on_surface_variant, 0.2);
+      background: rgba($primary, 0.55);
       border-radius: $radius-full;
       transform: rotate(23deg);
       margin: 0 $space-1;
@@ -119,7 +119,7 @@ window.music.window {
       }
 
       &:hover {
-        background: rgba($surface_container, 0.55);
+        background: rgba($primary_active, 0.55);
         border-color: rgba($surface_bright, 0.4);
         transform: scale(1.05);
         }

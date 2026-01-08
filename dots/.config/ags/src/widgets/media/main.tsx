@@ -70,8 +70,7 @@ export default function MusicPlayer(gdkmonitor: Gdk.Monitor) {
       layer={Astal.Layer.OVERLAY}
       exclusivity={Astal.Exclusivity.IGNORE}
       anchor={ 
-        Astal.WindowAnchor.TOP | 
-        Astal.WindowAnchor.RIGHT
+        Astal.WindowAnchor.TOP 
       }
       keymode={Astal.Keymode.ON_DEMAND}
       visible={false}
