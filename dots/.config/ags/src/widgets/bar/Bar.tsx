@@ -6,11 +6,10 @@ import { Time } from "./modules/time";
 import { Cpu } from "./modules/Cpu";
 import { Mem } from "./modules/Mem";
 import { Net } from "./modules/Network";
-import { SystemMenuButton } from "./modules/sysmenu";
-import { NotificationBell } from "./modules/NotificationBell";
 import { Clients } from "./modules/Clients";
 import { SysTray } from "./modules/Systray";
 import { Media } from "./modules/media";
+import { QuickActions } from "./modules/quickAction";
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
 
@@ -50,16 +49,20 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
             <Net />
           </box>
 
-          <box $type="center" cssClasses={["bar-center"]} halign={Gtk.Align.CENTER}>
+          <box 
+          $type="center" 
+          cssClasses={["bar-center"]} 
+          halign={Gtk.Align.CENTER}
+          spacing={12}
+          >
             <Workspaces />
+            <Media />
           </box>
 
           <box $type="end" cssClasses={["bar-right"]} halign={Gtk.Align.END} spacing={8}>
-            <Media />
             <SysTray />
             <Time format="%I:%M %p" />
-            <SystemMenuButton />
-            <NotificationBell />
+            <QuickActions />
           </box>
         </centerbox>
       </overlay>
