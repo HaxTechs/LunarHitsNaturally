@@ -1,38 +1,57 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
-import { With } from "ags";
+import { createBinding, createState, With, onCleanup } from "ags";
+import Gio from "gi://Gio";
 import Mpris from "gi://AstalMpris";
-import Gio from "gi://Gio?version=2.0";
-import { firstActivePlayer } from "../../utils/mpris";
+import { generateBackground, firstActivePlayer } from "../../utils/mpris";
 import { Cover } from "./modules/Cover";
 import { Info } from "./modules/Info";
 
 function MusicBox({ player }: { player: Mpris.Player }) {
+  const [blurredCover, setBlurredCover] = createState(player.coverArt || "");
   let measureBox: Gtk.Widget | null = null;
+
+  const coverBinding = createBinding(player, "coverArt");
+  const unsubscribe = coverBinding.subscribe(() => {
+    const coverArt = player.coverArt;
+    if (coverArt) {
+      generateBackground(coverArt).then(setBlurredCover);
+    }
+  });
+
+  onCleanup(() => {
+    unsubscribe();
+  });
+
+  // Initial blur
+  if (player.coverArt) {
+    generateBackground(player.coverArt).then(setBlurredCover);
+  }
 
   return (
     <overlay
-      cssClasses={["music-popup"]}
       $={(self) => {
         if (measureBox) {
           self.set_measure_overlay(measureBox, true);
         }
       }}
     >
+      {/* Blurred background layer */}
+      <Gtk.ScrolledWindow $type="overlay">
+        <Gtk.Picture
+          cssClasses={["blurred-cover"]}
+          file={blurredCover((path) => Gio.file_new_for_path(path))}
+          contentFit={Gtk.ContentFit.COVER}
+        />
+      </Gtk.ScrolledWindow>
+
+      {/* Content layer */}
       <box
-        $={(self) => (measureBox = self)}
-        cssClasses={["music-popup-measure"]}
-      />
-
-      {/* Background */}
-      <Gtk.Picture
-        cssClasses={["music-popup-bg"]}
-        file={player.cover_art ? Gio.file_new_for_path(player.cover_art) : undefined}
-        contentFit={Gtk.ContentFit.COVER}
-      />
-
-      {/* Foreground content */}
-      <box cssClasses={["music-popup-content"]}>
+        $type="overlay"
+        $={(self) => {
+          measureBox = self;
+        }}
+      >
         <Cover player={player} />
         <Info player={player} />
       </box>
@@ -45,25 +64,32 @@ export default function MusicPlayer(gdkmonitor: Gdk.Monitor) {
     <window
       name="music-player"
       namespace="music-player"
+      cssClasses={["music", "window"]}
       application={app}
       gdkmonitor={gdkmonitor}
       layer={Astal.Layer.OVERLAY}
-      exclusivity={Astal.Exclusivity.NORMAL}
-      anchor={Astal.WindowAnchor.TOP}
+      exclusivity={Astal.Exclusivity.IGNORE}
+      anchor={ 
+        Astal.WindowAnchor.TOP | 
+        Astal.WindowAnchor.RIGHT
+      }
+      keymode={Astal.Keymode.ON_DEMAND}
       visible={false}
-      marginTop={50}
+      marginTop={55}
     >
-      <With value={firstActivePlayer}>
-        {(player) =>
-          player ? (
-            <MusicBox player={player} />
-          ) : (
-            <box cssClasses={["no-media"]}>
-              <label label="No media playing" />
-            </box>
-          )
-        }
-      </With>
+      <box>
+        <With value={firstActivePlayer}>
+          {(player) =>
+            player ? (
+              <MusicBox player={player} />
+            ) : (
+              <box cssClasses={["no-media"]}>
+                <label label="No media playing" />
+              </box>
+            )
+          }
+        </With>
+      </box>
     </window>
   );
 }

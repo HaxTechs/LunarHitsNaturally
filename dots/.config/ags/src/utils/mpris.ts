@@ -1,11 +1,22 @@
 import Mpris from "gi://AstalMpris";
 import GLib from "gi://GLib?version=2.0";
-import { createBinding, createComputed } from "ags";
+import { createExternal } from "ags";
 import { execAsync } from "ags/process";
 
 const mpris = Mpris.get_default();
 const MEDIA_CACHE_PATH = GLib.get_user_cache_dir() + "/ags/media";
 const blurredPath = MEDIA_CACHE_PATH + "/blurred";
+
+export function findPlayer(players: Mpris.Player[]): Mpris.Player | undefined {
+  // get the first active player
+  const activePlayer = players.find(
+    (p) => p.playback_status === Mpris.PlaybackStatus.PLAYING,
+  );
+  if (activePlayer) return activePlayer;
+
+  // otherwise get the first "working" player
+  return players.find((p) => p.title !== undefined);
+}
 
 export function mprisStateIcon(status: Mpris.PlaybackStatus): string {
   return status === Mpris.PlaybackStatus.PLAYING
@@ -49,32 +60,38 @@ export function lengthStr(length: number) {
 }
 
 export function filterActivePlayers(players: Mpris.Player[]) {
-  return players.filter((player) => {
-    const hasMetadata = !!player.title || !!player.artist;
-    const isPlayingOrPaused = 
-      player.playbackStatus === Mpris.PlaybackStatus.PLAYING || 
-      player.playbackStatus === Mpris.PlaybackStatus.PAUSED;
-    return hasMetadata && isPlayingOrPaused;
+  return players.filter((player: Mpris.Player) => {
+    if (!player.title && !player.artist) {
+      return false;
+    }
+
+    // Only include players that are playing or paused
+    if (player.playback_status) {
+      return [
+        Mpris.PlaybackStatus.PLAYING,
+        Mpris.PlaybackStatus.PAUSED,
+      ].includes(player.playback_status);
+    }
+
+    return true;
   });
 }
 
-const playersBinding = createBinding(mpris, "players");
+export const activePlayers = createExternal(mpris.get_players(), (set) => {
+  const interval = setInterval(() => {
+    set(mpris.get_players());
+  }, 1000);
 
-export const activePlayers = createComputed(() => {
-  const all = playersBinding() || [];
-  return filterActivePlayers(all);
+  return () => {
+    clearInterval(interval);
+  };
 });
 
-export const hasActivePlayers = createComputed(() => activePlayers().length > 0);
+export const hasActivePlayers = activePlayers(
+  (players) => filterActivePlayers(players).length > 0,
+);
 
-export const firstActivePlayer = createComputed(() => {
-  const active = activePlayers();
-  if (active.length === 0) return null;
-  
-  return active.find(p => p.playbackStatus === Mpris.PlaybackStatus.PLAYING) || active[0];
+export const firstActivePlayer = activePlayers((players) => {
+  const active = filterActivePlayers(players);
+  return active.length > 0 ? active[0] : null;
 });
-
-// Get MPRIS instance
-export function getMpris() {
-  return mpris;
-}

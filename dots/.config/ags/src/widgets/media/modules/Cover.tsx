@@ -8,6 +8,7 @@ export function Cover({ player }: { player: Mpris.Player }) {
       cssClasses={["cover"]}
       overflow={Gtk.Overflow.HIDDEN}
       file={createBinding(player, "coverArt")}
+      
     />
   );
 }
