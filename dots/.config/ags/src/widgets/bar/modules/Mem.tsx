@@ -20,7 +20,11 @@ export function Mem() {
             (used) => `RAM: ${used}`
           )}
         >
-          <Icon icon={memory_svg} size={12} />
+          <Icon 
+          icon={memory_svg} 
+          size={12} 
+          cssClasses={["mem-icon"]}
+          />
         </box>
       </CircularProgress>
       <label 
