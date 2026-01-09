@@ -27,13 +27,6 @@ export function Mem() {
           size={12} 
           cssClasses={["mem-icon"]}
           />
-          
-          <image 
-          iconName={"memory-symbolic"}
-cssClasses={["mem-icon"]}
-          pixelSize={13}
-          />
-
         </box>
       </CircularProgress>
       <label 
