@@ -9,7 +9,7 @@ window.system-menu-window {
 }
 
 .system-menu-window {
-  background-color: transparent;
+  /* background-color: red; */
   
   > box:first-child {
     background-color: transparent;
@@ -19,15 +19,14 @@ window.system-menu-window {
 // Main Container
 .system-menu {
   min-width: 320px;
-  background: rgba($surface_container_high, 0.75);
-  border-radius: $shape-expressive-primary-lg;
+  background: rgba($surface_container_high, 0.5);
+  border-radius: $shape-expressive-primary-lg-2;
   padding: $space-3;
   margin: $space-2;
   border: 1px solid rgba($outline, 0.3);
   box-shadow: 
     0 8px 32px rgba(0, 0, 0, 0.482),
     0 2px 8px rgba(0, 0, 0, 0.344);
-  animation: system-menu-slide $duration-short $easing-emphasized;
 }
 
 

@@ -75,10 +75,10 @@ export function Net() {
             }
           )}
         >
-          <Icon 
-          size={12  }
-          icon={network_svg} 
-          cssClasses={["material-icon"]} />
+          <image 
+          pixelSize={13}
+          iconName={"network-symbolic"} 
+          cssClasses={["net-icon"]} />
         </button>
       </CircularProgress>
       <label 

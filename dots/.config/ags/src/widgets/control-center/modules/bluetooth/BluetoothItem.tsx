@@ -77,13 +77,14 @@ export function BluetoothItem({ device }: { device: any }) {
             tooltipText={deviceManager.connectionTooltip}
           >
             {/* Use custom SVG icons */}
-            <Icon 
-              icon={deviceManager.isConnected.as(connected => 
+            <image 
+              iconName={deviceManager.isConnected.as(connected => 
                 connected 
-                  ? `${ICON_PATH}/bluetooth_disabled.svg`
-                  : `${ICON_PATH}/bluetooth_connected.svg`
+                  ? "bluetooth-disabled-symbolic"
+                  : "bluetooth-connected-symbolic"
               )}
-              size={20}
+              pixelSize={20}
+              cssClasses={["active"]}
             />
           </button>
 
@@ -97,7 +98,6 @@ export function BluetoothItem({ device }: { device: any }) {
             onClicked={() => deviceManager.toggleTrust()}
             tooltipText={deviceManager.trustTooltip}
           >
-            {/* Trust icon using GTK symbolic */}
             <image 
               iconName={deviceManager.trustIcon.as(icon => icon)} 
             />

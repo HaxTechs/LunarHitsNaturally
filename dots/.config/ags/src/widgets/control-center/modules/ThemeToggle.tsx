@@ -158,9 +158,9 @@ export function ThemeModeToggle() {
         halign={Gtk.Align.CENTER}
         valign={Gtk.Align.CENTER}
       >
-        <Icon
-          icon={isDarkMode.as((dark) => dark ? dark_svg : light_svg)}
-          size={24}
+        <image
+          iconName={isDarkMode.as((dark) => dark ? "dark-mode-symbolic" : "light-mode-symbolic")}
+          pixelSize={24}
           cssClasses={["toggle-icon"]}
         />
       </box>

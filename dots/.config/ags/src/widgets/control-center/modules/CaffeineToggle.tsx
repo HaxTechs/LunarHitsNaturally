@@ -1,10 +1,7 @@
 import { Gtk } from "ags/gtk4";
 import { createState, onCleanup } from "ags";
-import { Icon } from "../../../global/components/Icon";
 import { CaffeineManager, ToggleStateManager, sendNotification } from "../../../utils/toggleUtils";
 
-const ICON_PATH = "src/global/assets/svg/Qs";
-const caffeine_svg = `${ICON_PATH}/caffeine.svg`;
 
 export function CaffeineToggle() {
   const caffeine = CaffeineManager.getInstance();
@@ -51,9 +48,9 @@ export function CaffeineToggle() {
       halign={Gtk.Align.CENTER}
       valign={Gtk.Align.CENTER}
       >
-        <Icon
-          icon={caffeine_svg}
-          size={24}
+        <image
+          iconName={"caffeine-symbolic"}
+          pixelSize={24}
           cssClasses={["toggle-icon"]}
         />
 

@@ -7,7 +7,7 @@
 }
 
 // WiFi Toggle Icon Button (Left side)
-.wifi-header .toggle-button {
+ .toggle-button {
   min-width: 35px;
   min-height: 35px;
   border-radius: $shape-pill;
@@ -15,16 +15,22 @@
   border: 2px solid rgba($outline_variant, 0.3);
   margin-right: $space-2;
   transition: all 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+  
+  .toggle-icon {
+    color: $on_surface_variant;
+    opacity: 0.8;
+  }
 
   &:hover {
     background: rgba($surface_container, 0.7);
     transform: scale(1.05);
     border-color: rgba($outline_variant, 0.5);
-
+    
     .toggle-icon {
-      opacity: 1;
-      color: $on_surface;
+      color: $on_surface_variant;
+      opacity: 0.8;
     }
+
   }
 
   &:active {
@@ -34,9 +40,9 @@
   // Active/WiFi On State
   &.active {
     background: rgba($primary_container, 0.7);
-
+    
     .toggle-icon {
-      color: $primary;
+      color: $on_tertiary_container;
       opacity: 1;
     }
 

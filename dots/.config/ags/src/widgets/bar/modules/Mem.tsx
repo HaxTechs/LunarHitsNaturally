@@ -6,10 +6,7 @@ import { CircularProgress } from "../../common/CircularProgress";
 import { Icon } from "../../../global/components/Icon";
 
 const ICON_PATH = "src/global/assets/svg/hardware";
-const memory_svg = `${ICON_PATH}/memory-symbolic.svg`;
-
-
-
+const memory_svg = `${ICON_PATH}/memory.svg`;
 export function Mem() {
   const sysmon = SystemMonitor.get_default();
   const memUsage = createBinding(sysmon.memory, "utilization");
@@ -22,9 +19,9 @@ export function Mem() {
             (used) => `RAM: ${used}`
           )}
         >
-          <Icon 
-          icon={memory_svg} 
-          size={12} 
+          <image 
+          iconName={"memory-symbolic"} 
+          pixelSize={13} 
           cssClasses={["mem-icon"]}
           />
         </box>

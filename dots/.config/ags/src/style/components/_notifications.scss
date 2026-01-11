@@ -8,6 +8,16 @@
   box-shadow: none;
 }
 
+.notification-bell-button {
+    background: rgba($primary, 0.12);
+    border-radius: $shape-expressive-primary-lg;
+    padding: $space-tin;
+}
+
+.bell-icon {
+  color: $primary;
+}
+
 .notification {
   background: var(--surface);
   border-radius: $shape-slanted-lg;

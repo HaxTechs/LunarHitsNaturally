@@ -19,7 +19,10 @@ export function Sliders() {
       {/* Volume Slider */}
       <box cssClasses={["volume", "slider-row"]}>
         <button cssClasses={["slider-icon-button"]}>
-          <Icon icon={volume_svg} size={18} cssClasses={["slider-icon"]} />
+          <image
+            iconName={"volume-symbolic"}
+            pixelSize={18}
+            cssClasses={["slider-icon"]} />
         </button>
         <slider
           cssClasses={["slider"]}
@@ -38,7 +41,10 @@ export function Sliders() {
         // visible={createBinding(microphone, "stream").as((s) => s !== null)}
       >
         <button cssClasses={["slider-icon-button"]}>
-          <Icon icon={microphone_svg} size={18} cssClasses={["slider-icon"]} />
+          <image
+            iconName={"mic-symbolic"}
+            pixelSize={18}
+            cssClasses={["slider-icon"]} />
         </button>
         <slider
           cssClasses={["slider"]}
@@ -54,7 +60,11 @@ export function Sliders() {
       {/* Brightness Slider */}
       <box cssClasses={["brightness", "slider-row"]} visible={brightness.hasBacklight}>
         <button cssClasses={["slider-icon-button"]}>
-          <Icon icon={brightness_svg} size={18} cssClasses={["slider-icon"]} />
+          <image
+            iconName={"brightness-symbolic"}
+            pixelSize={18}
+            cssClasses={["slider-icon"]}
+          />
         </button>
         <slider
           cssClasses={["slider"]}

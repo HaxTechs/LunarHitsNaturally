@@ -9,12 +9,12 @@ export function NotificationBell() {
   const isDndMode = createBinding(notifd, "dontDisturb");
   const { unreadCount } = notificationManager;
 
-  const bellIcon = createComputed(
+  const bellIcon = createComputed (
     [isDndMode, unreadCount],
     (dnd, count) => {
       if (dnd) return "notifications-disabled-symbolic";
-      if (count > 0) return "notification-new-symbolic";
-      return "notification-symbolic";
+      if (count > 0) return "notifications-unread-symbolic";
+      return "notifications-active-symbolic";
     }
   );
 
@@ -27,7 +27,7 @@ export function NotificationBell() {
       )}
     >
       <box spacing={4}>
-        <image iconName={bellIcon} pixelSize={18} />
+        <image iconName={bellIcon} pixelSize={16} cssClasses={["bell-icon"]} />
         {/* Badge */}
         <box
           cssClasses={["notification-badge"]}

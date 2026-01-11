@@ -238,8 +238,8 @@
     transition: all $duration-short $easing-emphasized;
 
     .toggle-icon {
-      color: $on_surface_variant;
-      opacity: 0.85;
+        color: $on_tertiary_container;
+        opacity: 0.85;
     }
 
     &:hover {

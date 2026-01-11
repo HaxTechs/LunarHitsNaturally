@@ -1,11 +1,6 @@
 import { Gtk } from "ags/gtk4";
 import { createBinding } from "ags";
 import Notifd from "gi://AstalNotifd";
-import { Icon } from "../../../global/components/Icon";
-
-const ICON_PATH = "src/global/assets/svg/Qs";
-const dnd_svg = `${ICON_PATH}/dnd.svg`; 
-const dnd_off_svg = `${ICON_PATH}/dnd_off.svg`; 
 
 export function DndToggle() {
   const notifd = Notifd.get_default();
@@ -30,11 +25,11 @@ export function DndToggle() {
       valign={Gtk.Align.CENTER}
       >
         {/* Icon - Using custom SVG */}
-        <Icon
-          icon={createBinding(notifd, "dontDisturb").as(
-            (dnd) => dnd ? dnd_svg : dnd_off_svg
+        <image
+          iconName={createBinding(notifd, "dontDisturb").as(
+            (dnd) => dnd ? "dnd-symbolic" : "dnd-off-symbolic"
           )}
-          size={24}
+          pixelSize={24}
           cssClasses={["toggle-icon"]}
         />
         

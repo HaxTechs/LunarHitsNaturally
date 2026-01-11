@@ -1,7 +1,7 @@
 import { createBinding } from "ags";
 import { Gtk } from "ags/gtk4";
 import Gsk from "gi://Gsk";
-import SystemMonitor from "../../../utils/sysmon";
+import SystemMonitor from "../../../utils/sysmon";  
 import { CircularProgress } from "../../common/CircularProgress";
 import { Icon } from "../../../global/components/Icon";
 
@@ -27,7 +27,7 @@ export function Cpu() {
         hexpand
         vexpand
         >
-          <Icon icon={cpu_svg} size={12} />
+          <image iconName="cpu-symbolic" pixelSize={13} cssClasses={["cpu-icon"]} />
         </box>
       </CircularProgress>
       <label 

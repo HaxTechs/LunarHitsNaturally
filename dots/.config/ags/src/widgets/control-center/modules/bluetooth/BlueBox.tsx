@@ -2,13 +2,8 @@ import app from "ags/gtk4/app";
 import { Gtk } from "ags/gtk4";
 import { createBinding, onCleanup } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
-import { Icon } from "../../../../global/components/Icon";
 import { bluetoothTooltip } from "../../../../utils/bluetooth";
 import { startDeviceMonitoring } from "../../../../utils/bluetooth/device-list";
-
-const ICON_PATH = "src/global/assets/svg/bluetooth";
-const bluetooth_svg = `${ICON_PATH}/bluetooth.svg`;
-const arrow_svg = `${ICON_PATH}/arrow.svg`;
 
 export function BluetoothBox() {
   const bluetooth = Bluetooth.get_default();
@@ -33,7 +28,11 @@ export function BluetoothBox() {
           )}
           onClicked={() => bluetooth.toggle()}
         >
-          <Icon icon={bluetooth_svg} size={20} cssClasses={["toggle-icon"]} />
+          <image
+            iconName={"bluetooth-symbolic"}
+            pixelSize={22}
+            cssClasses={["toggle-icon"]}
+          />
         </button>
         
         {/* Label button */}
@@ -57,9 +56,9 @@ export function BluetoothBox() {
               halign={Gtk.Align.START}
               label={bluetoothTooltip}
             />
-            <Icon 
-              icon={arrow_svg} 
-              size={16} 
+            <image 
+              iconName={"arrow-symbolic"} 
+              pixelSize={16} 
               cssClasses={["arrow-icon"]}
             />
           </box>

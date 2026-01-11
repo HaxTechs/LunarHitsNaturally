@@ -2,12 +2,6 @@ import { Gtk } from "ags/gtk4";
 import { createBinding, createState, onCleanup } from "ags";
 import PowerProfiles from "gi://AstalPowerProfiles";
 import app from "ags/gtk4/app";
-import { Icon } from "../../../global/components/Icon";
-
-const ICON_PATH = "src/global/assets/svg/Qs";
-const saver_svg = `${ICON_PATH}/saver.svg`;
-const balance_svg = `${ICON_PATH}/balance.svg`;
-const performance_svg = `${ICON_PATH}/performance.svg`; 
 
 export function PowerModeToggle() {
   const powerProfiles = PowerProfiles.get_default();
@@ -19,13 +13,13 @@ export function PowerModeToggle() {
   const getProfileIcon = (profile: string) => {
     switch (profile) {
       case "power-saver":
-        return saver_svg;
+        return "saver-symbolic";
       case "balanced":
-        return balance_svg;
+        return "balance-symbolic";
       case "performance":
-        return performance_svg;
+        return "performance-symbolic";
       default:
-        return balance_svg;
+        return "balance-symbolic";
     }
   };
 
@@ -69,9 +63,9 @@ export function PowerModeToggle() {
        spacing={8}
       >
           {/* Icon */}
-          <Icon
-            icon={activeProfile.as(getProfileIcon)}
-            size={24}
+          <image
+            iconName={activeProfile.as(getProfileIcon)}
+            pixelSize={24}
             cssClasses={["toggle-icon"]}
           />
           
@@ -138,9 +132,9 @@ export function PowerModeToggle() {
             >
               <box spacing={8} halign={Gtk.Align.START}>
                 {/* Profile Icon */}
-                <Icon
-                  icon={getProfileIcon(profile.profile)}
-                  size={20}
+                <image
+                  iconName={getProfileIcon(profile.profile)}
+                  pixelSize={20}
                 />
                 
                 {/* Profile Name */}

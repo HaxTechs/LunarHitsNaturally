@@ -2,13 +2,8 @@ import app from "ags/gtk4/app";
 import { Gtk } from "ags/gtk4";
 import { createBinding } from "ags";
 import Network from "gi://AstalNetwork";
-import { Icon } from "../../../../global/components/Icon";
 import { scanNetworks, getSavedNetworks } from "../../../../utils/wifi";
 import { createComputed } from "ags";
-
-const ICON_PATH = "src/global/assets/svg/wifi";
-const wifi_svg = `${ICON_PATH}/wifi.svg`;
-const arrow_svg = `${ICON_PATH}/arrow.svg`;
 
 export function WiFiBox() {
   const network = Network.get_default();
@@ -26,10 +21,14 @@ export function WiFiBox() {
           )}
           onClicked={() => network.wifi.set_enabled(!network.wifi.enabled)}
         >
-          <Icon icon={wifi_svg} size={20} cssClasses={["toggle-icon"]} />
+          <image
+            iconName={"wifi-symbolic"}
+            pixelSize={22}
+            cssClasses={["toggle-icon"]}
+          />
         </button>
         
-        {/* Label button - opens popup (same as clicking expanded area) */}
+        {/* Label button  */}
         <button
           cssClasses={["toggle-info"]}
           hexpand
@@ -71,9 +70,9 @@ export function WiFiBox() {
                 return "WiFi Off";
               })}
             />
-            <Icon 
-              icon={arrow_svg} 
-              size={16} 
+            <image 
+              iconName={"arrow-symbolic"} 
+              pixelSize={16} 
               cssClasses={["arrow-icon"]}
             />
           </box>

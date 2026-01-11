@@ -1,3 +1,4 @@
+
 @use "../abstracts" as *;
 
 window.bar {
@@ -684,6 +685,13 @@ menu.client-context-menu {
 
 .circular-progress {
   color: $primary;
+}
+
+.cpu-icon,
+.mem-icon,
+.net-icon {
+  color: $on_surface;
+  // opacity: 0.9;
 }
 
 .cpu-inner,

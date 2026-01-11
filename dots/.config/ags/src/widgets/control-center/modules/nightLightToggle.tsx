@@ -1,6 +1,5 @@
 import { Gtk } from "ags/gtk4";
 import { createState, onCleanup } from "ags";
-import { Icon } from "../../../global/components/Icon";
 import { NightLightManager, ToggleStateManager, sendNotification } from "../../../utils/toggleUtils";
 
 const ICON_PATH = "src/global/assets/svg/Qs";
@@ -55,9 +54,9 @@ export function NightLightToggle() {
       )}
     >
       <box vexpand spacing={8} halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER}>
-        <Icon
-          icon={isActive((active) => active ? nightlight_svg : nightlight_off_svg)}
-          size={24}
+        <image
+          iconName={isActive((active) => active ? "nightlight-symbolic" : "nightlight-off-symbolic")}
+          pixelSize={24}
           cssClasses={["toggle-icon"]}
         />
       </box>
