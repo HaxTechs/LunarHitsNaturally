@@ -5,6 +5,20 @@ window.bar {
   background: transparent;
 }
 
+.bar-cava-overlay {
+  cava {
+    color: rgba($secondary, 0.13);
+    border-radius: $shape-arch-lg;
+    // margin: 0 0.5rem;
+    transition: opacity $duration-short $easing-standard;
+  }
+}
+
+// Increase opacity when media is playing
+.Bar:has(.media-container) .bar-cava-overlay cava {
+  opacity: 0.12;
+}
+
 .bar-container {
   min-height: 35px;
   background: rgba($surface_container, 0.3);

@@ -6,6 +6,7 @@ import Mpris from "gi://AstalMpris";
 import { generateBackground, firstActivePlayer } from "../../utils/mpris";
 import { Cover } from "./modules/Cover";
 import { Info } from "./modules/Info";
+import { CavaDraw } from "./modules/cava";
 
 function MusicBox({ player }: { player: Mpris.Player }) {
   const [blurredCover, setBlurredCover] = createState(player.coverArt || "");
@@ -46,6 +47,18 @@ function MusicBox({ player }: { player: Mpris.Player }) {
       </Gtk.ScrolledWindow>
 
       {/* Content layer */}
+     <box
+        cssClasses={["cava-container"]}
+        $type="overlay"
+        visible={true} //TODO: Connect to options
+        canTarget={false}
+      >
+        <CavaDraw
+          hexpand
+          vexpand
+          style="catmull_rom" //TODO: Connect to options
+        />
+      </box>
       <box
         $type="overlay"
         $={(self) => {

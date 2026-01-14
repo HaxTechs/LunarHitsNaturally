@@ -10,6 +10,7 @@ import { Clients } from "./modules/Clients";
 import { SysTray } from "./modules/Systray";
 import { Media } from "./modules/media";
 import { QuickActions } from "./modules/quickAction";
+import { CavaDraw } from "../media/modules/cava";
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
 
@@ -36,9 +37,18 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       application={app}
     >
       <overlay>
-        {/* Prepare for Cava visualizer  */}
-        <box $type="overlay" canTarget={false} visible={false}>
-          {/* <Cava /> */}
+        {/* initial Cava integration  */}
+        <box 
+        $type="overlay" 
+        canTarget={false} 
+        visible={true}
+        cssClasses={["bar-cava-overlay"]}
+        >
+      <CavaDraw
+          hexpand
+          vexpand
+          style="catmull_rom" // TODO: Connect to options
+        />
         </box>
 
           <centerbox cssClasses={["bar-container"]}>

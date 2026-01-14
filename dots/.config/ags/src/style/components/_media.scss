@@ -1,5 +1,14 @@
 @use "../abstracts" as *;
 
+// CAVA visualizer in media player
+.cava-container {
+  cava {
+    color: rgba($secondary, 0.5);
+    transition: opacity $duration-short $easing-standard;
+  }
+}
+
+
 window.music.window {
   border-radius: $shape-expressive-primary-lg-2;
   margin-left: $space-10;
