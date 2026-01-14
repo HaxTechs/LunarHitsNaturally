@@ -132,9 +132,11 @@ window.music.window {
       // Center play/pause button larger
       &:nth-child(2) {
         min-width: 56px;
+        background: $tertiary;
         min-height: 46px;
 
         image {
+          color: $on_tertiary;
           -gtk-icon-size: 1.8rem;
         }
       }
