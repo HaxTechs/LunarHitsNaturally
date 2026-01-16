@@ -6,11 +6,10 @@ window.bar {
 }
 
 .bar-cava-overlay {
-  cava {
-    color: rgba($secondary, 0.23);
-    // margin: 0 0.5rem;
-    transition: opacity $duration-short $easing-standard;
-  }
+  transition: opacity $duration-short $easing-standard;
+  border-radius: $shape-arch-lg;
+  color: rgba($secondary, 0.23);
+  transition: opacity $duration-short $easing-standard;
 }
 
 // Increase opacity when media is playing

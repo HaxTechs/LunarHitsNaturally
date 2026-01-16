@@ -36,6 +36,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       marginRight={barStyle === "floating" ? 8 : 0}
       application={app}
     >
+  
       <overlay>
         {/* initial Cava integration  */}
         <box 
@@ -43,6 +44,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
         canTarget={false} 
         visible={true}
         cssClasses={["bar-cava-overlay"]}
+        overflow={Gtk.Overflow.HIDDEN}
         >
        <CavaDraw
           hexpand
