@@ -1,6 +1,6 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
-import { createBinding } from "ags";
+import { createComputed } from "ags";
 import { Workspaces } from "./modules/Workspaces";
 import { Time } from "./modules/time";
 import { Cpu } from "./modules/Cpu";
@@ -11,74 +11,142 @@ import { SysTray } from "./modules/Systray";
 import { Media } from "./modules/media";
 import { QuickActions } from "./modules/quickAction";
 import { CavaDraw } from "../media/modules/cava";
+import options, { rawOptions } from "../../services/settings";
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
+  const { TOP, LEFT, RIGHT, BOTTOM } = Astal.WindowAnchor;
 
-  // Prepare for different bar styles (e.g., floating, full-width, etc.)
-  const barStyle = "floating"; 
+  // NEW createComputed syntax (producer version)
+  const marginTop = createComputed(() => {
+    const style = options["bar.style"]();
+    const position = options["bar.position"]();
+    const customMargin = options["bar.margins.top"]();
+    
+    if (style === "expanded") return 0;
+    return position === "top" ? customMargin : 0;
+  });
+
+  const marginBottom = createComputed(() => {
+    const style = options["bar.style"]();
+    const position = options["bar.position"]();
+    const customMargin = options["bar.margins.bottom"]();
+    
+    if (style === "expanded") return 0;
+    return position === "bottom" ? customMargin : 0;
+  });
+
+  const horizontalMarginLeft = createComputed(() => {
+    const style = options["bar.style"]();
+    const customMargin = options["bar.margins.left"]();
+    return style === "floating" ? customMargin : 0;
+  });
+
+  const horizontalMarginRight = createComputed(() => {
+    const style = options["bar.style"]();
+    const customMargin = options["bar.margins.right"]();
+    return style === "floating" ? customMargin : 0;
+  });
+
+  // Anchor computation
+  const anchor = createComputed(() => {
+    const position = options["bar.position"]();
+    switch (position) {
+      case "top":
+        return TOP | LEFT | RIGHT;
+      case "bottom":
+        return BOTTOM | LEFT | RIGHT;
+      default:
+        return TOP | LEFT | RIGHT;
+    }
+  });
+
+  // CSS classes
+  const cssClasses = createComputed(() => {
+    const style = options["bar.style"]();
+    return ["bar", `bar-style-${style}`];
+  });
 
   return (
     <window
       visible
       name={`bar-${gdkmonitor.get_connector()}`}
       namespace="bar"
-      cssClasses={["bar", `bar-style-${barStyle}`]}
+      cssClasses={cssClasses}
       gdkmonitor={gdkmonitor}
       exclusivity={Astal.Exclusivity.EXCLUSIVE}
-      anchor={
-        Astal.WindowAnchor.TOP |
-        Astal.WindowAnchor.LEFT |
-        Astal.WindowAnchor.RIGHT
-      }
-      // Dynamic margins: if floating, add a gap from the top/sides
-      marginTop={barStyle === "floating" ? 4 : 0}
-      marginLeft={barStyle === "floating" ? 8 : 0}
-      marginRight={barStyle === "floating" ? 8 : 0}
+      anchor={anchor}
+      marginTop={marginTop}
+      marginLeft={horizontalMarginLeft}
+      marginRight={horizontalMarginRight}
+      marginBottom={marginBottom}
       application={app}
     >
-  
       <overlay>
-        {/* initial Cava integration  */}
-        <box 
-        $type="overlay" 
-        canTarget={false} 
-        visible={true}
-        cssClasses={["bar-cava-overlay"]}
-        overflow={Gtk.Overflow.HIDDEN}
+        {/* Cava Visualizer */}
+        <box
+          $type="overlay"
+          canTarget={false}
+          visible={options["bar.cava.enabled"]}
+          cssClasses={["bar-cava-overlay"]}
+          overflow={Gtk.Overflow.HIDDEN}
         >
-       <CavaDraw
-          hexpand
-          vexpand
-          style="catmull_rom" // TODO: Connect to options
-        /> 
+          <CavaDraw 
+            hexpand 
+            vexpand 
+            style={options["bar.cava.style"]} 
+          />
         </box>
 
-          <centerbox cssClasses={["bar-container"]}>
-          <box $type="start" cssClasses={["bar-left"]} halign={Gtk.Align.START} spacing={8}>
-            <Clients gdkmonitor={gdkmonitor} />
-            <Cpu />
-            <Mem />
-            <Net />
+        <centerbox cssClasses={["bar-container"]}>
+          {/* Left Section */}
+          <box
+            $type="start"
+            cssClasses={["bar-left"]}
+            halign={Gtk.Align.START}
+            spacing={8}
+          >
+            <box visible={options["bar.modules.clients.enabled"]}>
+              <Clients gdkmonitor={gdkmonitor} />
+            </box>
+            <box visible={options["bar.modules.cpu.enabled"]}>
+              <Cpu />
+            </box>
+            <box visible={options["bar.modules.mem.enabled"]}>
+              <Mem />
+            </box>
+            <box visible={options["bar.modules.net.enabled"]}>
+              <Net />
+            </box>
           </box>
 
-          <box 
-          $type="center" 
-          cssClasses={["bar-center"]} 
-          halign={Gtk.Align.CENTER}
-          spacing={12}
+          {/* Center Section */}
+          <box
+            $type="center"
+            cssClasses={["bar-center"]}
+            halign={Gtk.Align.CENTER}
+            spacing={12}
           >
-            <Workspaces />
-            <Media />
+            <box visible={options["bar.modules.workspaces.enabled"]}>
+              <Workspaces />
+            </box>
+            <box visible={options["bar.modules.media.enabled"]}>
+              <Media />
+            </box>
           </box>
 
-          <box 
-          $type="end" 
-          cssClasses={["bar-right"]} 
-          halign={Gtk.Align.END} 
-          spacing={8}
+          {/* Right Section */}
+          <box
+            $type="end"
+            cssClasses={["bar-right"]}
+            halign={Gtk.Align.END}
+            spacing={8}
           >
-            <SysTray />
-            <Time format="%I:%M %p" />
+            <box visible={options["bar.modules.systray.enabled"]}>
+              <SysTray />
+            </box>
+            <box visible={options["bar.modules.time.enabled"]}>
+              <Time format="%I:%M %p" />
+            </box>
             <QuickActions />
           </box>
         </centerbox>
