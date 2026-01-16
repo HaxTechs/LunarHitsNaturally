@@ -30,16 +30,16 @@ export class Option<T> extends GObject.Object {
   private _config: OptionConfig;
   private _external: Accessor<T>;
 
- constructor(initialValue: T, config: OptionConfig = {}) {
+  constructor(initialValue: T, config: OptionConfig = {}) {
     super();
     this._value = initialValue;
-    this._config = config;
+    this._config = { useCache: true, ...config };
 
+    // Create reactive accessor
     this._external = createExternal(initialValue, (set) => {
       const handler = () => set(this._value);
       const id = this.connect("changed", handler);
-      
-      return () => this.disconnect(id); 
+      return () => this.disconnect(id);
     });
   }
 
@@ -59,23 +59,26 @@ export class Option<T> extends GObject.Object {
     return this._config;
   }
 
-  // Create reactive binding
-  bind<R>(transform?: (value: T) => R): Accessor<R> {
-    if (transform) {
-      return this._external((v) => transform(v));
-    }
-    return this._external as unknown as Accessor<R>;
+  // Get the reactive accessor directly
+  get accessor(): Accessor<T> {
+    return this._external;
   }
 
-  // Direct call for reactive access
-  call<R>(transform?: (value: T) => R): R {
-    return transform ? transform(this._value) : (this._value as unknown as R);
+  // Peek current value without creating reactivity
+  peek(): T {
+    return this._value;
   }
 
   // Subscribe to changes
- subscribe(callback: (value: T) => void): () => void {
+  subscribe(callback: (value: T) => void): () => void {
     const handler = () => callback(this._value);
     const id = this.connect("changed", handler);
+    callback(this._value); // Call immediately with current value
     return () => this.disconnect(id);
+  }
+
+  // Transform and return reactive accessor
+  as<R>(transform: (value: T) => R): Accessor<R> {
+    return this._external((v) => transform(v));
   }
 }
