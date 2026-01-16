@@ -44,11 +44,11 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
         visible={true}
         cssClasses={["bar-cava-overlay"]}
         >
-      <CavaDraw
+       <CavaDraw
           hexpand
           vexpand
           style="catmull_rom" // TODO: Connect to options
-        />
+        /> 
         </box>
 
           <centerbox cssClasses={["bar-container"]}>
@@ -69,7 +69,12 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
             <Media />
           </box>
 
-          <box $type="end" cssClasses={["bar-right"]} halign={Gtk.Align.END} spacing={8}>
+          <box 
+          $type="end" 
+          cssClasses={["bar-right"]} 
+          halign={Gtk.Align.END} 
+          spacing={8}
+          >
             <SysTray />
             <Time format="%I:%M %p" />
             <QuickActions />

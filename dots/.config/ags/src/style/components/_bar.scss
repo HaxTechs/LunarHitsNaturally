@@ -7,8 +7,7 @@ window.bar {
 
 .bar-cava-overlay {
   cava {
-    color: rgba($secondary, 0.13);
-    border-radius: $shape-arch-lg;
+    color: rgba($secondary, 0.23);
     // margin: 0 0.5rem;
     transition: opacity $duration-short $easing-standard;
   }
