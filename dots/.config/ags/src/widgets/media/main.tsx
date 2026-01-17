@@ -7,6 +7,7 @@ import { generateBackground, firstActivePlayer } from "../../utils/mpris";
 import { Cover } from "./modules/Cover";
 import { Info } from "./modules/Info";
 import { CavaDraw } from "./modules/cava";
+import options from "../../services/settings";
 
 function MusicBox({ player }: { player: Mpris.Player }) {
   const [blurredCover, setBlurredCover] = createState(player.coverArt || "");
@@ -50,13 +51,13 @@ function MusicBox({ player }: { player: Mpris.Player }) {
      <box
         cssClasses={["cava-container"]}
         $type="overlay"
-        visible={true} //TODO: Connect to options
+        visible={options["media.cava.enabled"]} 
         canTarget={false}
       >
         <CavaDraw
           hexpand
           vexpand
-          style="catmull_rom" //TODO: Connect to options
+          style={options["media.cava.style"]} 
         />
       </box>
       <box
