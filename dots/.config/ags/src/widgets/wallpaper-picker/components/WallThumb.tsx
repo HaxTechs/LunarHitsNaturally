@@ -64,6 +64,7 @@ export function WallpaperThumbnail({
     <button
       cssClasses={["wallpaper-thumbnail"]}
       onClicked={handleClick}
+      vexpandSet
       $={(self) => {
         // Add hover controller to show colors on hover
         const motionController = new Gtk.EventControllerMotion();
