@@ -1,6 +1,5 @@
-/**
- * Lunar Command Center - Type Definitions
- */
+import { Accessor } from "ags";
+import { Gtk } from "ags/gtk4";  
 
 export type PageId = 
   | "wallpaper"
@@ -15,6 +14,13 @@ export interface Page {
   icon: string;
   component: () => JSX.Element;
   searchable?: boolean; 
+}
+
+export interface SearchCoordinator {
+  searchText: Accessor<string>;
+  setSearchText: (text: string) => void;
+  clearSearch: () => void;
+  searchEntry?: Gtk.Entry;
 }
 
 export interface NavigationPillProps {

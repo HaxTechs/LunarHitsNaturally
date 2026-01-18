@@ -5,7 +5,7 @@ import { Page, PageId } from "./types";
 import { NavigationPill } from "./components/navigationPill";
 import { SearchPill } from "./components/searchPill";
 import { ContentView } from "./components/contentView";
-import { getWallpaperStore } from "../../services/wallpaper";
+import { getSearchCoordinator, resetSearchCoordinator } from "./components/searchCoordinator";
 
 import { WallpaperPage } from "./pages/wallpaper";
 import { SettingsPage } from "./pages/settings";
@@ -24,6 +24,9 @@ export default function CommandCenter() {
   const [activePage, setActivePage] = createState<PageId>("wallpaper");
   const [searchQuery, setSearchQuery] = createState("");
   const [isVisible, setIsVisible] = createState(false);
+  
+  // Get search coordinator singleton
+  const searchCoordinator = getSearchCoordinator();
 
   const pages: Page[] = [
     {
@@ -71,6 +74,7 @@ export default function CommandCenter() {
   const handlePageChange = (pageId: PageId) => {
     setActivePage(pageId);
     setSearchQuery("");
+    resetSearchCoordinator();
   };
 
   const handleKeyPress = (keyval: number, state: number) => {
@@ -193,6 +197,7 @@ export default function CommandCenter() {
                     visible={true}
                     onSearch={(query) => setSearchQuery(query)}
                     placeholder={placeholderText()}
+                    coordinator={searchCoordinator}
                   />
                 </box>
 

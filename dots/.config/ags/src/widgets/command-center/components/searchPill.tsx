@@ -1,5 +1,5 @@
 import { Gtk, Gdk } from "ags/gtk4";
-import { createBinding, With } from "ags";
+import { With } from "ags";
 import { Icon } from "../../../global/components/Icon";
 import { SearchPillProps } from "../types";
 
@@ -8,21 +8,28 @@ const ICON_PATH = "src/global/assets/svg/navigation";
 const SEARCH_ICON = `${ICON_PATH}/search.svg`;
 const CLOSE_ICON = `${ICON_PATH}/close.svg`;
 
-
 export function SearchPill({ 
   visible, 
   onSearch, 
   placeholder = "Search...",
   coordinator 
 }: SearchPillProps) {
+  
+  // Determine if search is active
+  const hasText = coordinator 
+    ? coordinator.searchText.as((text: any) => text && text.length > 0)
+    : undefined;
    
   return (
     <box 
-      cssClasses={["search-pill"]} 
+      cssClasses={hasText 
+        ? hasText.as((active: any) => active ? ["search-pill", "active"] : ["search-pill"])
+        : ["search-pill"]
+      }
       spacing={12}
       halign={Gtk.Align.CENTER}
     >
-      {/* Search Icon  */}
+      {/* Search Icon */}
       <Icon 
         icon={SEARCH_ICON} 
         size={20} 
@@ -42,7 +49,6 @@ export function SearchPill({
         placeholderText={placeholder}
         hexpand
         onNotify={(self, param) => {
-
           if (param.name === "text") {
             const text = self.get_text();
             onSearch(text);
@@ -53,7 +59,6 @@ export function SearchPill({
           }
         }}
         $={(self) => {
-
           if (coordinator) {
             coordinator.searchEntry = self;
           }
@@ -62,12 +67,10 @@ export function SearchPill({
             self.grab_focus();
           }
 
-
           const controller = new Gtk.EventControllerKey();
           controller.connect("key-pressed", (_ctrl, keyval, _keycode, _state) => {
             const { KEY_Left, KEY_Right, KEY_h, KEY_l } = Gdk;
             
-
             if (keyval === KEY_Left || keyval === KEY_Right || 
                 keyval === KEY_h || keyval === KEY_l) {
               return false; 
@@ -81,43 +84,35 @@ export function SearchPill({
 
       {/* Clear button */}
       {coordinator ? (
-
-        <With value={createBinding(coordinator, "searchText")}>
+        <With value={coordinator.searchText}>
           {(text: string) =>
             text && text.length > 0 ? (
-              <button
-                cssClasses={["search-clear"]}
-                onClicked={() => {
-                  coordinator.clearSearch();
-                  onSearch("");
-                }}
-                tooltipText="Clear search"
+              <revealer
+                transitionType={Gtk.RevealerTransitionType.SLIDE_DOWN}
+                revealChild={true}
+                transitionDuration={700}
               >
-                <Icon 
-                  icon={CLOSE_ICON} 
-                  size={18} 
-                  cssClasses={["clear-icon"]} 
-                />
-              </button>
+                <button
+                  cssClasses={["search-clear"]}
+                  onClicked={() => {
+                    coordinator.clearSearch();
+                    onSearch("");
+                  }}
+                  tooltipText="Clear search"
+                >
+                  <Icon 
+                    icon={CLOSE_ICON} 
+                    size={18} 
+                    cssClasses={["clear-icon"]} 
+                  />
+                </button>
+              </revealer>
             ) : (
-              <box />
+              <box widthRequest={0} />
             )
           }
         </With>
-      ) : (
-
-        <button
-          cssClasses={["search-clear"]}
-          onClicked={() => onSearch("")}
-          tooltipText="Clear search"
-        >
-          <Icon 
-            icon={CLOSE_ICON} 
-            size={18} 
-            cssClasses={["clear-icon"]} 
-          />
-        </button>
-      )}
+      ) : null}
     </box>
   );
 }
