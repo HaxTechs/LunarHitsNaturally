@@ -118,7 +118,6 @@ export function ColorPreview() {
                                 css={previewColors.as(colors => `
                                     margin-left: 4px;
                                     background-color: ${colors[index] || "transparent"};
-                                    border-radius: 6px;
                                 `)}
                                 tooltipText={previewColors.as(colors => colors[index] || "")}
                             />
