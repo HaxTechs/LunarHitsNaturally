@@ -1,185 +1,134 @@
+import GLib from "gi://GLib";
 import { execAsync } from "ags/process";
+import type { ThemeProperties } from "../types";
 
-export interface ThemeProperties {
-  tone: number;        // Brightness (0-100)
-  chroma: number;      // Colorfulness (0-100)
-  mode: "light" | "dark";
-  scheme: "scheme-vibrant" | "scheme-neutral";
-}
-
-export interface ThemeAnalysisStrategy {
+interface ThemeAnalysisStrategy {
+  readonly name: string;
   canAnalyze(): boolean;
   analyze(imagePath: string): Promise<ThemeProperties | null>;
 }
 
 /**
- * Primary: Image-HCT Strategy
- * Uses image-hct for precise tone and chroma analysis
+ * image-hct analysis strategy (preferred)
  */
 class ImageHctStrategy implements ThemeAnalysisStrategy {
+  readonly name = "image-hct";
+
   canAnalyze(): boolean {
-    try {
-      // Check if image-hct is available by trying to run it
-      return true; // Always try, let execAsync handle failures
-    } catch {
-      return false;
-    }
+    return GLib.find_program_in_path("image-hct") !== null;
   }
 
   async analyze(imagePath: string): Promise<ThemeProperties | null> {
     try {
-      const toneOutput = await execAsync(`image-hct "${imagePath}" tone`);
-      const chromaOutput = await execAsync(`image-hct "${imagePath}" chroma`);
-      
-      const tone = parseFloat(toneOutput.trim());
-      const chroma = parseFloat(chromaOutput.trim());
-      
-      if (isNaN(tone) || isNaN(chroma)) {
-        return null;
+      const imageHct = GLib.find_program_in_path("image-hct")!;
+      const output = await execAsync(
+        `bash -c '${imageHct} "${imagePath}" tone; ${imageHct} "${imagePath}" chroma'`
+      );
+
+      const lines = output.trim().split("\n");
+      if (lines.length >= 2) {
+        const tone = parseInt(lines[0].trim());
+        const chroma = parseInt(lines[1].trim());
+
+        return {
+          tone,
+          chroma,
+          mode: tone > 60 ? "light" : "dark",
+          scheme: chroma < 20 ? "scheme-neutral" : "scheme-vibrant",
+        };
       }
-      
-      return {
-        tone,
-        chroma,
-        mode: tone > 60 ? "light" : "dark",
-        scheme: chroma < 20 ? "scheme-neutral" : "scheme-vibrant"
-      };
+      return null;
     } catch (error) {
-      console.error("Image-HCT analysis failed:", error);
+      console.warn("image-hct analysis failed:", error);
       return null;
     }
   }
 }
 
 /**
- * Fallback: ImageMagick Strategy
- * Uses ImageMagick to analyze image properties
+ * ImageMagick analysis strategy (fallback)
  */
 class ImageMagickStrategy implements ThemeAnalysisStrategy {
+  readonly name = "ImageMagick";
+
   canAnalyze(): boolean {
-    try {
-      // Check if ImageMagick is available by trying to run it
-      return true; // Always try, let execAsync handle failures
-    } catch {
-      return false;
-    }
+    return (
+      GLib.find_program_in_path("magick") !== null ||
+      GLib.find_program_in_path("convert") !== null
+    );
   }
 
   async analyze(imagePath: string): Promise<ThemeProperties | null> {
+    const magick = GLib.find_program_in_path("magick") || GLib.find_program_in_path("convert");
+    if (!magick) return null;
+
     try {
-      // Get brightness using ImageMagick
-      const brightnessOutput = await execAsync(
-        `identify -format "%[fx:mean]" "${imagePath}"`
-      );
-      const brightness = parseFloat(brightnessOutput.trim()) * 100;
-      
-      // Get dominant colors to estimate chroma
-      const colorsOutput = await execAsync(
-        `convert "${imagePath}" -colors 8 -format "%c" histogram:info:`
-      );
-      
-      // Parse colors and calculate color variance (rough chroma estimation)
-      const colorLines = colorsOutput.split('\n').filter(line => line.trim());
-      let colorVariance = 0;
-      
-      if (colorLines.length > 1) {
-        // Simple variance calculation
-        const rgbValues = colorLines.map(line => {
-          const match = line.match(/\((\d+),\s*(\d+),\s*(\d+)\)/);
-          if (match) {
-            return [parseInt(match[1]), parseInt(match[2]), parseInt(match[3])];
+      const bashCommand = `bash -c '
+        BRIGHTNESS=$(${magick} "${imagePath}" -colorspace Gray -format "%[fx:mean]" info:)
+        COLOR=$(${magick} "${imagePath}" -scale 1x1! -format "%[pixel:u.p{0,0}]" info:)
+        echo "brightness:$BRIGHTNESS"
+        echo "color:$COLOR"
+      '`;
+
+      const output = await execAsync(bashCommand);
+      const lines = output.trim().split("\n");
+
+      let brightness = 50;
+      let isGrayscale = false;
+
+      for (const line of lines) {
+        if (line.startsWith("brightness:")) {
+          brightness = Math.round(parseFloat(line.substring(11)) * 100);
+        } else if (line.startsWith("color:")) {
+          const colorMatch = line.substring(6).match(/srgb\((\d+),(\d+),(\d+)\)/);
+          if (colorMatch) {
+            const [, r, g, b] = colorMatch.map(Number);
+            const maxDiff = Math.max(Math.abs(r - g), Math.abs(r - b), Math.abs(g - b));
+            isGrayscale = maxDiff < 20;
           }
-          return null;
-        }).filter(rgb => rgb !== null) as number[][];
-        
-        if (rgbValues.length > 1) {
-          const avg = rgbValues.reduce((acc, rgb) => 
-            [acc[0] + rgb[0], acc[1] + rgb[1], acc[2] + rgb[2]], [0, 0, 0]
-          ).map(sum => sum / rgbValues.length);
-          
-          colorVariance = Math.sqrt(rgbValues.reduce((acc, rgb) => {
-            const variance = Math.pow(rgb[0] - avg[0], 2) + 
-                           Math.pow(rgb[1] - avg[1], 2) + 
-                           Math.pow(rgb[2] - avg[2], 2);
-            return acc + variance;
-          }, 0) / rgbValues.length);
         }
       }
-      
-      // Convert variance to chroma scale (0-100)
-      const chroma = Math.min(100, (colorVariance / 100) * 50);
-      
+
       return {
         tone: brightness,
-        chroma: chroma,
-        mode: brightness > 60 ? "light" : "dark",
-        scheme: chroma < 20 ? "scheme-neutral" : "scheme-vibrant"
+        chroma: isGrayscale ? 10 : 40,
+        mode: brightness > 50 ? "light" : "dark",
+        scheme: isGrayscale ? "scheme-neutral" : "scheme-vibrant",
       };
     } catch (error) {
-      console.error("ImageMagick analysis failed:", error);
+      console.warn("ImageMagick analysis failed:", error);
       return null;
     }
   }
 }
 
 /**
- * Default Strategy
- * Provides sensible defaults when analysis fails
- */
-class DefaultStrategy implements ThemeAnalysisStrategy {
-  canAnalyze(): boolean {
-    return true;
-  }
-
-  async analyze(imagePath: string): Promise<ThemeProperties | null> {
-    console.warn("Using default theme analysis strategy");
-    return {
-      tone: 50,
-      chroma: 40,
-      mode: "dark",
-      scheme: "scheme-vibrant"
-    };
-  }
-}
-
-/**
- * ThemeAnalyzer - Main class for wallpaper theme analysis
- * Uses multiple strategies with automatic fallback
+ * Analyzes images to determine appropriate theme properties
  */
 export class ThemeAnalyzer {
   private strategies: ThemeAnalysisStrategy[];
 
   constructor() {
-    this.strategies = [
-      new ImageHctStrategy(),
-      new ImageMagickStrategy(),
-      new DefaultStrategy()
-    ];
+    this.strategies = [new ImageHctStrategy(), new ImageMagickStrategy()];
   }
 
   async analyzeImage(imagePath: string): Promise<ThemeProperties> {
     for (const strategy of this.strategies) {
       if (strategy.canAnalyze()) {
-        try {
-          const result = await strategy.analyze(imagePath);
-          if (result) {
-            console.log(`🎨 Theme analysis successful using ${strategy.constructor.name}:`, result);
-            return result;
-          }
-        } catch (error) {
-          console.warn(`Strategy ${strategy.constructor.name} failed:`, error);
-          continue;
+        const result = await strategy.analyze(imagePath);
+        if (result) {
+          console.log(`✅ Theme analyzed with ${strategy.name}`);
+          return result;
         }
       }
     }
-    
-    // Fallback to default
-    console.warn("All analysis strategies failed, using default theme");
+
+    console.warn("⚠️ No theme analyzer available, using defaults");
     return {
       tone: 50,
       chroma: 40,
       mode: "dark",
-      scheme: "scheme-vibrant"
+      scheme: "scheme-vibrant",
     };
   }
 }
