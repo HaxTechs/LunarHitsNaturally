@@ -1,23 +1,19 @@
 import { Gtk, Gdk } from "ags/gtk4";
-import { createBinding, createState, With } from "ags";
+import { createState, With } from "ags";
 import Pango from "gi://Pango";
 import Adw from "gi://Adw?version=1";
-import Gio from "gi://Gio";
-import { WallpaperCoordinator, WallpaperItem } from "../../../services/wallpaper";
+import { WallpaperStore, WallpaperItem } from "../../../services/wallpaper";
 import { getConsistentShape, getShapeCSS } from "../../../utils/thumpnailShapes";
 
 interface WallpaperThumbnailProps {
   wallpaper: WallpaperItem;
-  itemIndex: number;
-  coordinator: WallpaperCoordinator;
+  store: WallpaperStore;
   key?: string;
 }
 
-
 export function WallpaperThumbnail({
   wallpaper,
-  itemIndex,
-  coordinator,
+  store,
 }: WallpaperThumbnailProps) {
   const [texture, setTexture] = createState<Gdk.Texture | null>(null);
   const [isLoading, setIsLoading] = createState<boolean>(true);
@@ -37,7 +33,7 @@ export function WallpaperThumbnail({
     setHasError(false);
 
     try {
-      const tex = await coordinator.getThumbnail(wallpaper.path);
+      const tex = await store.getThumbnail(wallpaper.path);
       if (tex) {
         setTexture(tex);
         setHasError(false);
@@ -53,27 +49,30 @@ export function WallpaperThumbnail({
     }
   };
 
-  // Determine if selected
-  const isSelected = createBinding(coordinator, "selectedIndex").as(
-    (idx) => idx === itemIndex
-  );
+  /**
+   * Handle wallpaper click
+   */
+  const handleClick = async () => {
+    try {
+      await store.setWallpaper(wallpaper.file);
+    } catch (error) {
+      console.error("Failed to set wallpaper:", error);
+    }
+  };
 
   return (
     <button
-      cssClasses={isSelected.as((sel) =>
-        sel ? ["wallpaper-thumbnail", "selected"] : ["wallpaper-thumbnail"]
-      )}
-      onClicked={() => {
-        coordinator.applyWallpaper(wallpaper);
-      }}
+      cssClasses={["wallpaper-thumbnail"]}
+      onClicked={handleClick}
       $={(self) => {
-      const controller = new Gtk.EventControllerMotion();
-      controller.connect("enter", () => {
-        coordinator.selectedIndex = itemIndex;
-        coordinator.updatePreviewColors(wallpaper); 
-      });
-      self.add_controller(controller);
-    }}
+        // Add hover controller to show colors on hover
+        const motionController = new Gtk.EventControllerMotion();
+        motionController.connect("enter", () => {
+          // Emit hover event so ColorPreview can extract colors
+          store.emit("wallpaper-hover", wallpaper);
+        });
+        self.add_controller(motionController);
+      }}
     >
       <box
         orientation={Gtk.Orientation.VERTICAL}
@@ -126,7 +125,7 @@ export function WallpaperThumbnail({
 
           {/* Success state - use With for texture */}
           <box
-            visible={texture.as(t => t !== null)}
+            visible={texture.as((t) => t !== null)}
             cssClasses={["thumbnail-image-wrapper"]}
           >
             <With value={texture}>
@@ -140,9 +139,9 @@ export function WallpaperThumbnail({
                       cssClasses={["thumbnail-image", `shape-${thumbnailShape}`]}
                       contentFit={Gtk.ContentFit.COVER}
                       css={getShapeCSS(thumbnailShape)}
-                      valign={Gtk.Align.CENTER} 
+                      valign={Gtk.Align.CENTER}
                       halign={Gtk.Align.CENTER}
-                      vexpand={false}           
+                      vexpand={false}
                       hexpand={false}
                     />
                   </Adw.Clamp>

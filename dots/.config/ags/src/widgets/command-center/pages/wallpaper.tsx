@@ -1,19 +1,11 @@
 import { Gtk } from "ags/gtk4";
 import { createBinding, With } from "ags";
 import Adw from "gi://Adw?version=1";
-import { getWallpaperCoordinator } from "../../../services/wallpaper";
+import { getWallpaperStore } from "../../../services/wallpaper";
 import { WallpaperGrid } from "../../wallpaper-picker/components/pickerGrid";
 
-
 export function WallpaperPage() {
-  const coordinator = getWallpaperCoordinator();
-    
-  // Force refresh if needed
-  setTimeout(async () => {
-    if (coordinator.wallpapers.length === 0) {
-      await coordinator.refresh();
-    }
-  }, 1000);
+  const store = getWallpaperStore();
 
   return (
     <box
@@ -22,28 +14,15 @@ export function WallpaperPage() {
       vexpand
       hexpand
     >
-
-      <box
-        cssClasses={["error-banner"]}
-        spacing={8}
-        visible={createBinding(coordinator, "errorMessage").as(e => e !== "")}
-      >
-        <label label="⚠️" />
-        <label 
-          cssClasses={["error-text"]} 
-          label={createBinding(coordinator, "errorMessage")} 
-          wrap 
-        />
-      </box>
-
+      {/* Wallpaper grid */}
       <box
         cssClasses={["wallpaper-grid-wrapper"]}
         vexpand
         hexpand
       >
-        <With value={createBinding(coordinator, "isLoading")}>
-          {(loading) =>
-            loading ? (
+        <With value={createBinding(store, "wallpapers")}>
+          {(wallpapers) =>
+            (wallpapers as Array<unknown>).length === 0 ? (
               <box
                 cssClasses={["loading-state"]}
                 orientation={Gtk.Orientation.VERTICAL}
@@ -56,7 +35,7 @@ export function WallpaperPage() {
                 <label cssClasses={["loading-text"]} label="Loading wallpapers..." />
               </box>
             ) : (
-              <WallpaperGrid coordinator={coordinator} />
+              <WallpaperGrid store={store} />
             )
           }
         </With>
