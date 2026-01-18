@@ -1,10 +1,14 @@
 import { Gtk } from "ags/gtk4";
-import { createBinding, With } from "ags";
+import { createBinding, With, Accessor } from "ags";
 import Adw from "gi://Adw?version=1";
 import { getWallpaperStore } from "../../../services/wallpaper";
 import { WallpaperGrid } from "../../wallpaper-picker/components/pickerGrid";
 
-export function WallpaperPage() {
+export interface WallpaperPageProps {
+  searchQuery?: Accessor<string>;
+}
+
+export function WallpaperPage({ searchQuery }: WallpaperPageProps = {}) {
   const store = getWallpaperStore();
 
   return (
@@ -35,7 +39,7 @@ export function WallpaperPage() {
                 <label cssClasses={["loading-text"]} label="Loading wallpapers..." />
               </box>
             ) : (
-              <WallpaperGrid store={store} />
+              <WallpaperGrid store={store} searchQuery={searchQuery} />
             )
           }
         </With>

@@ -159,7 +159,11 @@ export default function CommandCenter() {
             <overlay>
               {/* MAIN CHILD */}
               <box cssClasses={["content-view-wrapper"]} vexpand hexpand>
-                <ContentView pages={pages} activePage={activePage} />
+                <ContentView 
+                  pages={pages} 
+                  activePage={activePage} 
+                  searchQuery={searchQuery}
+                />
               </box>
 
               <box

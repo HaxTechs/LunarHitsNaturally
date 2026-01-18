@@ -1,5 +1,5 @@
 import { Gtk } from "ags/gtk4";
-import { createBinding, With } from "ags";
+import { createBinding, createComputed, With, Accessor } from "ags";
 import { WallpaperStore, WallpaperItem } from "../../../services/wallpaper";
 import { WallpaperThumbnail } from "./WallThumb";
 import { Icon } from "../../../global/components/Icon";
@@ -10,17 +10,20 @@ const GAL = `${ICON_PATH}/search.svg`;
 
 export interface WallpaperGridProps {
   store: WallpaperStore;
-  searchQuery?: string; // Search query from SearchPill
+  searchQuery?: Accessor<string>;
 }
 
-export function WallpaperGrid({ store, searchQuery = "" }: WallpaperGridProps) {
-  // Filter wallpapers based on search query from SearchPill
-  const filteredWallpapers = createBinding(store, "wallpapers").as((wallpapers) => {
-    const query = searchQuery.toLowerCase().trim();
-    if (!query) return wallpapers;
+export function WallpaperGrid({ store, searchQuery }: WallpaperGridProps) {
+  // Create a computed value that filters wallpapers based on search query
+  const filteredWallpapers = createComputed(() => {
+    const wallpapers = createBinding(store, "wallpapers").peek();
+    const query = searchQuery ? searchQuery() : "";
+    const trimmedQuery = query.toLowerCase().trim();
+    
+    if (!trimmedQuery) return wallpapers;
     
     return wallpapers.filter((w) =>
-      w.name.toLowerCase().includes(query)
+      w.name.toLowerCase().includes(trimmedQuery)
     );
   });
 
@@ -39,6 +42,8 @@ export function WallpaperGrid({ store, searchQuery = "" }: WallpaperGridProps) {
       >
         <With value={filteredWallpapers}>
           {(filtered: WallpaperItem[]) => {
+            const currentQuery = searchQuery ? searchQuery() : "";
+            
             if (filtered.length === 0) {
               return (
                 <box
@@ -53,7 +58,7 @@ export function WallpaperGrid({ store, searchQuery = "" }: WallpaperGridProps) {
                   <label cssClasses={["empty-title"]} label="No wallpapers found" />
                   <label
                     cssClasses={["empty-hint"]}
-                    label={searchQuery
+                    label={currentQuery
                       ? "Try a different search term"
                       : "Check your wallpaper directories"}
                   />

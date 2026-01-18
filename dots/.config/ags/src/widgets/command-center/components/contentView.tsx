@@ -1,16 +1,17 @@
 import { Gtk } from "ags/gtk4";
-import { With } from "ags";
+import { Accessor, With } from "ags";
 import { Page, PageId } from "../types";
 
 interface ContentViewProps {
   pages: Page[];
-  activePage: any; 
+  activePage: Accessor<PageId>;
+  searchQuery: Accessor<string>; 
 }
 
 /**
  * ContentView - Main content area with smooth page transitions
  */
-export function ContentView({ pages, activePage }: ContentViewProps) {
+export function ContentView({ pages, activePage, searchQuery }: ContentViewProps) {
   return (
     <With value={activePage}>
       {(pageId: PageId) => {
@@ -29,7 +30,10 @@ export function ContentView({ pages, activePage }: ContentViewProps) {
             </box>
           );
         }
-        
+
+        const PageComponent = currentPage.component;
+
+        // Render page inside content wrapper; pass searchQuery to searchable pages.
         return (
           <box 
             cssClasses={["content-view", `page-${pageId}`]}
@@ -38,7 +42,7 @@ export function ContentView({ pages, activePage }: ContentViewProps) {
             hexpand
           >
             {/* Render active page component */}
-            {currentPage.component()}
+            {currentPage.searchable ? <PageComponent {...({ searchQuery } as any)} /> : <PageComponent />}
           </box>
         );
       }}
