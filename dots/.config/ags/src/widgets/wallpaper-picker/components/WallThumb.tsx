@@ -135,14 +135,14 @@ export function WallpaperThumbnail({
                     <Gtk.Picture
                       paintable={tex}
                       widthRequest={180}
-                      heightRequest={120}
+                      heightRequest={180}
                       cssClasses={["thumbnail-image", `shape-${thumbnailShape}`]}
                       contentFit={Gtk.ContentFit.COVER}
                       css={getShapeCSS(thumbnailShape)}
                       valign={Gtk.Align.CENTER}
                       halign={Gtk.Align.CENTER}
-                      vexpand={false}
-                      hexpand={false}
+                      vexpand
+                      hexpand
                     />
                   </Adw.Clamp>
                 ) : (

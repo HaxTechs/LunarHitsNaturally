@@ -5,12 +5,45 @@ import type { WallpaperSetResult } from "./types";
 interface WallpaperStrategy {
   readonly name: string;
   canSet(): Promise<boolean>;
-  setWallpaper(imagePath: string): Promise<WallpaperSetResult>;
+  setWallpaper(imagePath: string, scheme?: string, mode?: string): Promise<WallpaperSetResult>;
   dispose?(): void;
 }
 
+
+class WallpaperScriptStrategy implements WallpaperStrategy {
+  readonly name = "wallpaper.sh";
+  private readonly HYPR_SCRIPTS = `${GLib.get_home_dir()}/.config/hypr/hyprland/scripts`;
+  private readonly scriptPath = `${this.HYPR_SCRIPTS}/wallpaper.sh`;
+
+  async canSet(): Promise<boolean> {
+    // Check if script exists and is executable
+    return GLib.file_test(this.scriptPath, GLib.FileTest.IS_EXECUTABLE);
+  }
+
+  async setWallpaper(
+    imagePath: string,
+    scheme: string = "scheme-tonal-spot",
+    mode: string = "dark"
+  ): Promise<WallpaperSetResult> {
+    try {
+      // Call wallpaper.sh with: set <image> <transition> <duration> <scheme> <mode>
+      await execAsync(
+        `${this.scriptPath} set "${imagePath}" wave 2 ${scheme} ${mode}`
+      );
+
+      console.log(`Wallpaper set via script: ${scheme} ${mode}`);
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error : new Error(String(error)),
+      };
+    }
+  }
+}
+
 /**
- * SWWW wallpaper setter strategy
+ * SWWW (fallback)
  */
 class SwwwStrategy implements WallpaperStrategy {
   readonly name = "swww";
@@ -88,7 +121,7 @@ class SwwwStrategy implements WallpaperStrategy {
 }
 
 /**
- * Hyprpaper wallpaper setter strategy
+ * Hyprpaper wallpaper setter strategy (fallback)
  */
 class HyprpaperStrategy implements WallpaperStrategy {
   readonly name = "hyprpaper";
@@ -139,19 +172,27 @@ class HyprpaperStrategy implements WallpaperStrategy {
 }
 
 /**
- * Wallpaper setter with multiple backend support
+ * Priority: wallpaper.sh script > swww > hyprpaper
  */
 export class WallpaperSetter {
   private strategies: WallpaperStrategy[];
 
   constructor() {
-    this.strategies = [new SwwwStrategy(), new HyprpaperStrategy()];
+    this.strategies = [
+      new WallpaperScriptStrategy(),
+      new SwwwStrategy(),
+      new HyprpaperStrategy(),
+    ];
   }
 
-  async setWallpaper(imagePath: string): Promise<WallpaperSetResult> {
+  async setWallpaper(
+    imagePath: string,
+    scheme?: string,
+    mode?: string
+  ): Promise<WallpaperSetResult> {
     for (const strategy of this.strategies) {
       if (await strategy.canSet()) {
-        const result = await strategy.setWallpaper(imagePath);
+        const result = await strategy.setWallpaper(imagePath, scheme, mode);
 
         if (result.success) {
           console.log(`✅ Wallpaper set successfully with ${strategy.name}`);

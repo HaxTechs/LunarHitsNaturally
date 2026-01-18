@@ -35,7 +35,7 @@ export class WallpaperStore extends GObject.Object {
 
   @signal([Object], GObject.TYPE_NONE, { default: false })
   wallpaperHover(wallpaper: any): undefined {}
-  
+
   // Services
   private fileScanner: FileSystemScanner;
   private wallpaperSetter: WallpaperSetter;
@@ -107,8 +107,37 @@ export class WallpaperStore extends GObject.Object {
     try {
       console.log(`🎨 Setting wallpaper: ${GLib.path_get_basename(imagePath)}`);
 
-      // Set wallpaper
-      const setResult = await this.wallpaperSetter.setWallpaper(imagePath);
+      // Determine theme settings
+      const needsAutoMode = this.manualMode === "auto";
+      const needsAutoScheme = this.manualScheme === "auto";
+
+      let scheme: string;
+      let mode: string;
+
+      if (!needsAutoMode && !needsAutoScheme) {
+        // Use manual settings
+        scheme = this.manualScheme;
+        mode = this.manualMode;
+      } else {
+        // Check cache or analyze
+        const cached = this.themeCache.get(imagePath);
+
+        if (cached) {
+          scheme = needsAutoScheme ? cached.scheme : this.manualScheme;
+          mode = needsAutoMode ? cached.mode : this.manualMode;
+        } else {
+          // Analyze image
+          const analyzed = await this.themeAnalyzer.analyzeImage(imagePath);
+          this.themeCache.set(imagePath, analyzed);
+
+          scheme = needsAutoScheme ? analyzed.scheme : this.manualScheme;
+          mode = needsAutoMode ? analyzed.mode : this.manualMode;
+        }
+      }
+
+      // ✅ Set wallpaper with scheme and mode (uses wallpaper.sh script)
+      const setResult = await this.wallpaperSetter.setWallpaper(imagePath, scheme, mode);
+      
       if (!setResult.success) {
         throw setResult.error || new Error("Failed to set wallpaper");
       }
@@ -117,10 +146,7 @@ export class WallpaperStore extends GObject.Object {
       this.currentWallpaperPath = imagePath;
       this.emit("wallpaper-set", imagePath);
 
-      // Apply theme
-      await this.applyTheme(imagePath);
-
-      console.log("✅ Wallpaper and theme applied successfully");
+      console.log(`✅ Wallpaper and theme applied: ${mode} ${scheme}`);
     } catch (error) {
       console.error("❌ Failed to set wallpaper:", error);
       throw error;
@@ -128,55 +154,46 @@ export class WallpaperStore extends GObject.Object {
   }
 
   /**
-   * Apply theme for wallpaper
+   * Set manual theme mode
    */
-  private async applyTheme(imagePath: string): Promise<void> {
-    try {
-      let theme: ThemeProperties;
+  setManualMode(mode: ThemeMode): void {
+    if (this.manualMode !== mode) {
+      this.manualMode = mode;
+      this.emit("theme-settings-changed", mode, this.manualScheme);
 
-      const needsAutoMode = this.manualMode === "auto";
-      const needsAutoScheme = this.manualScheme === "auto";
-
-      if (!needsAutoMode && !needsAutoScheme) {
-        // Use manual settings
-        theme = {
-          tone: 0,
-          chroma: 0,
-          mode: this.manualMode,
-          scheme: this.manualScheme,
-        };
-      } else {
-        // Check cache first
-        const cached = this.themeCache.get(imagePath);
-
-        if (cached) {
-          theme = {
-            tone: cached.tone,
-            chroma: cached.chroma,
-            mode: needsAutoMode ? cached.mode : this.manualMode,
-            scheme: needsAutoScheme ? cached.scheme : this.manualScheme,
-          };
-        } else {
-          // Analyze image
-          const analyzed = await this.themeAnalyzer.analyzeImage(imagePath);
-
-          // Cache the analysis
-          this.themeCache.set(imagePath, analyzed);
-
-          theme = {
-            tone: analyzed.tone,
-            chroma: analyzed.chroma,
-            mode: needsAutoMode ? analyzed.mode : this.manualMode,
-            scheme: needsAutoScheme ? analyzed.scheme : this.manualScheme,
-          };
-        }
+      // Re-apply wallpaper with new mode (wallpaper.sh will regenerate theme)
+      if (this.currentWallpaperPath) {
+        const file = Gio.File.new_for_path(this.currentWallpaperPath);
+        // Clear current path temporarily to force re-application
+        const tempPath = this.currentWallpaperPath;
+        this.currentWallpaperPath = "";
+        this.setWallpaper(file).catch((error) => {
+          console.error("Failed to apply theme:", error);
+          this.currentWallpaperPath = tempPath;
+        });
       }
+    }
+  }
 
-      // Apply theme
-      await this.themeApplicator.applyTheme(imagePath, theme);
-    } catch (error) {
-      console.error("❌ Failed to apply theme:", error);
-      throw error;
+  /**
+   * Set manual theme scheme
+   */
+  setManualScheme(scheme: ThemeScheme): void {
+    if (this.manualScheme !== scheme) {
+      this.manualScheme = scheme;
+      this.emit("theme-settings-changed", this.manualMode, scheme);
+
+      // Re-apply wallpaper with new scheme (wallpaper.sh will regenerate theme)
+      if (this.currentWallpaperPath) {
+        const file = Gio.File.new_for_path(this.currentWallpaperPath);
+        // Clear current path temporarily to force re-application
+        const tempPath = this.currentWallpaperPath;
+        this.currentWallpaperPath = "";
+        this.setWallpaper(file).catch((error) => {
+          console.error("Failed to apply theme:", error);
+          this.currentWallpaperPath = tempPath;
+        });
+      }
     }
   }
 
@@ -200,40 +217,6 @@ export class WallpaperStore extends GObject.Object {
     const randomWallpaper = available[randomIndex];
 
     await this.setWallpaper(randomWallpaper.file);
-  }
-
-  /**
-   * Set manual theme mode
-   */
-  setManualMode(mode: ThemeMode): void {
-    if (this.manualMode !== mode) {
-      this.manualMode = mode;
-      this.emit("theme-settings-changed", mode, this.manualScheme);
-
-      // Re-apply theme if we have a current wallpaper
-      if (this.currentWallpaperPath) {
-        this.applyTheme(this.currentWallpaperPath).catch((error) => {
-          console.error("Failed to apply theme:", error);
-        });
-      }
-    }
-  }
-
-  /**
-   * Set manual theme scheme
-   */
-  setManualScheme(scheme: ThemeScheme): void {
-    if (this.manualScheme !== scheme) {
-      this.manualScheme = scheme;
-      this.emit("theme-settings-changed", this.manualMode, scheme);
-
-      // Re-apply theme if we have a current wallpaper
-      if (this.currentWallpaperPath) {
-        this.applyTheme(this.currentWallpaperPath).catch((error) => {
-          console.error("Failed to apply theme:", error);
-        });
-      }
-    }
   }
 
   /**

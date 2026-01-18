@@ -9,42 +9,42 @@
 // ============================================================================
 
 // Primary colors
-$primary: #c1c1ff;
-$on_primary: #1700a7;
-$primary_container: #2400e8;
-$on_primary_container: #e2dfff;
+$primary: #aed18d;
+$on_primary: #1b3704;
+$primary_container: #314e19;
+$on_primary_container: #c9eea7;
 
 // Secondary colors  
-$secondary: #cec0e8;
-$on_secondary: #352b4b;
-$secondary_container: #4c4163;
-$on_secondary_container: #eaddff;
+$secondary: #becbae;
+$on_secondary: #29341f;
+$secondary_container: #3f4a34;
+$on_secondary_container: #dae7c9;
 
 // Tertiary colors
-$tertiary: #ddbaf0;
-$on_tertiary: #402551;
-$tertiary_container: #573b69;
-$on_tertiary_container: #f4d9ff;
+$tertiary: #a0cfcd;
+$on_tertiary: #003736;
+$tertiary_container: #1e4e4d;
+$on_tertiary_container: #bbece9;
 
 // Surface colors
-$surface: #13121c;
-$on_surface: #e4e1ef;
-$surface_variant: #464651;
-$on_surface_variant: #c7c5d3;
+$surface: #11140e;
+$on_surface: #e2e3d9;
+$surface_variant: #44483e;
+$on_surface_variant: #c4c8ba;
 
 // Background colors
-$background: #13121c;
-$on_background: #e4e1ef;
+$background: #11140e;
+$on_background: #e2e3d9;
 
 // Surface containers
-$surface_bright: #393843;
-$surface_container_lowest: #0d0d17;
-$surface_container_low: #1b1b25;
-$surface_container: #1f1f29;
-$surface_container_high: #292934;
-$surface_container_highest: #34343f;
+$surface_bright: #373a33;
+$surface_container_lowest: #0c0f09;
+$surface_container_low: #1a1d16;
+$surface_container: #1e211a;
+$surface_container_high: #282b24;
+$surface_container_highest: #33362e;
 // Note: surface_dark might not exist in matugen, use surface_container_lowest instead
-// $surface_dark: #0d0d17;
+// $surface_dark: #0c0f09;
 
 // Error colors
 $error: #ffb4ab;
@@ -53,11 +53,11 @@ $error_container: #93000a;
 $on_error_container: #ffdad6;
 
 // Outline and inverse colors
-$outline: #918f9c;
-$outline_variant: #464651;
-$inverse_surface: #e4e1ef;
-$inverse_on_surface: #302f3a;
-$inverse_primary: #4238ff;
+$outline: #8e9286;
+$outline_variant: #44483e;
+$inverse_surface: #e2e3d9;
+$inverse_on_surface: #2e312a;
+$inverse_primary: #48672e;
 
 // Shadow
 $shadow: #000000;
