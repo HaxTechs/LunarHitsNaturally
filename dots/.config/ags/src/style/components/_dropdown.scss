@@ -1,0 +1,27 @@
+@use "../abstracts" as *;
+
+
+.scheme-dropdown 
+    popover 
+        listview 
+            row {
+    padding: $space-2 $space-3;
+    border-radius: $radius-md;
+    transition: $duration-medium $easing-standard;
+}
+
+.scheme-dropdown 
+    popover 
+        listview 
+            row:hover {
+    background-color: $primary;
+    color: $surface;
+}
+
+.scheme-dropdown 
+    popover 
+        listview 
+            row:selected {
+    background-color: $primary;
+    color: $surface;
+}

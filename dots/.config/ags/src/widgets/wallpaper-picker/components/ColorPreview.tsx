@@ -17,7 +17,7 @@ export function ColorPreview() {
     // Extract colors from image
     const extractColors = async (wallpaperPath: string) => {
         if (!wallpaperPath || currentPreviewPath() === wallpaperPath) {
-            return; // Don't re-extract if already showing this wallpaper
+            return; 
         }
 
         setCurrentPreviewPath(wallpaperPath);
@@ -59,7 +59,6 @@ export function ColorPreview() {
     });
 
     // Listen for hover events on wallpaper thumbnails
-    // This will be triggered by WallpaperThumbnail component
     store.connect("wallpaper-hover", (_, wallpaper: WallpaperItem) => {
         if (wallpaper && wallpaper.path) {
             extractColors(wallpaper.path);
@@ -80,7 +79,10 @@ export function ColorPreview() {
                 spacing={12}
             >
                 {/* Scheme Dropdown */}
-                <box cssClasses={["scheme-selector"]} valign={Gtk.Align.CENTER}>
+                <box 
+                cssClasses={["scheme-selector"]} 
+                valign={Gtk.Align.CENTER}
+                >
                     <Gtk.DropDown
                         model={Gtk.StringList.new(THEME_SCHEME_OPTIONS.map(opt => opt.label))}
                         selected={currentScheme.as(scheme => 
@@ -113,8 +115,8 @@ export function ColorPreview() {
                         >
                             <box
                                 cssClasses={["color-swatch"]}
-                                widthRequest={32}
-                                heightRequest={32}
+                                widthRequest={28}
+                                heightRequest={28}
                                 css={previewColors.as(colors => `
                                     margin-left: 4px;
                                     background-color: ${colors[index] || "transparent"};

@@ -26,21 +26,19 @@
 
   }
   &.shape-semicircle {
-     border-radius: $shape-semicircle-top;
+     border-radius: $wll-shape-semicircle-top;
     // border-radius via inline CSS
   }
   &.shape-semicircle_right {
-     border-radius: $shape-semicircle-right;
+     border-radius: $wll-shape-semicircle-right;
   }
 }
 
 button.wallpaper-thumbnail {
   background: rgba($surface_container, 0.8);
-  border: 2px solid transparent;
   border-radius: $shape-card-elevated;
   padding: $space-2;
   transition: all $duration-medium $easing-emphasized;
-  min-height: 215px;
   
   &:hover {
     background: rgba($surface_container_high, 0.9);

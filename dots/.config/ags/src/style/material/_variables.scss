@@ -21,6 +21,8 @@ $radius-2xl: 32px;
 $radius-3xl: 48px;  
 $radius-full: 1e5px; 
 
+$radius-wallpaper: 50%; 
+
 // WORKSPACE SPECIFIC SHAPES
 $wp-semicircle-top: $radius-3xl $radius-3xl $radius-md $radius-md;
 $wp-semicircle-right: $radius-lg $radius-3xl $radius-3xl $radius-lg;
@@ -45,9 +47,11 @@ $shape-arch-md: 16px 16px 8px 8px;
 $shape-arch-lg: 24px 24px 12px 12px;
 
 // Semicircle shape
+$wll-shape-semicircle-top: $radius-wallpaper $radius-wallpaper $radius-md $radius-md;
 $shape-semicircle-top: $radius-full $radius-full $radius-md $radius-md;
 $shape-semicircle-bottom: $radius-md $radius-md $radius-full $radius-full;
 $shape-semicircle-left: $radius-full $radius-sm $radius-sm $radius-full;
+$wll-shape-semicircle-right: $radius-lg $radius-wallpaper $radius-wallpaper $radius-lg;
 $shape-semicircle-right: $radius-lg $radius-full $radius-full $radius-lg;
 
 // Oval 
