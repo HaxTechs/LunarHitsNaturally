@@ -56,14 +56,12 @@ export default function CommandCenter() {
     },
   ];
 
-  // ✅ FIXED: Use new createComputed syntax (producer version)
   const searchVisible = createComputed(() => {
     const pageId = activePage();
     const page = pages.find((p) => p.id === pageId);
     return page?.searchable || false;
   });
 
-  // ✅ FIXED: Use new createComputed syntax (producer version)
   const placeholderText = createComputed(() => {
     const id = activePage();
     const page = pages.find((p) => p.id === id);
@@ -78,12 +76,6 @@ export default function CommandCenter() {
   const handleKeyPress = (keyval: number, state: number) => {
     const ctrl = (state & Gdk.ModifierType.CONTROL_MASK) !== 0;
     const alt = (state & Gdk.ModifierType.ALT_MASK) !== 0;
-
-    // Escape to close
-    if (keyval === Gdk.KEY_Escape) {
-      setIsVisible(false);
-      return true;
-    }
 
     // Alt + key shortcuts for page switching
     if (alt) {
@@ -105,10 +97,6 @@ export default function CommandCenter() {
       }
     }
 
-    // ✅ REMOVED: Wallpaper keyboard handling
-    // The new WallpaperStore doesn't have handleKeyPress
-    // Keyboard nav can be implemented in the wallpaper page component if needed
-
     return false;
   };
 
@@ -120,6 +108,18 @@ export default function CommandCenter() {
       keymode={Astal.Keymode.ON_DEMAND}
       application={app}
       cssClasses={["command-center-window"]}
+       $={(self) => {
+          // ESC key to close
+          const keyController = new Gtk.EventControllerKey();
+            keyController.connect("key-pressed", (_, keyval) => {
+              if (keyval === Gdk.KEY_Escape) {
+                self.hide();
+                return true;
+              }
+                return false;
+              });
+          self.add_controller(keyController);
+      }}
     >
       {/* Keyboard handler */}
       <Gtk.EventControllerKey
@@ -170,7 +170,7 @@ export default function CommandCenter() {
                 halign={Gtk.Align.CENTER}
                 spacing={12}
               >
-                {/* Color preview overlay - ✅ FIXED: No coordinator prop */}
+                {/* Color preview overlay */}
                 <box
                   cssClasses={["color-preview-overlay"]}
                   halign={Gtk.Align.CENTER}
@@ -188,7 +188,7 @@ export default function CommandCenter() {
                   <SearchPill
                     visible={true}
                     onSearch={(query) => setSearchQuery(query)}
-                    // placeholder={placeholderText.as((text) => text)}
+                    placeholder={placeholderText()}
                   />
                 </box>
 
