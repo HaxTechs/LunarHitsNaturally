@@ -10,7 +10,7 @@ import {
   NotificationPopups,   
 } 
 from "./src/widgets";
-import { getWallpaperCoordinator } from "./src/services/wallpaper";
+import { getWallpaperStore } from "./src/services/wallpaper";
 import { getClipboardCoordinator } from "./src/services/clipboard";
 import { restoreToggleStates } from "./src/utils/toggleUtils";
 import { WiFiPopup } from "./src/widgets/control-center/modules/wifi/WiFiPop";
@@ -92,7 +92,7 @@ function main() {
 
   setTimeout(() => {
     restoreToggleStates();
-    const coordinator = getWallpaperCoordinator();
+    const store = getWallpaperStore();
   }, 1000);
 
 }

@@ -5,7 +5,7 @@ import { Page, PageId } from "./types";
 import { NavigationPill } from "./components/navigationPill";
 import { SearchPill } from "./components/searchPill";
 import { ContentView } from "./components/contentView";
-import { getWallpaperCoordinator } from "../../services/wallpaper";
+import { getWallpaperStore } from "../../services/wallpaper";
 
 import { WallpaperPage } from "./pages/wallpaper";
 import { SettingsPage } from "./pages/settings";
@@ -20,7 +20,6 @@ const settings_svg = `${ICON_PATH}/settings.svg`;
 const clipboard_svg = `${ICON_PATH}/clipboard.svg`;
 const apps_svg = `${ICON_PATH}/apps.svg`;
 
-
 export default function CommandCenter() {
   const [activePage, setActivePage] = createState<PageId>("wallpaper");
   const [searchQuery, setSearchQuery] = createState("");
@@ -32,38 +31,42 @@ export default function CommandCenter() {
       label: "Wallpapers",
       icon: wallpaper_svg,
       component: WallpaperPage,
-      searchable: true,  
+      searchable: true,
     },
     {
       id: "settings",
       label: "Settings",
       icon: settings_svg,
-      component: SettingsPage, 
+      component: SettingsPage,
       searchable: false,
     },
     {
       id: "clipboard",
       label: "Clipboard",
       icon: clipboard_svg,
-      component: ClipboardPage, 
+      component: ClipboardPage,
       searchable: true,
     },
     {
       id: "apps",
       label: "Apps",
       icon: apps_svg,
-      component: AppsPage, 
+      component: AppsPage,
       searchable: false,
     },
   ];
 
-  const searchVisible = createComputed([activePage], (pageId) => {
-    const page = pages.find(p => p.id === pageId);
+  // ✅ FIXED: Use new createComputed syntax (producer version)
+  const searchVisible = createComputed(() => {
+    const pageId = activePage();
+    const page = pages.find((p) => p.id === pageId);
     return page?.searchable || false;
   });
 
-  const placeholderText = createComputed([activePage], (id) => {
-    const page = pages.find(p => p.id === id);
+  // ✅ FIXED: Use new createComputed syntax (producer version)
+  const placeholderText = createComputed(() => {
+    const id = activePage();
+    const page = pages.find((p) => p.id === id);
     return `Search ${page?.label.toLowerCase() || "items"}...`;
   });
 
@@ -71,33 +74,44 @@ export default function CommandCenter() {
     setActivePage(pageId);
     setSearchQuery("");
   };
+
   const handleKeyPress = (keyval: number, state: number) => {
     const ctrl = (state & Gdk.ModifierType.CONTROL_MASK) !== 0;
     const alt = (state & Gdk.ModifierType.ALT_MASK) !== 0;
-    
+
     // Escape to close
     if (keyval === Gdk.KEY_Escape) {
       setIsVisible(false);
       return true;
     }
-    
+
+    // Alt + key shortcuts for page switching
     if (alt) {
-      if (keyval === Gdk.KEY_w) { handlePageChange("wallpaper"); return true; }
-      if (keyval === Gdk.KEY_c) { handlePageChange("clipboard"); return true; }
-      if (keyval === Gdk.KEY_s) { handlePageChange("settings"); return true; }
-      if (keyval === Gdk.KEY_a) { handlePageChange("apps"); return true; }
+      if (keyval === Gdk.KEY_w) {
+        handlePageChange("wallpaper");
+        return true;
+      }
+      if (keyval === Gdk.KEY_c) {
+        handlePageChange("clipboard");
+        return true;
+      }
+      if (keyval === Gdk.KEY_s) {
+        handlePageChange("settings");
+        return true;
+      }
+      if (keyval === Gdk.KEY_a) {
+        handlePageChange("apps");
+        return true;
+      }
     }
-    
-    if (activePage.peek() === "wallpaper") {
-      const coordinator = getWallpaperCoordinator();
-      const controlMod = ctrl;
-      return coordinator.handleKeyPress({ key: keyval, controlMod });
-    }
-    
+
+    // ✅ REMOVED: Wallpaper keyboard handling
+    // The new WallpaperStore doesn't have handleKeyPress
+    // Keyboard nav can be implemented in the wallpaper page component if needed
+
     return false;
   };
 
-  
   return (
     <window
       name="command-center"
@@ -110,7 +124,7 @@ export default function CommandCenter() {
       {/* Keyboard handler */}
       <Gtk.EventControllerKey
         propagationPhase={Gtk.PropagationPhase.BUBBLE}
-        onKeyPressed={(_controller, keyval, _keycode, state) => 
+        onKeyPressed={(_controller, keyval, _keycode, state) =>
           handleKeyPress(keyval, state)
         }
       />
@@ -136,67 +150,62 @@ export default function CommandCenter() {
             onClicked={() => setIsVisible(false)}
           />
 
-         {/* Main content card */}
-        <box
-          cssClasses={["command-center-content"]}
-          orientation={Gtk.Orientation.VERTICAL}
-          spacing={0}
-        >
-        <overlay>
-        {/* MAIN CHILD */}
-        <box 
-          cssClasses={["content-view-wrapper"]}
-          vexpand
-          hexpand
-        >
-          <ContentView 
-            pages={pages} 
-            activePage={activePage} 
-          />
-        </box>
-
-        <box
-          $type="overlay"
-          cssClasses={["bottom-overlay-container"]}
-          orientation={Gtk.Orientation.VERTICAL}
-          valign={Gtk.Align.END}
-          halign={Gtk.Align.CENTER}
-          spacing={12}
-        >
-
-          <box 
-            cssClasses={["color-preview-overlay"]} 
-            halign={Gtk.Align.CENTER}
-            visible={activePage.as(page => page === "wallpaper")} 
+          {/* Main content card */}
+          <box
+            cssClasses={["command-center-content"]}
+            orientation={Gtk.Orientation.VERTICAL}
+            spacing={0}
           >
-            <ColorPreview coordinator={getWallpaperCoordinator()} />
-          </box>
+            <overlay>
+              {/* MAIN CHILD */}
+              <box cssClasses={["content-view-wrapper"]} vexpand hexpand>
+                <ContentView pages={pages} activePage={activePage} />
+              </box>
 
-          {/* Search pill */}
-          <box 
-            cssClasses={["search-pill-overlay"]} 
-            halign={Gtk.Align.CENTER}
-            visible={searchVisible}  
-          >
-            <SearchPill
-              visible={true}  
-              onSearch={(query) => setSearchQuery(query)}
-              placeholder={placeholderText.peek()}
-              coordinator={activePage.peek() === "wallpaper" ? getWallpaperCoordinator() : undefined}  
-            />
-        </box>
+              <box
+                $type="overlay"
+                cssClasses={["bottom-overlay-container"]}
+                orientation={Gtk.Orientation.VERTICAL}
+                valign={Gtk.Align.END}
+                halign={Gtk.Align.CENTER}
+                spacing={12}
+              >
+                {/* Color preview overlay - ✅ FIXED: No coordinator prop */}
+                <box
+                  cssClasses={["color-preview-overlay"]}
+                  halign={Gtk.Align.CENTER}
+                  visible={activePage.as((page) => page === "wallpaper")}
+                >
+                  <ColorPreview />
+                </box>
 
-          {/* Navigation pill */}
-          <box cssClasses={["navigation-pill-overlay"]} halign={Gtk.Align.CENTER}>
-            <NavigationPill
-              pages={pages}
-              activePage={activePage}
-              onPageChange={handlePageChange}
-            />
+                {/* Search pill */}
+                <box
+                  cssClasses={["search-pill-overlay"]}
+                  halign={Gtk.Align.CENTER}
+                  visible={searchVisible}
+                >
+                  <SearchPill
+                    visible={true}
+                    onSearch={(query) => setSearchQuery(query)}
+                    // placeholder={placeholderText.as((text) => text)}
+                  />
+                </box>
+
+                {/* Navigation pill */}
+                <box
+                  cssClasses={["navigation-pill-overlay"]}
+                  halign={Gtk.Align.CENTER}
+                >
+                  <NavigationPill
+                    pages={pages}
+                    activePage={activePage}
+                    onPageChange={handlePageChange}
+                  />
+                </box>
+              </box>
+            </overlay>
           </box>
-        </box>
-      </overlay>
-        </box>
 
           {/* Bottom overlay close */}
           <button
@@ -214,7 +223,6 @@ export default function CommandCenter() {
     </window>
   );
 }
-
 
 export function toggleCommandCenter() {
   const win = app.get_window("command-center");
