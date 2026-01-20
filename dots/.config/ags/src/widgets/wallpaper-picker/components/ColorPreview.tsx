@@ -84,6 +84,7 @@ export function ColorPreview() {
                 valign={Gtk.Align.CENTER}
                 >
                     <Gtk.DropDown
+                        showArrow={true}
                         model={Gtk.StringList.new(THEME_SCHEME_OPTIONS.map(opt => opt.label))}
                         selected={currentScheme.as(scheme => 
                             THEME_SCHEME_OPTIONS.findIndex(opt => opt.value === scheme)
