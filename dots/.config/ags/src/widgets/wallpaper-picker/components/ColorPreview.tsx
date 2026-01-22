@@ -5,10 +5,10 @@ import { execAsync } from "ags/process";
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 
-const SWATCHES_PER_ROW = 6;
-const COLORS_PER_SCHEME = 12;
+const SWATCHES_PER_ROW = 5;
+const COLORS_PER_SCHEME = 10;
 
-// Material You color keys to extract
+// Material Design 3 color keys to extract
 const MATERIAL_COLOR_KEYS = [
     "primary",
     "secondary",
@@ -43,14 +43,36 @@ export function ColorPreview() {
                 return [];
             }
 
-            const content = await Gio.File.new_for_path(jsonPath).load_contents(null);
-            const json = JSON.parse(content[1].toString());
+            const file = Gio.File.new_for_path(jsonPath);
+            const [, contents] = await file.load_contents(null);
+            const decoder = new TextDecoder();
+            const jsonString = decoder.decode(contents);
+            const json = JSON.parse(jsonString);
             
-            // Extract the 8 key colors
+            // Extract colors from the JSON structure
             const colors: string[] = [];
-            for (const key of MATERIAL_COLOR_KEYS) {
-                if (json[key]) {
-                    colors.push(json[key]);
+            
+            // Handle both possible matugen JSON structures
+            // Structure 1: colors.KEY.dark or colors.KEY.light
+            if (json.colors) {
+                for (const key of MATERIAL_COLOR_KEYS) {
+                    if (json.colors[key]) {
+                        const colorValue = json.colors[key];
+                        // If it's an object with dark/light variants, get dark
+                        if (typeof colorValue === 'object' && colorValue.dark) {
+                            colors.push(colorValue.dark);
+                        } else if (typeof colorValue === 'string') {
+                            // If it's directly a color string
+                            colors.push(colorValue);
+                        }
+                    }
+                }
+            } else {
+                // Fallback: try direct color access
+                for (const key of MATERIAL_COLOR_KEYS) {
+                    if (json[key] && typeof json[key] === 'string') {
+                        colors.push(json[key]);
+                    }
                 }
             }
 
@@ -271,7 +293,7 @@ export function ColorPreview() {
                     >
                         <box spacing={8}>
                             <label label={currentScheme.as(getSchemeLabel)} />
-                            <label label="▼" cssClasses={["dropdown-arrow"]} />
+                            <image iconName={"pan-down-symbolic"} cssClasses={["scheme-arrow"]} />
                         </box>
                     </Gtk.MenuButton>
                 </box>
