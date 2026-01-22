@@ -81,10 +81,6 @@ $shape-clamshell-lg: 16px 16px 32px 32px;
 // Gem - Diamond-like with multiple facets
 $shape-gem: 8px 16px 8px 16px; // Asymmetric
 
-// Very sunny - Star/burst shape (use clip-path or SVG)
-// $shape-starburst: See @mixin shape-starburst
-
-
 // M3E - ASYMMETRIC SHAPES
 
 // Expressive Primary 
@@ -135,8 +131,6 @@ $shape-nav-bar: $radius-lg $radius-lg 0 0;
 // Tooltips & Snackbars
 $shape-tooltip: $radius-sm;
 $shape-snackbar: $radius-sm;
-
-
 
 // SPACING (8dp grid)
 $space-tin: 2px;

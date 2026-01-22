@@ -33,9 +33,6 @@ export class WallpaperStore extends GObject.Object {
   @signal([String, String], GObject.TYPE_NONE, { default: false })
   themeSettingsChanged(mode: string, scheme: string): undefined {}
 
-  @signal([Object], GObject.TYPE_NONE, { default: false })
-  wallpaperHover(wallpaper: any): undefined {}
-
   // Services
   private fileScanner: FileSystemScanner;
   private wallpaperSetter: WallpaperSetter;

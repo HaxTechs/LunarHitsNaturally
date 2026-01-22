@@ -64,16 +64,6 @@ export function WallpaperThumbnail({
     <button
       cssClasses={["wallpaper-thumbnail"]}
       onClicked={handleClick}
-      vexpandSet
-      $={(self) => {
-        // Add hover controller to show colors on hover
-        const motionController = new Gtk.EventControllerMotion();
-        motionController.connect("enter", () => {
-          // Emit hover event so ColorPreview can extract colors
-          store.emit("wallpaper-hover", wallpaper);
-        });
-        self.add_controller(motionController);
-      }}
     >
       <box
         orientation={Gtk.Orientation.VERTICAL}
