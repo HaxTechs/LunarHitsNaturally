@@ -1,15 +1,43 @@
 @use "../abstracts" as *;
 
 // Scheme dropdown in ColorPreview
-.scheme-dropdown {
+.scheme-menu-button {
   background-color: $surface_container;
   border-radius: $radius-full;  
   padding: $wp-space-1 $space-2;
   transition: all $duration-medium $easing-standard;
 
-  
-  arrow {
-    -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+  label {
+      font-size: 13px;
+      font-weight: 600;
+  }
+
+  &:checked {
+    background: $primary_container;
+    border-color: $primary;
+
+    label {
+      color: $on_primary_container;
+    }
+
+    // Rotate the arrow when expanded
+    image.scheme-arrow {
+      transform: rotate(180deg);
+      color: $primary;
+    }
+  }
+
+  &:active {
+    background-color: $primary_container;
+    transform: scale(0.95);
+  }
+
+  &:hover {
+    background-color: $primary_container;
+  }
+}
+
+  image.scheme-arrow {
     --gtk-icon-size: 16px;
     margin-left: $space-2;
     padding: 0 $space-tin;
@@ -19,90 +47,43 @@
     transition: transform $duration-medium $easing-standard;
     transform: rotate(270deg);
   }
-  
-  :label {
-      font-size: 13px;
-      font-weight: 600;
-  }
-  
-  :checked arrow {
-    transform: rotate(180deg);
-  }
-}
-
-  .scheme-dropdown:hover {
-    background-color: $primary_container;
-  }
-
-  .scheme-dropdown:active {
-    background-color: $primary_active;
-    transform: scale(0.95);
-  }
 
 // Dropdown popover 
-popover.menu {
-  background-color: $surface_container_high;
+.schemes-scroll {
+  background-color: $surface_container_low;
   border-radius: $radius-lg;
-  padding: $space-1;
-  margin-top: $space-1;
-  
-  // Shadow for elevation
-  box-shadow: 
+  padding: $space-3;
+  min-width: 160px;
+  transition: all $duration-short $easing-standard;
+  color: $on_surface;
+    box-shadow: 
     0 2px 4px rgba(0, 0, 0, 0.1),
     0 4px 8px rgba(0, 0, 0, 0.1),
     0 8px 16px rgba(0, 0, 0, 0.15);
   
-  // Dropdown items
-  modelbutton {
-    min-height: 40px;
-    padding: $space-2 $space-3;
-    border-radius: $radius-md;
-    color: $on_surface;
-    font-size: 13px;
-    transition: all $duration-short $easing-standard;
-    
-    // Hover state
-    &:hover {
-      background-color: $surface_hover;
-      color: $primary;
-    }
-    
-    // Selected state
-    &:selected,
-    &:checked {
-      background-color: $primary_container;
-      color: $on_primary_container;
-      font-weight: 600;
-    }
-    
-    // Active state
-    &:active {
-      background-color: $primary_active;
-    }
   }
-}
 
-
-.scheme-dropdown 
-    popover 
-        listview 
-            row {
-    padding: $space-2 $space-3;
+  .scheme-section {
+    padding: $space-2;
     border-radius: $radius-md;
-    transition: $duration-medium $easing-standard;
-}
+    transition: all $duration-medium $easing-standard;
 
-.scheme-dropdown 
-    popover 
-        listview 
-            row:selected {
-    background-color: $primary_container;
-    color: $surface;
-}
+    
+    &.active {
+      background: $surface;
+      color: $on_primary_container;
+      
+      label {
+        font-weight: 600;
+      }
+    }
 
-.scheme-dropdown
-    button
-        label {
-    font-size: 15px;
-    font-weight: 600;
+    label {
+      font-weight: 500;
+    }
+
+    &:hover {
+      background: rgba($primary, 0.05);
+    }
+
 }
