@@ -1,29 +1,70 @@
 import { Gtk, Gdk } from "ags/gtk4";
-import { createBinding, createState } from "ags";
-import { getWallpaperStore, THEME_SCHEME_OPTIONS, WallpaperItem } from "../../../services/wallpaper";
+import { createBinding, createState, With } from "ags";
+import { getWallpaperStore, THEME_SCHEME_OPTIONS } from "../../../services/wallpaper";
 import { execAsync } from "ags/process";
+import Gio from "gi://Gio";
+import GLib from "gi://GLib";
+
+const SWATCHES_PER_ROW = 6;
+const COLORS_PER_SCHEME = 12;
+
+// Material You color keys to extract
+const MATERIAL_COLOR_KEYS = [
+    "primary",
+    "secondary",
+    "tertiary",
+    "error",
+    "primary_container",
+    "secondary_container",
+    "tertiary_container",
+    "error_container"
+];
 
 export function ColorPreview() {
     const store = getWallpaperStore();
     
-    // Get current scheme from store
     const currentScheme = createBinding(store, "manualScheme");
     const currentWallpaper = createBinding(store, "currentWallpaperPath");
     
-    // State for extracted colors - show for hovered/selected wallpaper
+    // State for current scheme colors (from matugen JSON)
+    const [activeSchemeColors, setActiveSchemeColors] = createState<string[]>([]);
+    
+    // State for preview colors 
     const [previewColors, setPreviewColors] = createState<string[]>([]);
-    const [currentPreviewPath, setCurrentPreviewPath] = createState<string>("");
 
-    // Extract colors from image
-    const extractColors = async (wallpaperPath: string) => {
-        if (!wallpaperPath || currentPreviewPath() === wallpaperPath) {
-            return; 
-        }
-
-        setCurrentPreviewPath(wallpaperPath);
-
+    //  * Read colors from matugen-generated JSON
+    const readMatugenColors = async (): Promise<string[]> => {
         try {
-            // Use ImageMagick to extract dominant colors
+            const jsonPath = `${GLib.get_home_dir()}/.cache/lunar/colors.json`;
+            
+            // Check if file exists
+            if (!GLib.file_test(jsonPath, GLib.FileTest.EXISTS)) {
+                console.warn("Matugen colors.json not found");
+                return [];
+            }
+
+            const content = await Gio.File.new_for_path(jsonPath).load_contents(null);
+            const json = JSON.parse(content[1].toString());
+            
+            // Extract the 8 key colors
+            const colors: string[] = [];
+            for (const key of MATERIAL_COLOR_KEYS) {
+                if (json[key]) {
+                    colors.push(json[key]);
+                }
+            }
+
+            return colors.slice(0, COLORS_PER_SCHEME);
+        } catch (error) {
+            console.warn("Failed to read matugen colors:", error);
+            return [];
+        }
+    };
+
+    
+    // Extract preview colors using ImageMagick     
+    const extractPreviewColors = async (wallpaperPath: string): Promise<string[]> => {
+        try {
             const result = await execAsync([
                 "convert",
                 wallpaperPath,
@@ -34,36 +75,74 @@ export function ColorPreview() {
                 "txt:-"
             ]);
 
-            // Parse hex colors from output
             const hexRegex = /#[0-9A-Fa-f]{6}/g;
             const matches = result.match(hexRegex);
             
             if (matches) {
                 const uniqueColors = [...new Set(matches)];
-                setPreviewColors(uniqueColors.slice(0, 6));
-            } else {
-                setPreviewColors([]);
+                return uniqueColors.slice(0, 6);
             }
+            return [];
         } catch (error) {
-            console.warn("Color extraction failed:", error);
-            setPreviewColors([]);
+            console.warn("Preview color extraction failed:", error);
+            return [];
         }
     };
 
-    // Watch for current wallpaper changes (when user clicks to set)
+
+
+    // Extract colors after wallpaper is set
+    const extractColors = async (wallpaperPath: string) => {
+        if (!wallpaperPath) return;
+
+        console.log(`🎨 Loading colors for: ${wallpaperPath}`);
+
+        // 1. Quick preview colors from ImageMagick
+        const preview = await extractPreviewColors(wallpaperPath);
+        setPreviewColors(preview);
+        console.log(`Preview colors: ${preview.join(', ')}`);
+
+        // 2. Read matugen colors for active scheme
+        const matugenColors = await readMatugenColors();
+        setActiveSchemeColors(matugenColors);
+        console.log(`Active scheme colors: ${matugenColors.length} colors`);
+    };
+
+    // Watch for wallpaper SET
     currentWallpaper.subscribe(() => {
         const path = currentWallpaper.peek();
         if (path) {
-            extractColors(path);
+            // Delay to let matugen finish
+            setTimeout(() => extractColors(path), 500);
         }
     });
 
-    // Listen for hover events on wallpaper thumbnails
-    store.connect("wallpaper-hover", (_, wallpaper: WallpaperItem) => {
-        if (wallpaper && wallpaper.path) {
-            extractColors(wallpaper.path);
+    // Copy color to clipboard
+    const copyColorToClipboard = (color: string) => {
+        const display = Gdk.Display.get_default();
+        if (display) {
+            const clipboard = display.get_clipboard();
+            clipboard.set(color);
+            console.log(`📋 Copied: ${color}`);
         }
-    });
+    };
+
+    // Create color grid for a scheme
+    const createColorGrid = (colors: string[]) => {
+        const rows: string[][] = [];
+        for (let i = 0; i < colors.length; i += SWATCHES_PER_ROW) {
+            rows.push(colors.slice(i, i + SWATCHES_PER_ROW));
+        }
+        return rows;
+    };
+
+
+
+    // Get scheme label from value
+    const getSchemeLabel = (schemeValue: string): string => {
+        const option = THEME_SCHEME_OPTIONS.find(opt => opt.value === schemeValue);
+        return option?.label || "Auto";
+    };
 
     return (
         <box
@@ -78,29 +157,126 @@ export function ColorPreview() {
                 overflow={Gtk.Overflow.VISIBLE}
                 spacing={12}
             >
-                {/* Scheme Dropdown */}
-                <box 
-                cssClasses={["scheme-selector"]} 
-                valign={Gtk.Align.CENTER}
-                >
-                    <Gtk.DropDown
-                        showArrow={true}
-                        model={Gtk.StringList.new(THEME_SCHEME_OPTIONS.map(opt => opt.label))}
-                        selected={currentScheme.as(scheme => 
-                            THEME_SCHEME_OPTIONS.findIndex(opt => opt.value === scheme)
-                        )}
-                        onNotifySelected={({ selected }) => {
-                            const selectedScheme = THEME_SCHEME_OPTIONS[selected];
-                            if (selectedScheme) {
-                                store.setManualScheme(selectedScheme.value);
-                            }
+                {/* Custom Scheme Dropdown with Popover */}
+                <box cssClasses={["scheme-selector"]} valign={Gtk.Align.CENTER}>
+                    <Gtk.MenuButton
+                        cssClasses={["scheme-menu-button"]}
+                        $={(self) => {
+                            const popover = new Gtk.Popover();
+                            popover.set_autohide(true);
+                            
+                            const popoverBox = (
+                                <scrolledwindow
+                                    cssClasses={["schemes-scroll"]}
+                                    vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC}
+                                    hscrollbarPolicy={Gtk.PolicyType.NEVER}
+                                    propagateNaturalHeight={true}
+                                    maxContentHeight={400}
+                                    minContentWidth={280}
+                                >
+                                    <With value={activeSchemeColors}>
+                                        {(colors: string[]) => (
+                                            <box
+                                                cssClasses={["schemes-container"]}
+                                                orientation={Gtk.Orientation.VERTICAL}
+                                                spacing={12}
+                                            >
+                                                {THEME_SCHEME_OPTIONS
+                                                    .filter(opt => opt.value !== "auto")
+                                                    .map((scheme) => (
+                                                        <With value={currentScheme}>
+                                                            {(current: string) => {
+                                                                const isCurrentScheme = current === scheme.value;
+                                                                // Only show colors for active scheme
+                                                                const schemeColors = isCurrentScheme ? colors : [];
+
+                                                                return (
+                                                                    <box
+                                                                        cssClasses={
+                                                                            isCurrentScheme 
+                                                                                ? ["scheme-section", "active"]
+                                                                                : ["scheme-section"]
+                                                                        }
+                                                                        orientation={Gtk.Orientation.VERTICAL}
+                                                                        spacing={8}
+                                                                    >
+                                                                        {/* Scheme Header */}
+                                                                        <button
+                                                                            cssClasses={["scheme-header"]}
+                                                                            onClicked={() => {
+                                                                                store.setManualScheme(scheme.value);
+                                                                                popover.popdown();
+                                                                            }}
+                                                                        >
+                                                                            <box spacing={8} halign={Gtk.Align.START}>
+                                                                                {isCurrentScheme && (
+                                                                                    <box
+                                                                                        cssClasses={["active-indicator"]}
+                                                                                        widthRequest={4}
+                                                                                        heightRequest={16}
+                                                                                    />
+                                                                                )}
+                                                                                <label
+                                                                                    cssClasses={["scheme-name"]}
+                                                                                    label={`${scheme.label}`}
+                                                                                />
+                                                                            </box>
+                                                                        </button>
+
+                                                                        {/* Color Grid (only for active scheme) */}
+                                                                        {schemeColors.length > 0 && (
+                                                                            <box
+                                                                                cssClasses={["color-grid"]}
+                                                                                orientation={Gtk.Orientation.VERTICAL}
+                                                                                spacing={6}
+                                                                            >
+                                                                                {createColorGrid(schemeColors).map((row) => (
+                                                                                    <box
+                                                                                        cssClasses={["color-row"]}
+                                                                                        spacing={6}
+                                                                                        halign={Gtk.Align.START}
+                                                                                    >
+                                                                                        {row.map((color) => (
+                                                                                            <button
+                                                                                                cssClasses={["color-swatch-btn"]}
+                                                                                                onClicked={() => copyColorToClipboard(color)}
+                                                                                                tooltipText={`${color}\ncopy`}
+                                                                                            >
+                                                                                                <box
+                                                                                                    cssClasses={["color-swatch"]}
+                                                                                                    widthRequest={32}
+                                                                                                    heightRequest={32}
+                                                                                                    css={`background-color: ${color};`}
+                                                                                                />
+                                                                                            </button>
+                                                                                        ))}
+                                                                                    </box>
+                                                                                ))}
+                                                                            </box>
+                                                                        )}
+                                                                    </box>
+                                                                );
+                                                            }}
+                                                        </With>
+                                                    ))}
+                                            </box>
+                                        )}
+                                    </With>
+                                </scrolledwindow>
+                            ) as Gtk.Widget;
+                            
+                            popover.set_child(popoverBox);
+                            self.set_popover(popover);
                         }}
-                        cssClasses={["scheme-dropdown"]}
-                        valign={Gtk.Align.CENTER}
-                    />
+                    >
+                        <box spacing={8}>
+                            <label label={currentScheme.as(getSchemeLabel)} />
+                            <label label="▼" cssClasses={["dropdown-arrow"]} />
+                        </box>
+                    </Gtk.MenuButton>
                 </box>
                 
-                {/* Extracted Color Swatches */}
+                {/* Preview Color Swatches (6 horizontal) */}
                 <box 
                     cssClasses={["color-swatches"]} 
                     spacing={0} 
