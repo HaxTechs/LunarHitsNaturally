@@ -70,7 +70,7 @@ const optionsSchema = {
 };
 
 // Initialize config manager
-const CONFIG_PATH = `${GLib.get_user_config_dir()}/ags/lunar-config.json`;
+const CONFIG_PATH = `${GLib.get_user_config_dir()}/ags/config.json`;
 const configManager = new ConfigManager(CONFIG_PATH, optionsSchema);
 
 // Export the raw schema for direct access
