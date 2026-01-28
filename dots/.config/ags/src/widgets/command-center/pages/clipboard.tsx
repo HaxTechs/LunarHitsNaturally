@@ -18,14 +18,14 @@ function getClipboardTypeIcon(type: ClipboardItem["type"]) {
 
 // Icon paths
 const ICON_PATH = "src/global/assets/svg/navigation";
-const EMPTY_ICON = `${ICON_PATH}/empty.svg`;
-const ALL_ICON = `${ICON_PATH}/all.svg`;
-const IMAGE_ICON = `${ICON_PATH}/images.svg`;
-const textIcon = `${ICON_PATH}/text.svg`;
-const codeIcon = `${ICON_PATH}/code.svg`;
-const linkIcon = `${ICON_PATH}/link.svg`;
-const emailIcon = `${ICON_PATH}/emails.svg`;
-const phoneIcon = `${ICON_PATH}/phone.svg`;
+const EMPTY_ICON = "empty-symbolic";
+const ALL_ICON = "all-symbolic";
+const IMAGE_ICON = "image-symbolic";
+const textIcon = "text-symbolic";
+const codeIcon = "code-symbolic";
+const linkIcon = "link-symbolic";
+const emailIcon = "email-symbolic";
+const phoneIcon = "phone-symbolic";
 
 type TabType = "all" | "images" | "url" | "code" | "email" | "phone";
 
@@ -163,7 +163,9 @@ function ClipboardContent({ activeTab, coordinator }: ClipboardContentProps) {
           if (displayItems.length === 0) {
             return (
               <box cssClasses={["clipboard-empty"]} orientation={Gtk.Orientation.VERTICAL} vexpand halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER} spacing={16}>
-                <Icon icon={EMPTY_ICON} size={64} />
+                <image 
+                iconName={EMPTY_ICON} 
+                pixelSize={64} />
                 <label cssClasses={["empty-text"]} label={`No ${activeTab} items found`} />
               </box>
             );

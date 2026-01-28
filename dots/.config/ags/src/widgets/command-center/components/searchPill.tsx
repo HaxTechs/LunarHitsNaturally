@@ -4,9 +4,8 @@ import { Icon } from "../../../global/components/Icon";
 import { SearchPillProps } from "../types";
 
 // Icon paths
-const ICON_PATH = "src/global/assets/svg/navigation";
-const SEARCH_ICON = `${ICON_PATH}/search.svg`;
-const CLOSE_ICON = `${ICON_PATH}/close.svg`;
+const SEARCH_ICON = "search-symbolic";
+const CLOSE_ICON = "close-symbolic";
 
 export function SearchPill({ 
   visible, 
@@ -30,9 +29,9 @@ export function SearchPill({
       halign={Gtk.Align.CENTER}
     >
       {/* Search Icon */}
-      <Icon 
-        icon={SEARCH_ICON} 
-        size={20} 
+      <image 
+        iconName={SEARCH_ICON} 
+        pixelSize={20} 
         cssClasses={["search-icon"]} 
       />
 
@@ -100,9 +99,9 @@ export function SearchPill({
                   }}
                   tooltipText="Clear search"
                 >
-                  <Icon 
-                    icon={CLOSE_ICON} 
-                    size={18} 
+                  <image 
+                    iconName={CLOSE_ICON} 
+                    pixelSize={18} 
                     cssClasses={["clear-icon"]} 
                   />
                 </button>

@@ -15,7 +15,7 @@ export function Icon({
 }: IconProps) {
   return (
     <image
-      file={icon}
+      iconName={icon}
       pixelSize={size}
       cssClasses={cssClasses}
       visible={visible}

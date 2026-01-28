@@ -13,13 +13,6 @@ import { ClipboardPage } from "./pages/clipboard";
 import { AppsPage } from "./pages/apps";
 import { ColorPreview } from "../wallpaper-picker/components/ColorPreview";
 
-// SVG icon paths
-const ICON_PATH = "src/global/assets/svg/navigation";
-const wallpaper_svg = `${ICON_PATH}/wallpaper.svg`;
-const settings_svg = `${ICON_PATH}/settings.svg`;
-const clipboard_svg = `${ICON_PATH}/clipboard.svg`;
-const apps_svg = `${ICON_PATH}/apps.svg`;
-
 export default function CommandCenter() {
   const [activePage, setActivePage] = createState<PageId>("wallpaper");
   const [searchQuery, setSearchQuery] = createState("");
@@ -32,28 +25,28 @@ export default function CommandCenter() {
     {
       id: "wallpaper",
       label: "Wallpapers",
-      icon: wallpaper_svg,
+      icon: "wallpaper-symbolic",
       component: WallpaperPage,
       searchable: true,
     },
     {
       id: "settings",
       label: "Settings",
-      icon: settings_svg,
+      icon: "settings-symbolic",
       component: SettingsPage,
       searchable: false,
     },
     {
       id: "clipboard",
       label: "Clipboard",
-      icon: clipboard_svg,
+      icon: "clipboard-symbolic",
       component: ClipboardPage,
       searchable: true,
     },
     {
       id: "apps",
       label: "Apps",
-      icon: apps_svg,
+      icon: "apps-symbolic",
       component: AppsPage,
       searchable: false,
     },

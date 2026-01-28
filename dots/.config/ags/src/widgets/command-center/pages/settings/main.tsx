@@ -16,12 +16,7 @@ import { InputSettings } from "./cats/placeholders";
 import { NotificationsSettings } from "./cats/placeholders";
 import { AdvancedSettings } from "./cats/placeholders";
 
-// Icon paths (using existing navigation icons as base)
-const ICON_PATH = "src/global/assets/svg";
 
-/**
- * SettingsMain - Main container for settings with category navigation
- */
 export function SettingsMain() {
   const [activeCategory, setActiveCategory] = createState<SettingsCategoryId>("bar");
 
@@ -30,63 +25,63 @@ export function SettingsMain() {
     {
       id: "bar",
       label: "Bar",
-      icon: `${ICON_PATH}/navigation/config.svg`,
+      icon: "documents-menu-symbolic",
       description: "Configure bar position, style, and modules",
       component: BarSettings,
     },
     {
       id: "connectivity",
       label: "Connectivity",
-      icon: `${ICON_PATH}/wifi/wifi.svg`,
+      icon: "wifi-symbolic",
       description: "WiFi, Bluetooth, and audio settings",
       component: ConnectivitySettings,
     },
     {
       id: "appearance",
       label: "Appearance",
-      icon: `${ICON_PATH}/navigation/wallpaper.svg`,
+      icon: "preferences-desktop-display-symbolic",
       description: "Themes, colors, and visual customization",
       component: AppearanceSettings,
     },
     {
       id: "display",
       label: "Display",
-      icon: `${ICON_PATH}/hardware/cpu.svg`, // Using CPU icon as placeholder
+      icon: "cpu-symbolic", // Using CPU icon as placeholder
       description: "Resolution, scaling, and monitor settings",
       component: DisplaySettings,
     },
     {
       id: "performance",
       label: "Performance",
-      icon: `${ICON_PATH}/Qs/performance.svg`,
+      icon: "performance-symbolic",
       description: "Power modes, animations, and resources",
       component: PerformanceSettings,
     },
     {
       id: "input",
       label: "Input",
-      icon: `${ICON_PATH}/navigation/keybinds.svg`,
+      icon: "keybinds-symbolic",
       description: "Keyboard shortcuts and mouse settings",
       component: InputSettings,
     },
     {
       id: "notifications",
       label: "Notifications",
-      icon: `${ICON_PATH}/bar/notifications_active.svg`,
+      icon: "notifications-active-symbolic",
       description: "DND, timeouts, and notification settings",
       component: NotificationsSettings,
     },
     {
       id: "advanced",
       label: "Advanced",
-      icon: `${ICON_PATH}/navigation/code.svg`,
+      icon: "code-symbolic",
       description: "Compositor settings and custom scripts",
       component: AdvancedSettings,
     },
     {
       id: "about",
       label: "About",
-      icon: `${ICON_PATH}/navigation/settings.svg`,
+      icon: "settings-symbolic",
       description: "System info and credits",
       component: AboutSettings,
     },

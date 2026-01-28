@@ -1,6 +1,5 @@
 import { Gtk } from "ags/gtk4";
 import { With } from "ags";
-import { Icon } from "../../../global/components/Icon";
 import { NavigationPillProps } from "../types";
 
 /**
@@ -37,9 +36,9 @@ export function NavigationPill({
                 tooltipText={page.label}
               >
                 <box spacing={8} halign={Gtk.Align.CENTER}>
-                  <Icon 
-                    icon={page.icon} 
-                    size={23} 
+                  <image 
+                    iconName={page.icon} 
+                    pixelSize={24} 
                     cssClasses={["nav-pill-icon"]} 
                   />
                   {/* Only show label when active */}
