@@ -162,7 +162,7 @@ export function SettingSlider({
               <label
                 cssClasses={["setting-slider-value"]}
                 label={`${currentValue}${suffix}`}
-                widthRequest={60}
+                // widthRequest={60}
               />
             )}
           </box>
@@ -190,7 +190,7 @@ export function SettingInput({
             cssClasses={["setting-input"]}
             // text={currentValue}
             placeholderText={placeholder}
-            widthRequest={200}
+            // widthRequest={10}
             $={(self) => {
               const newValue = self.get_text();
               if (newValue !== currentValue) {

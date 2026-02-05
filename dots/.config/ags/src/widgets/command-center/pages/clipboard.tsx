@@ -17,7 +17,6 @@ function getClipboardTypeIcon(type: ClipboardItem["type"]) {
 
 
 // Icon paths
-const ICON_PATH = "src/global/assets/svg/navigation";
 const EMPTY_ICON = "empty-symbolic";
 const ALL_ICON = "all-symbolic";
 const IMAGE_ICON = "image-symbolic";
