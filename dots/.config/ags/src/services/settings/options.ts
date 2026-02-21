@@ -33,9 +33,8 @@ export class Option<T> extends GObject.Object {
   constructor(initialValue: T, config: OptionConfig = {}) {
     super();
     this._value = initialValue;
-    this._config = { useCache: true, ...config };
+    this._config = { useCache: false, ...config };
 
-    // Create reactive accessor
     this._external = createExternal(initialValue, (set) => {
       const handler = () => set(this._value);
       const id = this.connect("changed", handler);
@@ -59,21 +58,18 @@ export class Option<T> extends GObject.Object {
     return this._config;
   }
 
-  // Get the reactive accessor directly
   get accessor(): Accessor<T> {
     return this._external;
   }
 
-  // Peek current value without creating reactivity
   peek(): T {
     return this._value;
   }
 
-  // Subscribe to changes
   subscribe(callback: (value: T) => void): () => void {
     const handler = () => callback(this._value);
     const id = this.connect("changed", handler);
-    callback(this._value); // Call immediately with current value
+    callback(this._value);
     return () => this.disconnect(id);
   }
 

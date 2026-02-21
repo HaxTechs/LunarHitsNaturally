@@ -10,9 +10,6 @@ import {
   InfoCardProps,
 } from "./types";
 
-/**
- * SettingItem - Container for a single setting with label and description
- */
 export function SettingItem({ label, description, children }: SettingItemProps) {
   return (
     <box
@@ -38,7 +35,6 @@ export function SettingItem({ label, description, children }: SettingItemProps) 
         )}
       </box>
 
-      {/* Right side - Control */}
       <box cssClasses={["setting-item-control"]} valign={Gtk.Align.CENTER}>
         {children}
       </box>
@@ -46,9 +42,6 @@ export function SettingItem({ label, description, children }: SettingItemProps) 
   );
 }
 
-/**
- * SettingToggle - Toggle switch for boolean settings
- */
 export function SettingToggle({
   label,
   description,
@@ -61,7 +54,7 @@ export function SettingToggle({
         {(isEnabled) => (
           <switch
             cssClasses={["setting-toggle-switch"]}
-            // active={isEnabled}
+            active={isEnabled as boolean}
             onNotify={(self) => {
               const newValue = self.get_active();
               if (newValue !== isEnabled) {
@@ -75,9 +68,6 @@ export function SettingToggle({
   );
 }
 
-/**
- * SettingSelect - Button group selector for multiple options
- */
 export function SettingSelect<T extends string | number>({
   label,
   description,
@@ -116,9 +106,6 @@ export function SettingSelect<T extends string | number>({
   );
 }
 
-/**
- * SettingSlider - Slider for numeric range settings
- */
 export function SettingSlider({
   label,
   description,
@@ -172,9 +159,7 @@ export function SettingSlider({
   );
 }
 
-/**
- * SettingInput - Text input for string settings
- */
+
 export function SettingInput({
   label,
   description,
@@ -188,10 +173,9 @@ export function SettingInput({
         {(currentValue) => (
           <entry
             cssClasses={["setting-input"]}
-            // text={currentValue}
+            text={currentValue as string}
             placeholderText={placeholder}
-            // widthRequest={10}
-            $={(self) => {
+            onNotify={(self) => {
               const newValue = self.get_text();
               if (newValue !== currentValue) {
                 onChange(newValue);
@@ -204,9 +188,6 @@ export function SettingInput({
   );
 }
 
-/**
- * SettingSection - Group related settings together
- */
 export function SettingSection({
   title,
   description,
@@ -235,7 +216,6 @@ export function SettingSection({
         )}
       </box>
 
-      {/* Section content */}
       <box
         cssClasses={["setting-section-content"]}
         orientation={Gtk.Orientation.VERTICAL}
@@ -254,9 +234,6 @@ export function SettingDivider() {
   return <box cssClasses={["setting-divider"]} />;
 }
 
-/**
- * InfoCard - Display information in a card (for About page)
- */
 export function InfoCard({ icon, title, items }: InfoCardProps) {
   return (
     <box cssClasses={["info-card"]} orientation={Gtk.Orientation.VERTICAL} spacing={12}>

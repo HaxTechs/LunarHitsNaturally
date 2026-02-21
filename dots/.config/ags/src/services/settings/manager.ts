@@ -9,7 +9,7 @@ export class ConfigManager<T extends OptionsSchema> {
   private options: T;
   private configPath: string;
   private saveTimeout: number | null = null;
-  private SAVE_DEBOUNCE_MS = 500; // Debounce writes for performance
+  private SAVE_DEBOUNCE_MS = 500;
 
   constructor(configPath: string, options: T) {
     this.configPath = configPath;
@@ -39,7 +39,6 @@ export class ConfigManager<T extends OptionsSchema> {
       const text = decoder.decode(contents);
       const data = JSON.parse(text);
 
-      // Apply loaded values to options
       Object.entries(data).forEach(([key, value]) => {
         if (this.options[key]) {
           this.options[key].value = value;
@@ -58,8 +57,7 @@ export class ConfigManager<T extends OptionsSchema> {
       const data: Record<string, any> = {};
       
       Object.entries(this.options).forEach(([key, option]) => {
-        // Only save options marked for caching or all by default
-        if (option.config.useCache !== false) {
+        if (!option.config.useCache) {
           data[key] = option.value;
         }
       });
