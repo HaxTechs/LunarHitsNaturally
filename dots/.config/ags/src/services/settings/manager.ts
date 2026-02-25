@@ -1,5 +1,6 @@
 import GLib from "gi://GLib?version=2.0";
-import { Option, OptionConfig } from "./options";
+import GLibUnix from "gi://GLibUnix?version=2.0";
+import { Option } from "./options";
 
 export interface OptionsSchema {
   [key: string]: Option<any>;
@@ -9,7 +10,7 @@ export class ConfigManager<T extends OptionsSchema> {
   private options: T;
   private configPath: string;
   private saveTimeout: number | null = null;
-  private SAVE_DEBOUNCE_MS = 500;
+  private SAVE_DEBOUNCE_MS = 250;
 
   constructor(configPath: string, options: T) {
     this.configPath = configPath;
@@ -20,6 +21,9 @@ export class ConfigManager<T extends OptionsSchema> {
 
     // Setup auto-save on changes (debounced)
     this.setupAutoSave();
+
+    // Flush pending changes when the process is terminated/restarted.
+    this.setupShutdownHandlers();
   }
 
   private load(): void {
@@ -85,6 +89,17 @@ export class ConfigManager<T extends OptionsSchema> {
         this.debouncedSave();
       });
     });
+  }
+
+  private setupShutdownHandlers(): void {
+    const flush = () => {
+      this.saveNow();
+      return GLib.SOURCE_CONTINUE;
+    };
+
+    // Common signals used when restarting AGS from scripts/systemd.
+    GLibUnix.signal_add_full(GLib.PRIORITY_DEFAULT, 2, flush);  // SIGINT
+    GLibUnix.signal_add_full(GLib.PRIORITY_DEFAULT, 15, flush); // SIGTERM
   }
 
   private debouncedSave(): void {

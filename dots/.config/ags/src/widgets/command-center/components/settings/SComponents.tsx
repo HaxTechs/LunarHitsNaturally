@@ -55,8 +55,8 @@ export function SettingToggle({
           <switch
             cssClasses={["setting-toggle-switch"]}
             active={isEnabled as boolean}
-            onNotify={(self) => {
-              const newValue = self.get_active();
+            onNotifyActive={({ active }) => {
+              const newValue = Boolean(active);
               if (newValue !== isEnabled) {
                 onChange(newValue);
               }
@@ -127,22 +127,27 @@ export function SettingSlider({
             spacing={12}
           >
             {/* Slider */}
-            {/* <scale
+            <Gtk.Scale
               cssClasses={["setting-slider"]}
-              min={min}
-              max={max}
-              value={currentValue}
-              step={step}
+              adjustment={new Gtk.Adjustment({
+                lower: min,
+                upper: max,
+                step_increment: step,
+                value: currentValue as number,
+              })}
               drawValue={false}
               orientation={Gtk.Orientation.HORIZONTAL}
               widthRequest={200}
-              onChangeValue={(self) => {
-                const newValue = self.get_value();
-                if (Math.abs(newValue - currentValue) >= step / 2) {
-                  onChange(Math.round(newValue / step) * step);
+              onValueChanged={(scale) => {
+                const numericValue = scale.adjustment.value;
+                if (Number.isNaN(numericValue)) return;
+
+                const snappedValue = Math.round(numericValue / step) * step;
+                if (Math.abs(snappedValue - Number(currentValue)) >= step / 2) {
+                  onChange(snappedValue);
                 }
               }}
-            /> */}
+            />
 
             {/* Value display */}
             {showValue && (
@@ -175,8 +180,8 @@ export function SettingInput({
             cssClasses={["setting-input"]}
             text={currentValue as string}
             placeholderText={placeholder}
-            onNotify={(self) => {
-              const newValue = self.get_text();
+            onNotifyText={({ text }) => {
+              const newValue = String(text ?? "");
               if (newValue !== currentValue) {
                 onChange(newValue);
               }
