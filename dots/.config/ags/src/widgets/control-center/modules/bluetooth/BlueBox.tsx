@@ -1,36 +1,37 @@
 import app from "ags/gtk4/app";
 import { Gtk } from "ags/gtk4";
-import { createBinding, onCleanup } from "ags";
+import { createBinding, createComputed, onCleanup } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
 import { bluetoothTooltip } from "../../../../utils/bluetooth";
 import { startDeviceMonitoring } from "../../../../utils/bluetooth/device-list";
-import { createMarqueeText } from "../common/marquee";
+
+const LABEL_WIDTH_PX = 15;
+const MAX_LABEL_CHARS = 7;
+
+function truncateLabel(text: string) {
+  if (text.length <= MAX_LABEL_CHARS) return text;
+  return text.slice(0, MAX_LABEL_CHARS).trimEnd();
+}
 
 export function BluetoothBox() {
   const bluetooth = Bluetooth.get_default();
-  const MARQUEE_WIDTH = 7;
-  const marqueeLabel = createMarqueeText(bluetoothTooltip, {
-    width: MARQUEE_WIDTH,
-    speedMs: 380,
-  });
+  const displayLabel = createComputed(() => truncateLabel(bluetoothTooltip()));
 
   return (
     <box
       cssClasses={["bluetooth-box", "expandable-section"]}
       $={() => {
         const cleanup = startDeviceMonitoring();
-        
+
         onCleanup(() => {
           if (cleanup) cleanup();
         });
       }}
     >
-      {/* Bluetooth Toggle Header */}
       <box cssClasses={["bluetooth-header"]}>
-        {/* Icon button */}
         <button
           cssClasses={createBinding(bluetooth, "isPowered").as(
-            (powered) => powered ? ["toggle-button", "active"] : ["toggle-button"]
+            (powered) => (powered ? ["toggle-button", "active"] : ["toggle-button"]),
           )}
           onClicked={() => bluetooth.toggle()}
         >
@@ -40,14 +41,12 @@ export function BluetoothBox() {
             cssClasses={["toggle-icon"]}
           />
         </button>
-        
-        {/* Label button */}
+
         <button
           cssClasses={["toggle-info"]}
           tooltipText={bluetoothTooltip}
           onClicked={() => {
             if (bluetooth.isPowered) {
-              // Open Bluetooth popup
               const popup = app.get_window("bluetooth-popup");
               if (popup) {
                 popup.set_visible(true);
@@ -56,17 +55,28 @@ export function BluetoothBox() {
           }}
         >
           <box cssClasses={["toggle-info-content"]} spacing={8}>
-            <label
-              cssClasses={["toggle-label"]}
-              xalign={0}
-              widthChars={MARQUEE_WIDTH}
-              maxWidthChars={MARQUEE_WIDTH}
-              singleLineMode
-              label={marqueeLabel}
-            />
-            <image 
-              iconName={"arrow-symbolic"} 
-              pixelSize={16} 
+            <overlay
+              cssClasses={["toggle-text-overlay"]}
+              widthRequest={LABEL_WIDTH_PX}
+              hexpand={false}
+            >
+              <label
+                cssClasses={["toggle-label", "toggle-fade-label"]}
+                xalign={0}
+                singleLineMode
+                label={displayLabel}
+              />
+              <box
+                $type="overlay"
+                cssClasses={["toggle-fade-mask"]}
+                canTarget={false}
+                halign={Gtk.Align.END}
+              />
+            </overlay>
+
+            <image
+              iconName={"arrow-symbolic"}
+              pixelSize={16}
               cssClasses={["arrow-icon"]}
             />
           </box>

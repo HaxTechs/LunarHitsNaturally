@@ -11,7 +11,7 @@ export const [selectedDevice, setSelectedDevice] = createState<Bluetooth.Device 
 export const [errorMessage, setErrorMessage] = createState("");
 export const [hasBluetoothAgent, setHasBluetoothAgent] = createState(false);
 export const [bluetoothAgent, setBluetoothAgent] = createState<any>(null);
-export const [bluetoothLabel, setBluetoothLabel] = createState("Bluetooth off");
+export const [bluetoothLabel, setBluetoothLabel] = createState("Off");
 
 export const resetBluetoothState = () => {
   setIsExpanded(false);

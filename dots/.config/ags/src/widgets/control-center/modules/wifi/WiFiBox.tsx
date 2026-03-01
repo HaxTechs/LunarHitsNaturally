@@ -4,11 +4,18 @@ import { createBinding } from "ags";
 import Network from "gi://AstalNetwork";
 import { scanNetworks, getSavedNetworks } from "../../../../utils/wifi";
 import { createComputed } from "ags";
-import { createMarqueeText } from "../common/marquee";
+
+const LABEL_WIDTH_PX = 15;
+const MAX_LABEL_CHARS = 7;
+
+function truncateLabel(text: string) {
+  if (text.length <= MAX_LABEL_CHARS) return text;
+  return text.slice(0, MAX_LABEL_CHARS).trimEnd();
+}
 
 export function WiFiBox() {
   const network = Network.get_default();
-  const MARQUEE_WIDTH_PX = 56;
+
   const fullLabel = createComputed(() => {
     const wifi = network.wifi;
     const wired = network.wired;
@@ -18,25 +25,20 @@ export function WiFiBox() {
     }
 
     if (wired && wired.internet === Network.Internet.CONNECTED) {
-      return "Ethernet Connected";
+      return "Ethernet";
     }
 
-    if (wifi.enabled) {
-      return "Not Connected";
-    }
-
-    return "WiFi Off";
+    return wifi.enabled ? "On" : "Off";
   });
-  const marqueeLabel = createMarqueeText(fullLabel, { width:6, speedMs: 480 });
+
+  const displayLabel = createComputed(() => truncateLabel(fullLabel()));
 
   return (
     <box cssClasses={["wifi-box", "expandable-section"]}>
-      {/* WiFi Toggle Header */}
       <box cssClasses={["wifi-header"]}>
-        {/* Icon button - toggles WiFi on/off */}
         <button
           cssClasses={createBinding(network.wifi, "enabled").as(
-            (enabled) => enabled ? ["toggle-button", "active"] : ["toggle-button"]
+            (enabled) => (enabled ? ["toggle-button", "active"] : ["toggle-button"]),
           )}
           onClicked={() => network.wifi.set_enabled(!network.wifi.enabled)}
         >
@@ -46,18 +48,15 @@ export function WiFiBox() {
             cssClasses={["toggle-icon"]}
           />
         </button>
-        
-        {/* Label button  */}
+
         <button
           cssClasses={["toggle-info"]}
           tooltipText={fullLabel}
           onClicked={() => {
             if (network.wifi.enabled) {
-              // Scan networks before opening popup
               scanNetworks();
               getSavedNetworks();
 
-              // Open WiFi popup
               const popup = app.get_window("wifi-popup");
               if (popup) {
                 popup.set_visible(true);
@@ -65,13 +64,26 @@ export function WiFiBox() {
             }
           }}
         >
-          <box cssClasses={["toggle-info-content"]} widthRequest={6} spacing={8}>
-            <label
-              cssClasses={["toggle-label"]}
-              hexpand
-              halign={Gtk.Align.START}
-              label={marqueeLabel}
-            />
+          <box cssClasses={["toggle-info-content"]} spacing={8}>
+            <overlay
+              cssClasses={["toggle-text-overlay"]}
+              widthRequest={LABEL_WIDTH_PX}
+              hexpand={false}
+            >
+              <label
+                cssClasses={["toggle-label", "toggle-fade-label"]}
+                xalign={0}
+                singleLineMode
+                label={displayLabel}
+              />
+              <box
+                $type="overlay"
+                cssClasses={["toggle-fade-mask"]}
+                canTarget={false}
+                halign={Gtk.Align.END}
+              />
+            </overlay>
+
             <image
               iconName={"arrow-symbolic"}
               pixelSize={16}
