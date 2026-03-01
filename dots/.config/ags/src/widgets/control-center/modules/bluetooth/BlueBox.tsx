@@ -8,8 +8,9 @@ import { createMarqueeText } from "../common/marquee";
 
 export function BluetoothBox() {
   const bluetooth = Bluetooth.get_default();
+  const MARQUEE_WIDTH = 7;
   const marqueeLabel = createMarqueeText(bluetoothTooltip, {
-    width: 7,
+    width: MARQUEE_WIDTH,
     speedMs: 380,
   });
 
@@ -43,7 +44,6 @@ export function BluetoothBox() {
         {/* Label button */}
         <button
           cssClasses={["toggle-info"]}
-          hexpand
           tooltipText={bluetoothTooltip}
           onClicked={() => {
             if (bluetooth.isPowered) {
@@ -55,11 +55,13 @@ export function BluetoothBox() {
             }
           }}
         >
-          <box cssClasses={["toggle-info-content"]} widthRequest={50} spacing={8}>
+          <box cssClasses={["toggle-info-content"]} spacing={8}>
             <label
               cssClasses={["toggle-label"]}
-              hexpand
-              halign={Gtk.Align.START}
+              xalign={0}
+              widthChars={MARQUEE_WIDTH}
+              maxWidthChars={MARQUEE_WIDTH}
+              singleLineMode
               label={marqueeLabel}
             />
             <image 

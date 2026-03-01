@@ -8,6 +8,7 @@ import { createMarqueeText } from "../common/marquee";
 
 export function WiFiBox() {
   const network = Network.get_default();
+  const MARQUEE_WIDTH_PX = 56;
   const fullLabel = createComputed(() => {
     const wifi = network.wifi;
     const wired = network.wired;
@@ -49,7 +50,6 @@ export function WiFiBox() {
         {/* Label button  */}
         <button
           cssClasses={["toggle-info"]}
-          hexpand
           tooltipText={fullLabel}
           onClicked={() => {
             if (network.wifi.enabled) {
