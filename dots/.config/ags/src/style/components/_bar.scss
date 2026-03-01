@@ -192,29 +192,93 @@ window.bar {
 }
 
 .bar-battery-module {
-  background: rgba($surface_container_high, 0.35);
-  border: 1px solid rgba($outline_variant, 0.25);
   border-radius: $shape-pill;
-  // padding: 2px 8px;
-  min-height: 10px;
+  min-height: 18px;
   transition: all $duration-short $easing-standard;
+  padding: $wp-space-2;
+  margin: 0 $space-2;
+
 
   &:hover {
-    background: rgba($surface_container_high, 0.5);
-    border-color: rgba($primary, 0.35);
+    transform: translateY(-1px);
+  }
+}
+
+.bar-battery-pill {
+  border-radius: $shape-pill;
+  border: 1px solid rgba($outline_variant, 0.25);
+}
+
+.bar-battery-track {
+  min-height: 15px;
+  background: rgba($surface_container_high, 0.55);
+  border-radius: $shape-pill;
+}
+
+.bar-battery-fill {
+  min-height: 15px;
+  border-radius: $shape-pill 0 0 $shape-pill;
+  transition: width $duration-short $easing-emphasized,
+    background $duration-short $easing-standard;
+
+  &.critical {
+    background: linear-gradient(
+      90deg,
+      rgba($error, 0.95),
+      rgba($error_container, 0.9)
+    );
   }
 
-  .bar-battery-icon {
-    // -gtk-icon-size: 14px;
-    color: $on_surface_variant;
+  &.low {
+    background: linear-gradient(
+      90deg,
+      rgba($error_container, 0.95),
+      rgba($tertiary_container, 0.85)
+    );
   }
 
-  .bar-battery-percent {
-    font-size: 11px;
-    font-weight: 600;
-    color: $on_surface;
-    font-variant-numeric: tabular-nums;
+  &.mid {
+    background: linear-gradient(
+      90deg,
+      rgba($tertiary_container, 0.95),
+      rgba($primary_container, 0.85)
+    );
   }
+
+  &.high {
+    background: linear-gradient(
+      90deg,
+      rgba($secondary_container, 0.95),
+      rgba($primary_container, 0.85)
+    );
+  }
+
+  &.full {
+    background: linear-gradient(
+      90deg,
+      rgba($primary, 0.95),
+      rgba($secondary, 0.85)
+    );
+    border-radius: $shape-pill;
+  }
+
+  &.charging {
+    background: linear-gradient(
+      90deg,
+      rgba($primary, 0.98),
+      rgba($tertiary, 0.92)
+    );
+    box-shadow: 0 0 10px rgba($primary, 0.3);
+  }
+}
+
+.bar-battery-value {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+  color: rgba($on_surface, 0.92);
+  text-shadow: 0 1px 1px rgba($surface, 0.45);
 }
 
 box label {
