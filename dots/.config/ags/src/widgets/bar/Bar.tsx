@@ -10,6 +10,7 @@ import { Clients } from "./modules/Clients";
 import { SysTray } from "./modules/Systray";
 import { Media } from "./modules/media";
 import { QuickActions } from "./modules/quickAction";
+import { BatteryModule } from "./modules/Battery";
 import { CavaDraw } from "../media/modules/cava";
 import options, { rawOptions } from "../../services/settings";
 
@@ -126,6 +127,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
             halign={Gtk.Align.CENTER}
             spacing={12}
           >
+            <BatteryModule />
             <box visible={options["bar.modules.workspaces.enabled"]}>
               <Workspaces />
             </box>

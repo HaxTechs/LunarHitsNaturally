@@ -13,11 +13,17 @@ import { ClipboardPage } from "./pages/clipboard";
 import { AppsPage } from "./pages/apps";
 import { ColorPreview } from "../wallpaper-picker/components/ColorPreview";
 
+const VALID_PAGES: PageId[] = ["wallpaper", "settings", "clipboard", "apps"];
+const [activePage, setActivePage] = createState<PageId>("wallpaper");
+const [searchQuery, setSearchQuery] = createState("");
+
+function parsePageId(page?: string): PageId | null {
+  if (!page) return null;
+  const normalized = page.trim().toLowerCase();
+  return VALID_PAGES.includes(normalized as PageId) ? (normalized as PageId) : null;
+}
+
 export default function CommandCenter() {
-  const [activePage, setActivePage] = createState<PageId>("wallpaper");
-  const [searchQuery, setSearchQuery] = createState("");
-  const [isVisible, setIsVisible] = createState(false);
-  
   // Get search coordinator singleton
   const searchCoordinator = getSearchCoordinator();
 
@@ -68,6 +74,10 @@ export default function CommandCenter() {
     setActivePage(pageId);
     setSearchQuery("");
     resetSearchCoordinator();
+  };
+
+  const closeCommandCenter = () => {
+    app.get_window("command-center")?.hide();
   };
 
   const handleKeyPress = (keyval: number, state: number) => {
@@ -132,7 +142,7 @@ export default function CommandCenter() {
         <button
           hexpand
           cssClasses={["overlay-close"]}
-          onClicked={() => setIsVisible(false)}
+          onClicked={closeCommandCenter}
         />
 
         {/* Center content container */}
@@ -144,7 +154,7 @@ export default function CommandCenter() {
           {/* Top overlay close */}
           <button
             cssClasses={["overlay-close"]}
-            onClicked={() => setIsVisible(false)}
+            onClicked={closeCommandCenter}
           />
 
           {/* Main content card */}
@@ -212,23 +222,48 @@ export default function CommandCenter() {
           {/* Bottom overlay close */}
           <button
             cssClasses={["overlay-close"]}
-            onClicked={() => setIsVisible(false)}
+            onClicked={closeCommandCenter}
           />
         </box>
 
         <button
           hexpand
           cssClasses={["overlay-close"]}
-          onClicked={() => setIsVisible(false)}
+          onClicked={closeCommandCenter}
         />
       </box>
     </window>
   );
 }
 
-export function toggleCommandCenter() {
-  const win = app.get_window("command-center");
-  if (win) {
-    win.set_visible(!win.get_visible());
+export function openCommandCenter(page?: string): boolean {
+  const parsedPage = parsePageId(page);
+  if (page && !parsedPage) return false;
+
+  if (parsedPage) {
+    setActivePage(parsedPage);
+    setSearchQuery("");
+    resetSearchCoordinator();
   }
+
+  const win = app.get_window("command-center");
+  if (!win) return false;
+
+  if (!win.get_visible()) {
+    win.set_visible(true);
+  }
+  win.present();
+  return true;
+}
+
+export function toggleCommandCenter(page?: string): boolean {
+  const win = app.get_window("command-center");
+  if (!win) return false;
+
+  if (win.get_visible() && !page) {
+    win.hide();
+    return true;
+  }
+  
+  return openCommandCenter(page);
 }

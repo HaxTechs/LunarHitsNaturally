@@ -16,6 +16,7 @@ import { restoreToggleStates } from "./src/utils/toggleUtils";
 import { WiFiPopup } from "./src/widgets/control-center/modules/wifi/WiFiPop";
 import { BluetoothPopup } from "./src/widgets/control-center/modules/bluetooth/BluePop";
 import MusicPlayer from "./src/widgets/media/main";
+import { openCommandCenter, toggleCommandCenter } from "./src/widgets/command-center/main";
 
 // Paths (inside ~/.config/ags/)
 const configDir = GLib.get_user_config_dir();
@@ -44,8 +45,17 @@ function requestHandler(argv: string[], respond: (msg: string) => void) {
       break;
 
     case "command-center":
-      CommandCenter();
-      respond("Command Center launched");
+      if (argv[1]) {
+        const opened = openCommandCenter(argv[1]);
+        respond(
+          opened
+            ? `Command Center opened on page: ${argv[1]}`
+            : `Invalid command-center page: ${argv[1]}`,
+        );
+      } else {
+        toggleCommandCenter();
+        respond("Command Center toggled");
+      }
       break;
 
       case "clipboard-items":

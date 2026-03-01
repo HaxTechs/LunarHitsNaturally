@@ -4,9 +4,14 @@ import { createBinding, onCleanup } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
 import { bluetoothTooltip } from "../../../../utils/bluetooth";
 import { startDeviceMonitoring } from "../../../../utils/bluetooth/device-list";
+import { createMarqueeText } from "../common/marquee";
 
 export function BluetoothBox() {
   const bluetooth = Bluetooth.get_default();
+  const marqueeLabel = createMarqueeText(bluetoothTooltip, {
+    width: 7,
+    speedMs: 380,
+  });
 
   return (
     <box
@@ -39,6 +44,7 @@ export function BluetoothBox() {
         <button
           cssClasses={["toggle-info"]}
           hexpand
+          tooltipText={bluetoothTooltip}
           onClicked={() => {
             if (bluetooth.isPowered) {
               // Open Bluetooth popup
@@ -49,12 +55,12 @@ export function BluetoothBox() {
             }
           }}
         >
-          <box>
+          <box cssClasses={["toggle-info-content"]} widthRequest={50} spacing={8}>
             <label
               cssClasses={["toggle-label"]}
               hexpand
               halign={Gtk.Align.START}
-              label={bluetoothTooltip}
+              label={marqueeLabel}
             />
             <image 
               iconName={"arrow-symbolic"} 

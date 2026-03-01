@@ -1,5 +1,4 @@
 import GLib from "gi://GLib?version=2.0";
-import GLibUnix from "gi://GLibUnix?version=2.0";
 import { Option } from "./options";
 
 export interface OptionsSchema {
@@ -9,8 +8,6 @@ export interface OptionsSchema {
 export class ConfigManager<T extends OptionsSchema> {
   private options: T;
   private configPath: string;
-  private saveTimeout: number | null = null;
-  private SAVE_DEBOUNCE_MS = 250;
 
   constructor(configPath: string, options: T) {
     this.configPath = configPath;
@@ -19,11 +16,8 @@ export class ConfigManager<T extends OptionsSchema> {
     // Load initial values from disk
     this.load();
 
-    // Setup auto-save on changes (debounced)
+    // Setup auto-save on changes
     this.setupAutoSave();
-
-    // Flush pending changes when the process is terminated/restarted.
-    this.setupShutdownHandlers();
   }
 
   private load(): void {
@@ -86,42 +80,13 @@ export class ConfigManager<T extends OptionsSchema> {
     // Listen to all options for changes
     Object.values(this.options).forEach((option) => {
       option.connect("changed", () => {
-        this.debouncedSave();
+        this.save();
       });
-    });
-  }
-
-  private setupShutdownHandlers(): void {
-    const flush = () => {
-      this.saveNow();
-      return GLib.SOURCE_CONTINUE;
-    };
-
-    // Common signals used when restarting AGS from scripts/systemd.
-    GLibUnix.signal_add_full(GLib.PRIORITY_DEFAULT, 2, flush);  // SIGINT
-    GLibUnix.signal_add_full(GLib.PRIORITY_DEFAULT, 15, flush); // SIGTERM
-  }
-
-  private debouncedSave(): void {
-    // Clear existing timeout
-    if (this.saveTimeout !== null) {
-      GLib.source_remove(this.saveTimeout);
-    }
-
-    // Schedule save after debounce period
-    this.saveTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this.SAVE_DEBOUNCE_MS, () => {
-      this.save();
-      this.saveTimeout = null;
-      return GLib.SOURCE_REMOVE;
     });
   }
 
   // Manual save (useful for critical options)
   saveNow(): void {
-    if (this.saveTimeout !== null) {
-      GLib.source_remove(this.saveTimeout);
-      this.saveTimeout = null;
-    }
     this.save();
   }
 

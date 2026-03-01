@@ -4,14 +4,32 @@ import { createBinding } from "ags";
 import Network from "gi://AstalNetwork";
 import { scanNetworks, getSavedNetworks } from "../../../../utils/wifi";
 import { createComputed } from "ags";
+import { createMarqueeText } from "../common/marquee";
 
 export function WiFiBox() {
   const network = Network.get_default();
+  const fullLabel = createComputed(() => {
+    const wifi = network.wifi;
+    const wired = network.wired;
+
+    if (wifi.enabled && wifi.ssid) {
+      return wifi.ssid;
+    }
+
+    if (wired && wired.internet === Network.Internet.CONNECTED) {
+      return "Ethernet Connected";
+    }
+
+    if (wifi.enabled) {
+      return "Not Connected";
+    }
+
+    return "WiFi Off";
+  });
+  const marqueeLabel = createMarqueeText(fullLabel, { width:6, speedMs: 480 });
 
   return (
-    <box
-      cssClasses={["wifi-box", "expandable-section"]}
-    >
+    <box cssClasses={["wifi-box", "expandable-section"]}>
       {/* WiFi Toggle Header */}
       <box cssClasses={["wifi-header"]}>
         {/* Icon button - toggles WiFi on/off */}
@@ -32,12 +50,13 @@ export function WiFiBox() {
         <button
           cssClasses={["toggle-info"]}
           hexpand
+          tooltipText={fullLabel}
           onClicked={() => {
             if (network.wifi.enabled) {
               // Scan networks before opening popup
               scanNetworks();
               getSavedNetworks();
-              
+
               // Open WiFi popup
               const popup = app.get_window("wifi-popup");
               if (popup) {
@@ -46,33 +65,16 @@ export function WiFiBox() {
             }
           }}
         >
-          <box>
+          <box cssClasses={["toggle-info-content"]} widthRequest={6} spacing={8}>
             <label
               cssClasses={["toggle-label"]}
               hexpand
               halign={Gtk.Align.START}
-              label={createComputed(() => {
-                const wifi = network.wifi;
-                const wired = network.wired;
-          
-                if (wifi.enabled && wifi.ssid) {
-                  return wifi.ssid;  
-                }
-                
-                if (wired && wired.internet === Network.Internet.CONNECTED) {
-                  return "Ethernet Connected";
-                }
-                
-                if (wifi.enabled) {
-                  return "Not Connected";
-                }
-
-                return "WiFi Off";
-              })}
+              label={marqueeLabel}
             />
-            <image 
-              iconName={"arrow-symbolic"} 
-              pixelSize={16} 
+            <image
+              iconName={"arrow-symbolic"}
+              pixelSize={16}
               cssClasses={["arrow-icon"]}
             />
           </box>
