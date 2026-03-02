@@ -13,8 +13,7 @@ export function BatteryModule() {
 
   const fillWidth = createBinding(battery, "percentage").as((p) => {
     const clamped = Math.max(0, Math.min(1, p));
-    if (clamped <= 0) return 0;
-    return Math.max(8, Math.round(clamped * PILL_WIDTH));
+    return Math.round(clamped * PILL_WIDTH);
   });
 
   const fillClasses = createComputed(() => {
