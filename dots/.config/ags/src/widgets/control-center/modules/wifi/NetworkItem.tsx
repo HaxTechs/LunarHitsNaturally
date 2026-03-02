@@ -7,7 +7,6 @@ import {
   setPasswordInput,
   createAccessPointManager,
 } from "../../../../utils/wifi";
-import { createComputed } from "ags";
 
 const ICON_PATH = "src/global/assets/svg/wifi";
 const lock_svg = `${ICON_PATH}/lock.svg`;
@@ -53,10 +52,7 @@ export function NetworkItem({ network }: { network: any }) {
           icon={lock_svg} 
           size={16} 
           cssClasses={["lock-icon"]}
-          visible={createComputed(() => {
-            const info = apManager.displayInfo.peek();
-            return info.secured && !info.isActive;  
-          })}
+          visible={apManager.displayInfo.as((info) => info.secured && !info.isActive)}
         />
         
         {/* Active/Connected Icon */}
@@ -64,10 +60,7 @@ export function NetworkItem({ network }: { network: any }) {
           icon={check_svg} 
           size={18} 
           cssClasses={["check-icon"]}
-          visible={createComputed(() => {
-            const info = apManager.displayInfo.peek();
-            return info.isActive;  
-          })}
+          visible={apManager.displayInfo.as((info) => info.isActive)}
         />
       </box>
     </button>

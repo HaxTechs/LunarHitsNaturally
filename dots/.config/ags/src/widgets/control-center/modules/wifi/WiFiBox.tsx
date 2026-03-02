@@ -15,20 +15,30 @@ function truncateLabel(text: string) {
 
 export function WiFiBox() {
   const network = Network.get_default();
+  const wifiEnabled = createBinding(network.wifi, "enabled");
+  const wifiSsid = createBinding(network.wifi, "ssid");
+  const wifiInternet = createBinding(network.wifi, "internet");
+  const primary = createBinding(network, "primary");
 
   const fullLabel = createComputed(() => {
-    const wifi = network.wifi;
-    const wired = network.wired;
+    const enabled = wifiEnabled();
+    const ssid = wifiSsid();
+    const internet = wifiInternet();
+    const connectionPrimary = primary();
 
-    if (wifi.enabled && wifi.ssid) {
-      return wifi.ssid;
+    if (enabled && ssid) {
+      return ssid;
     }
 
-    if (wired && wired.internet === Network.Internet.CONNECTED) {
+    if (connectionPrimary === Network.Primary.WIRED) {
       return "Ethernet";
     }
 
-    return wifi.enabled ? "On" : "Off";
+    if (enabled && internet === Network.Internet.CONNECTING) {
+      return "Connecting";
+    }
+
+    return enabled ? "On" : "Off";
   });
 
   const displayLabel = createComputed(() => truncateLabel(fullLabel()));
@@ -40,7 +50,12 @@ export function WiFiBox() {
           cssClasses={createBinding(network.wifi, "enabled").as(
             (enabled) => (enabled ? ["toggle-button", "active"] : ["toggle-button"]),
           )}
-          onClicked={() => network.wifi.set_enabled(!network.wifi.enabled)}
+          onClicked={() => {
+            const nextState = !network.wifi.enabled;
+            network.wifi.set_enabled(nextState);
+            scanNetworks();
+            if (nextState) getSavedNetworks();
+          }}
         >
           <image
             iconName={"wifi-symbolic"}

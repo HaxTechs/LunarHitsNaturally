@@ -5,50 +5,54 @@ import type { NetworkInfo } from "./types";
 
 export const scanNetworks = () => {
   const network = Network.get_default();
-  if (network && network.wifi) {
-    network.wifi.scan();
+  if (!network || !network.wifi || !network.wifi.enabled) {
+    setAvailableNetworks([]);
+    setActiveNetwork(null);
+    return;
+  }
 
-    // Get available networks from access points
-    const networks = network.wifi.accessPoints
-      .map((ap) => ({
-        ssid: ap.ssid,
-        strength: ap.strength,
-        secured: ap.flags !== 0,
-        isActive: network.wifi.activeAccessPoint?.ssid === ap.ssid,
-        isSaved: false, // Will be updated below
-        accessPoint: ap,
-        iconName: ap.iconName,
-      }))
-      .filter((n) => n.ssid);
+  network.wifi.scan();
 
-    // Sort by signal strength
-    networks.sort((a, b) => b.strength - a.strength);
+  // Get available networks from access points
+  const networks = network.wifi.accessPoints
+    .map((ap) => ({
+      ssid: ap.ssid,
+      strength: ap.strength,
+      secured: ap.flags !== 0,
+      isActive: network.wifi.activeAccessPoint?.ssid === ap.ssid,
+      isSaved: false, // Will be updated below
+      accessPoint: ap,
+      iconName: ap.iconName,
+    }))
+    .filter((n) => n.ssid);
 
-    // Remove duplicates (same SSID)
-    const uniqueNetworks: NetworkInfo[] = [];
-    const seen = new Set();
-    networks.forEach((network) => {
-      if (!seen.has(network.ssid)) {
-        seen.add(network.ssid);
-        uniqueNetworks.push(network);
-      }
-    });
+  // Sort by signal strength
+  networks.sort((a, b) => b.strength - a.strength);
 
-    setAvailableNetworks(uniqueNetworks);
-
-    // Update active network
-    if (network.wifi.activeAccessPoint) {
-      setActiveNetwork({
-        ssid: network.wifi.activeAccessPoint.ssid,
-        strength: network.wifi.activeAccessPoint.strength,
-        secured: network.wifi.activeAccessPoint.flags !== 0,
-        isActive: true,
-        isSaved: true,
-        iconName: network.wifi.activeAccessPoint.iconName,
-      });
-    } else {
-      setActiveNetwork(null);
+  // Remove duplicates (same SSID)
+  const uniqueNetworks: NetworkInfo[] = [];
+  const seen = new Set();
+  networks.forEach((network) => {
+    if (!seen.has(network.ssid)) {
+      seen.add(network.ssid);
+      uniqueNetworks.push(network);
     }
+  });
+
+  setAvailableNetworks(uniqueNetworks);
+
+  // Update active network
+  if (network.wifi.activeAccessPoint) {
+    setActiveNetwork({
+      ssid: network.wifi.activeAccessPoint.ssid,
+      strength: network.wifi.activeAccessPoint.strength,
+      secured: network.wifi.activeAccessPoint.flags !== 0,
+      isActive: true,
+      isSaved: true,
+      iconName: network.wifi.activeAccessPoint.iconName,
+    });
+  } else {
+    setActiveNetwork(null);
   }
 };
 

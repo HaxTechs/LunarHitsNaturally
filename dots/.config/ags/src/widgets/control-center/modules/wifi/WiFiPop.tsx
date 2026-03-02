@@ -1,6 +1,6 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
-import { For, onCleanup } from "ags";
+import { For, createComputed, onCleanup } from "ags";
 import { interval } from "ags/time";
 import Network from "gi://AstalNetwork";
 import { Icon } from "../../../../global/components/Icon";
@@ -24,6 +24,12 @@ const refresh_svg = `${ICON_PATH}/refresh.svg`;
 
 export function WiFiPopup() {
   const network = Network.get_default();
+  const wifi = network.wifi;
+  const shouldShowSavedSection = createComputed(() => {
+    const saved = savedNetworks();
+    const available = new Set(availableNetworks().map((n) => n.ssid));
+    return saved.some((ssid) => !available.has(ssid));
+  });
 
   return (
     <window
@@ -46,7 +52,7 @@ export function WiFiPopup() {
           scanTimer.peek()?.cancel();
           setScanTimer(null);
 
-          if (network.wifi?.enabled) {
+          if (wifi?.enabled) {
             const newTimer = interval(10000, () => {
               scanNetworks();
               getSavedNetworks();
@@ -55,7 +61,16 @@ export function WiFiPopup() {
           }
         };
 
-        setupTimer();
+        const refreshWifiData = () => {
+          scanNetworks();
+          getSavedNetworks();
+          setupTimer();
+        };
+
+        refreshWifiData();
+        const wifiEnabledNotifyId = wifi?.connect("notify::enabled", refreshWifiData);
+        const wifiSsidNotifyId = wifi?.connect("notify::ssid", refreshWifiData);
+        const primaryNotifyId = network.connect("notify::primary", refreshWifiData);
 
         // ESC key handler
         const keyController = new Gtk.EventControllerKey();
@@ -70,6 +85,9 @@ export function WiFiPopup() {
         self.add_controller(keyController);
 
         onCleanup(() => {
+          if (wifiEnabledNotifyId) wifi.disconnect(wifiEnabledNotifyId);
+          if (wifiSsidNotifyId) wifi.disconnect(wifiSsidNotifyId);
+          network.disconnect(primaryNotifyId);
           scanTimer.peek()?.cancel();
           setScanTimer(null);
         });
@@ -144,12 +162,7 @@ export function WiFiPopup() {
             {/* Saved Networks */}
             <box
               orientation={Gtk.Orientation.VERTICAL}
-              visible={savedNetworks.as((saved) => {
-                const filtered = saved.filter(
-                  (ssid) => !availableNetworks.peek().some((n) => n.ssid === ssid)
-                );
-                return filtered.length > 0;
-              })}
+              visible={shouldShowSavedSection}
             >
               <label 
                 label="Saved Networks" 
@@ -158,11 +171,13 @@ export function WiFiPopup() {
               />
               <For each={savedNetworks}>
                 {(ssid) => {
-                  const shouldShow = !availableNetworks
-                    .peek()
-                    .some((n) => n.ssid === ssid);
                   return (
-                    <box cssClasses={["saved-network"]} visible={shouldShow}>
+                    <box
+                      cssClasses={["saved-network"]}
+                      visible={createComputed(
+                        () => !availableNetworks().some((n) => n.ssid === ssid),
+                      )}
+                    >
                       <label label={ssid} halign={Gtk.Align.START} />
                       <box hexpand />
                       <button
