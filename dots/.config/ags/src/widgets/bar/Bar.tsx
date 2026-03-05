@@ -1,6 +1,6 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
-import { createComputed } from "ags";
+import { createBinding, createComputed, For } from "ags";
 import { Workspaces } from "./modules/Workspaces";
 import { Time } from "./modules/time";
 import { Cpu } from "./modules/Cpu";
@@ -12,9 +12,17 @@ import { Media } from "./modules/media";
 import { QuickActions } from "./modules/quickAction";
 import { BatteryModule } from "./modules/Battery";
 import { CavaDraw } from "../media/modules/cava";
-import options, { rawOptions } from "../../services/settings";
+import options from "../../services/settings";
 
-export default function Bar(gdkmonitor: Gdk.Monitor) {
+function getMonitorId(gdkmonitor: Gdk.Monitor): string {
+  const connector = gdkmonitor.get_connector();
+  if (connector) return connector;
+
+  const geometry = gdkmonitor.get_geometry();
+  return `${geometry.x}-${geometry.y}-${geometry.width}x${geometry.height}`;
+}
+
+function BarWindow({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
   const { TOP, LEFT, RIGHT, BOTTOM } = Astal.WindowAnchor;
 
   // NEW createComputed syntax (producer version)
@@ -70,7 +78,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
   return (
     <window
       visible
-      name={`bar-${gdkmonitor.get_connector()}`}
+      name={`bar-${getMonitorId(gdkmonitor)}`}
       namespace="bar"
       cssClasses={cssClasses}
       gdkmonitor={gdkmonitor}
@@ -132,7 +140,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
               <Workspaces />
             </box>
             <box visible={options["bar.modules.media.enabled"]}>
-              <Media />
+              <Media gdkmonitor={gdkmonitor} />
             </box>
           </box>
 
@@ -154,5 +162,15 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
         </centerbox>
       </overlay>
     </window>
+  );
+}
+
+export default function Bar() {
+  const monitors = createBinding(app, "monitors");
+
+  return (
+    <For each={monitors} cleanup={(win) => (win as Gtk.Window).destroy()}>
+      {(monitor) => <BarWindow gdkmonitor={monitor} />}
+    </For>
   );
 }

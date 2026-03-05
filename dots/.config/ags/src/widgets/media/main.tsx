@@ -1,6 +1,6 @@
 import app from "ags/gtk4/app";
 import { Astal, Gtk, Gdk } from "ags/gtk4";
-import { createBinding, createState, With, onCleanup } from "ags";
+import { createBinding, createState, For, With, onCleanup } from "ags";
 import Gio from "gi://Gio";
 import Mpris from "gi://AstalMpris";
 import { generateBackground, firstActivePlayer } from "../../utils/mpris";
@@ -8,6 +8,47 @@ import { Cover } from "./modules/Cover";
 import { Info } from "./modules/Info";
 import { CavaDraw } from "./modules/cava";
 import options from "../../services/settings";
+
+export function getMusicPlayerWindowName(gdkmonitor: Gdk.Monitor): string {
+  const connector = gdkmonitor.get_connector();
+  const monitorId = connector
+    ? connector
+    : (() => {
+        const geometry = gdkmonitor.get_geometry();
+        return `${geometry.x}-${geometry.y}-${geometry.width}x${geometry.height}`;
+      })();
+
+  return `music-player-${monitorId}`;
+}
+
+function hideAllMusicWindows() {
+  const monitors = app.get_monitors();
+
+  for (const monitor of monitors) {
+    const name = getMusicPlayerWindowName(monitor);
+    const win = app.get_window(name);
+    if (win) {
+      win.hide();
+    }
+  }
+}
+
+export function toggleMusicPlayerForMonitor(gdkmonitor: Gdk.Monitor) {
+  const windowName = getMusicPlayerWindowName(gdkmonitor);
+  const win = app.get_window(windowName);
+
+  if (!win) {
+    return;
+  }
+
+  const targetWasVisible = win.get_visible();
+  hideAllMusicWindows();
+
+  if (!targetWasVisible) {
+    win.set_visible(true);
+    win.present();
+  }
+}
 
 function MusicBox({ player }: { player: Mpris.Player }) {
   const [blurredCover, setBlurredCover] = createState(player.coverArt || "");
@@ -73,10 +114,10 @@ function MusicBox({ player }: { player: Mpris.Player }) {
   );
 }
 
-export default function MusicPlayer(gdkmonitor: Gdk.Monitor) {
+function MusicPlayerWindow({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
   return (
     <window
-      name="music-player"
+      name={getMusicPlayerWindowName(gdkmonitor)}
       namespace="music-player"
       cssClasses={["music", "window"]}
       application={app}
@@ -104,5 +145,15 @@ export default function MusicPlayer(gdkmonitor: Gdk.Monitor) {
         </With>
       </box>
     </window>
+  );
+}
+
+export default function MusicPlayer() {
+  const monitors = createBinding(app, "monitors");
+
+  return (
+    <For each={monitors} cleanup={(win) => (win as Gtk.Window).destroy()}>
+      {(monitor) => <MusicPlayerWindow gdkmonitor={monitor} />}
+    </For>
   );
 }

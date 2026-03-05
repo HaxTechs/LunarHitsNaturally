@@ -79,17 +79,8 @@ function main() {
 
   monitorFile(scss, compileCss);
 
-  const monitors = app.get_monitors();
-  monitors.forEach((monitor, i) => {
-    try {
-      Bar(monitor);
-      console.log(`[UI] Bar initialized on monitor ${i}`);
-      MusicPlayer(monitor);
-      console.log(`[UI] Music Player initialized on monitor ${i}`);
-    } catch (err) {
-      console.error(`[UI] Failed to load Bar on monitor ${i}:`, err);
-    }
-  });
+  Bar();
+  MusicPlayer();
 
   CommandCenter();
   SystemMenu();

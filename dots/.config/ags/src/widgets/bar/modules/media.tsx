@@ -1,8 +1,8 @@
-import { Gtk } from "ags/gtk4";
-import App from "ags/gtk4/app";
+import { Gtk, Gdk } from "ags/gtk4";
 import { createBinding, With } from "ags";
 import Mpris from "gi://AstalMpris"; 
 import { firstActivePlayer, hasActivePlayers } from "../../../utils/mpris";
+import { toggleMusicPlayerForMonitor } from "../../media/main";
 
 function Cover({ player }: { player: Mpris.Player }) {
   return (
@@ -57,12 +57,18 @@ function PlayPauseButton({ player }: { player: Mpris.Player }) {
   );
 }
 
-function MediaContent({ player }: { player: Mpris.Player }) {
+function MediaContent({
+  player,
+  gdkmonitor,
+}: {
+  player: Mpris.Player;
+  gdkmonitor: Gdk.Monitor;
+}) {
   return (
     <box cssClasses={["media-content-box"]} spacing={4}>
       <button
         cssClasses={["media-info-btn"]}
-        onClicked={() => App.toggle_window("music-player")}
+        onClicked={() => toggleMusicPlayerForMonitor(gdkmonitor)}
       >
         <box spacing={8}>
           <Cover player={player} />
@@ -75,7 +81,7 @@ function MediaContent({ player }: { player: Mpris.Player }) {
   );
 }
 
-export function Media() {
+export function Media({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
   return (
     <box
       cssClasses={["media-container"]}
@@ -84,7 +90,7 @@ export function Media() {
       <With value={firstActivePlayer}>
         {(player) => {
           if (!player) return <box />;
-          return <MediaContent player={player} />;
+          return <MediaContent player={player} gdkmonitor={gdkmonitor} />;
         }}
       </With>
     </box>
