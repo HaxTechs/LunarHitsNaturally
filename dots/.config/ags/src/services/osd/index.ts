@@ -22,9 +22,11 @@ const SHAPE_CLASSES = [
   "osd-shape-blob-a",
   "osd-shape-blob-b",
   "osd-shape-hex",
+  "osd-shape-sm-right",
+  "osd-shape-sm-left",
 ] as const;
 
-let lastShapeClass = SHAPE_CLASSES[0];
+let lastShapeClass: typeof SHAPE_CLASSES[number] = SHAPE_CLASSES[0];
 let hideTimeoutId: number | null = null;
 let started = false;
 let lastBluetoothDeviceName = "Bluetooth device";
