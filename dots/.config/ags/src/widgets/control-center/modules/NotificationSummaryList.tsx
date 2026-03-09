@@ -3,6 +3,10 @@ import { createComputed, For } from "ags";
 import type { StoredNotification } from "../../../utils/notifd";
 import { notificationManager } from "../../../utils/notifd";
 import { openNotificationPanel } from "../../notification-panel/main";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../services/ui/actionHint";
 
 interface NotificationAppGroup {
   appName: string;
@@ -28,6 +32,7 @@ function resolveIcon(notification: StoredNotification): string {
 }
 
 export function NotificationSummaryList() {
+  const HINT = "Notifications";
   const groupedNotifications = createComputed(() => {
     const groups = new Map<string, NotificationAppGroup>();
     const notifications = notificationManager.activeNotifications();
@@ -66,6 +71,10 @@ export function NotificationSummaryList() {
       orientation={Gtk.Orientation.VERTICAL}
       spacing={6}
     >
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       <box cssClasses={["qs-notification-header"]} spacing={8}>
         <label
           label="Notifications"

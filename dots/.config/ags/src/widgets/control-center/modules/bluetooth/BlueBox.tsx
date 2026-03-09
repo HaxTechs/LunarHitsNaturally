@@ -4,6 +4,10 @@ import { createBinding, createComputed, onCleanup } from "ags";
 import Bluetooth from "gi://AstalBluetooth";
 import { bluetoothTooltip } from "../../../../utils/bluetooth";
 import { startDeviceMonitoring } from "../../../../utils/bluetooth/device-list";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../../services/ui/actionHint";
 
 const LABEL_WIDTH_PX = 15;
 const MAX_LABEL_CHARS = 7;
@@ -14,6 +18,7 @@ function truncateLabel(text: string) {
 }
 
 export function BluetoothBox() {
+  const HINT = "Bluetooth";
   const bluetooth = Bluetooth.get_default();
   const displayLabel = createComputed(() => truncateLabel(bluetoothTooltip()));
 
@@ -28,6 +33,10 @@ export function BluetoothBox() {
         });
       }}
     >
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       <box cssClasses={["bluetooth-header"]}>
         <button
           cssClasses={createBinding(bluetooth, "isPowered").as(

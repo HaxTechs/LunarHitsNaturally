@@ -1,8 +1,13 @@
 import { Gtk } from "ags/gtk4";
 import { createBinding } from "ags";
 import Notifd from "gi://AstalNotifd";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../services/ui/actionHint";
 
 export function DndToggle() {
+  const HINT = "Do Not Disturb";
   const notifd = Notifd.get_default();
 
   return (
@@ -18,6 +23,10 @@ export function DndToggle() {
         (dnd) => dnd ? "Disable Do Not Disturb" : "Enable Do Not Disturb"
       )}
     >
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       <box 
       // orientation={Gtk.Orientation.VERTICAL} 
       // spacing={8}

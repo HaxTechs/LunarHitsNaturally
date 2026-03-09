@@ -1,12 +1,17 @@
 import { Gtk } from "ags/gtk4";
 import { createState, onCleanup } from "ags";
 import { NightLightManager, ToggleStateManager, sendNotification } from "../../../utils/toggleUtils";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../services/ui/actionHint";
 
 const ICON_PATH = "src/global/assets/svg/Qs";
 const nightlight_svg = `${ICON_PATH}/nightlight.svg`;
 const nightlight_off_svg = `${ICON_PATH}/nightlight_off.svg`;
 
 export function NightLightToggle() {
+  const HINT = "Night Light";
   const nightLight = NightLightManager.getInstance();
   const stateManager = ToggleStateManager.getInstance();
   
@@ -53,6 +58,10 @@ export function NightLightToggle() {
         : "Enable Night Light"
       )}
     >
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       <box vexpand spacing={8} halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER}>
         <image
           iconName={isActive((active) => active ? "nightlight-symbolic" : "nightlight-off-symbolic")}

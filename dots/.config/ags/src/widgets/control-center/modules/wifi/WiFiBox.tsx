@@ -4,6 +4,10 @@ import { createBinding } from "ags";
 import Network from "gi://AstalNetwork";
 import { scanNetworks, getSavedNetworks } from "../../../../utils/wifi";
 import { createComputed } from "ags";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../../services/ui/actionHint";
 
 const LABEL_WIDTH_PX = 15;
 const MAX_LABEL_CHARS = 7;
@@ -14,6 +18,7 @@ function truncateLabel(text: string) {
 }
 
 export function WiFiBox() {
+  const HINT = "WiFi";
   const network = Network.get_default();
   const wifiEnabled = createBinding(network.wifi, "enabled");
   const wifiSsid = createBinding(network.wifi, "ssid");
@@ -45,6 +50,10 @@ export function WiFiBox() {
 
   return (
     <box cssClasses={["wifi-box", "expandable-section"]}>
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       <box cssClasses={["wifi-header"]}>
         <button
           cssClasses={createBinding(network.wifi, "enabled").as(

@@ -1,9 +1,14 @@
 import { Gtk } from "ags/gtk4";
 import { createState, onCleanup } from "ags";
 import { CaffeineManager, ToggleStateManager, sendNotification } from "../../../utils/toggleUtils";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../services/ui/actionHint";
 
 
 export function CaffeineToggle() {
+  const HINT = "Caffeine";
   const caffeine = CaffeineManager.getInstance();
   const stateManager = ToggleStateManager.getInstance();
   
@@ -43,6 +48,10 @@ export function CaffeineToggle() {
           : "Enable Caffeine Mode\nPrevent system from sleeping"
       )}
     >
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       <box 
       orientation={Gtk.Orientation.VERTICAL}
       halign={Gtk.Align.CENTER}

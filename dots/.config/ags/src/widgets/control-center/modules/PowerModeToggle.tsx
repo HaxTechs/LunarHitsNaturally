@@ -2,8 +2,13 @@ import { Gtk } from "ags/gtk4";
 import { createBinding, createState, onCleanup } from "ags";
 import PowerProfiles from "gi://AstalPowerProfiles";
 import app from "ags/gtk4/app";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../services/ui/actionHint";
 
 export function PowerModeToggle() {
+  const HINT = "Power Profile";
   const powerProfiles = PowerProfiles.get_default();
   const [isExpanded, setIsExpanded] = createState(false);
 
@@ -38,6 +43,10 @@ export function PowerModeToggle() {
     cssClasses={["power-mode-toggle"]} 
     orientation={Gtk.Orientation.VERTICAL}
     >
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       
       {/* Toggle Button */}
       <button

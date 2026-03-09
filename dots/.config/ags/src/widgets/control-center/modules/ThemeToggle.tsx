@@ -3,6 +3,10 @@ import { createState, onCleanup } from "ags";
 import { exec, execAsync } from "ags/process";
 import GLib from "gi://GLib";
 import { Icon } from "../../../global/components/Icon";
+import {
+  clearActionHoverHint,
+  setActionHoverHint,
+} from "../../../services/ui/actionHint";
 
 const ICON_PATH = "src/global/assets/svg/Qs";
 const light_svg = `${ICON_PATH}/light_mode.svg`;
@@ -21,6 +25,7 @@ interface ThemeModeConfig {
 }
 
 export function ThemeModeToggle() {
+  const HINT = "Theme Mode";
   // Load saved theme mode
   const loadThemeMode = (): "light" | "dark" => {
     try {
@@ -154,6 +159,10 @@ export function ThemeModeToggle() {
           : "Switch to Dark Mode\nClick to use dark theme colors"
       )}
     >
+      <Gtk.EventControllerMotion
+        onEnter={() => setActionHoverHint(HINT)}
+        onLeave={() => clearActionHoverHint(HINT)}
+      />
       <box
         halign={Gtk.Align.CENTER}
         valign={Gtk.Align.CENTER}
