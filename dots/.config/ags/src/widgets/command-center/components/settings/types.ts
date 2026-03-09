@@ -45,6 +45,14 @@ export interface SettingSelectProps<T> {
   onChange: (value: T) => void;
 }
 
+export interface SettingDropdownProps<T extends string | number> {
+  label: string;
+  description?: string;
+  value: any; // Accessor<T>
+  options: Array<{ label: string; value: T; description?: string }>;
+  onChange: (value: T) => void;
+}
+
 export interface SettingSliderProps {
   label: string;
   description?: string;
@@ -54,6 +62,17 @@ export interface SettingSliderProps {
   step?: number;
   onChange: (value: number) => void;
   showValue?: boolean;
+  suffix?: string;
+}
+
+export interface SettingNumberProps {
+  label: string;
+  description?: string;
+  value: any; // Accessor<number>
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (value: number) => void;
   suffix?: string;
 }
 

@@ -3,6 +3,7 @@ import app from "ags/gtk4/app";
 import { Sliders } from "./modules/Sliders";
 import { Toggles } from "./modules/Toggles";
 import { NotificationSummaryList } from "./modules/NotificationSummaryList";
+import { TopActions } from "./modules/TopActions";
 
 export default function SystemMenu() {
   const { TOP, RIGHT } = Astal.WindowAnchor;
@@ -60,6 +61,7 @@ export default function SystemMenu() {
             self.add_controller(stopPropagation);
           }}
         >
+          <TopActions />
           <Toggles />
           <Sliders />
           <NotificationSummaryList />

@@ -3,7 +3,7 @@ import { rawOptions } from "../../../../../services/settings";
 import {
   SettingSection,
   SettingToggle,
-  SettingSelect,
+  SettingDropdown,
   SettingDivider,
 } from "../../../components/settings/SComponents";
 
@@ -32,7 +32,7 @@ export function AppearanceSettings() {
             onChange={(value) => (rawOptions["media.cava.enabled"].value = value)}
           />
 
-          <SettingSelect
+          <SettingDropdown
             label="Visualizer Style"
             description="Choose the visualization style for media player"
             value={rawOptions["media.cava.style"].accessor}

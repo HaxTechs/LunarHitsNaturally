@@ -64,6 +64,7 @@ const optionsSchema = {
   "app.terminal": opt("kitty"),
   "app.browser": opt("firefox"),
   "app.file-manager": opt("nautilus"),
+  "app.power-menu": opt("wlogout"),
 
   // COMMAND CENTER
   "command-center.blur": opt(true),

@@ -4,7 +4,8 @@ import {
   SettingSection,
   SettingToggle,
   SettingSelect,
-  SettingSlider,
+  SettingNumber,
+  SettingDropdown,
   SettingDivider,
 } from "../../../components/settings/SComponents";
 
@@ -66,7 +67,7 @@ export function BarSettings() {
           title="Margins"
           description="Adjust spacing around the bar"
         >
-          <SettingSlider
+          <SettingNumber
             label="Top Margin"
             value={rawOptions["bar.margins.top"].accessor}
             min={0}
@@ -76,7 +77,7 @@ export function BarSettings() {
             onChange={(value) => (rawOptions["bar.margins.top"].value = value)}
           />
 
-          <SettingSlider
+          <SettingNumber
             label="Bottom Margin"
             value={rawOptions["bar.margins.bottom"].accessor}
             min={0}
@@ -86,7 +87,7 @@ export function BarSettings() {
             onChange={(value) => (rawOptions["bar.margins.bottom"].value = value)}
           />
 
-          <SettingSlider
+          <SettingNumber
             label="Left Margin"
             value={rawOptions["bar.margins.left"].accessor}
             min={0}
@@ -96,7 +97,7 @@ export function BarSettings() {
             onChange={(value) => (rawOptions["bar.margins.left"].value = value)}
           />
 
-          <SettingSlider
+          <SettingNumber
             label="Right Margin"
             value={rawOptions["bar.margins.right"].accessor}
             min={0}
@@ -121,7 +122,7 @@ export function BarSettings() {
             onChange={(value) => (rawOptions["bar.cava.enabled"].value = value)}
           />
 
-          <SettingSelect
+          <SettingDropdown
             label="Visualizer Style"
             description="Choose the visualization style"
             value={rawOptions["bar.cava.style"].accessor}

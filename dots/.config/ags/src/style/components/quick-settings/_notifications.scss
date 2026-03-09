@@ -1,8 +1,8 @@
 @use "../../abstracts" as *;
 
 .qs-notification-summary {
-  background: rgba($surface_container, 0.55);
-  border-radius: $radius-3xl;
+  background: rgba($surface_container_lowest, 0.45);
+  border-radius: $radius-2xl;
   padding: $space-3;
   margin-top: $space-2;
 
@@ -109,4 +109,8 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+}
+
+.clear-icon {
+  color: $error;
 }

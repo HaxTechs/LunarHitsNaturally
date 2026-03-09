@@ -4,7 +4,9 @@ import {
   SettingItemProps,
   SettingToggleProps,
   SettingSelectProps,
+  SettingDropdownProps,
   SettingSliderProps,
+  SettingNumberProps,
   SettingInputProps,
   SettingSectionProps,
   InfoCardProps,
@@ -106,6 +108,38 @@ export function SettingSelect<T extends string | number>({
   );
 }
 
+export function SettingDropdown<T extends string | number>({
+  label,
+  description,
+  value,
+  options,
+  onChange,
+}: SettingDropdownProps<T>) {
+  return (
+    <SettingItem label={label} description={description}>
+      <Gtk.DropDown
+        model={Gtk.StringList.new(options.map((option) => option.label))}
+        selected={value.as((currentValue: T) => {
+          const selectedIndex = options.findIndex(
+            (option) => option.value === currentValue,
+          );
+          return selectedIndex >= 0 ? selectedIndex : 0;
+        })}
+        onNotifySelected={({ selected }) => {
+          const selectedOption = options[selected];
+          if (!selectedOption) return;
+
+          const currentValue = value();
+          if (currentValue !== selectedOption.value) {
+            onChange(selectedOption.value);
+          }
+        }}
+        cssClasses={["setting-dropdown"]}
+      />
+    </SettingItem>
+  );
+}
+
 export function SettingSlider({
   label,
   description,
@@ -156,6 +190,60 @@ export function SettingSlider({
                 label={`${currentValue}${suffix}`}
                 // widthRequest={60}
               />
+            )}
+          </box>
+        )}
+      </With>
+    </SettingItem>
+  );
+}
+
+export function SettingNumber({
+  label,
+  description,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  suffix = "",
+}: SettingNumberProps) {
+  const digits = Number.isInteger(step) ? 0 : String(step).split(".")[1]?.length || 0;
+
+  return (
+    <SettingItem label={label} description={description}>
+      <With value={value}>
+        {(currentValue) => (
+          <box
+            cssClasses={["setting-number-container"]}
+            orientation={Gtk.Orientation.HORIZONTAL}
+            spacing={8}
+          >
+            <Gtk.SpinButton
+              cssClasses={["setting-number"]}
+              adjustment={new Gtk.Adjustment({
+                lower: min,
+                upper: max,
+                step_increment: step,
+                page_increment: step * 4,
+                value: Number(currentValue),
+              })}
+              digits={digits}
+              numeric={true}
+              wrap={false}
+              onValueChanged={(spin) => {
+                const rawValue = spin.get_value();
+                if (Number.isNaN(rawValue)) return;
+
+                const snappedValue = Math.round(rawValue / step) * step;
+                if (!Object.is(snappedValue, Number(currentValue))) {
+                  onChange(snappedValue);
+                }
+              }}
+            />
+
+            {suffix !== "" && (
+              <label cssClasses={["setting-number-suffix"]} label={suffix} />
             )}
           </box>
         )}

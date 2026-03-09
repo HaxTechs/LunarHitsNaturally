@@ -7,6 +7,54 @@
   padding: $space-3;
 }
 
+.qs-top-actions {
+  background: rgba($surface_container_high, 0.45);
+  border-radius: $shape-expressive-primary-lg-1;
+  padding: $space-1 $space-1;
+  border: 1px solid rgba($outline_variant, 0.45);
+}
+
+.qs-top-action-button {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: $shape-pill;
+  background: rgba($surface_container_highest, 0.45);
+  border: 1px solid rgba($outline_variant, 0.3);
+  transition: all $duration-short $easing-emphasized;
+
+  image {
+    -gtk-icon-size: 20px;
+    color: $on_surface;
+    opacity: 0.9;
+  }
+
+  &:hover {
+    background: rgba($surface_container_highest, 0.7);
+    border-color: rgba($outline, 0.45);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &.settings-action {
+    background: rgba($primary_container, 0.55);
+
+    image {
+      color: $on_primary_container;
+    }
+  }
+
+  &.power-action {
+    background: rgba($error_container, 0.45);
+
+    image {
+      color: $on_error_container;
+    }
+  }
+}
+
 // BASE QUICK TOGGLE
 .quick-toggle {
   min-height: 35px;

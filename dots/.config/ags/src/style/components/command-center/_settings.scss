@@ -223,6 +223,28 @@
   }
 }
 
+// Dropdown Select (for long option lists)
+.setting-dropdown {
+  min-width: 210px;
+  border-radius: $shape-pill;
+  background: rgba($surface_container_high, 0.55);
+  border: 1px solid rgba($outline_variant, 0.35);
+  padding: $space-1 $space-2;
+  transition: all $duration-short $easing-emphasized;
+
+  button {
+    padding: 0 $space-2;
+    color: $on_surface;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  &:hover {
+    background: rgba($surface_container_highest, 0.7);
+    border-color: rgba($outline, 0.45);
+  }
+}
+
 // Slider
 .setting-slider-container {
 }
@@ -268,6 +290,41 @@
   font-weight: 600;
   color: $on_surface;
   min-width: 60px;
+}
+
+// Number stepper for precise adjustments
+.setting-number-container {
+}
+
+.setting-number {
+  min-width: 96px;
+  border-radius: $radius-sm;
+  background: rgba($surface_container_highest, 0.5);
+  border: 1px solid rgba($outline_variant, 0.35);
+
+  entry {
+    min-height: 32px;
+    padding: 0 $space-2;
+    color: $on_surface;
+    font-size: 14px;
+  }
+
+  button {
+    min-width: 22px;
+    border-radius: $radius-sm;
+    background: rgba($surface_container_high, 0.45);
+    transition: background $duration-short $easing-standard;
+
+    &:hover {
+      background: rgba($surface_container_high, 0.8);
+    }
+  }
+}
+
+.setting-number-suffix {
+  font-size: 13px;
+  font-weight: 600;
+  color: $on_surface_variant;
 }
 
 // Input Field
