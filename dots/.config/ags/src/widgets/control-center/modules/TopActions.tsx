@@ -9,6 +9,8 @@ import {
   setActionHoverHint,
 } from "../../../services/ui/actionHint";
 
+const IDLE_HINT = "Quick Actions";
+
 async function openPowerMenu() {
   const command = rawOptions["app.power-menu"]?.value || "wlogout";
 
@@ -51,10 +53,10 @@ export function TopActions() {
         <label
           cssClasses={actionHoverHint.as((hint) =>
             hint
-              ? ["qs-top-actions-label", "visible"]
-              : ["qs-top-actions-label", "hidden"],
+              ? ["qs-top-actions-label", "active"]
+              : ["qs-top-actions-label", "idle"],
           )}
-          label={actionHoverHint.as((hint) => hint ?? "")}
+          label={actionHoverHint.as((hint) => hint ?? IDLE_HINT)}
         />
       </box>
 

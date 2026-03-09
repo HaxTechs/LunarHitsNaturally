@@ -24,14 +24,15 @@
   letter-spacing: 0.09em;
   font-weight: 650;
   color: $on_surface_variant;
-  transition: all $duration-short $easing-emphasized;
+  transition: all $duration-long $easing-emphasized;
 
-  &.hidden {
-    opacity: 0;
-    transform: translateY(9px);
+  &.idle {
+    opacity: 0.8;
+    transform: translateY(0px);
+    color: rgba($on_surface_variant, 0.9);
   }
 
-  &.visible {
+  &.active {
     opacity: 1;
     transform: translateY(0);
     color: $on_surface;
