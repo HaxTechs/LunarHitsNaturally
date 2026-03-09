@@ -37,6 +37,11 @@
     transform: translateY(0);
     color: $on_surface;
   }
+
+  &.hidden {
+    opacity: 0;
+    transform: translateY(9px);
+  }
 }
 
 .qs-top-action-button {

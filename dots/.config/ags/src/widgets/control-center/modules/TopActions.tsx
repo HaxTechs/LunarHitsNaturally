@@ -1,6 +1,8 @@
 import { Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
 import { execAsync } from "ags/process";
+import { createComputed, createState, onCleanup } from "ags";
+import GLib from "gi://GLib";
 import { openCommandCenter } from "../../command-center/main";
 import { rawOptions } from "../../../services/settings";
 import {
@@ -10,6 +12,7 @@ import {
 } from "../../../services/ui/actionHint";
 
 const IDLE_HINT = "Quick Actions";
+const IDLE_HINT_DELAY_MS = 500;
 
 async function openPowerMenu() {
   const command = rawOptions["app.power-menu"]?.value || "wlogout";
@@ -22,11 +25,73 @@ async function openPowerMenu() {
 }
 
 export function TopActions() {
+  const [showIdleHint, setShowIdleHint] = createState(true);
+  let idleHintTimeoutId: number | null = null;
+
+  const cancelIdleHintTimeout = () => {
+    if (idleHintTimeoutId !== null) {
+      GLib.source_remove(idleHintTimeoutId);
+      idleHintTimeoutId = null;
+    }
+  };
+
+  const centerLabel = createComputed(() => {
+    const hint = actionHoverHint();
+
+    if (hint) {
+      return {
+        text: hint,
+        state: "active" as const,
+      };
+    }
+
+    if (showIdleHint()) {
+      return {
+        text: IDLE_HINT,
+        state: "idle" as const,
+      };
+    }
+
+    return {
+      text: "",
+      state: "hidden" as const,
+    };
+  });
+
   return (
     <box
       cssClasses={["qs-top-actions"]}
       orientation={Gtk.Orientation.HORIZONTAL}
       spacing={8}
+      $={() => {
+        const syncIdleHintState = () => {
+          const hint = actionHoverHint();
+          cancelIdleHintTimeout();
+
+          if (hint) {
+            setShowIdleHint(false);
+            return;
+          }
+
+          idleHintTimeoutId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            IDLE_HINT_DELAY_MS,
+            () => {
+              setShowIdleHint(true);
+              idleHintTimeoutId = null;
+              return GLib.SOURCE_REMOVE;
+            },
+          );
+        };
+
+        const unsubscribe = actionHoverHint.subscribe(syncIdleHintState);
+        syncIdleHintState();
+
+        onCleanup(() => {
+          unsubscribe();
+          cancelIdleHintTimeout();
+        });
+      }}
     >
       <button
         cssClasses={["qs-top-action-button", "settings-action"]}
@@ -51,12 +116,11 @@ export function TopActions() {
         valign={Gtk.Align.CENTER}
       >
         <label
-          cssClasses={actionHoverHint.as((hint) =>
-            hint
-              ? ["qs-top-actions-label", "active"]
-              : ["qs-top-actions-label", "idle"],
-          )}
-          label={actionHoverHint.as((hint) => hint ?? IDLE_HINT)}
+          cssClasses={centerLabel.as((value) => [
+            "qs-top-actions-label",
+            value.state,
+          ])}
+          label={centerLabel.as((value) => value.text)}
         />
       </box>
 
