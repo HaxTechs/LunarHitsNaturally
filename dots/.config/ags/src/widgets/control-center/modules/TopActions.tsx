@@ -24,6 +24,18 @@ async function openPowerMenu() {
   }
 }
 
+async function restartAgsShell() {
+  try {
+    await execAsync([
+      "bash",
+      "-lc",
+      "(ags quit >/dev/null 2>&1 || pkill -x ags >/dev/null 2>&1); (ags run >/dev/null 2>&1 &)",
+    ]);
+  } catch (error) {
+    console.error("[QS] Failed to restart AGS shell", error);
+  }
+}
+
 export function TopActions() {
   const [showIdleHint, setShowIdleHint] = createState(true);
   let idleHintTimeoutId: number | null = null;
@@ -123,6 +135,23 @@ export function TopActions() {
           label={centerLabel.as((value) => value.text)}
         />
       </box>
+
+      <button
+        cssClasses={["qs-top-action-button", "restart-action"]}
+        tooltipText="Restart AGS shell"
+        valign={Gtk.Align.CENTER}
+        onClicked={() => {
+          app.get_window("system-menu")?.hide();
+          clearActionHoverHint();
+          restartAgsShell();
+        }}
+      >
+        <Gtk.EventControllerMotion
+          onEnter={() => setActionHoverHint("Restart Shell")}
+          onLeave={() => clearActionHoverHint("Restart Shell")}
+        />
+        <image iconName="view-refresh-symbolic" />
+      </button>
 
       <button
         cssClasses={["qs-top-action-button", "power-action"]}

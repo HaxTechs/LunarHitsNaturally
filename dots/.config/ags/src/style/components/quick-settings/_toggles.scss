@@ -76,6 +76,14 @@
     }
   }
 
+  &.restart-action {
+    background: rgba($tertiary_container, 0.55);
+
+    image {
+      color: $on_tertiary_container;
+    }
+  }
+
   &.power-action {
     background: rgba($error_container, 0.45);
 
