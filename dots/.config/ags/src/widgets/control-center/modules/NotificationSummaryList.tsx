@@ -91,7 +91,7 @@ export function NotificationSummaryList() {
 
       <scrolledwindow
         visible={hasGroupedNotifications}
-        minContentHeight={48}
+        minContentHeight={140}
         maxContentHeight={180}
       >
         <box orientation={Gtk.Orientation.VERTICAL} spacing={4}>
@@ -134,7 +134,10 @@ export function NotificationSummaryList() {
                   cssClasses={["qs-notification-open-app"]}
                   onClicked={() => openNotificationPanel(group.appName)}
                 >
-                  <label label=">" />
+                  <image 
+                   iconName={'arrow-symbolic'}
+                   pixelSize={12}
+                  />
                 </button>
               </box>
             )}

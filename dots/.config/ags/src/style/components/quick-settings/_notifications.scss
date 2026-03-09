@@ -53,7 +53,7 @@
 }
 
 .qs-notification-row {
-  min-height: 30px;
+  min-height: 25px;
   border-radius: $shape-button-text;
   padding: $space-1 $space-2;
   background: rgba($surface_container_high, 0.5);
@@ -101,10 +101,6 @@
 }
 
 .qs-notification-count {
-  min-width: 20px;
-  min-height: 18px;
-  border-radius: $shape-pill;
-  background: rgba($primary, 0.25);
   padding: 0 $space-1;
 
   label {

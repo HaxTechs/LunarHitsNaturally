@@ -1,13 +1,8 @@
 import { createBinding } from "ags";
-import { Gtk } from "ags/gtk4";
-import Gsk from "gi://Gsk";
 import Network from "gi://AstalNetwork";
 import SystemMonitor from "../../../utils/sysmon";
 import { CircularProgress } from "../../common/CircularProgress";
-import { Icon } from "../../../global/components/Icon";
 
-const ICON_PATH = "src/global/assets/svg/hardware";
-const network_svg = `${ICON_PATH}/network.svg`;
 
 export function Net() {
   const network = Network.get_default();
