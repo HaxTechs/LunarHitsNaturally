@@ -8,4 +8,5 @@ export { BluetoothPopup } from "./control-center/modules/bluetooth/BluePop";
 export { default as NotificationPanel } from "./notification-panel/main";
 export { default as NotificationPopups } from "./notification-popups/main";
 export { default as MusicPlayer } from "./media/main";
+export { default as OnScreenDisplay } from "./osd/main";
 export { Media } from "./bar/modules/media";

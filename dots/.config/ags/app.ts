@@ -8,6 +8,7 @@ import {
   SystemMenu, 
   NotificationPanel,    
   NotificationPopups,   
+  OnScreenDisplay,
 } 
 from "./src/widgets";
 import { getWallpaperStore } from "./src/services/wallpaper";
@@ -84,6 +85,7 @@ function main() {
 
   CommandCenter();
   SystemMenu();
+  OnScreenDisplay();
   WiFiPopup();
   BluetoothPopup();
   NotificationPanel();
