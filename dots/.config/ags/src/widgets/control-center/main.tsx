@@ -2,6 +2,7 @@ import { Astal, Gtk, Gdk } from "ags/gtk4";
 import app from "ags/gtk4/app";
 import { Sliders } from "./modules/Sliders";
 import { Toggles } from "./modules/Toggles";
+import { NotificationSummaryList } from "./modules/NotificationSummaryList";
 
 export default function SystemMenu() {
   const { TOP, RIGHT } = Astal.WindowAnchor;
@@ -61,6 +62,7 @@ export default function SystemMenu() {
         >
           <Toggles />
           <Sliders />
+          <NotificationSummaryList />
         </box>
       </overlay>
     </window>

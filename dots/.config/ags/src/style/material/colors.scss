@@ -10,41 +10,41 @@
 
 // Primary colors
 $primary: #ffb1c3;
-$on_primary: #66002d;
-$primary_container: #8f0042;
+$on_primary: #551d2f;
+$primary_container: #713345;
 $on_primary_container: #ffd9e0;
 
 // Secondary colors  
-$secondary: #f5b7b3;
-$on_secondary: #4c2523;
-$secondary_container: #663b38;
-$on_secondary_container: #ffdad7;
+$secondary: #e3bdc4;
+$on_secondary: #43292f;
+$secondary_container: #5b3f46;
+$on_secondary_container: #ffd9e0;
 
 // Tertiary colors
-$tertiary: #ffb59b;
-$on_tertiary: #52220f;
-$tertiary_container: #6e3823;
-$on_tertiary_container: #ffdbcf;
+$tertiary: #edbd92;
+$on_tertiary: #472a0a;
+$tertiary_container: #60401e;
+$on_tertiary_container: #ffdcbe;
 
 // Surface colors
-$surface: #1d1013;
-$on_surface: #f6dce0;
-$surface_variant: #544246;
-$on_surface_variant: #d9c0c5;
+$surface: #191113;
+$on_surface: #efdee1;
+$surface_variant: #514346;
+$on_surface_variant: #d6c2c5;
 
 // Background colors
-$background: #1d1013;
-$on_background: #f6dce0;
+$background: #191113;
+$on_background: #efdee1;
 
 // Surface containers
-$surface_bright: #453538;
-$surface_container_lowest: #170b0e;
-$surface_container_low: #26181b;
-$surface_container: #2a1c1f;
-$surface_container_high: #352629;
-$surface_container_highest: #413034;
+$surface_bright: #413738;
+$surface_container_lowest: #140c0e;
+$surface_container_low: #22191b;
+$surface_container: #261d1f;
+$surface_container_high: #312829;
+$surface_container_highest: #3c3234;
 // Note: surface_dark might not exist in matugen, use surface_container_lowest instead
-// $surface_dark: #170b0e;
+// $surface_dark: #140c0e;
 
 // Error colors
 $error: #ffb4ab;
@@ -53,11 +53,11 @@ $error_container: #93000a;
 $on_error_container: #ffdad6;
 
 // Outline and inverse colors
-$outline: #a18b8f;
-$outline_variant: #544246;
-$inverse_surface: #f6dce0;
-$inverse_on_surface: #3c2c30;
-$inverse_primary: #bb0059;
+$outline: #9e8c8f;
+$outline_variant: #514346;
+$inverse_surface: #efdee1;
+$inverse_on_surface: #382e30;
+$inverse_primary: #8d4a5c;
 
 // Shadow
 $shadow: #000000;

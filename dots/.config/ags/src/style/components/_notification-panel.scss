@@ -186,6 +186,19 @@ window.notification-panel-window {
   color: $on_surface_variant;
 }
 
+.back-button {
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: $shape-pill;
+  padding: 0;
+  background: rgba($surface_container, 0.5);
+  border: 1px solid rgba($outline_variant, 0.25);
+
+  image {
+    color: $on_surface_variant;
+  }
+}
+
 .unread-badge {
   background: rgba($primary, 0.55);
   border-radius: $radius-sm;

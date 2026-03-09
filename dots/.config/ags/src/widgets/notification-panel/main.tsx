@@ -1,6 +1,15 @@
 import { Astal, Gtk, Gdk } from "ags/gtk4";
 import app from "ags/gtk4/app";
 import { NotificationContent } from "./modules/NotificationContent";
+import {
+  clearNotificationPanelAppFilter,
+  setNotificationPanelAppFilter,
+} from "./state";
+
+function closeNotificationPanel() {
+  app.get_window("notification-panel")?.hide();
+  clearNotificationPanelAppFilter();
+}
 
 export default function NotificationPanel() {
   const { TOP, RIGHT } = Astal.WindowAnchor;
@@ -21,7 +30,7 @@ export default function NotificationPanel() {
         const keyController = new Gtk.EventControllerKey();
         keyController.connect("key-pressed", (_, keyval) => {
           if (keyval === Gdk.KEY_Escape) {
-            self.hide();
+            closeNotificationPanel();
             return true;
           }
           return false;
@@ -35,9 +44,7 @@ export default function NotificationPanel() {
           cssClasses={["notification-panel-backdrop"]}
           hexpand
           vexpand
-          onClicked={() => {
-            app.get_window("notification-panel")?.hide();
-          }}
+          onClicked={closeNotificationPanel}
         />
 
         {/* PANEL CONTENT */}
@@ -66,20 +73,33 @@ export default function NotificationPanel() {
 }
 
 export function toggleNotificationPanel() {
-  const win = app.get_window("notification-panel");
-  
-  // Close system menu if open
   const systemMenu = app.get_window("system-menu");
   if (systemMenu?.visible) {
     systemMenu.hide();
   }
 
+  const win = app.get_window("notification-panel");
   if (win) {
     if (win.visible) {
-      win.hide();
+      closeNotificationPanel();
     } else {
+      clearNotificationPanelAppFilter();
       win.set_visible(true);
       win.present();
     }
   }
+}
+
+export function openNotificationPanel(appName?: string) {
+  const systemMenu = app.get_window("system-menu");
+  if (systemMenu?.visible) {
+    systemMenu.hide();
+  }
+
+  const win = app.get_window("notification-panel");
+  if (!win) return;
+
+  setNotificationPanelAppFilter(appName ?? null);
+  win.set_visible(true);
+  win.present();
 }

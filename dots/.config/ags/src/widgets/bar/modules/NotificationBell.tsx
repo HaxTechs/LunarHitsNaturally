@@ -2,7 +2,7 @@ import { Gtk } from "ags/gtk4";
 import { createBinding, createComputed } from "ags";
 import Notifd from "gi://AstalNotifd";
 import { notificationManager } from "../../../utils/notifd";
-import { toggleNotificationPanel } from "../../notification-panel/main";
+import { toggleSystemMenu } from "../../control-center/main";
 
 export function NotificationBell() {
   const notifd = Notifd.get_default();
@@ -21,9 +21,9 @@ export function NotificationBell() {
   return (
     <button
       cssClasses={["notification-bell-button"]}
-      onClicked={() => toggleNotificationPanel()}
+      onClicked={() => toggleSystemMenu()}
       tooltipText={unreadCount((count) => 
-        count > 0 ? `${count} unread notifications` : "Notifications"
+        count > 0 ? `${count} unread notifications` : "Open quick settings"
       )}
     >
       <box spacing={4}>
