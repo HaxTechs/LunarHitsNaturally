@@ -123,7 +123,11 @@ export function NotificationSummaryList() {
                     });
                   }}
                 >
-                  <label label="x" />
+                  <image 
+                  iconName={'process-stop'}
+                  pixelSize={12}
+                  cssClasses={['clear-icon']}
+                  />
                 </button>
 
                 <box cssClasses={["qs-notification-count"]}>

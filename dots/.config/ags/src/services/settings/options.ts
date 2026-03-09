@@ -36,6 +36,7 @@ export class Option<T> extends GObject.Object {
     this._config = { useCache: false, ...config };
 
     this._external = createExternal(initialValue, (set) => {
+      set(this._value);
       const handler = () => set(this._value);
       const id = this.connect("changed", handler);
       return () => this.disconnect(id);
@@ -47,7 +48,7 @@ export class Option<T> extends GObject.Object {
   }
 
   set value(newValue: T) {
-    if (this._value !== newValue) {
+    if (!Object.is(this._value, newValue)) {
       this._value = newValue;
       this.notify("value");
       this.emit("changed");
