@@ -4,6 +4,7 @@ import { Sliders } from "./modules/Sliders";
 import { Toggles } from "./modules/Toggles";
 import { NotificationSummaryList } from "./modules/NotificationSummaryList";
 import { TopActions } from "./modules/TopActions";
+import { clearActionHoverHint } from "../../services/ui/actionHint";
 
 export default function SystemMenu() {
   const { TOP, RIGHT } = Astal.WindowAnchor;
@@ -24,6 +25,7 @@ export default function SystemMenu() {
         const keyController = new Gtk.EventControllerKey();
         keyController.connect("key-pressed", (_, keyval) => {
           if (keyval === Gdk.KEY_Escape) {
+            clearActionHoverHint();
             self.hide();
             return true;
           }
@@ -39,6 +41,7 @@ export default function SystemMenu() {
           hexpand
           vexpand
           onClicked={() => {
+            clearActionHoverHint();
             app.get_window("system-menu")?.hide();
           }}
         />
@@ -75,6 +78,7 @@ export function toggleSystemMenu() {
   const win = app.get_window("system-menu");
   if (win) {
     if (win.visible) {
+      clearActionHoverHint();
       win.hide();
     } else {
       win.set_visible(true);
