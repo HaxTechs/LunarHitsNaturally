@@ -137,11 +137,11 @@ validate_runtime_dependencies() {
     
     local missing_runtime=()
     
-    # Check for critical runtime dependencies
-    local runtime_deps=("wayland" "wlr" "glfw" "cairo" "pango")
+    # Check for critical runtime commands and services
+    local runtime_deps=("Hyprland" "ags" "matugen" "cliphist")
     
     for dep in "${runtime_deps[@]}"; do
-        if ! ldconfig -p | grep -q "$dep" 2>/dev/null; then
+        if ! command -v "$dep" >/dev/null 2>&1; then
             missing_runtime+=("$dep")
         fi
     done
@@ -166,26 +166,19 @@ validate_runtime_dependencies() {
 validate_theme_files() {
     log_info "Validating theme files..."
     
-    if [[ ! -d "$HOME/.config/themes" ]]; then
-        log_warn "Themes directory not found"
-        return 0
-    fi
-    
     local theme_issues=()
-    
-    for theme_file in "$HOME/.config/themes"/*.conf; do
-        if [[ -f "$theme_file" ]]; then
-            # Check for required variables
-            if ! grep -q '\$primary' "$theme_file"; then
-                theme_issues+=("$(basename "$theme_file"): missing \$primary")
-            fi
-            
-            if ! grep -q '\$secondary' "$theme_file"; then
-                theme_issues+=("$(basename "$theme_file"): missing \$secondary")
-            fi
+    local required_theme_files=(
+        "$HOME/.config/matugen/config.toml"
+        "$HOME/.config/matugen/templates/ui/gtk/gtk4.css"
+        "$HOME/.config/matugen/templates/ui/kde/kde-plasma.colors"
+    )
+
+    for theme_file in "${required_theme_files[@]}"; do
+        if [[ ! -f "$theme_file" ]]; then
+            theme_issues+=("missing $(basename "$theme_file")")
         fi
     done
-    
+
     if [[ ${#theme_issues[@]} -gt 0 ]]; then
         log_warn "Theme issues found:"
         for issue in "${theme_issues[@]}"; do

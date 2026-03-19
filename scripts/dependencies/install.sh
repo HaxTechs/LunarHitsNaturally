@@ -7,7 +7,7 @@ install_pkg() {
     local use_aur="$2"
 
     # Try pacman first
-    if sudo pacman -S --noconfirm "$package" 2>/dev/null; then
+    if sudo pacman -S --needed --noconfirm "$package" 2>/dev/null; then
         log_success "Installed $package via pacman"
         return 0
     fi
@@ -18,7 +18,7 @@ install_pkg() {
         if aur_helper=$(get_aur_helper); then
             log_info "Trying to install $package from AUR using $aur_helper..."
 
-            if $aur_helper -S --noconfirm "$package" 2>/dev/null; then
+            if $aur_helper -S --needed --noconfirm "$package" 2>/dev/null; then
                 log_success "Installed $package from AUR using $aur_helper"
                 return 0
             else
@@ -38,7 +38,7 @@ install_arch() {
     log_info "Installing dependencies on Arch Linux..."
 
     # Update package database
-    if ! sudo pacman -Sy --noconfirm; then
+    if ! sudo pacman -Syu --noconfirm; then
         log_error "Failed to update package database"
         return 1
     fi
@@ -48,38 +48,19 @@ install_arch() {
     local use_aur="false"
     if aur_helper=$(check_aur); then
         use_aur="true"
+    else
+        log_info "No AUR helper found, installing yay for Arch-based systems..."
+        if aur_helper=$(setup_yay); then
+            use_aur="true"
+        else
+            log_warn "Could not install yay automatically, continuing with repo packages only"
+        fi
     fi
 
-    # Install packages with fallback logic
     local failed_pkgs=()
     for package in "${deps[@]}"; do
-        if [[ "$package" == "wlroots" ]]; then
-            # Special handling for wlroots: pacman -> AUR -> source build
-            if ! sudo pacman -S --noconfirm "$package" 2>/dev/null; then
-                if [[ "$use_aur" == "true" ]]; then
-                    log_info "Trying to install wlroots from AUR..."
-                    if ! $aur_helper -S --noconfirm "$package" 2>/dev/null; then
-                        log_info "AUR install failed, building wlroots from source..."
-                        if ! build_wlroots; then
-                            failed_pkgs+=("$package")
-                        fi
-                    else
-                        log_success "Installed wlroots from AUR"
-                    fi
-                else
-                    log_info "No AUR helper, building wlroots from source..."
-                    if ! build_wlroots; then
-                        failed_pkgs+=("$package")
-                    fi
-                fi
-            else
-                log_success "Installed wlroots via pacman"
-            fi
-        else
-            # Regular packages: try pacman, then AUR if available
-            if ! install_pkg "$package" "$use_aur"; then
-                failed_pkgs+=("$package")
-            fi
+        if ! install_pkg "$package" "$use_aur"; then
+            failed_pkgs+=("$package")
         fi
     done
 

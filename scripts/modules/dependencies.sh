@@ -9,6 +9,16 @@ source "scripts/dependencies/aur.sh"
 source "scripts/dependencies/build.sh"
 source "scripts/dependencies/install.sh"
 
+dependency_available() {
+    local dep="$1"
+
+    if package_installed "$dep"; then
+        return 0
+    fi
+
+    command_exists "$dep"
+}
+
 # Check dependencies
 check_dependencies() {
     log_info "Checking dependencies..."
@@ -21,7 +31,7 @@ check_dependencies() {
     # Check required dependencies
     local core_deps=($(get_core_deps "$(detect_os)"))
     for dep in "${core_deps[@]}"; do
-        if ! command_exists "$dep"; then
+        if ! dependency_available "$dep"; then
             missing_required+=("$dep")
         fi
     done
@@ -29,7 +39,7 @@ check_dependencies() {
     # Check essential dependencies
     local essential_deps=($(get_essential_deps "$(detect_os)"))
     for dep in "${essential_deps[@]}"; do
-        if ! command_exists "$dep"; then
+        if ! dependency_available "$dep"; then
             missing_essential+=("$dep")
         fi
     done
@@ -37,7 +47,7 @@ check_dependencies() {
     # Check optional dependencies
     local optional_deps=($(get_optional_deps "$(detect_os)"))
     for dep in "${optional_deps[@]}"; do
-        if ! command_exists "$dep"; then
+        if ! dependency_available "$dep"; then
             missing_optional+=("$dep")
         fi
     done
@@ -45,7 +55,7 @@ check_dependencies() {
     # Check custom optional dependencies
     local custom_deps=($(read_optional_deps))
     for dep in "${custom_deps[@]}"; do
-        if ! command_exists "$dep"; then
+        if ! dependency_available "$dep"; then
             missing_custom+=("$dep")
         fi
     done
@@ -138,17 +148,22 @@ install_dependencies() {
     local missing_required=()
     local missing_essential=()
 
+    if [[ "$os" == "arch" ]] && ! check_aur >/dev/null 2>&1; then
+        log_info "No AUR helper detected, installing yay..."
+        setup_yay || log_warn "Failed to install yay automatically"
+    fi
+
     # Check what we need to install
     local core_deps=($(get_core_deps "$os"))
     for dep in "${core_deps[@]}"; do
-        if ! command_exists "$dep"; then
+        if ! dependency_available "$dep"; then
             missing_required+=("$dep")
         fi
     done
 
     local essential_deps=($(get_essential_deps "$os"))
     for dep in "${essential_deps[@]}"; do
-        if ! command_exists "$dep"; then
+        if ! dependency_available "$dep"; then
             missing_essential+=("$dep")
         fi
     done
@@ -204,7 +219,7 @@ verify_dependencies() {
     local core_deps=($(get_core_deps "$(detect_os)"))
 
     for dep in "${core_deps[@]}"; do
-        if ! command_exists "$dep"; then
+        if ! dependency_available "$dep"; then
             failed+=("$dep")
         fi
     done

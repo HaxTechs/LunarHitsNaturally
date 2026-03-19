@@ -4,9 +4,10 @@
 # Essential dependencies for LunarHitsNaturally
 declare -A ESSENTIAL_DEPS=(
     ["rofi"]="Application launcher"
-    ["thunar"]="File manager"
+    ["dolphin"]="File manager"
     ["matugen"]="Theme generator"
     ["kitty"]="Terminal emulator"
+    ["npm"]="Node.js package manager"
     ["nwg-displays"]="Monitor/Display manager"
     ["grim"]="Screenshot tool"
     ["slurp"]="Area Selection"
@@ -14,13 +15,18 @@ declare -A ESSENTIAL_DEPS=(
     ["wf-recorder"]="Screen Recorder"
     ["swappy"]="Screenshot editing tool"
     ["ffmpeg"]="Gif conversion"
-    ["notify-send"]="Notifications"
+    ["libnotify"]="Notifications"
     ["jq"]="Json parsing"
     ["swww"]="Wallpaper switching tool"
     ["imagemagick"]="Image processing tools"
-    ["sass"]="scss generator"
+    ["dart-sass"]="scss generator"
     ["cliphist"]="Clipboard manager"
-
+    ["qt5-wayland"]="Qt 5 Wayland support"
+    ["qt6-wayland"]="Qt 6 Wayland support"
+    ["xdg-desktop-portal-gtk"]="GTK portal backend"
+    ["xdg-desktop-portal-kde"]="KDE portal backend"
+    ["polkit-kde-agent"]="Polkit agent"
+    ["sddm"]="Display manager"
 )
 
 # Get essential dependencies for current OS
@@ -31,17 +37,26 @@ get_essential_deps() {
     case $os in
         "arch")
             deps=(
-                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist"
+                "swww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
+                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
+                "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
+                "cliphist" "qt5-wayland" "qt6-wayland"
+                "xdg-desktop-portal-gtk" "xdg-desktop-portal-kde"
+                "polkit-kde-agent" "sddm"
             )
             ;;
         "fedora")
             deps=(
-                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist"
+                "swww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
+                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
+                "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist"
             )
             ;;
         "debian")
             deps=(
-               "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist"
+               "swww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
+               "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
+               "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist"
             )
             ;;
         *)

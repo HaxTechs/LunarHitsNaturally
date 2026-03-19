@@ -3,7 +3,6 @@
 
 # Optional dependencies for LunarHitsNaturally
 declare -A OPTIONAL_DEPS=(
-    ["ags"]="Widget System (recommended)"
     ["grim"]="Screenshot Tool"
     ["slurp"]="Region Selection"
     ["wl-clipboard"]="Clipboard Manager"
@@ -58,7 +57,7 @@ get_optional_deps() {
     case $os in
         "arch")
             deps=(
-                "ags" "grim" "slurp" "wl-clipboard"
+                "grim" "slurp" "wl-clipboard"
                 "playerctl" "pamixer" "brightnessctl" "fuzzel"
             )
             ;;

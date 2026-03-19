@@ -29,7 +29,7 @@ async function restartAgsShell() {
     await execAsync([
       "bash",
       "-lc",
-      "(ags quit >/dev/null 2>&1 || pkill -x ags >/dev/null 2>&1); (ags run >/dev/null 2>&1 &)",
+      "~/.config/hypr/hyprland/scripts/ags.sh >/dev/null 2>&1",
     ]);
   } catch (error) {
     console.error("[QS] Failed to restart AGS shell", error);

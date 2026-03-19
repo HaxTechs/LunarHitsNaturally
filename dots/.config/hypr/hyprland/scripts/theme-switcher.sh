@@ -108,7 +108,7 @@ reload_configs() {
         ags quit 2>/dev/null
         sleep 0.5
     fi
-    ags run &
+    ~/.config/hypr/hyprland/scripts/ags.sh >/dev/null 2>&1 &
     log_success "AGS restarted"
     
     # Reload other apps if needed
@@ -116,9 +116,10 @@ reload_configs() {
         pkill -SIGUSR2 waybar && log_success "Waybar reloaded"
     fi
     
-    # Reload GTK theme (if using gradience or similar)
+    # Keep GTK apps in dark mode
     if command -v gsettings &> /dev/null; then
-        gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" 2>/dev/null || true
     fi
 }
 

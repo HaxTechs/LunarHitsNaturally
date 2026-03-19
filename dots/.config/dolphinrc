@@ -1,0 +1,11 @@
+[General]
+RememberOpenedTabs=false
+Version=202
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+OpenExternallyCalledFolderInNewTab=true
+
+[KFileDialog Settings]
+ShowFullPath=false

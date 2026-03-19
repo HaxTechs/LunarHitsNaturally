@@ -9,35 +9,35 @@ declare -A AUR_HELPERS=(
 
 # Check if AUR helper is available
 check_aur() {
-    log_info "Checking for AUR helper..."
+    log_info "Checking for AUR helper..." >&2
 
     for helper in "${!AUR_HELPERS[@]}"; do
         if command_exists "$helper"; then
-            log_success "Found AUR helper: $helper"
+            log_success "Found AUR helper: $helper" >&2
             echo "$helper"
             return 0
         fi
     done
 
-    log_warn "No AUR helper found (yay or paru)"
+    log_warn "No AUR helper found (yay or paru)" >&2
     return 1
 }
 
 # Setup yay if no AUR helper is available
 setup_yay() {
-    log_info "Setting up yay AUR helper..."
+    log_info "Setting up yay AUR helper..." >&2
 
     # Check if we're on Arch Linux
     if [[ $(detect_os) != "arch" ]]; then
-        log_warn "AUR helpers are only available on Arch Linux"
+        log_warn "AUR helpers are only available on Arch Linux" >&2
         return 1
     fi
 
     # Check if build tools are available
     if ! command_exists git || ! command_exists make; then
-        log_info "Installing build tools..."
+        log_info "Installing build tools..." >&2
         sudo pacman -S --noconfirm git base-devel || {
-            log_error "Failed to install build tools"
+            log_error "Failed to install build tools" >&2
             return 1
         }
     fi
@@ -46,24 +46,24 @@ setup_yay() {
     local temp_dir=$(mktemp -d)
     cd "$temp_dir"
 
-    log_info "Cloning yay from GitHub..."
+    log_info "Cloning yay from GitHub..." >&2
     if git clone https://aur.archlinux.org/yay.git; then
         cd yay
-        log_info "Building yay package..."
+        log_info "Building yay package..." >&2
         if makepkg -si --noconfirm; then
             cd /
             rm -rf "$temp_dir"
-            log_success "yay AUR helper installed successfully"
+            log_success "yay AUR helper installed successfully" >&2
             echo "yay"
             return 0
         else
-            log_error "Failed to build yay"
+            log_error "Failed to build yay" >&2
             cd /
             rm -rf "$temp_dir"
             return 1
         fi
     else
-        log_error "Failed to clone yay repository"
+        log_error "Failed to clone yay repository" >&2
         cd /
         rm -rf "$temp_dir"
         return 1
@@ -81,10 +81,10 @@ get_aur_helper() {
     fi
 
     # Offer to setup yay
-    log_info "No AUR helper found. Would you like to setup yay?"
+    log_info "No AUR helper found. Would you like to setup yay?" >&2
 
     if [[ "$FORCE_INSTALL" == "true" ]]; then
-        log_info "Force installing yay..."
+        log_info "Force installing yay..." >&2
         setup_yay && echo "yay"
         return $?
     else
@@ -96,7 +96,7 @@ get_aur_helper() {
             setup_yay && echo "yay"
             return $?
         else
-            log_info "Skipping AUR helper setup"
+            log_info "Skipping AUR helper setup" >&2
             return 1
         fi
     fi

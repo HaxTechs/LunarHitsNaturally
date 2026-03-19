@@ -10,13 +10,6 @@ declare -A REQUIRED_DEPS=(
     ["libgtop"]="System Information Library"
 )
 
-# Core packages that need special handling
-declare -A CORE_DEPS=(
-    ["wlroots"]="Wayland compositor library"
-    ["wayland"]="Wayland protocol"
-    ["wayland-protocols"]="Wayland protocol extensions"
-)
-
 # Get core dependencies for current OS
 get_core_deps() {
     local os="$1"
@@ -25,8 +18,11 @@ get_core_deps() {
     case $os in
         "arch")
             deps=(
+                "aylurs-gtk-shell-git"
                 "hyprland" "hyprpaper" "hypridle" "hyprlock"
-                "wlroots" "wayland" "wayland-protocols" "libgtop"
+                "libgtop"
+                "xdg-desktop-portal" "xdg-desktop-portal-hyprland"
+                "pipewire" "pipewire-pulse" "wireplumber"
             )
             ;;
         "fedora")
@@ -37,7 +33,7 @@ get_core_deps() {
             ;;
         "debian")
             deps=(
-                "wayland" "wlroots" "libwlroots-dev" "libgtop2-dev"
+                "hyprland" "xdg-desktop-portal" "libgtop2-dev"
             )
             ;;
         *)

@@ -2,6 +2,9 @@
 ColorScheme=LunarMaterial
 Name=LunarMaterial
 
+[KDE]
+widgetStyle=Breeze
+
 [Colors:Background]
 BackgroundNormal={{ colors.background.default.hex }}
 BackgroundAlternate={{ colors.surface_container_lowest.default.hex }}

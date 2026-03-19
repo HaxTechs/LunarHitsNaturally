@@ -20,7 +20,6 @@ backup_existing_configs() {
         "rofi"
         "matugen"
         "hyprlock"
-        "quickshell"
     )
     
     local backed_up=()

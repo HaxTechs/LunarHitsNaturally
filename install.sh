@@ -153,15 +153,19 @@ install_configurations() {
         
         # Use rsync for better handling if available, otherwise use cp
         if command_exists rsync; then
-            if ! rsync -av --exclude='.*' "$config_source/" "$target_dir/"; then
+            if ! rsync -av --exclude='.*' --exclude='node_modules' "$config_source/" "$target_dir/"; then
                 log_error "Failed to copy configuration files with rsync"
                 return 1
             fi
         else
-            if ! cp -r "$config_source"/* "$target_dir/"; then
-                log_error "Failed to copy configuration files"
-                return 1
-            fi
+            local item=""
+            for item in "$config_source"/*; do
+                [[ "$(basename "$item")" == "node_modules" ]] && continue
+                if ! cp -r "$item" "$target_dir/"; then
+                    log_error "Failed to copy configuration file: $item"
+                    return 1
+                fi
+            done
         fi
         
         success "Configuration files installed"
@@ -194,6 +198,26 @@ install_configurations() {
     log_info "Configuration installation completed"
 }
 
+configure_desktop_defaults() {
+    log_info "Applying desktop defaults..."
+
+    if command_exists gsettings; then
+        gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" >/dev/null 2>&1 || true
+        gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" >/dev/null 2>&1 || true
+    fi
+
+    if command_exists xdg-mime; then
+        xdg-mime default org.kde.dolphin.desktop inode/directory application/x-gnome-saved-search >/dev/null 2>&1 || true
+    fi
+
+    if command_exists systemctl; then
+        sudo systemctl enable sddm.service >/dev/null 2>&1 || log_warn "Could not enable sddm.service automatically"
+        sudo systemctl enable bluetooth.service >/dev/null 2>&1 || true
+    fi
+
+    success "Desktop defaults applied"
+}
+
 # Post-installation steps
 post_installation() {
     log_info "Performing post-installation tasks..."
@@ -201,12 +225,14 @@ post_installation() {
     # Create required directories
     mkdir -p "$HOME/Pictures/Screenshots" 2>/dev/null || true
     mkdir -p "$HOME/.local/share/applications" 2>/dev/null || true
+
+    configure_desktop_defaults
     
     success "Installation complete!"
     echo ""
     echo "Next steps:"
-    echo "1. Log out and select Hyprland from your display manager"
-    echo "2. Or run: Hyprland"
+    echo "1. Reboot or start SDDM, then select Hyprland"
+    echo "2. AGS will start automatically with the session"
     echo "3. Press Super+D to open the launcher"
     echo ""
     echo "Installation log: $LOG_FILE"

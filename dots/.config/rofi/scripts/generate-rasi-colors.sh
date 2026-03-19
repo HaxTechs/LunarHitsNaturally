@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# Source SCSS colors from QuickShell
-SCSS_FILE="$HOME/.local/state/quickshell/user/generated/material_colors.scss"
+# Source SCSS colors from the AGS material palette
+SCSS_FILE="$HOME/.config/ags/src/style/material/colors.scss"
 OUT_FILE="$HOME/.config/rofi/colors/material.rasi"
 
 # Define mappings: SCSS variable => Rofi variable name
 declare -A COLORS=(
   [background]="background"
-  [surfaceContainer]="background-alt"
-  [onSurface]="foreground"
-  [primaryContainer]="selected"
+  [surface_container]="background-alt"
+  [on_surface]="foreground"
+  [primary_container]="selected"
   [primary]="active"
-  [onError]="urgent"
+  [on_error]="urgent"
 )
 
 # Start file
