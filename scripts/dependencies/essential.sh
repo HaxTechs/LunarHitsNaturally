@@ -50,6 +50,7 @@ get_essential_deps() {
                 "swww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist"
+                "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde"
             )
             ;;
         "debian")
@@ -57,6 +58,7 @@ get_essential_deps() {
                "swww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist"
+               "swww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde"
             )
             ;;
         *)
