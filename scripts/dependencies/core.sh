@@ -22,7 +22,10 @@ get_core_deps() {
                 "hyprland" "hyprpaper" "hypridle" "hyprlock"
                 "libgtop"
                 "xdg-desktop-portal" "xdg-desktop-portal-hyprland"
-                "pipewire" "pipewire-pulse" "wireplumber"
+                "pipewire" "pipewire-pulse" "pipewire-audio" "pipewire-alsa"
+                "wireplumber"
+                "bluez" "bluez-utils"
+                "alsa-ucm-conf" "sof-firmware"
             )
             ;;
         "fedora")

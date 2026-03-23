@@ -8,6 +8,8 @@ declare -A OPTIONAL_DEPS=(
     ["wl-clipboard"]="Clipboard Manager"
     ["playerctl"]="Media Controller"
     ["pamixer"]="Audio Mixer"
+    ["pavucontrol"]="Audio Control Panel"
+    ["qpwgraph"]="PipeWire Graph Inspector"
     ["brightnessctl"]="Brightness Control"
     ["fuzzel"]="Application Launcher"
 )
@@ -58,7 +60,8 @@ get_optional_deps() {
         "arch")
             deps=(
                 "grim" "slurp" "wl-clipboard"
-                "playerctl" "pamixer" "brightnessctl" "fuzzel"
+                "playerctl" "pamixer" "pavucontrol" "qpwgraph"
+                "brightnessctl" "fuzzel"
             )
             ;;
         "fedora")
