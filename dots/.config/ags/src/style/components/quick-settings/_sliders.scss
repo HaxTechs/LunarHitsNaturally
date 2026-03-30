@@ -17,6 +17,89 @@
   }
 }
 
+.audio-device-row {
+  min-height: 44px;
+  padding: $space-1;
+  border-radius: $radius-xl;
+  background: rgba($surface_container_high, 0.24);
+  border: 1px solid rgba($outline_variant, 0.16);
+
+  &:not(:last-child) {
+    margin-bottom: $space-2;
+  }
+}
+
+.audio-device-icon {
+  min-width: 6px;
+  border-radius: $shape-pill;
+}
+
+.audio-device-glyph {
+  color: rgba($on_surface, 0.8);
+}
+
+.audio-device-label {
+  min-width: 52px;
+  color: rgba($on_surface, 0.72);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.audio-device-dropdown {
+  min-width: 0;
+  border-radius: $shape-pill;
+  background: rgba($surface_container_highest, 0.48);
+  border: 1px solid rgba($outline_variant, 0.26);
+  padding: 0;
+  transition: all $duration-short $easing-standard;
+
+  button {
+    min-height: 36px;
+    padding: 0 $space-3;
+    color: $on_surface;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &:hover {
+    background: rgba($surface_container_highest, 0.66);
+    border-color: rgba($outline, 0.4);
+  }
+}
+
+.audio-mode-buttons {
+  align-items: center;
+}
+
+.audio-mode-button {
+  min-height: 36px;
+  min-width: 68px;
+  padding: 0 $space-3;
+  border-radius: $shape-pill;
+  background: rgba($surface_container_highest, 0.36);
+  border: 1px solid rgba($outline_variant, 0.2);
+  color: rgba($on_surface, 0.82);
+  transition: all $duration-short $easing-standard;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &:hover {
+    background: rgba($surface_container_highest, 0.58);
+    border-color: rgba($outline, 0.35);
+  }
+
+  &.active {
+    background: rgba($primary_container, 0.64);
+    border-color: rgba($primary, 0.34);
+    color: $on_primary_container;
+  }
+}
+
 .slider-icon-button {
   min-width: 36px;
   min-height: 36px;
