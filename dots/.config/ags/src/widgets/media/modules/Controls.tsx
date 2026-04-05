@@ -1,6 +1,7 @@
 import Mpris from "gi://AstalMpris";
 import { createBinding } from "ags";
 import { mprisStateIcon } from "../../../../src/utils/mpris";
+import { runMediaControl } from "../../../utils/mediaControls";
 
 export function Controls({
   player,
@@ -16,15 +17,15 @@ export function Controls({
       hexpand={false}
       widthRequest={widthRequest}
     >
-      <button onClicked={() => player.previous()} $type="start">
+      <button onClicked={() => runMediaControl("previous")} $type="start">
         <image iconName="media-skip-backward-symbolic" />
       </button>
-      <button onClicked={() => player.play_pause()} $type="center">
+      <button onClicked={() => runMediaControl("play-pause")} $type="center">
         <image
           iconName={createBinding(player, "playback_status")(mprisStateIcon)}
         />
       </button>
-      <button onClicked={() => player.next()} $type="end">
+      <button onClicked={() => runMediaControl("next")} $type="end">
         <image iconName="media-skip-forward-symbolic" />
       </button>
     </centerbox>

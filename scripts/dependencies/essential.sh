@@ -9,6 +9,7 @@ declare -A ESSENTIAL_DEPS=(
     ["matugen"]="Theme generator"
     ["brightnessctl"]="Brightness control"
     ["ddcutil"]="External monitor brightness control"
+    ["playerctl"]="Media controller"
     ["kitty"]="Terminal emulator"
     ["npm"]="Node.js package manager"
     ["nwg-displays"]="Monitor/Display manager"
@@ -45,7 +46,7 @@ get_essential_deps() {
         "arch")
             deps=(
                 "awww" "rofi" "dolphin" "breeze" "matugen" "kitty" "npm" "nwg-displays"
-                "brightnessctl" "ddcutil"
+                "brightnessctl" "ddcutil" "playerctl"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
                 "cliphist" "qt5-wayland" "qt6-wayland" "qt5ct" "qt6ct" "xdg-user-dirs"
@@ -56,7 +57,7 @@ get_essential_deps() {
         "fedora")
             deps=(
                 "awww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
-                "brightnessctl" "ddcutil"
+                "brightnessctl" "ddcutil" "playerctl"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist"
                 "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde"
@@ -65,7 +66,7 @@ get_essential_deps() {
         "debian")
             deps=(
                "awww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
-               "brightnessctl" "ddcutil"
+               "brightnessctl" "ddcutil" "playerctl"
                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist"
                "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde"

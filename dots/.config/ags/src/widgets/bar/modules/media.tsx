@@ -1,16 +1,32 @@
 import { Gtk, Gdk } from "ags/gtk4";
-import { createBinding, With } from "ags";
+import { createBinding, createState, onCleanup, With } from "ags";
 import Mpris from "gi://AstalMpris"; 
-import { firstActivePlayer, hasActivePlayers } from "../../../utils/mpris";
+import { firstActivePlayer, hasActivePlayers, resolveCoverArt } from "../../../utils/mpris";
+import { runMediaControl } from "../../../utils/mediaControls";
 import { toggleMusicPlayerForMonitor } from "../../media/main";
 
 function Cover({ player }: { player: Mpris.Player }) {
+  const [coverPath, setCoverPath] = createState("");
+
+  const refreshCover = () => {
+    resolveCoverArt(player).then(setCoverPath);
+  };
+
+  const metadataBinding = createBinding(player, "metadata");
+  const unsubscribe = metadataBinding.subscribe(refreshCover);
+
+  onCleanup(() => {
+    unsubscribe();
+  });
+
+  refreshCover();
+
   return (
     <box cssClasses={["media-cover-container"]}>
       <image
         cssClasses={["media-cover"]}
         overflow={Gtk.Overflow.HIDDEN}
-        file={createBinding(player, "coverArt")}
+        file={coverPath}
       />
     </box>
   );
@@ -44,7 +60,7 @@ function PlayPauseButton({ player }: { player: Mpris.Player }) {
   return (
     <button
       cssClasses={["media-control-btn"]}
-      onClicked={() => player.play_pause()}
+      onClicked={() => runMediaControl("play-pause")}
       tooltipText={createBinding(player, "playbackStatus")((s) => 
         s === Mpris.PlaybackStatus.PLAYING ? "Pause" : "Play"
       )}

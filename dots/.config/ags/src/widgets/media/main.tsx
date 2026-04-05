@@ -3,7 +3,7 @@ import { Astal, Gtk, Gdk } from "ags/gtk4";
 import { createBinding, createState, For, With, onCleanup } from "ags";
 import Gio from "gi://Gio";
 import Mpris from "gi://AstalMpris";
-import { generateBackground, firstActivePlayer } from "../../utils/mpris";
+import { generateBackground, firstActivePlayer, resolveCoverArt } from "../../utils/mpris";
 import { Cover } from "./modules/Cover";
 import { Info } from "./modules/Info";
 import { CavaDraw } from "./modules/cava";
@@ -51,25 +51,28 @@ export function toggleMusicPlayerForMonitor(gdkmonitor: Gdk.Monitor) {
 }
 
 function MusicBox({ player }: { player: Mpris.Player }) {
-  const [blurredCover, setBlurredCover] = createState(player.coverArt || "");
+  const [coverPath, setCoverPath] = createState("");
+  const [blurredCover, setBlurredCover] = createState("");
   let measureBox: Gtk.Widget | null = null;
 
-  const coverBinding = createBinding(player, "coverArt");
-  const unsubscribe = coverBinding.subscribe(() => {
-    const coverArt = player.coverArt;
-    if (coverArt) {
-      generateBackground(coverArt).then(setBlurredCover);
+  const refreshCover = async () => {
+    const path = await resolveCoverArt(player);
+    setCoverPath(path);
+    if (path) {
+      setBlurredCover(await generateBackground(path));
+    } else {
+      setBlurredCover("");
     }
-  });
+  };
+
+  const metadataBinding = createBinding(player, "metadata");
+  const unsubscribe = metadataBinding.subscribe(refreshCover);
 
   onCleanup(() => {
     unsubscribe();
   });
 
-  // Initial blur
-  if (player.coverArt) {
-    generateBackground(player.coverArt).then(setBlurredCover);
-  }
+  refreshCover();
 
   return (
     <overlay
@@ -83,7 +86,7 @@ function MusicBox({ player }: { player: Mpris.Player }) {
       <Gtk.ScrolledWindow $type="overlay">
         <Gtk.Picture
           cssClasses={["blurred-cover"]}
-          file={blurredCover((path) => Gio.file_new_for_path(path))}
+          file={blurredCover((path) => (path ? Gio.file_new_for_path(path) : null))}
           contentFit={Gtk.ContentFit.COVER}
         />
       </Gtk.ScrolledWindow>
@@ -101,13 +104,13 @@ function MusicBox({ player }: { player: Mpris.Player }) {
           style={options["media.cava.style"]} 
         />
       </box>
-      <box
+        <box
         $type="overlay"
         $={(self) => {
           measureBox = self;
         }}
       >
-        <Cover player={player} />
+        <Cover coverPath={coverPath} />
         <Info player={player} />
       </box>
     </overlay>

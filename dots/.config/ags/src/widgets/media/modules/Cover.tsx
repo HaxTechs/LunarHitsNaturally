@@ -1,14 +1,12 @@
 import { Gtk } from "ags/gtk4";
-import Mpris from "gi://AstalMpris";
-import { createBinding } from "ags";
+import type { Accessor } from "ags";
 
-export function Cover({ player }: { player: Mpris.Player }) {
+export function Cover({ coverPath }: { coverPath: string | Accessor<string> }) {
   return (
     <image
       cssClasses={["cover"]}
       overflow={Gtk.Overflow.HIDDEN}
-      file={createBinding(player, "coverArt")}
-      
+      file={coverPath}
     />
   );
 }

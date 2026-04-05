@@ -21,6 +21,7 @@ get_core_deps() {
                 "aylurs-gtk-shell-git" "libastal-meta"
                 "hyprland" "hyprpaper" "hypridle" "hyprlock"
                 "libgtop" "libadwaita" "libsoup3" "glib-networking" "gtk4-layer-shell"
+                "gvfs"
                 "git" "meson" "cmake" "cpio"
                 "xdg-desktop-portal" "xdg-desktop-portal-hyprland"
                 "pipewire" "pipewire-pulse" "pipewire-audio" "pipewire-alsa"
