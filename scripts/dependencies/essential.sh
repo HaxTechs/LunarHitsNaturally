@@ -24,6 +24,8 @@ declare -A ESSENTIAL_DEPS=(
     ["cliphist"]="Clipboard manager"
     ["qt5-wayland"]="Qt 5 Wayland support"
     ["qt6-wayland"]="Qt 6 Wayland support"
+    ["qt5ct"]="Qt 5 configuration utility"
+    ["qt6ct"]="Qt 6 configuration utility"
     ["xdg-user-dirs"]="User directories integration"
     ["xdg-desktop-portal-gtk"]="GTK portal backend"
     ["xdg-desktop-portal-kde"]="KDE portal backend"
@@ -43,7 +45,7 @@ get_essential_deps() {
                 "awww" "rofi" "dolphin" "breeze" "matugen" "kitty" "npm" "nwg-displays"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
-                "cliphist" "qt5-wayland" "qt6-wayland" "xdg-user-dirs"
+                "cliphist" "qt5-wayland" "qt6-wayland" "qt5ct" "qt6ct" "xdg-user-dirs"
                 "xdg-desktop-portal-gtk" "xdg-desktop-portal-kde"
                 "polkit-kde-agent" "sddm" "konsole"
             )

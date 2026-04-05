@@ -4,6 +4,8 @@ set -u
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunarhitsnaturally"
 STAMP_FILE="$STATE_DIR/hyprpm-plugins.ready"
+LOCK_DIR="$STATE_DIR/hyprpm-plugins.lock"
+LOG_FILE="$STATE_DIR/hyprpm-plugins.log"
 
 install_only=false
 force_run=false
@@ -29,6 +31,21 @@ fi
 
 mkdir -p "$STATE_DIR"
 
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+    exit 0
+fi
+
+cleanup() {
+    rmdir "$LOCK_DIR" 2>/dev/null || true
+}
+
+trap cleanup EXIT
+
+run_hyprpm() {
+    echo "\$ $*" >> "$LOG_FILE"
+    "$@" >> "$LOG_FILE" 2>&1
+}
+
 plugin_enabled() {
     local plugin_name="$1"
 
@@ -40,19 +57,25 @@ plugin_enabled() {
     '
 }
 
-hyprpm add "https://github.com/virtcode/hypr-dynamic-cursors" >/dev/null 2>&1 || true
-hyprpm add "https://github.com/hyprwm/hyprland-plugins" >/dev/null 2>&1 || true
-hyprpm update >/dev/null 2>&1 || true
+{
+    printf '=== %s ===\n' "$(date -Is)"
+    printf 'install_only=%s force_run=%s\n' "$install_only" "$force_run"
+} >> "$LOG_FILE"
 
-hyprpm enable "dynamic-cursors" >/dev/null 2>&1 || true
-hyprpm enable "hyprexpo" >/dev/null 2>&1 || true
+run_hyprpm hyprpm update -s -f || exit 1
+run_hyprpm hyprpm add "https://github.com/virtcode/hypr-dynamic-cursors" || true
+run_hyprpm hyprpm add "https://github.com/hyprwm/hyprland-plugins" || true
+
+run_hyprpm hyprpm enable "dynamic-cursors" || true
+run_hyprpm hyprpm enable "hyprexpo" || true
 
 if plugin_enabled "dynamic-cursors" && plugin_enabled "hyprexpo"; then
     touch "$STAMP_FILE"
 else
+    run_hyprpm hyprpm list -v || true
     exit 1
 fi
 
 if [[ "$install_only" != "true" ]]; then
-    hyprpm reload -n >/dev/null 2>&1 || true
+    run_hyprpm hyprpm reload -n || true
 fi

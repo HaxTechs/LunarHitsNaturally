@@ -204,6 +204,7 @@ configure_desktop_defaults() {
     if command_exists gsettings; then
         gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" >/dev/null 2>&1 || true
         gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" >/dev/null 2>&1 || true
+        gsettings set org.gnome.desktop.interface icon-theme "lunar-icon" >/dev/null 2>&1 || true
     fi
 
     if command_exists xdg-mime; then
@@ -216,6 +217,43 @@ configure_desktop_defaults() {
     fi
 
     success "Desktop defaults applied"
+}
+
+install_lunacons_theme() {
+    log_info "Installing LunaCons icon theme..."
+
+    local icons_source="$PROJECT_ROOT/../LunaCons"
+    local icons_target="$HOME/.local/share/icons/lunar-icon"
+
+    if [[ ! -d "$icons_source" ]]; then
+        log_warn "LunaCons repository not found at $icons_source"
+        return 0
+    fi
+
+    mkdir -p "$HOME/.local/share/icons"
+    rm -rf "$icons_target"
+
+    if command_exists rsync; then
+        rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.gitignore' \
+            "$icons_source/" "$icons_target/" || {
+            log_warn "Failed to sync LunaCons icon theme with rsync"
+            return 1
+        }
+    else
+        cp -r "$icons_source" "$icons_target" || {
+            log_warn "Failed to copy LunaCons icon theme"
+            return 1
+        }
+        rm -rf "$icons_target/.git" "$icons_target/.gitignore" 2>/dev/null || true
+    fi
+
+    if command_exists gtk-update-icon-cache; then
+        gtk-update-icon-cache -f -t "$icons_target" >/dev/null 2>&1 || true
+    fi
+
+    success "LunaCons icon theme installed"
 }
 
 configure_user_directories() {
@@ -415,6 +453,7 @@ post_installation() {
     mkdir -p "$HOME/Pictures/Screenshots" 2>/dev/null || true
     mkdir -p "$HOME/.local/share/applications" 2>/dev/null || true
 
+    install_lunacons_theme
     configure_desktop_defaults
     configure_user_directories
     configure_dolphin_places
