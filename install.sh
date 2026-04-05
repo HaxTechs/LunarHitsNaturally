@@ -441,8 +441,39 @@ configure_hyprpm_plugins() {
         return 0
     fi
 
-    log_info "Preparing Hyprland plugins..."
-    "$plugin_bootstrap" --install-only || log_warn "Hyprland plugin bootstrap will retry automatically on first login"
+    log_info "Deferring Hyprland plugin compilation to first Hyprland login to keep install time sane"
+    success "Hyprland plugins will bootstrap in the background on first login"
+}
+
+configure_brightness_controls() {
+    log_info "Configuring brightness control access..."
+
+    if ! command_exists brightnessctl && ! command_exists ddcutil; then
+        log_warn "Brightness tooling is not installed yet, skipping brightness setup"
+        return 0
+    fi
+
+    if command_exists getent && ! getent group i2c >/dev/null 2>&1; then
+        sudo groupadd --system i2c >/dev/null 2>&1 || log_warn "Could not create i2c group automatically"
+    fi
+
+    if command_exists usermod; then
+        sudo usermod -aG video,input "$USER" >/dev/null 2>&1 || log_warn "Could not add $USER to video/input groups"
+        if command_exists getent && getent group i2c >/dev/null 2>&1; then
+            sudo usermod -aG i2c "$USER" >/dev/null 2>&1 || log_warn "Could not add $USER to i2c group"
+        fi
+    fi
+
+    if [[ -d /etc/modules-load.d ]]; then
+        printf 'i2c-dev\n' | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null 2>&1 || \
+            log_warn "Could not persist i2c-dev module loading"
+    fi
+
+    if command_exists modprobe; then
+        sudo modprobe i2c-dev >/dev/null 2>&1 || true
+    fi
+
+    success "Brightness controls configured"
 }
 
 # Post-installation steps
@@ -457,14 +488,16 @@ post_installation() {
     configure_desktop_defaults
     configure_user_directories
     configure_dolphin_places
+    configure_brightness_controls
     configure_hyprpm_plugins
     
     success "Installation complete!"
     echo ""
     echo "Next steps:"
     echo "1. Reboot or start SDDM, then select Hyprland"
-    echo "2. AGS will start automatically with the session"
-    echo "3. Press Super+D to open the launcher"
+    echo "2. Log out and back in once more if brightness controls need new group access"
+    echo "3. AGS will start automatically with the session"
+    echo "4. Press Super+D to open the launcher"
     echo ""
     echo "Installation log: $LOG_FILE"
     echo ""

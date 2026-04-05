@@ -19,7 +19,7 @@
 }
 
 .notification {
-  background: var(--surface);
+  background: $surface;
   border-radius: $shape-slanted-lg;
   padding: $space-4;
   min-width: 300px;
@@ -33,12 +33,12 @@
   .notification-icon {
     font-size: 20px;
     margin-right: $space-2;
-    color: var(--primary);
+    color: $primary;
   }
 
   .notification-app-name {
     font-weight: 500;
-    color: var(--on-surface);
+    color: $on_surface;
   }
 
   .notification-close {
@@ -46,7 +46,7 @@
     border-radius: $shape-semicircle-right;
     background: transparent;
     border: none;
-    color: var(--on-surface);
+    color: $on_surface;
 
     &:hover {
       background: rgba(255, 255, 255, 0.1);
@@ -60,12 +60,12 @@
 
 .notification-summary {
   font-weight: 500;
-  color: var(--on-surface);
+  color: $on_surface;
   margin-bottom: $space-2;
 }
 
 .notification-body {
-  color: var(--on-surface);
+  color: $on_surface;
   opacity: 0.8;
   margin-bottom: $space-4;
   line-height: 1.4;
@@ -76,13 +76,13 @@
   .notification-action {
     padding: 8px 12px;
     border-radius: $shape-semicircle-left;
-    background: var(--primary);
-    color: var(--on-primary);
+    background: $primary;
+    color: $on_primary;
     border: none;
     font-size: 12px;
 
     &:hover {
-      background: rgba(var(--primary), 0.8);
+      background: rgba($primary, 0.8);
     }
   }
 }

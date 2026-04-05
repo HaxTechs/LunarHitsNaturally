@@ -10,6 +10,7 @@ CONFIG_DIR="$HOME/.config"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 CURRENT_WALLPAPER="$CACHE_DIR/current-wallpaper"
 MATUGEN_CONFIG="$CONFIG_DIR/matugen/config.toml"
+MATUGEN_SOURCE_COLOR_INDEX="${MATUGEN_SOURCE_COLOR_INDEX:-0}"
 
 # Colors
 BLUE='\033[0;34m'
@@ -71,6 +72,7 @@ generate_theme() {
     if matugen image "$wallpaper" \
         --mode "$mode" \
         --type "$scheme" \
+        --source-color-index "$MATUGEN_SOURCE_COLOR_INDEX" \
         --json hex \
         -c "$MATUGEN_CONFIG"; then
         

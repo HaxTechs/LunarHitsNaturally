@@ -7,6 +7,7 @@ import type { ThemeProperties } from "../types";
  */
 export class ThemeApplicator {
   private readonly CONFIG_DIR = `${GLib.get_home_dir()}/.config`;
+  private readonly matugenConfig = `${this.CONFIG_DIR}/matugen/config.toml`;
 
   /**
    * Apply theme using matugen
@@ -21,9 +22,7 @@ export class ThemeApplicator {
     try {
       console.log(`🎨 Applying theme: ${theme.mode} ${theme.scheme}`);
 
-      // Use matugen to generate colors
-      // -t = type (scheme), -m = mode (light/dark)
-      const command = `${matugen} -t "${theme.scheme}" -m "${theme.mode}" image "${imagePath}"`;
+      const command = `${matugen} image "${imagePath}" --type "${theme.scheme}" --mode "${theme.mode}" --source-color-index 0 --json hex -c "${this.matugenConfig}"`;
       
       await execAsync(command);
 

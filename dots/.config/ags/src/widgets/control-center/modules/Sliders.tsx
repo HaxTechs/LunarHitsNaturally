@@ -216,7 +216,7 @@ export function Sliders() {
       </box>
 
       {/* Brightness Slider */}
-      <box cssClasses={["brightness", "slider-row"]} visible={brightness.hasBacklight}>
+      <box cssClasses={["brightness", "slider-row"]} visible={brightness.hasBrightness}>
         <Gtk.EventControllerMotion
           onEnter={() => setActionHoverHint(BRIGHTNESS_HINT)}
           onLeave={() => clearActionHoverHint(BRIGHTNESS_HINT)}

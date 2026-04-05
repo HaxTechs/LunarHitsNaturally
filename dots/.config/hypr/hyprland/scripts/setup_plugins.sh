@@ -62,6 +62,17 @@ plugin_enabled() {
     printf 'install_only=%s force_run=%s\n' "$install_only" "$force_run"
 } >> "$LOG_FILE"
 
+run_hyprpm hyprpm enable "dynamic-cursors" || true
+run_hyprpm hyprpm enable "hyprexpo" || true
+
+if plugin_enabled "dynamic-cursors" && plugin_enabled "hyprexpo"; then
+    touch "$STAMP_FILE"
+    if [[ "$install_only" != "true" ]]; then
+        run_hyprpm hyprpm reload -n || true
+    fi
+    exit 0
+fi
+
 run_hyprpm hyprpm update -s -f || exit 1
 run_hyprpm hyprpm add "https://github.com/virtcode/hypr-dynamic-cursors" || true
 run_hyprpm hyprpm add "https://github.com/hyprwm/hyprland-plugins" || true
