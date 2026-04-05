@@ -1,17 +1,15 @@
 #!/bin/bash
 # AUR helper management
 
-# AUR helpers
-declare -A AUR_HELPERS=(
-    ["yay"]="Yay AUR Helper"
-    ["paru"]="Paru AUR Helper"
-)
+# Supported AUR helpers in preference order
+AUR_HELPERS=("yay" "paru")
 
 # Check if AUR helper is available
 check_aur() {
     log_info "Checking for AUR helper..." >&2
 
-    for helper in "${!AUR_HELPERS[@]}"; do
+    local helper=""
+    for helper in "${AUR_HELPERS[@]}"; do
         if command_exists "$helper"; then
             log_success "Found AUR helper: $helper" >&2
             echo "$helper"
@@ -27,20 +25,23 @@ check_aur() {
 setup_yay() {
     log_info "Setting up yay AUR helper..." >&2
 
+    if command_exists yay; then
+        log_success "yay is already installed" >&2
+        echo "yay"
+        return 0
+    fi
+
     # Check if we're on Arch Linux
     if [[ $(detect_os) != "arch" ]]; then
         log_warn "AUR helpers are only available on Arch Linux" >&2
         return 1
     fi
 
-    # Check if build tools are available
-    if ! command_exists git || ! command_exists make; then
-        log_info "Installing build tools..." >&2
-        sudo pacman -S --noconfirm git base-devel || {
-            log_error "Failed to install build tools" >&2
-            return 1
-        }
-    fi
+    log_info "Installing yay build prerequisites..." >&2
+    sudo pacman -S --needed --noconfirm base-devel git || {
+        log_error "Failed to install yay build prerequisites" >&2
+        return 1
+    }
 
     # Clone and build yay
     local temp_dir=$(mktemp -d)
@@ -70,9 +71,24 @@ setup_yay() {
     fi
 }
 
+# Ensure yay exists even if another AUR helper is already present
+ensure_yay() {
+    if command_exists yay; then
+        echo "yay"
+        return 0
+    fi
+
+    setup_yay
+}
+
 # Get or setup AUR helper
 get_aur_helper() {
     local aur_helper=""
+
+    if command_exists yay; then
+        echo "yay"
+        return 0
+    fi
 
     # Check for existing AUR helper
     if aur_helper=$(check_aur); then

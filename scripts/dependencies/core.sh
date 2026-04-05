@@ -18,9 +18,9 @@ get_core_deps() {
     case $os in
         "arch")
             deps=(
-                "aylurs-gtk-shell-git"
+                "aylurs-gtk-shell-git" "libastal-meta"
                 "hyprland" "hyprpaper" "hypridle" "hyprlock"
-                "libgtop"
+                "libgtop" "git" "meson" "cmake" "cpio"
                 "xdg-desktop-portal" "xdg-desktop-portal-hyprland"
                 "pipewire" "pipewire-pulse" "pipewire-audio" "pipewire-alsa"
                 "wireplumber"

@@ -1,9 +1,175 @@
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=#211f24
+ColorAmount=0.5
+ColorEffect=3
+ContrastAmount=0
+ContrastEffect=0
+Enable=
+IntensityAmount=0
+IntensityEffect=0
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=#0c0a10
+ColorAmount=0.025
+ColorEffect=0
+ContrastAmount=0.1
+ContrastEffect=0
+Enable=true
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=#47434c
+BackgroundNormal=#2b292f
+DecorationFocus=#89b4fa
+DecorationHover=#89b4fa
+ForegroundActive=#e6e0e9
+ForegroundInactive=#948f99
+ForegroundLink=#89b4fa
+ForegroundNegative=#f38ba8
+ForegroundNeutral=#fab387
+ForegroundNormal=#e6e0e9
+ForegroundPositive=#a6e3a1
+ForegroundVisited=#cba6f7
+
+[Colors:Complementary]
+BackgroundAlternate=#121016
+BackgroundNormal=#211f24
+DecorationFocus=#89b4fa
+DecorationHover=#89b4fa
+ForegroundActive=#e6e0e9
+ForegroundInactive=#948f99
+ForegroundLink=#89b4fa
+ForegroundNegative=#f38ba8
+ForegroundNeutral=#fab387
+ForegroundNormal=#cac4cf
+ForegroundPositive=#a6e3a1
+ForegroundVisited=#cba6f7
+
+[Colors:Header]
+BackgroundAlternate=#211f24
+BackgroundNormal=#211f24
+DecorationFocus=#89b4fa
+DecorationHover=#89b4fa
+ForegroundActive=#e6e0e9
+ForegroundInactive=#948f99
+ForegroundLink=#89b4fa
+ForegroundNegative=#f38ba8
+ForegroundNeutral=#fab387
+ForegroundNormal=#cac4cf
+ForegroundPositive=#a6e3a1
+ForegroundVisited=#cba6f7
+
+[Colors:Header][Inactive]
+BackgroundAlternate=#211f24
+BackgroundNormal=#211f24
+DecorationFocus=#89b4fa
+DecorationHover=#89b4fa
+ForegroundActive=#e6e0e9
+ForegroundInactive=#948f99
+ForegroundLink=#89b4fa
+ForegroundNegative=#f38ba8
+ForegroundNeutral=#fab387
+ForegroundNormal=#cac4cf
+ForegroundPositive=#a6e3a1
+ForegroundVisited=#cba6f7
+
+[Colors:Selection]
+BackgroundAlternate=#89b4fa
+BackgroundNormal=#89b4fa
+DecorationFocus=#89b4fa
+DecorationHover=#74c7ec
+ForegroundActive=#11111b
+ForegroundInactive=#11111b
+ForegroundLink=#11111b
+ForegroundNegative=#11111b
+ForegroundNeutral=#11111b
+ForegroundNormal=#11111b
+ForegroundPositive=#11111b
+ForegroundVisited=#11111b
+
+[Colors:Tooltip]
+BackgroundAlternate=#47434c
+BackgroundNormal=#211f24
+DecorationFocus=#89b4fa
+DecorationHover=#89b4fa
+ForegroundActive=#e6e0e9
+ForegroundInactive=#948f99
+ForegroundLink=#89b4fa
+ForegroundNegative=#f38ba8
+ForegroundNeutral=#fab387
+ForegroundNormal=#e6e0e9
+ForegroundPositive=#a6e3a1
+ForegroundVisited=#cba6f7
+
+[Colors:View]
+BackgroundAlternate=#211f24
+BackgroundNormal=#121016
+DecorationFocus=#89b4fa
+DecorationHover=#74c7ec
+ForegroundActive=#e6e0e9
+ForegroundInactive=#948f99
+ForegroundLink=#89b4fa
+ForegroundNegative=#f38ba8
+ForegroundNeutral=#fab387
+ForegroundNormal=#e6e0e9
+ForegroundPositive=#a6e3a1
+ForegroundVisited=#cba6f7
+
+[Colors:Window]
+BackgroundAlternate=#47434c
+BackgroundNormal=#211f24
+DecorationFocus=#89b4fa
+DecorationHover=#89b4fa
+ForegroundActive=#89b4fa
+ForegroundInactive=#948f99
+ForegroundLink=#89b4fa
+ForegroundNegative=#f38ba8
+ForegroundNeutral=#fab387
+ForegroundNormal=#cac4cf
+ForegroundPositive=#a6e3a1
+ForegroundVisited=#cba6f7
+
 [General]
 ColorScheme=BreezeDark
 Name=BreezeDark
+TerminalApplication=kitty -1
+
+[Icons]
+Theme=breeze-dark
 
 [KDE]
 widgetStyle=Breeze
 
-[Icons]
-Theme=breeze-dark
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=true
+Decoration position=2
+LocationCombo Completionmode=5
+PathCombo Completionmode=5
+Show Bookmarks=false
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=false
+Sort by=Name
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=168
+View Style=Simple
+
+[Sounds]
+Theme=freedesktop
+
+[WM]
+activeBackground=54,52,58
+activeBlend=252,252,252
+activeForeground=230,224,233
+inactiveBackground=76,70,90
+inactiveBlend=161,169,177
+inactiveForeground=232,222,248

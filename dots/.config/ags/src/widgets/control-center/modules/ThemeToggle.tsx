@@ -63,8 +63,8 @@ export function ThemeModeToggle() {
   // Get current wallpaper
   const getCurrentWallpaper = (): string | null => {
     try {
-      // Try to get from swww first
-      const result = exec("swww query");
+      // Try to get from awww first
+      const result = exec("awww query");
       const match = result.match(/image: (.+)/);
       if (match) return match[1];
 

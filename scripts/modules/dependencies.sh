@@ -148,9 +148,9 @@ install_dependencies() {
     local missing_required=()
     local missing_essential=()
 
-    if [[ "$os" == "arch" ]] && ! check_aur >/dev/null 2>&1; then
-        log_info "No AUR helper detected, installing yay..."
-        setup_yay || log_warn "Failed to install yay automatically"
+    if [[ "$os" == "arch" ]]; then
+        log_info "Ensuring yay is installed for Arch-based dependency handling..."
+        ensure_yay >/dev/null 2>&1 || log_warn "Failed to install yay automatically"
     fi
 
     # Check what we need to install

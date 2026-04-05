@@ -1,6 +1,6 @@
 #!/bin/bash
-# SWWW Wallpaper Initialization Script
-# Initializes SWWW daemon and sets default wallpaper
+# AWWW Wallpaper Initialization Script
+# Initializes AWWW daemon and sets default wallpaper
 
 set -e
 
@@ -38,20 +38,20 @@ else
     log_info "Using existing wallpaper directory: $WALLPAPER_DIR"
 fi
 
-# Start SWWW daemon
-start_swww_daemon() {
-    log_info "Starting SWWW daemon..."
+# Start AWWW daemon
+start_awww_daemon() {
+    log_info "Starting AWWW daemon..."
 
     # Kill any existing daemon
-    pkill -x swww-daemon 2>/dev/null || true
+    pkill -x awww-daemon 2>/dev/null || true
     sleep 0.5
 
     # Start new daemon
-    if swww-daemon; then
-        log_success "SWWW daemon started"
+    if awww-daemon; then
+        log_success "AWWW daemon started"
         sleep 1  # Give daemon time to initialize
     else
-        log_error "Failed to start SWWW daemon"
+        log_error "Failed to start AWWW daemon"
     fi
 }
 
@@ -83,14 +83,14 @@ find_wallpaper() {
     return 1
 }
 
-# Set wallpaper with SWWW
+# Set wallpaper with AWWW
 set_wallpaper() {
     local wallpaper="$1"
 
     log_info "Setting wallpaper: $(basename "$wallpaper")"
 
     # Set wallpaper with smooth transition
-    if swww img "$wallpaper" \
+    if awww img "$wallpaper" \
         --transition-type wave \
         --transition-duration 2 \
         --transition-fps 60 \
@@ -132,8 +132,8 @@ create_default_wallpaper() {
 main() {
     log_info "Initializing wallpaper system..."
 
-    # Start SWWW daemon
-    start_swww_daemon
+    # Start AWWW daemon
+    start_awww_daemon
 
     # Find wallpaper
     local wallpaper=$(find_wallpaper)

@@ -218,6 +218,195 @@ configure_desktop_defaults() {
     success "Desktop defaults applied"
 }
 
+configure_user_directories() {
+    log_info "Configuring default user directories..."
+
+    local standard_dirs=(
+        "$HOME/Desktop"
+        "$HOME/Documents"
+        "$HOME/Downloads"
+        "$HOME/Music"
+        "$HOME/Pictures"
+        "$HOME/Public"
+        "$HOME/Templates"
+        "$HOME/Videos"
+    )
+    local dir=""
+    for dir in "${standard_dirs[@]}"; do
+        mkdir -p "$dir" 2>/dev/null || true
+    done
+
+    if command_exists xdg-user-dirs-update; then
+        xdg-user-dirs-update --force >/dev/null 2>&1 || log_warn "Could not refresh XDG user directories automatically"
+    else
+        log_warn "xdg-user-dirs-update is not available; skipping user-dir refresh"
+    fi
+
+    success "User directories configured"
+}
+
+configure_dolphin_places() {
+    log_info "Configuring Dolphin places..."
+
+    local places_file="$HOME/.local/share/user-places.xbel"
+
+    if [[ -f "$places_file" ]]; then
+        log_info "Existing Dolphin places found, leaving them untouched"
+        return 0
+    fi
+
+    mkdir -p "$(dirname "$places_file")"
+
+    cat > "$places_file" << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xbel>
+<xbel xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" xmlns:kdepriv="http://www.kde.org/kdepriv" xmlns:mime="http://www.freedesktop.org/standards/shared-mime-info">
+ <info>
+  <metadata owner="http://www.kde.org">
+   <kde_places_version>4</kde_places_version>
+   <GroupState-Places-IsHidden>false</GroupState-Places-IsHidden>
+   <GroupState-Remote-IsHidden>false</GroupState-Remote-IsHidden>
+   <GroupState-Devices-IsHidden>false</GroupState-Devices-IsHidden>
+   <GroupState-RemovableDevices-IsHidden>false</GroupState-RemovableDevices-IsHidden>
+   <GroupState-Tags-IsHidden>false</GroupState-Tags-IsHidden>
+   <withBaloo>true</withBaloo>
+   <GroupState-SearchFor-IsHidden>false</GroupState-SearchFor-IsHidden>
+   <GroupState-RecentlySaved-IsHidden>false</GroupState-RecentlySaved-IsHidden>
+  </metadata>
+ </info>
+ <bookmark href="file://$HOME">
+  <title>Home</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="user-home"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/0</ID>
+    <isSystemItem>true</isSystemItem>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="file://$HOME/Documents">
+  <title>Documents</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="folder-documents"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/1</ID>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="file://$HOME/Downloads">
+  <title>Downloads</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="folder-download"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/2</ID>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="file://$HOME/Music">
+  <title>Music</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="folder-music"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/3</ID>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="file://$HOME/Pictures">
+  <title>Pictures</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="folder-pictures"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/4</ID>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="file://$HOME/Videos">
+  <title>Videos</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="folder-videos"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/5</ID>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="trash:/">
+  <title>Trash</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="user-trash"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/6</ID>
+    <isSystemItem>true</isSystemItem>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="remote:/">
+  <title>Network</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="folder-network"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/7</ID>
+    <isSystemItem>true</isSystemItem>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="timeline:/today">
+  <title>Modified Today</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="go-jump-today"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/8</ID>
+    <isSystemItem>true</isSystemItem>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="timeline:/yesterday">
+  <title>Modified Yesterday</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name="view-calendar-day"/>
+   </metadata>
+   <metadata owner="http://www.kde.org">
+    <ID>1000/9</ID>
+    <isSystemItem>true</isSystemItem>
+   </metadata>
+  </info>
+ </bookmark>
+</xbel>
+EOF
+
+    success "Dolphin places configured"
+}
+
+configure_hyprpm_plugins() {
+    local plugin_bootstrap="$HOME/.config/hypr/hyprland/scripts/setup_plugins.sh"
+
+    if [[ ! -x "$plugin_bootstrap" ]]; then
+        log_warn "Hyprland plugin bootstrap script not found, skipping plugin setup"
+        return 0
+    fi
+
+    log_info "Preparing Hyprland plugins..."
+    "$plugin_bootstrap" --install-only || log_warn "Hyprland plugin bootstrap will retry automatically on first login"
+}
+
 # Post-installation steps
 post_installation() {
     log_info "Performing post-installation tasks..."
@@ -227,6 +416,9 @@ post_installation() {
     mkdir -p "$HOME/.local/share/applications" 2>/dev/null || true
 
     configure_desktop_defaults
+    configure_user_directories
+    configure_dolphin_places
+    configure_hyprpm_plugins
     
     success "Installation complete!"
     echo ""

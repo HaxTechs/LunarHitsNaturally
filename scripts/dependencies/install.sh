@@ -46,7 +46,9 @@ install_arch() {
     # Get AUR helper
     local aur_helper=""
     local use_aur="false"
-    if aur_helper=$(check_aur); then
+    if aur_helper=$(ensure_yay); then
+        use_aur="true"
+    elif aur_helper=$(check_aur); then
         use_aur="true"
     else
         log_info "No AUR helper found, installing yay for Arch-based systems..."

@@ -1,5 +1,5 @@
 #!/bin/bash
-# SWWW Wallpaper Manager with Material Design 3 Theme Generation
+# AWWW Wallpaper Manager with Material Design 3 Theme Generation
 # Integrated with Matugen for dynamic color palette generation
 
 set -e
@@ -208,20 +208,20 @@ Example: $(basename "$0") mode light
 EOF
 }
 
-# Initialize SWWW daemon if not running
-init_swww() {
-    if ! pgrep -x swww-daemon > /dev/null; then
-        log_info "Starting SWWW daemon..."
-        swww-daemon --format xrgb &
+# Initialize AWWW daemon if not running
+init_awww() {
+    if ! pgrep -x awww-daemon > /dev/null; then
+        log_info "Starting AWWW daemon..."
+        awww-daemon &
         sleep 1
     fi
     
     # Query to ensure daemon is ready
-    if swww query &>/dev/null; then
-        log_success "SWWW daemon ready"
+    if awww query &>/dev/null; then
+        log_success "AWWW daemon ready"
         return 0
     else
-        log_error "Failed to start SWWW daemon"
+        log_error "Failed to start AWWW daemon"
     fi
 }
 
@@ -241,7 +241,7 @@ set_wallpaper() {
     
     case "$transition" in
         wave)
-            swww img "$wallpaper" \
+            awww img "$wallpaper" \
                 --transition-type wave \
                 --transition-duration "$duration" \
                 --transition-fps 60 \
@@ -249,34 +249,34 @@ set_wallpaper() {
                 --transition-step 90
             ;;
         grow)
-            swww img "$wallpaper" \
+            awww img "$wallpaper" \
                 --transition-type grow \
                 --transition-duration "$duration" \
                 --transition-fps 60 \
                 --transition-pos "$(get_cursor_position)"
             ;;
         outer)
-            swww img "$wallpaper" \
+            awww img "$wallpaper" \
                 --transition-type outer \
                 --transition-duration "$duration" \
                 --transition-fps 60 \
                 --transition-pos "0.5,0.5"
             ;;
         fade)
-            swww img "$wallpaper" \
+            awww img "$wallpaper" \
                 --transition-type fade \
                 --transition-duration "$duration" \
                 --transition-fps 60
             ;;
         wipe)
-            swww img "$wallpaper" \
+            awww img "$wallpaper" \
                 --transition-type wipe \
                 --transition-duration "$duration" \
                 --transition-fps 60 \
                 --transition-angle 45
             ;;
         slide)
-            swww img "$wallpaper" \
+            awww img "$wallpaper" \
                 --transition-type slide \
                 --transition-duration "$duration" \
                 --transition-fps 60
@@ -331,7 +331,7 @@ clear_wallpaper() {
     local color="${1:-#1e1e2e}"
     
     log_info "Clearing wallpaper..."
-    swww clear "$color"
+    awww clear "$color"
     log_success "Wallpaper cleared"
 }
 
@@ -398,7 +398,7 @@ show_usage() {
     cat << EOF
 Usage: $(basename "$0") [COMMAND] [OPTIONS]
 
-Wallpaper management with SWWW transitions and Material Design 3 theme generation.
+Wallpaper management with AWWW transitions and Material Design 3 theme generation.
 
 COMMANDS:
     set <image> [transition] [duration] [scheme] [mode]
@@ -413,8 +413,8 @@ COMMANDS:
     list-schemes        List available color schemes
     list-modes          List available modes
     restore             Restore last wallpaper (for startup)
-    init                Initialize SWWW daemon
-    kill                Kill SWWW daemon
+    init                Initialize AWWW daemon
+    kill                Kill AWWW daemon
 
 TRANSITIONS:
     wave                Wave effect (default)
@@ -447,7 +447,7 @@ EXAMPLES:
     $(basename "$0") active-scheme
 
 STARTUP (add to Hyprland startup.conf):
-    exec-once = swww-daemon --format xrgb
+    exec-once = awww-daemon
     exec-once = ~/.config/hypr/hyprland/scripts/wallpaper.sh restore
 
 THEME GENERATION:
@@ -470,7 +470,7 @@ main() {
     
     case "$command" in
         set)
-            init_swww
+            init_awww
             local wallpaper="$2"
             local transition="${3:-wave}"
             local duration="${4:-2}"
@@ -486,12 +486,12 @@ main() {
             ;;
             
         cycle)
-            init_swww
+            init_awww
             cycle_wallpapers
             ;;
             
         random)
-            init_swww
+            init_awww
             local wallpaper=$(find "$WALLPAPER_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) | shuf -n 1)
             
             if [ -z "$wallpaper" ]; then
@@ -502,7 +502,7 @@ main() {
             ;;
             
         clear)
-            init_swww
+            init_awww
             clear_wallpaper "$2"
             ;;
             
@@ -541,20 +541,20 @@ main() {
             ;;
             
         restore)
-            init_swww
+            init_awww
             restore_wallpaper || log_info "Using default configuration"
             ;;
             
         init)
-            init_swww
+            init_awww
             ;;
             
         kill)
-            if pgrep -x swww-daemon > /dev/null; then
-                pkill swww-daemon
-                log_success "SWWW daemon stopped"
+            if pgrep -x awww-daemon > /dev/null; then
+                pkill awww-daemon
+                log_success "AWWW daemon stopped"
             else
-                log_info "SWWW daemon not running"
+                log_info "AWWW daemon not running"
             fi
             ;;
             
