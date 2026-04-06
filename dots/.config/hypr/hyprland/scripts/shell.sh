@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-CONFIG_NAME="${LUNAR_SHELL_CONFIG:-lunar}"
+CONFIG_PATH="${LUNAR_SHELL_PATH:-}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 LOG_FILE="$STATE_DIR/quickshell.log"
 
@@ -37,7 +37,11 @@ start_shell() {
     fi
 
     mkdir -p "$STATE_DIR"
-    nohup "$shell_bin" -c "$CONFIG_NAME" >>"$LOG_FILE" 2>&1 &
+    if [[ -n "$CONFIG_PATH" ]]; then
+        nohup "$shell_bin" --daemonize --no-duplicate -p "$CONFIG_PATH" >>"$LOG_FILE" 2>&1 &
+    else
+        nohup "$shell_bin" --daemonize --no-duplicate >>"$LOG_FILE" 2>&1 &
+    fi
     disown || true
 }
 

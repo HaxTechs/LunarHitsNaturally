@@ -65,7 +65,7 @@ generate_theme() {
     mkdir -p "$CONFIG_DIR/qt6ct/colors"
     mkdir -p "$CONFIG_DIR/rofi"
     mkdir -p "$CONFIG_DIR/fuzzel"
-    mkdir -p "$CONFIG_DIR/quickshell/lunar/generated"
+    mkdir -p "$CONFIG_DIR/quickshell/generated"
     mkdir -p "$HOME/.local/share/color-schemes"
     mkdir -p "$CONFIG_DIR/lunar-colors"
     

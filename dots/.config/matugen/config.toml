@@ -13,7 +13,7 @@
 
  [templates.quickshell-colors]
  input_path = "~/.config/matugen/templates/data/colors.json"
- output_path = "~/.config/quickshell/lunar/generated/colors.json"
+ output_path = "~/.config/quickshell/generated/colors.json"
 
  [templates.gtk4]
  input_path = "~/.config/matugen/templates/ui/gtk/gtk4.css"

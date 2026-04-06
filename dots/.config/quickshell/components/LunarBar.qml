@@ -63,14 +63,14 @@ Scope {
 
                         Text {
                             text: "Lunar"
-                            color: Theme.onBackground
+                            color: Theme.backgroundForeground
                             font.pixelSize: 15
                             font.bold: true
                         }
 
                         Text {
                             text: panel.screen.name
-                            color: Theme.onSurface
+                            color: Theme.surfaceForeground
                             opacity: 0.72
                             font.pixelSize: 11
                         }
@@ -94,7 +94,7 @@ Scope {
                             id: clockLabel
                             anchors.centerIn: parent
                             text: root.timeText
-                            color: Theme.onBackground
+                            color: Theme.backgroundForeground
                             font.pixelSize: 13
                         }
                     }
