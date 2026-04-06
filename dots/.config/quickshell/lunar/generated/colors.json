@@ -1,0 +1,11 @@
+{
+  "primary": "#7fc8ff",
+  "on_primary": "#001b2e",
+  "secondary": "#b6c4ff",
+  "surface": "#171c24",
+  "on_surface": "#e4e8f1",
+  "background": "#0d1118",
+  "on_background": "#f3f7ff",
+  "error": "#ffb4ab",
+  "outline": "#384150"
+}

@@ -4,7 +4,6 @@
 # Required dependencies for LunarHitsNaturally
 declare -A REQUIRED_DEPS=(
     ["hyprland"]="Window Manager"
-    ["hyprpaper"]="Wallpaper Manager"
     ["hypridle"]="Idle Daemon"
     ["hyprlock"]="Screen Lock"
     ["libgtop"]="System Information Library"
@@ -18,8 +17,8 @@ get_core_deps() {
     case $os in
         "arch")
             deps=(
-                "aylurs-gtk-shell-git" "libastal-meta"
-                "hyprland" "hyprpaper" "hypridle" "hyprlock"
+                "quickshell"
+                "hyprland" "hypridle" "hyprlock"
                 "libgtop" "libadwaita" "libsoup3" "glib-networking" "gtk4-layer-shell"
                 "gvfs"
                 "git" "meson" "cmake" "cpio"
@@ -32,7 +31,7 @@ get_core_deps() {
             ;;
         "fedora")
             deps=(
-                "hyprland" "hyprland-wayland" "hyprpaper"
+                "hyprland" "hyprland-wayland"
                 "hypridle" "hyprlock" "libgtop"
             )
             ;;

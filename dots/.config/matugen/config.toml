@@ -11,9 +11,9 @@
  output_path = "~/.config/hypr/hyprland/colors.conf"
 
 
- [templates.ags-colors]
- input_path = "~/.config/matugen/templates/ui/ags.scss"
- output_path = "~/.config/ags/src/style/material/colors.scss"
+ [templates.quickshell-colors]
+ input_path = "~/.config/matugen/templates/data/colors.json"
+ output_path = "~/.config/quickshell/lunar/generated/colors.json"
 
  [templates.gtk4]
  input_path = "~/.config/matugen/templates/ui/gtk/gtk4.css"

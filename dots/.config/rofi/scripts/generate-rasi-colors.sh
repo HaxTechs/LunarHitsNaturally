@@ -1,26 +1,37 @@
 #!/bin/bash
 
-# Source SCSS colors from the AGS material palette
-SCSS_FILE="$HOME/.config/ags/src/style/material/colors.scss"
+# Source colors from the generated Matugen palette
+COLORS_FILE="$HOME/.config/quickshell/lunar/generated/colors.json"
 OUT_FILE="$HOME/.config/rofi/colors/material.rasi"
 
-# Define mappings: SCSS variable => Rofi variable name
+# Define mappings: JSON key => Rofi variable name
 declare -A COLORS=(
   [background]="background"
-  [surface_container]="background-alt"
+  [surface]="background-alt"
   [on_surface]="foreground"
-  [primary_container]="selected"
+  [secondary]="selected"
   [primary]="active"
-  [on_error]="urgent"
+  [error]="urgent"
 )
+
+if [[ ! -f "$COLORS_FILE" ]]; then
+  COLORS_FILE="$HOME/.cache/lunar/colors.json"
+fi
+
+if [[ ! -f "$COLORS_FILE" ]]; then
+  echo "Generated color palette not found: $COLORS_FILE" >&2
+  exit 1
+fi
+
+mkdir -p "$(dirname "$OUT_FILE")"
 
 # Start file
 echo "* {" > "$OUT_FILE"
 
-# Extract each color from SCSS
-for scss_var in "${!COLORS[@]}"; do
-  hex=$(grep "\$$scss_var:" "$SCSS_FILE" | awk '{print $2}' | tr -d ';')
-  [[ -n $hex ]] && echo "    ${COLORS[$scss_var]}: $hex;" >> "$OUT_FILE"
+# Extract each color from JSON
+for color_key in "${!COLORS[@]}"; do
+  hex=$(jq -r --arg key "$color_key" '.[$key] // empty' "$COLORS_FILE")
+  [[ -n $hex ]] && echo "    ${COLORS[$color_key]}: $hex;" >> "$OUT_FILE"
 done
 
 # End file

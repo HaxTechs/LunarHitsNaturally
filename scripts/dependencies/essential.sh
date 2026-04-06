@@ -11,7 +11,6 @@ declare -A ESSENTIAL_DEPS=(
     ["ddcutil"]="External monitor brightness control"
     ["playerctl"]="Media controller"
     ["kitty"]="Terminal emulator"
-    ["npm"]="Node.js package manager"
     ["nwg-displays"]="Monitor/Display manager"
     ["grim"]="Screenshot tool"
     ["slurp"]="Area Selection"
@@ -45,7 +44,7 @@ get_essential_deps() {
     case $os in
         "arch")
             deps=(
-                "awww" "rofi" "dolphin" "breeze" "matugen" "kitty" "npm" "nwg-displays"
+                "awww" "rofi" "dolphin" "breeze" "matugen" "kitty" "nwg-displays"
                 "brightnessctl" "ddcutil" "playerctl"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
@@ -56,7 +55,7 @@ get_essential_deps() {
             ;;
         "fedora")
             deps=(
-                "awww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
+                "awww" "rofi" "dolphin" "matugen" "kitty" "nwg-displays"
                 "brightnessctl" "ddcutil" "playerctl"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist"
@@ -65,7 +64,7 @@ get_essential_deps() {
             ;;
         "debian")
             deps=(
-               "awww" "rofi" "dolphin" "matugen" "kitty" "npm" "nwg-displays"
+               "awww" "rofi" "dolphin" "matugen" "kitty" "nwg-displays"
                "brightnessctl" "ddcutil" "playerctl"
                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist"

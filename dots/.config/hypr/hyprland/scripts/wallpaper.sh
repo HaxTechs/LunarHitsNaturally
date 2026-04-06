@@ -65,6 +65,7 @@ generate_theme() {
     mkdir -p "$CONFIG_DIR/qt6ct/colors"
     mkdir -p "$CONFIG_DIR/rofi"
     mkdir -p "$CONFIG_DIR/fuzzel"
+    mkdir -p "$CONFIG_DIR/quickshell/lunar/generated"
     mkdir -p "$HOME/.local/share/color-schemes"
     mkdir -p "$CONFIG_DIR/lunar-colors"
     
@@ -122,14 +123,11 @@ apply_color_system() {
         log_info "💡 Restart Kitty to apply new colors: pkill -HUP kitty"
     fi
     
-    # Reload AGS if running
-    if pgrep -f "ags --instance" > /dev/null; then
-        pkill -f "ags --instance" || true
-        sleep 1
-        ags &
-        log_success "✅ AGS reloaded with new colors"
+    if [ -x "$HOME/.config/hypr/hyprland/scripts/shell.sh" ]; then
+        "$HOME/.config/hypr/hyprland/scripts/shell.sh" start >/dev/null 2>&1 || true
+        log_success "✅ Quickshell theme watcher is active"
     fi
-    
+
     log_success "🎨 Color system fully applied!"
 }
 

@@ -86,7 +86,7 @@ install_fedora() {
 
     # Install dependencies
     local dnf_deps=(
-        "hyprland" "hyprland-wayland" "hyprpaper"
+        "hyprland" "hyprland-wayland"
         "hypridle" "hyprlock"
     )
 

@@ -174,24 +174,6 @@ install_configurations() {
         return 1
     fi
     
-    # Install AGS dependencies if AGS config exists
-    if [[ -d "$HOME/.config/ags" ]]; then
-        log_info "Installing AGS dependencies..."
-        cd "$HOME/.config/ags"
-        
-        if command_exists npm; then
-            npm install || log_warn "npm install failed"
-        elif command_exists pnpm; then
-            pnpm install || log_warn "pnpm install failed"
-        elif command_exists yarn; then
-            yarn install || log_warn "yarn install failed"
-        else
-            log_warn "No Node.js package manager found, skipping AGS dependencies"
-        fi
-        
-        success "AGS dependencies installation completed"
-    fi
-    
     # Set correct permissions for scripts
     find "$HOME/.config/hypr" -name "*.sh" -exec chmod +x {} \; 2>/dev/null || true
     
@@ -496,7 +478,7 @@ post_installation() {
     echo "Next steps:"
     echo "1. Reboot or start SDDM, then select Hyprland"
     echo "2. Log out and back in once more if brightness controls need new group access"
-    echo "3. AGS will start automatically with the session"
+    echo "3. Quickshell will start automatically with the session"
     echo "4. Press Super+D to open the launcher"
     echo ""
     echo "Installation log: $LOG_FILE"

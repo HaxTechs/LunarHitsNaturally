@@ -16,7 +16,7 @@ backup_existing_configs() {
     # Config directories to backup
     local config_dirs=(
         "hypr"
-        "ags" 
+        "quickshell"
         "rofi"
         "matugen"
         "hyprlock"

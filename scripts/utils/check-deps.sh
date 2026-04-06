@@ -3,14 +3,13 @@
 
 DEPS=(
     "hyprland:Hyprland compositor"
-    "ags:AGS shell"
     "matugen:Color generation"
     "wpctl:PipeWire control tool"
     "pactl:PulseAudio compatibility tool"
     "bluetoothctl:Bluetooth control tool"
     "grim:Screenshots"
     "slurp:Screen selection"
-    "wl-clipboard:Clipboard"
+    "wl-copy:Clipboard"
 )
 
 echo "Checking dependencies..."
@@ -25,6 +24,13 @@ for dep in "${DEPS[@]}"; do
         ((MISSING++))
     fi
 done
+
+if command -v qs &> /dev/null || command -v quickshell &> /dev/null; then
+    echo "✓ Quickshell shell"
+else
+    echo "✗ Quickshell shell (missing: qs/quickshell)"
+    ((MISSING++))
+fi
 
 echo ""
 [ $MISSING -eq 0 ] && echo "All dependencies installed!" || echo "$MISSING dependencies missing"

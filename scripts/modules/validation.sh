@@ -44,6 +44,7 @@ validate_config_files() {
         "$HOME/.config/hypr/hyprland/keybinds.conf"
         "$HOME/.config/hypr/hyprland/rules.conf"
         "$HOME/.config/hypr/decoration.conf"
+        "$HOME/.config/quickshell/lunar/shell.qml"
     )
     
     local missing_files=()
@@ -138,7 +139,7 @@ validate_runtime_dependencies() {
     local missing_runtime=()
     
     # Check for critical runtime commands and services
-    local runtime_deps=("Hyprland" "ags" "matugen" "cliphist")
+    local runtime_deps=("Hyprland" "matugen" "cliphist")
     
     for dep in "${runtime_deps[@]}"; do
         if ! command -v "$dep" >/dev/null 2>&1; then
@@ -156,6 +157,11 @@ validate_runtime_dependencies() {
     if [[ ${#missing_runtime[@]} -gt 0 ]]; then
         log_warn "Missing runtime libraries: ${missing_runtime[*]}"
         log_info "This may cause issues at runtime"
+    fi
+
+    if ! command -v qs >/dev/null 2>&1 && ! command -v quickshell >/dev/null 2>&1; then
+        log_warn "Missing runtime shell: quickshell/qs"
+        log_info "Quickshell is required for the qs-v2 branch"
     fi
     
     success "Runtime dependencies validation completed"

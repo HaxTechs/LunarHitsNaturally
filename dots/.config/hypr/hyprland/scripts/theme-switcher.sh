@@ -38,7 +38,7 @@ EOF
 check_dependencies() {
     local missing=()
     
-    for cmd in matugen hyprctl ags; do
+    for cmd in matugen hyprctl; do
         if ! command -v "$cmd" &> /dev/null; then
             missing+=("$cmd")
         fi
@@ -102,14 +102,10 @@ reload_configs() {
     # Reload Hyprland (this applies new colors from theme.conf)
     hyprctl reload 2>/dev/null && log_success "Hyprland reloaded" || log_warn "Hyprland reload failed"
     
-    # Restart AGS for new colors
-    if pgrep -x ags > /dev/null; then
-        log_info "Restarting AGS..."
-        ags quit 2>/dev/null
-        sleep 0.5
+    if [ -x "$HOME/.config/hypr/hyprland/scripts/shell.sh" ]; then
+        ~/.config/hypr/hyprland/scripts/shell.sh start >/dev/null 2>&1 || true
+        log_success "Quickshell colors will refresh automatically"
     fi
-    ~/.config/hypr/hyprland/scripts/ags.sh >/dev/null 2>&1 &
-    log_success "AGS restarted"
     
     # Reload other apps if needed
     if pgrep -x waybar > /dev/null; then
