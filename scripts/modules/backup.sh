@@ -17,6 +17,7 @@ backup_existing_configs() {
     local config_dirs=(
         "hypr"
         "quickshell"
+        "lunar"
         "rofi"
         "matugen"
         "hyprlock"

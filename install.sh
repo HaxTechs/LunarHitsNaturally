@@ -265,6 +265,26 @@ configure_user_directories() {
     success "User directories configured"
 }
 
+configure_lunar_runtime() {
+    log_info "Preparing Lunar runtime directories..."
+
+    mkdir -p "$HOME/.config/lunar"
+    mkdir -p "$HOME/.local/state/lunar/generated/hypr/hyprland"
+    mkdir -p "$HOME/.local/state/lunar/generated/hypr/hyprlock"
+    mkdir -p "$HOME/.local/state/lunar/generated/quickshell"
+    mkdir -p "$HOME/.local/state/lunar/generated/kitty"
+    mkdir -p "$HOME/.local/state/lunar/generated/kde"
+
+    local user_config_source="$PROJECT_ROOT/dots/.config/lunar/config.json"
+    local user_config_target="$HOME/.config/lunar/config.json"
+
+    if [[ -f "$user_config_source" && ! -f "$user_config_target" ]]; then
+        cp "$user_config_source" "$user_config_target" || log_warn "Could not seed Lunar user config"
+    fi
+
+    success "Lunar runtime prepared"
+}
+
 configure_dolphin_places() {
     log_info "Configuring Dolphin places..."
 
@@ -469,6 +489,7 @@ post_installation() {
     install_lunacons_theme
     configure_desktop_defaults
     configure_user_directories
+    configure_lunar_runtime
     configure_dolphin_places
     configure_brightness_controls
     configure_hyprpm_plugins

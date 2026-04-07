@@ -8,12 +8,16 @@
 
  [templates.hyprland-colors]
  input_path = "~/.config/matugen/templates/wm/hyprland_colors.conf"
- output_path = "~/.config/hypr/hyprland/colors.conf"
+ output_path = "~/.local/state/lunar/generated/hypr/hyprland/colors.conf"
+
+ [templates.hyprlock-colors]
+ input_path = "~/.config/matugen/templates/wm/hyprlock_colors.conf"
+ output_path = "~/.local/state/lunar/generated/hypr/hyprlock/colors.conf"
 
 
  [templates.quickshell-colors]
  input_path = "~/.config/matugen/templates/data/colors.json"
- output_path = "~/.config/quickshell/generated/colors.json"
+ output_path = "~/.local/state/lunar/generated/quickshell/colors.json"
 
  [templates.gtk4]
  input_path = "~/.config/matugen/templates/ui/gtk/gtk4.css"
@@ -42,14 +46,14 @@ output_path = "~/.local/share/color-schemes/Matugen.colors"
 # # KDE Plasma Color Scheme
 [templates.kde-plasma]
 input_path = "~/.config/matugen/templates/ui/kde/kde-plasma.colors"
-output_path = "~/.config/kdeglobals"
+output_path = "~/.local/state/lunar/generated/kde/kdeglobals"
 
 # # TERMINAL EMULATORS
 
 # # Kitty Terminal
 [templates.kitty]
 input_path = "~/.config/matugen/templates/terminals/kitty.conf"
-output_path = "~/.config/kitty/theme.conf"
+output_path = "~/.local/state/lunar/generated/kitty/theme.conf"
 
 # # Alacritty Terminal
 # [templates.alacritty]

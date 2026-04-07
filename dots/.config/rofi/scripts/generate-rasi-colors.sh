@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Source colors from the generated Matugen palette
-COLORS_FILE="$HOME/.config/quickshell/generated/colors.json"
+COLORS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/lunar/generated/quickshell/colors.json"
 OUT_FILE="$HOME/.config/rofi/colors/material.rasi"
 
 # Define mappings: JSON key => Rofi variable name

@@ -8,6 +8,7 @@ set -e
 WALLPAPER_DIR="$HOME/Pictures/Wallpapers"
 DEFAULT_WALLPAPER="$WALLPAPER_DIR/default.jpg"
 CACHE_DIR="$HOME/.cache/lunar"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 CURRENT_WALLPAPER="$CACHE_DIR/current-wallpaper"
 
 # Colors for output
@@ -25,6 +26,12 @@ log_error() { echo -e "${RED}[WALLPAPER]${NC} $1"; exit 1; }
 # Create directories
 mkdir -p "$WALLPAPER_DIR"
 mkdir -p "$CACHE_DIR"
+mkdir -p "$STATE_DIR/generated/hypr/hyprland"
+mkdir -p "$STATE_DIR/generated/hypr/hyprlock"
+mkdir -p "$STATE_DIR/generated/quickshell"
+mkdir -p "$STATE_DIR/generated/kitty"
+mkdir -p "$STATE_DIR/generated/kde"
+mkdir -p "$HOME/.config/lunar"
 
 # Create symlink to user's Pictures/Wallpapers if it doesn't exist
 USER_WALLPAPERS="$HOME/Pictures/Wallpapers"
