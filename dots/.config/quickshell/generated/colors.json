@@ -1,11 +1,11 @@
 {
-  "primary": "#7fc8ff",
-  "on_primary": "#001b2e",
-  "secondary": "#b6c4ff",
-  "surface": "#171c24",
-  "on_surface": "#e4e8f1",
-  "background": "#0d1118",
-  "on_background": "#f3f7ff",
+  "primary": "#c3c1ff",
+  "on_primary": "#2b2a60",
+  "secondary": "#c7c4dd",
+  "surface": "#131318",
+  "on_surface": "#e5e1e9",
+  "background": "#131318",
+  "on_background": "#e5e1e9",
   "error": "#ffb4ab",
-  "outline": "#384150"
+  "outline": "#928f9a"
 }
