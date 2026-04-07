@@ -7,7 +7,10 @@ import "../theme"
 ShellRoot {
     id: root
 
-    Component.onCompleted: ThemeLoader.reload()
+    Component.onCompleted: {
+        Quickshell.watchFiles = true
+        ThemeLoader.reload()
+    }
 
     Bar {}
 }

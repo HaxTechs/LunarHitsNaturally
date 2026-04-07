@@ -1,4 +1,15 @@
 {
-  "version": 1,
-  "notes": "Future Lunar user customization lives here, outside the Quickshell source tree."
+  "version": 2,
+  "bar": {
+    "position": "top",
+    "horizontalMargin": 8,
+    "verticalMargin": 6,
+    "radius": 22,
+    "translucent": true,
+    "showScreenName": true
+  },
+  "clock": {
+    "use24Hour": false,
+    "showSeconds": false
+  }
 }

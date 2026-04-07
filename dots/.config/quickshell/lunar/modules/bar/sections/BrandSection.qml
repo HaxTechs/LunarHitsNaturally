@@ -9,6 +9,7 @@ Item {
     id: root
 
     required property string screenName
+    required property bool showScreenName
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -28,7 +29,7 @@ Item {
 
         ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
-            spacing: 1
+            spacing: root.showScreenName ? 1 : 0
 
             Text {
                 text: "Lunar"
@@ -38,6 +39,7 @@ Item {
             }
 
             Text {
+                visible: root.showScreenName
                 text: root.screenName
                 color: Theme.surfaceForeground
                 opacity: 0.72

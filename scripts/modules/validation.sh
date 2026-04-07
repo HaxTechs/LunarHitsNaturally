@@ -45,7 +45,7 @@ validate_config_files() {
         "$HOME/.config/hypr/hyprland/rules.conf"
         "$HOME/.config/hypr/decoration.conf"
         "$HOME/.config/lunar/config.json"
-        "$HOME/.config/quickshell/shell.qml"
+        "$HOME/.config/quickshell/lunar/shell.qml"
     )
     
     local missing_files=()

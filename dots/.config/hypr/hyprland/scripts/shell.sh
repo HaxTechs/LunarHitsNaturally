@@ -2,6 +2,7 @@
 
 set -euo pipefail
 
+CONFIG_NAME="${LUNAR_SHELL_CONFIG:-lunar}"
 CONFIG_PATH="${LUNAR_SHELL_PATH:-}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 LOG_FILE="$STATE_DIR/quickshell.log"
@@ -21,7 +22,20 @@ resolve_shell_bin() {
 }
 
 shell_running() {
-    pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1
+    local shell_bin
+    local output
+
+    if ! shell_bin="$(resolve_shell_bin)"; then
+        return 1
+    fi
+
+    if [[ -n "$CONFIG_PATH" ]]; then
+        output="$("$shell_bin" list -p "$CONFIG_PATH" 2>/dev/null || true)"
+    else
+        output="$("$shell_bin" list -c "$CONFIG_NAME" 2>/dev/null || true)"
+    fi
+
+    grep -Fq "Config path:" <<<"$output"
 }
 
 start_shell() {
@@ -40,12 +54,23 @@ start_shell() {
     if [[ -n "$CONFIG_PATH" ]]; then
         nohup "$shell_bin" --daemonize --no-duplicate -p "$CONFIG_PATH" >>"$LOG_FILE" 2>&1 &
     else
-        nohup "$shell_bin" --daemonize --no-duplicate >>"$LOG_FILE" 2>&1 &
+        nohup "$shell_bin" --daemonize --no-duplicate -c "$CONFIG_NAME" >>"$LOG_FILE" 2>&1 &
     fi
     disown || true
 }
 
 stop_shell() {
+    local shell_bin
+
+    if shell_bin="$(resolve_shell_bin)"; then
+        if [[ -n "$CONFIG_PATH" ]]; then
+            "$shell_bin" kill -p "$CONFIG_PATH" >/dev/null 2>&1 || true
+        else
+            "$shell_bin" kill -c "$CONFIG_NAME" >/dev/null 2>&1 || true
+        fi
+        return 0
+    fi
+
     pkill -x qs >/dev/null 2>&1 || true
     pkill -x quickshell >/dev/null 2>&1 || true
 }
