@@ -1,0 +1,168 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+import "../../components"
+import "../../core"
+import "../../theme"
+
+Item {
+    id: root
+
+    readonly property var barOptions: ConfigStore.options.bar
+    readonly property var clockOptions: ConfigStore.options.clock
+
+    implicitWidth: 360
+    implicitHeight: frame.implicitHeight
+
+    SurfaceFrame {
+        id: frame
+        anchors.fill: parent
+        padding: 10
+        frameRadius: 28
+        surfaceOpacity: 0.96
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+
+            RowLayout {
+                Layout.fillWidth: true
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+
+                    Text {
+                        text: "Lunar Test Panel"
+                        color: Theme.backgroundForeground
+                        font.pixelSize: 15
+                        font.bold: true
+                    }
+
+                    Text {
+                        text: "~/.config/lunar/config.json"
+                        color: Theme.surfaceForeground
+                        opacity: 0.72
+                        font.pixelSize: 11
+                    }
+                }
+
+                Button {
+                    text: "Close"
+                    onClicked: TestPanelState.close()
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 1
+                color: Theme.outlineSoft
+                opacity: 0.8
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 14
+                rowSpacing: 10
+
+                Text {
+                    text: "Bar position"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: ["top", "bottom"]
+                    currentIndex: model.indexOf(root.barOptions.position)
+                    onActivated: index => ConfigStore.setBarPosition(model[index])
+                }
+
+                Text {
+                    text: "Horizontal margin"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                SpinBox {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: 64
+                    value: root.barOptions.horizontalMargin
+                    editable: true
+                    onValueModified: ConfigStore.setBarHorizontalMargin(value)
+                }
+
+                Text {
+                    text: "Vertical margin"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                SpinBox {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: 64
+                    value: root.barOptions.verticalMargin
+                    editable: true
+                    onValueModified: ConfigStore.setBarVerticalMargin(value)
+                }
+
+                Text {
+                    text: "Bar radius"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                SpinBox {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: 48
+                    value: root.barOptions.radius
+                    editable: true
+                    onValueModified: ConfigStore.setBarRadius(value)
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 1
+                color: Theme.outlineSoft
+                opacity: 0.8
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Switch {
+                    text: "Translucent bar"
+                    checked: root.barOptions.translucent
+                    onToggled: ConfigStore.setBarTranslucent(checked)
+                }
+
+                Switch {
+                    text: "Show screen name"
+                    checked: root.barOptions.showScreenName
+                    onToggled: ConfigStore.setBarShowScreenName(checked)
+                }
+
+                Switch {
+                    text: "24-hour clock"
+                    checked: root.clockOptions.use24Hour
+                    onToggled: ConfigStore.setClockUse24Hour(checked)
+                }
+
+                Switch {
+                    text: "Show seconds"
+                    checked: root.clockOptions.showSeconds
+                    onToggled: ConfigStore.setClockShowSeconds(checked)
+                }
+            }
+        }
+    }
+}

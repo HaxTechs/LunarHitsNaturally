@@ -6,17 +6,23 @@ ACTION="${1:-}"
 ROFI_LAUNCHER="$HOME/.config/rofi/launchers/styles/launcher.sh"
 LAUNCH_FIRST_AVAILABLE="$HOME/.config/hypr/hyprland/scripts/launch_first_available.sh"
 THEME_SWITCHER="$HOME/.config/hypr/hyprland/scripts/theme-switcher.sh"
+QS_BIN="$(command -v qs || command -v quickshell || true)"
+
+safe_notify() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send "$@" >/dev/null 2>&1 || true
+}
 
 pick_clipboard_entry() {
     local selection
 
     if ! command -v cliphist >/dev/null 2>&1; then
-        notify-send "Lunar" "cliphist is not installed yet."
+        safe_notify "Lunar" "cliphist is not installed yet."
         return 1
     fi
 
     if ! command -v rofi >/dev/null 2>&1; then
-        notify-send "Lunar" "Rofi is required for clipboard history."
+        safe_notify "Lunar" "Rofi is required for clipboard history."
         return 1
     fi
 
@@ -24,7 +30,7 @@ pick_clipboard_entry() {
     [[ -z "$selection" ]] && return 0
 
     printf '%s' "$selection" | cliphist decode | wl-copy
-    notify-send "Lunar" "Clipboard entry copied."
+    safe_notify "Lunar" "Clipboard entry copied."
 }
 
 pick_wallpaper() {
@@ -35,16 +41,31 @@ pick_wallpaper() {
     fi
 
     if [[ -z "$selection" ]]; then
-        notify-send "Lunar" "Wallpaper picker UI is not ready yet on the Quickshell branch."
+        safe_notify "Lunar" "Wallpaper picker UI is not ready yet on the Quickshell branch."
         return 0
     fi
 
     "$THEME_SWITCHER" "$selection"
 }
 
+toggle_test_panel() {
+    if [[ -z "$QS_BIN" ]]; then
+        safe_notify "Lunar" "Quickshell is not installed yet."
+        return 1
+    fi
+
+    "$QS_BIN" ipc -c lunar call lunar.testpanel toggle >/dev/null 2>&1 || {
+        safe_notify "Lunar" "Could not toggle the Lunar test panel."
+        return 1
+    }
+}
+
 case "$ACTION" in
     wallpaper)
         pick_wallpaper
+        ;;
+    test-panel)
+        toggle_test_panel
         ;;
     settings)
         exec "$LAUNCH_FIRST_AVAILABLE" "gnome-control-center" "systemsettings"
@@ -56,7 +77,7 @@ case "$ACTION" in
         exec "$ROFI_LAUNCHER"
         ;;
     *)
-        notify-send "Lunar" "Unknown shell action: ${ACTION:-none}"
+        safe_notify "Lunar" "Unknown shell action: ${ACTION:-none}"
         exit 1
         ;;
 esac

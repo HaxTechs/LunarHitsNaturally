@@ -14,6 +14,45 @@ Singleton {
     readonly property string filePath: Paths.lunarConfigFile
     property bool ready: false
 
+    function clampInt(value, min, max) {
+        return Math.max(min, Math.min(max, Math.round(Number(value))))
+    }
+
+    function setBarPosition(value) {
+        if (value !== "top" && value !== "bottom")
+            return
+
+        configAdapter.bar.position = value
+    }
+
+    function setBarHorizontalMargin(value) {
+        configAdapter.bar.horizontalMargin = clampInt(value, 0, 64)
+    }
+
+    function setBarVerticalMargin(value) {
+        configAdapter.bar.verticalMargin = clampInt(value, 0, 64)
+    }
+
+    function setBarRadius(value) {
+        configAdapter.bar.radius = clampInt(value, 0, 48)
+    }
+
+    function setBarTranslucent(value) {
+        configAdapter.bar.translucent = !!value
+    }
+
+    function setBarShowScreenName(value) {
+        configAdapter.bar.showScreenName = !!value
+    }
+
+    function setClockUse24Hour(value) {
+        configAdapter.clock.use24Hour = !!value
+    }
+
+    function setClockShowSeconds(value) {
+        configAdapter.clock.showSeconds = !!value
+    }
+
     function reload() {
         configFile.reload()
     }

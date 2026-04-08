@@ -16,7 +16,7 @@ PanelWindow {
 
     screen: screenModel
     color: "transparent"
-    implicitHeight: content.implicitHeight + (barOptions.verticalMargin * 2)
+    implicitHeight: BarMetrics.height + (barOptions.verticalMargin * 2)
     WlrLayershell.namespace: "quickshell:bar"
 
     anchors {
@@ -29,6 +29,7 @@ PanelWindow {
     BarContent {
         id: content
 
+        implicitHeight: BarMetrics.height
         anchors {
             fill: parent
             leftMargin: root.barOptions.horizontalMargin
