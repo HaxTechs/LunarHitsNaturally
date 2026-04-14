@@ -102,10 +102,7 @@ reload_configs() {
     # Reload Hyprland (this applies new colors from theme.conf)
     hyprctl reload 2>/dev/null && log_success "Hyprland reloaded" || log_warn "Hyprland reload failed"
     
-    if [ -x "$HOME/.config/hypr/hyprland/scripts/shell.sh" ]; then
-        ~/.config/hypr/hyprland/scripts/shell.sh start >/dev/null 2>&1 || true
-        log_success "Quickshell colors will refresh automatically"
-    fi
+    log_success "Quickshell colors will refresh automatically"
     
     # Reload other apps if needed
     if pgrep -x waybar > /dev/null; then

@@ -6,6 +6,7 @@ CONFIG_NAME="${LUNAR_SHELL_CONFIG:-lunar}"
 CONFIG_PATH="${LUNAR_SHELL_PATH:-}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 LOG_FILE="$STATE_DIR/quickshell.log"
+LOCK_FILE="/tmp/lunar/quickshell-start.lock"
 
 resolve_shell_bin() {
     if command -v qs >/dev/null 2>&1; then
@@ -40,23 +41,38 @@ shell_running() {
 
 start_shell() {
     local shell_bin
+    local lock_fd
+    local attempt
 
-    if shell_running; then
-        return 0
-    fi
+    mkdir -p "$STATE_DIR"
+    mkdir -p "$(dirname "$LOCK_FILE")"
+    exec {lock_fd}>"$LOCK_FILE"
+    flock "$lock_fd"
 
     if ! shell_bin="$(resolve_shell_bin)"; then
         printf 'Quickshell is not installed. Expected `qs` or `quickshell`.\n' >&2
         return 1
     fi
 
-    mkdir -p "$STATE_DIR"
+    if shell_running; then
+        return 0
+    fi
+
     if [[ -n "$CONFIG_PATH" ]]; then
         nohup "$shell_bin" --daemonize --no-duplicate -p "$CONFIG_PATH" >>"$LOG_FILE" 2>&1 &
     else
         nohup "$shell_bin" --daemonize --no-duplicate -c "$CONFIG_NAME" >>"$LOG_FILE" 2>&1 &
     fi
     disown || true
+
+    for attempt in {1..20}; do
+        if shell_running; then
+            return 0
+        fi
+        sleep 0.2
+    done
+
+    return 0
 }
 
 stop_shell() {

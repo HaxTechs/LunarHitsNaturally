@@ -49,15 +49,28 @@ pick_wallpaper() {
 }
 
 toggle_test_panel() {
-    if [[ -z "$QS_BIN" ]]; then
-        safe_notify "Lunar" "Quickshell is not installed yet."
-        return 1
+    toggle_ui_state "test-panel"
+}
+
+toggle_shape_gallery() {
+    toggle_ui_state "shape-gallery"
+}
+
+toggle_ui_state() {
+    local name="$1"
+    local file_path="/tmp/lunar-${name}.state"
+    local current_state="closed"
+    local next_state="open"
+
+    if [[ -f "$file_path" ]]; then
+        current_state="$(tr -d '[:space:]' < "$file_path" 2>/dev/null || printf 'closed')"
     fi
 
-    "$QS_BIN" ipc -c lunar call lunar.testpanel toggle >/dev/null 2>&1 || {
-        safe_notify "Lunar" "Could not toggle the Lunar test panel."
-        return 1
-    }
+    if [[ "$current_state" == "open" ]]; then
+        next_state="closed"
+    fi
+
+    printf '%s\n' "$next_state" > "$file_path"
 }
 
 case "$ACTION" in
@@ -66,6 +79,9 @@ case "$ACTION" in
         ;;
     test-panel)
         toggle_test_panel
+        ;;
+    shape-gallery)
+        toggle_shape_gallery
         ;;
     settings)
         exec "$LAUNCH_FIRST_AVAILABLE" "gnome-control-center" "systemsettings"

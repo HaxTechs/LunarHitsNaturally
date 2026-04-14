@@ -127,10 +127,7 @@ apply_color_system() {
         log_info "💡 Restart Kitty to apply new colors: pkill -HUP kitty"
     fi
     
-    if [ -x "$HOME/.config/hypr/hyprland/scripts/shell.sh" ]; then
-        "$HOME/.config/hypr/hyprland/scripts/shell.sh" start >/dev/null 2>&1 || true
-        log_success "✅ Quickshell theme watcher is active"
-    fi
+    log_success "✅ Quickshell theme watcher will pick up colors if the shell is running"
 
     log_success "🎨 Color system fully applied!"
 }
@@ -278,12 +275,6 @@ set_wallpaper() {
                 --transition-duration "$duration" \
                 --transition-fps 60 \
                 --transition-angle 45
-            ;;
-        slide)
-            awww img "$wallpaper" \
-                --transition-type slide \
-                --transition-duration "$duration" \
-                --transition-fps 60
             ;;
         random)
             local transitions=(wave grow outer fade wipe slide)

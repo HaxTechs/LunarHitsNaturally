@@ -4,6 +4,7 @@ import Quickshell.Io
 
 import "../core"
 import "../modules/bar"
+import "../modules/shapegallery"
 import "../modules/testpanel"
 import "../theme"
 
@@ -16,6 +17,7 @@ ShellRoot {
     }
 
     Bar {}
+    ShapeGallery {}
     TestPanel {}
 
     IpcHandler {
@@ -31,6 +33,22 @@ ShellRoot {
 
         function close(): void {
             TestPanelState.close()
+        }
+    }
+
+    IpcHandler {
+        target: "lunar.shapes"
+
+        function toggle(): void {
+            ShapeGalleryState.toggle()
+        }
+
+        function open(): void {
+            ShapeGalleryState.open()
+        }
+
+        function close(): void {
+            ShapeGalleryState.close()
         }
     }
 }
