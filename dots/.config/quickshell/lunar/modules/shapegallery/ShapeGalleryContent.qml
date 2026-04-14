@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import "../../components"
+import "../../core"
 import "../../theme"
 import "../../components/shapes/ShapeLibrary.js" as ShapeLibrary
 import "."
