@@ -48,6 +48,10 @@ Item {
         anchors.fill: parent
         asynchronous: true
         containsMode: Shape.FillContains
+        preferredRendererType: Shape.CurveRenderer
+        layer.enabled: true
+        layer.samples: 4
+        layer.smooth: true
 
         transform: Rotation {
             angle: root.shapeRotation
