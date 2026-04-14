@@ -200,16 +200,29 @@ QtObject {
 
     function roundedRectPath(x, y, width, height, radius) {
         const clampedRadius = Math.min(radius, width / 2, height / 2)
+        return root.roundedRectPathWithCorners(x, y, width, height, {
+            topLeft: clampedRadius,
+            topRight: clampedRadius,
+            bottomRight: clampedRadius,
+            bottomLeft: clampedRadius
+        })
+    }
+
+    function roundedRectPathWithCorners(x, y, width, height, radii) {
+        const topLeft = Math.min(radii.topLeft || 0, width / 2, height / 2)
+        const topRight = Math.min(radii.topRight || 0, width / 2, height / 2)
+        const bottomRight = Math.min(radii.bottomRight || 0, width / 2, height / 2)
+        const bottomLeft = Math.min(radii.bottomLeft || 0, width / 2, height / 2)
         const commands = [
-            `M ${root.formatNumber(x + clampedRadius)} ${root.formatNumber(y)}`,
-            `L ${root.formatNumber(x + width - clampedRadius)} ${root.formatNumber(y)}`,
-            `Q ${root.formatNumber(x + width)} ${root.formatNumber(y)} ${root.formatNumber(x + width)} ${root.formatNumber(y + clampedRadius)}`,
-            `L ${root.formatNumber(x + width)} ${root.formatNumber(y + height - clampedRadius)}`,
-            `Q ${root.formatNumber(x + width)} ${root.formatNumber(y + height)} ${root.formatNumber(x + width - clampedRadius)} ${root.formatNumber(y + height)}`,
-            `L ${root.formatNumber(x + clampedRadius)} ${root.formatNumber(y + height)}`,
-            `Q ${root.formatNumber(x)} ${root.formatNumber(y + height)} ${root.formatNumber(x)} ${root.formatNumber(y + height - clampedRadius)}`,
-            `L ${root.formatNumber(x)} ${root.formatNumber(y + clampedRadius)}`,
-            `Q ${root.formatNumber(x)} ${root.formatNumber(y)} ${root.formatNumber(x + clampedRadius)} ${root.formatNumber(y)}`,
+            `M ${root.formatNumber(x + topLeft)} ${root.formatNumber(y)}`,
+            `L ${root.formatNumber(x + width - topRight)} ${root.formatNumber(y)}`,
+            `Q ${root.formatNumber(x + width)} ${root.formatNumber(y)} ${root.formatNumber(x + width)} ${root.formatNumber(y + topRight)}`,
+            `L ${root.formatNumber(x + width)} ${root.formatNumber(y + height - bottomRight)}`,
+            `Q ${root.formatNumber(x + width)} ${root.formatNumber(y + height)} ${root.formatNumber(x + width - bottomRight)} ${root.formatNumber(y + height)}`,
+            `L ${root.formatNumber(x + bottomLeft)} ${root.formatNumber(y + height)}`,
+            `Q ${root.formatNumber(x)} ${root.formatNumber(y + height)} ${root.formatNumber(x)} ${root.formatNumber(y + height - bottomLeft)}`,
+            `L ${root.formatNumber(x)} ${root.formatNumber(y + topLeft)}`,
+            `Q ${root.formatNumber(x)} ${root.formatNumber(y)} ${root.formatNumber(x + topLeft)} ${root.formatNumber(y)}`,
             "Z"
         ]
 
