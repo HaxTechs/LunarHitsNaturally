@@ -57,7 +57,7 @@ Item {
         shapeKey: root.shapeKey
         fillColor: Theme.surface
         borderColor: Qt.alpha(Theme.primary, 0.78)
-        borderWidth: 1.9
+        borderWidth: 1.3
         surfaceOpacity: root.surfaceOpacity
         contentLeftPadding: root.contentLeftPadding
         contentRightPadding: root.contentRightPadding

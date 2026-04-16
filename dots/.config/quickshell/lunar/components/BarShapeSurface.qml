@@ -17,12 +17,11 @@ Item {
     property real contentBottomPadding: 8
     default property alias contentData: contentItem.data
 
-    readonly property rect outerRect: Qt.rect(0, 0, width, height)
-    readonly property rect innerRect: Qt.rect(
-        root.borderWidth,
-        root.borderWidth,
-        Math.max(0, width - root.borderWidth * 2),
-        Math.max(0, height - root.borderWidth * 2)
+    readonly property rect drawRect: Qt.rect(
+        root.borderWidth / 2,
+        root.borderWidth / 2,
+        Math.max(0, width - root.borderWidth),
+        Math.max(0, height - root.borderWidth)
     )
 
     implicitWidth: Math.max(contentItem.implicitWidth + root.contentLeftPadding + root.contentRightPadding, 64)
@@ -34,26 +33,14 @@ Item {
         asynchronous: true
 
         ShapePath {
-            fillColor: root.borderColor
-            strokeWidth: 0
-
-            PathSvg {
-                path: root.pathForRect(root.outerRect)
-            }
-        }
-    }
-
-    Shape {
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        asynchronous: true
-
-        ShapePath {
             fillColor: Qt.alpha(root.fillColor, root.surfaceOpacity)
-            strokeWidth: 0
+            strokeColor: root.borderColor
+            strokeWidth: root.borderWidth
+            joinStyle: ShapePath.RoundJoin
+            capStyle: ShapePath.RoundCap
 
             PathSvg {
-                path: root.pathForRect(root.innerRect)
+                path: root.pathForRect(root.drawRect)
             }
         }
     }
@@ -79,30 +66,30 @@ Item {
             return root.roundedRectPath(rect.x, rect.y, rect.width, rect.height, rect.height / 2)
         case "arch":
             return root.roundedRectPathWithCorners(rect.x, rect.y, rect.width, rect.height, {
-                topLeft: rect.height / 2,
-                topRight: rect.height / 2,
+                topLeft: rect.height,
+                topRight: rect.height,
                 bottomRight: Math.min(rect.height * 0.18, 10),
                 bottomLeft: Math.min(rect.height * 0.18, 10)
             })
         case "clamshell":
-            return root.lineClosedPath([
+            return root.roundedPolygonPath([
                 Qt.point(rect.x + root.capSize(rect, 0.44), rect.y),
                 Qt.point(rect.x + rect.width - root.capSize(rect, 0.44), rect.y),
                 Qt.point(rect.x + rect.width, rect.y + rect.height / 2),
                 Qt.point(rect.x + rect.width - root.capSize(rect, 0.44), rect.y + rect.height),
                 Qt.point(rect.x + root.capSize(rect, 0.44), rect.y + rect.height),
                 Qt.point(rect.x, rect.y + rect.height / 2)
-            ])
+            ], Math.min(rect.height * 0.26, 12))
         case "fan":
             return root.fanPath(rect)
         case "slanted":
         default:
             return root.roundedPolygonPath([
-                Qt.point(rect.x + root.capSize(rect, 0.72), rect.y),
+                Qt.point(rect.x + root.capSize(rect, 0.48), rect.y),
                 Qt.point(rect.x + rect.width, rect.y),
-                Qt.point(rect.x + rect.width - root.capSize(rect, 0.72), rect.y + rect.height),
+                Qt.point(rect.x + rect.width - root.capSize(rect, 0.48), rect.y + rect.height),
                 Qt.point(rect.x, rect.y + rect.height)
-            ], Math.min(rect.height * 0.24, 12))
+            ], Math.min(rect.height * 0.38, 13))
         }
     }
 
