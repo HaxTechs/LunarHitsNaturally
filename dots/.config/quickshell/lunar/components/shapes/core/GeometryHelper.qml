@@ -229,6 +229,15 @@ QtObject {
         return commands.join(" ")
     }
 
+    function roundedRectPathWithVerticalRadii(x, y, width, height, topRadius, bottomRadius) {
+        return root.roundedRectPathWithCorners(x, y, width, height, {
+            topLeft: topRadius,
+            topRight: topRadius,
+            bottomRight: bottomRadius,
+            bottomLeft: bottomRadius
+        })
+    }
+
     function combinePaths(paths) {
         return paths.filter(path => path && path.length > 0).join(" ")
     }

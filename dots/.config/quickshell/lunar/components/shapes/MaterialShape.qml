@@ -18,6 +18,7 @@ Item {
     )
     readonly property real shapeCenterX: shapeBox.x + shapeBox.width / 2
     readonly property real shapeCenterY: shapeBox.y + shapeBox.height / 2
+    readonly property real intrinsicRotation: resolveIntrinsicRotation()
     readonly property string pathData: resolvePath()
 
     implicitWidth: 96
@@ -54,7 +55,7 @@ Item {
         layer.smooth: true
 
         transform: Rotation {
-            angle: root.shapeRotation
+            angle: root.shapeRotation + root.intrinsicRotation
             origin.x: root.width / 2
             origin.y: root.height / 2
         }
@@ -86,5 +87,9 @@ Item {
         }
 
         return basicBuilder.buildPath(root.shapeBox, "circle", root.shapeCenterX, root.shapeCenterY)
+    }
+
+    function resolveIntrinsicRotation() {
+        return basicBuilder.rotationFor(root.shapeKey)
     }
 }

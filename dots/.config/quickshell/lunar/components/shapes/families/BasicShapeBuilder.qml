@@ -23,6 +23,15 @@ QtObject {
         ].includes(shapeKey)
     }
 
+    function rotationFor(shapeKey) {
+        switch (shapeKey) {
+        case "pill":
+            return root.tokens.pillRotation
+        default:
+            return 0
+        }
+    }
+
     function buildPath(box, shapeKey, cx, cy) {
         switch (shapeKey) {
         case "circle":
@@ -53,17 +62,7 @@ QtObject {
                 )
             )
         case "pill":
-            return root.geometry.smoothClosedPath(
-                root.geometry.superellipsePoints(
-                    cx,
-                    cy,
-                    box.width * (root.tokens.pillWidthRatio / 2),
-                    box.height * (root.tokens.pillHeightRatio / 2),
-                    7,
-                    120,
-                    root.tokens.pillRotation
-                )
-            )
+            return root.pillPath(box)
         case "triangle":
             return root.geometry.smoothClosedPath(root.geometry.polygonPoints(cx, cy, 3, box.width * 0.30, box.height * 0.29, -90))
         case "arrow":
@@ -100,15 +99,9 @@ QtObject {
             root.tokens.archHeightRatio,
             root.tokens.archTopOffsetRatio
         )
-        const topRadius = root.tokens.radiusFrom(rect, root.tokens.fullCornerRadiusRatio)
-        const bottomRadius = root.tokens.radiusFrom(rect, root.tokens.subtleCornerRadiusRatio)
+        const topRadius = rect.height / 2
 
-        return root.geometry.roundedRectPathWithCorners(rect.x, rect.y, rect.width, rect.height, {
-            topLeft: topRadius,
-            topRight: topRadius,
-            bottomRight: bottomRadius,
-            bottomLeft: bottomRadius
-        })
+        return root.geometry.roundedRectPathWithVerticalRadii(rect.x, rect.y, rect.width, rect.height, topRadius, 0)
     }
 
     function semicirclePath(box) {
@@ -118,14 +111,20 @@ QtObject {
             root.tokens.semicircleHeightRatio,
             root.tokens.semicircleTopOffsetRatio
         )
-        const topRadius = root.tokens.radiusFrom(rect, root.tokens.fullCornerRadiusRatio)
-        const bottomRadius = root.tokens.radiusFrom(rect, root.tokens.subtleCornerRadiusRatio)
+        const topRadius = rect.height / 2
 
-        return root.geometry.roundedRectPathWithCorners(rect.x, rect.y, rect.width, rect.height, {
-            topLeft: topRadius,
-            topRight: topRadius,
-            bottomRight: bottomRadius,
-            bottomLeft: bottomRadius
-        })
+        return root.geometry.roundedRectPathWithVerticalRadii(rect.x, rect.y, rect.width, rect.height, topRadius, 0)
+    }
+
+    function pillPath(box) {
+        const rect = root.tokens.centeredRect(
+            box,
+            root.tokens.pillWidthRatio,
+            root.tokens.pillHeightRatio,
+            (1 - root.tokens.pillHeightRatio) / 2
+        )
+        const radius = rect.height / 2
+
+        return root.geometry.roundedRectPathWithVerticalRadii(rect.x, rect.y, rect.width, rect.height, radius, radius)
     }
 }

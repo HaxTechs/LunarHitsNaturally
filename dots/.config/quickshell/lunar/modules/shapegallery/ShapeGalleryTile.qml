@@ -12,9 +12,10 @@ Item {
 
     required property string shapeKey
     required property string shapeLabel
+    readonly property real previewSize: 216
 
-    implicitWidth: 164
-    implicitHeight: 184
+    implicitWidth: 186 
+    implicitHeight: 208
 
     SurfaceFrame {
         anchors.fill: parent
@@ -29,12 +30,12 @@ Item {
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.minimumHeight: 132
+                Layout.minimumHeight: 152
 
                 MaterialShape {
                     anchors.centerIn: parent
-                    width: 92
-                    height: 92
+                    width: root.previewSize
+                    height: root.previewSize
                     shapeKey: root.shapeKey
                     fillColor: Theme.backgroundForeground
                 }
@@ -48,7 +49,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                Layout.minimumHeight: 52
+                Layout.minimumHeight: 56
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: root.shapeLabel

@@ -18,11 +18,11 @@ QtObject {
 
     readonly property real ovalWidthRatio: 0.72
     readonly property real ovalHeightRatio: 0.50
-    readonly property real ovalRotation: -18
+    readonly property real ovalRotation: -8
 
     readonly property real pillWidthRatio: 0.66
     readonly property real pillHeightRatio: 0.48
-    readonly property real pillRotation: -32
+    readonly property real pillRotation: -8
 
     function widthFrom(box, ratio) {
         return box.width * ratio
