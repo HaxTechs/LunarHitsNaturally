@@ -1,0 +1,93 @@
+.pragma library
+
+.import "vendor/roundedpolygon/material-shapes.js" as MaterialShapes
+
+function roundedPolygon(shapeKey) {
+    switch (shapeKey) {
+    case "circle":
+        return MaterialShapes.getCircle()
+    case "square":
+        return MaterialShapes.getSquare()
+    case "slanted":
+        return MaterialShapes.getSlanted()
+    case "arch":
+        return MaterialShapes.getArch()
+    case "semicircle":
+        return MaterialShapes.getSemiCircle()
+    case "oval":
+        return MaterialShapes.getOval()
+    case "pill":
+        return MaterialShapes.getPill()
+    case "triangle":
+        return MaterialShapes.getTriangle()
+    case "arrow":
+        return MaterialShapes.getArrow()
+    case "fan":
+        return MaterialShapes.getFan()
+    case "diamond":
+        return MaterialShapes.getDiamond()
+    case "clamshell":
+        return MaterialShapes.getClamShell()
+    case "pentagon":
+        return MaterialShapes.getPentagon()
+    case "gem":
+        return MaterialShapes.getGem()
+    case "verysunny":
+    case "verySunny":
+        return MaterialShapes.getVerySunny()
+    case "sunny":
+        return MaterialShapes.getSunny()
+    case "cookie4":
+    case "fourSidedCookie":
+        return MaterialShapes.getCookie4Sided()
+    case "cookie6":
+    case "sixSidedCookie":
+        return MaterialShapes.getCookie6Sided()
+    case "cookie7":
+    case "sevenSidedCookie":
+        return MaterialShapes.getCookie7Sided()
+    case "cookie9":
+    case "nineSidedCookie":
+        return MaterialShapes.getCookie9Sided()
+    case "cookie12":
+    case "twelveSidedCookie":
+        return MaterialShapes.getCookie12Sided()
+    case "clover4":
+    case "fourLeafClover":
+        return MaterialShapes.getClover4Leaf()
+    case "clover8":
+    case "eightLeafClover":
+        return MaterialShapes.getClover8Leaf()
+    case "burst":
+        return MaterialShapes.getBurst()
+    case "softburst":
+    case "softBurst":
+        return MaterialShapes.getSoftBurst()
+    case "boom":
+        return MaterialShapes.getBoom()
+    case "softboom":
+    case "softBoom":
+        return MaterialShapes.getSoftBoom()
+    case "flower":
+        return MaterialShapes.getFlower()
+    case "puffy":
+        return MaterialShapes.getPuffy()
+    case "puffydiamond":
+    case "puffyDiamond":
+        return MaterialShapes.getPuffyDiamond()
+    case "ghostish":
+        return MaterialShapes.getGhostish()
+    case "pixelcircle":
+    case "pixelCircle":
+        return MaterialShapes.getPixelCircle()
+    case "pixeltriangle":
+    case "pixelTriangle":
+        return MaterialShapes.getPixelTriangle()
+    case "bun":
+        return MaterialShapes.getBun()
+    case "heart":
+        return MaterialShapes.getHeart()
+    default:
+        return MaterialShapes.getCircle()
+    }
+}

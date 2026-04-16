@@ -1,0 +1,6 @@
+{
+  "files.associations": {
+    "dots/.config/quickshell/lunar/components/shapes/**/*.js": "plaintext"
+  },
+  "qt-qml.qmlls.useQmlImportPathEnvVar": true
+}
