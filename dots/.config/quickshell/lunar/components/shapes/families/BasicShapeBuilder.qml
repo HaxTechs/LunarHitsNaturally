@@ -5,8 +5,8 @@ import "../core"
 QtObject {
     id: root
 
-    readonly property QtObject geometry: GeometryHelper {}
-    readonly property QtObject tokens: ShapeTokens {}
+    readonly property GeometryHelper geometry: GeometryHelper {}
+    readonly property ShapeTokens tokens: ShapeTokens {}
 
     function canHandle(shapeKey) {
         return [
@@ -99,9 +99,13 @@ QtObject {
             root.tokens.archHeightRatio,
             root.tokens.archTopOffsetRatio
         )
-        const topRadius = rect.height / 2
+        const topRadius = rect.width / 2 
+        const bottomRadius = root.tokens.radiusFrom(rect, root.tokens.subtleCornerRadiusRatio)
 
-        return root.geometry.roundedRectPathWithVerticalRadii(rect.x, rect.y, rect.width, rect.height, topRadius, 0)
+        return root.geometry.roundedRectPathWithVerticalRadii(
+            rect.x, rect.y, rect.width, rect.height, 
+            topRadius, bottomRadius
+        )
     }
 
     function semicirclePath(box) {
@@ -111,9 +115,13 @@ QtObject {
             root.tokens.semicircleHeightRatio,
             root.tokens.semicircleTopOffsetRatio
         )
-        const topRadius = rect.height / 2
+        const topRadius = rect.width / 2
+        const bottomRadius = root.tokens.radiusFrom(rect, root.tokens.subtleCornerRadiusRatio)
 
-        return root.geometry.roundedRectPathWithVerticalRadii(rect.x, rect.y, rect.width, rect.height, topRadius, 0)
+        return root.geometry.roundedRectPathWithVerticalRadii(
+            rect.x, rect.y, rect.width, rect.height, 
+            topRadius, bottomRadius
+        )
     }
 
     function pillPath(box) {
@@ -125,6 +133,9 @@ QtObject {
         )
         const radius = rect.height / 2
 
-        return root.geometry.roundedRectPathWithVerticalRadii(rect.x, rect.y, rect.width, rect.height, radius, radius)
+        return root.geometry.roundedRectPathWithVerticalRadii(
+            rect.x, rect.y, rect.width, rect.height, 
+            radius, radius
+        )
     }
 }

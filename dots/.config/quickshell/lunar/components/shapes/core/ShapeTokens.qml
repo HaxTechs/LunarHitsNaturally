@@ -9,20 +9,20 @@ QtObject {
     readonly property real subtleCornerRadiusRatio: 0.14
 
     readonly property real archWidthRatio: 0.64
-    readonly property real archHeightRatio: 0.80
-    readonly property real archTopOffsetRatio: 0.10
+    readonly property real archHeightRatio: 0.68
+    readonly property real archTopOffsetRatio: 0.16
 
     readonly property real semicircleWidthRatio: 0.68
-    readonly property real semicircleHeightRatio: 0.58
-    readonly property real semicircleTopOffsetRatio: 0.18
+    readonly property real semicircleHeightRatio: 0.52
+    readonly property real semicircleTopOffsetRatio: 0.20
 
     readonly property real ovalWidthRatio: 0.72
     readonly property real ovalHeightRatio: 0.50
-    readonly property real ovalRotation: -8
+    readonly property real ovalRotation: -35
 
     readonly property real pillWidthRatio: 0.66
     readonly property real pillHeightRatio: 0.48
-    readonly property real pillRotation: -8
+    readonly property real pillRotation: -35
 
     function widthFrom(box, ratio) {
         return box.width * ratio

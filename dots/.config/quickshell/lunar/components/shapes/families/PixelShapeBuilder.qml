@@ -5,7 +5,7 @@ import "../core"
 QtObject {
     id: root
 
-    readonly property QtObject geometry: GeometryHelper {}
+    readonly property GeometryHelper geometry: GeometryHelper {}
 
     function canHandle(shapeKey) {
         return [
