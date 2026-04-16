@@ -1,7 +1,8 @@
 {
-  "version": 2,
+  "version": 3,
   "bar": {
     "position": "top",
+    "shape": "slanted",
     "horizontalMargin": 8,
     "verticalMargin": 6,
     "radius": 22,

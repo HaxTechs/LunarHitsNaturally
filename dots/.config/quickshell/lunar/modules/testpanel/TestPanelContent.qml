@@ -83,6 +83,19 @@ Item {
                 }
 
                 Text {
+                    text: "Bar shape"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: ["slanted", "clamshell", "arch", "fan", "pill"]
+                    currentIndex: model.indexOf(root.barOptions.shape || "slanted")
+                    onActivated: index => ConfigStore.setBarShape(model[index])
+                }
+
+                Text {
                     text: "Horizontal margin"
                     color: Theme.backgroundForeground
                     font.pixelSize: 13
@@ -112,20 +125,6 @@ Item {
                     onValueModified: ConfigStore.setBarVerticalMargin(value)
                 }
 
-                Text {
-                    text: "Bar radius"
-                    color: Theme.backgroundForeground
-                    font.pixelSize: 13
-                }
-
-                SpinBox {
-                    Layout.fillWidth: true
-                    from: 0
-                    to: 48
-                    value: root.barOptions.radius
-                    editable: true
-                    onValueModified: ConfigStore.setBarRadius(value)
-                }
             }
 
             Rectangle {
@@ -143,12 +142,6 @@ Item {
                     text: "Translucent bar"
                     checked: root.barOptions.translucent
                     onToggled: ConfigStore.setBarTranslucent(checked)
-                }
-
-                Switch {
-                    text: "Show screen name"
-                    checked: root.barOptions.showScreenName
-                    onToggled: ConfigStore.setBarShowScreenName(checked)
                 }
 
                 Switch {

@@ -37,6 +37,13 @@ Singleton {
         configAdapter.bar.radius = clampInt(value, 0, 48)
     }
 
+    function setBarShape(value) {
+        if (!["slanted", "clamshell", "arch", "fan", "pill"].includes(value))
+            return
+
+        configAdapter.bar.shape = value
+    }
+
     function setBarTranslucent(value) {
         configAdapter.bar.translucent = !!value
     }
@@ -89,10 +96,11 @@ Singleton {
         adapter: JsonAdapter {
             id: configAdapter
 
-            property int version: 2
+            property int version: 3
 
             property JsonObject bar: JsonObject {
                 property string position: "top"
+                property string shape: "slanted"
                 property int horizontalMargin: 8
                 property int verticalMargin: 6
                 property int radius: 22

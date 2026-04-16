@@ -6,6 +6,7 @@ Canvas {
     property color color: "#685496"
     property var roundedPolygon: null
     property bool polygonIsNormalized: true
+    property bool preserveAspectRatio: true
     property real borderWidth: 0
     property color borderColor: color
     property bool debug: false
@@ -59,11 +60,17 @@ Canvas {
         const cubics = root.morph.asCubics(root.progress);
         if (cubics.length === 0)
             return;
-        const size = Math.min(root.width, root.height);
+        const uniformSize = Math.min(root.width, root.height);
+        const scaleX = root.polygonIsNormalized
+            ? (root.preserveAspectRatio ? uniformSize : root.width)
+            : 1;
+        const scaleY = root.polygonIsNormalized
+            ? (root.preserveAspectRatio ? uniformSize : root.height)
+            : 1;
 
         ctx.save();
         if (root.polygonIsNormalized) {
-            ctx.scale(size, size);
+            ctx.scale(scaleX, scaleY);
         }
         ctx.translate(root.xOffset, root.yOffset);
 

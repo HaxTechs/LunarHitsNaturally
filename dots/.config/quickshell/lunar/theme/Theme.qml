@@ -19,4 +19,5 @@ Singleton {
     property color surfaceRaised: Qt.tint(surface, "#14ffffff")
     property color surfaceMuted: Qt.tint(background, "#0affffff")
     property color outlineSoft: Qt.tint(outline, "#40ffffff")
+    property color primarySoft: Qt.tint(primary, "#40ffffff")
 }

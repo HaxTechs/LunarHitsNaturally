@@ -4,33 +4,69 @@ import QtQuick
 import QtQuick.Layouts
 
 import "../../components"
+import "../../theme"
 import "."
 import "sections"
 
 Item {
     id: root
 
-    required property real frameRadius
-    required property string screenName
-    required property bool showScreenName
+    required property string shapeKey
     required property real surfaceOpacity
 
-    implicitWidth: frame.implicitWidth
-    implicitHeight: frame.implicitHeight
+    readonly property real contentLeftPadding: {
+        switch (root.shapeKey) {
+        case "slanted":
+            return 34
+        case "clamshell":
+            return 28
+        case "fan":
+            return 30
+        case "arch":
+            return 22
+        case "pill":
+            return 20
+        default:
+            return 22
+        }
+    }
 
-    SurfaceFrame {
-        id: frame
+    readonly property real contentRightPadding: {
+        switch (root.shapeKey) {
+        case "slanted":
+            return 26
+        case "clamshell":
+            return 28
+        case "fan":
+            return 34
+        case "arch":
+            return 22
+        case "pill":
+            return 20
+        default:
+            return 22
+        }
+    }
+
+    implicitWidth: shell.implicitWidth
+    implicitHeight: shell.implicitHeight
+
+    BarShapeSurface {
+        id: shell
         anchors.fill: parent
-        frameRadius: root.frameRadius
+        shapeKey: root.shapeKey
+        fillColor: Theme.surface
+        borderColor: Qt.alpha(Theme.primary, 0.78)
+        borderWidth: 1.9
         surfaceOpacity: root.surfaceOpacity
+        contentLeftPadding: root.contentLeftPadding
+        contentRightPadding: root.contentRightPadding
+        contentTopPadding: 8
+        contentBottomPadding: 8
 
         RowLayout {
+            anchors.fill: parent
             spacing: 14
-
-            BrandSection {
-                screenName: root.screenName
-                showScreenName: root.showScreenName
-            }
 
             Item {
                 Layout.fillWidth: true

@@ -38,9 +38,7 @@ PanelWindow {
             bottomMargin: root.barOptions.verticalMargin
         }
 
-        frameRadius: root.barOptions.radius
-        screenName: root.screen?.name || "Unknown"
-        showScreenName: root.barOptions.showScreenName
+        shapeKey: root.barOptions.shape || "slanted"
         surfaceOpacity: root.barOptions.translucent ? 0.88 : 1
     }
 }
