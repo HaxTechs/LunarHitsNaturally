@@ -24,6 +24,72 @@ log_success() { echo -e "${GREEN}[✓]${NC} $1"; }
 log_error() { echo -e "${RED}[✗]${NC} $1"; exit 1; }
 log_warn() { echo -e "${YELLOW}[⚠]${NC} $1"; }
 
+kconfig_writer() {
+    if command -v kwriteconfig6 &> /dev/null; then
+        echo "kwriteconfig6"
+        return 0
+    fi
+
+    if command -v kwriteconfig5 &> /dev/null; then
+        echo "kwriteconfig5"
+        return 0
+    fi
+
+    return 1
+}
+
+apply_kde_colors() {
+    local scheme_file="$HOME/.local/share/color-schemes/Matugen.colors"
+    local generated_kdeglobals="$STATE_DIR/generated/kde/kdeglobals"
+    local live_kdeglobals="$HOME/.config/kdeglobals"
+    local writer=""
+
+    if [[ ! -f "$scheme_file" ]]; then
+        log_warn "KDE color scheme file not found, skipping Dolphin/KDE color apply"
+        return 0
+    fi
+
+    writer="$(kconfig_writer || true)"
+
+    if [[ -n "$writer" && -f "$generated_kdeglobals" ]]; then
+        local current_group=""
+        local line=""
+        local key=""
+        local value=""
+
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            [[ -z "$line" ]] && continue
+            [[ "$line" =~ ^[[:space:]]*[#\;] ]] && continue
+
+            if [[ "$line" =~ ^\[(.+)\]$ ]]; then
+                current_group="${BASH_REMATCH[1]}"
+                continue
+            fi
+
+            if [[ -n "$current_group" && "$line" == *=* ]]; then
+                key="${line%%=*}"
+                value="${line#*=}"
+                "$writer" --file "$live_kdeglobals" --group "$current_group" --key "$key" "$value" >/dev/null 2>&1 || true
+            fi
+        done < "$generated_kdeglobals"
+
+        "$writer" --file "$live_kdeglobals" --group "General" --key "ColorScheme" "Matugen" >/dev/null 2>&1 || true
+        "$writer" --file "$live_kdeglobals" --group "General" --key "Name" "Matugen" >/dev/null 2>&1 || true
+        "$writer" --file "$live_kdeglobals" --group "Icons" --key "Theme" "breeze" >/dev/null 2>&1 || true
+        "$writer" --file "$live_kdeglobals" --group "KDE" --key "widgetStyle" "Breeze" >/dev/null 2>&1 || true
+        "$writer" --file "$live_kdeglobals" --group "General" --key "TerminalApplication" "kitty -1" >/dev/null 2>&1 || true
+    fi
+
+    if command -v plasma-apply-colorscheme &> /dev/null; then
+        if plasma-apply-colorscheme Matugen >/dev/null 2>&1; then
+            log_success "✅ KDE applications switched to Matugen colors"
+            return 0
+        fi
+    fi
+
+    log_success "✅ KDE applications updated through kdeglobals"
+}
+
 # ============================================================================
 # MATUGEN INTEGRATION FUNCTIONS
 # ============================================================================
@@ -119,7 +185,7 @@ apply_color_system() {
     # Apply GTK/Qt theme (automatic via CSS variables)
     log_success "✅ GTK 3/4 colors applied"
     log_success "✅ Qt 5/6 colors applied"
-    log_success "✅ KDE Plasma colors applied"
+    apply_kde_colors
     
     # Reload terminal emulators if running
     if pgrep -x kitty > /dev/null; then

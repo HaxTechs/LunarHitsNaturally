@@ -40,7 +40,7 @@ output_path = "~/.config/qt6ct/colors/matugen.conf"
 
 # # KDE Material You Colors
 [templates.kde-material-you]
-input_path = "~/.config/matugen/templates/ui/kde/kde-material.conf"
+input_path = "~/.config/matugen/templates/ui/kde/kde-plasma.colors"
 output_path = "~/.local/share/color-schemes/Matugen.colors"
 
 # # KDE Plasma Color Scheme
