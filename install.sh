@@ -186,11 +186,13 @@ configure_desktop_defaults() {
     if command_exists gsettings; then
         gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" >/dev/null 2>&1 || true
         gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" >/dev/null 2>&1 || true
-        gsettings set org.gnome.desktop.interface icon-theme "lunar-icon" >/dev/null 2>&1 || true
+        gsettings set org.gnome.desktop.interface icon-theme "breeze" >/dev/null 2>&1 || true
     fi
 
     if command_exists xdg-mime; then
         xdg-mime default org.kde.dolphin.desktop inode/directory application/x-gnome-saved-search >/dev/null 2>&1 || true
+        xdg-mime default org.kde.gwenview.desktop image/jpeg image/png image/webp image/gif image/bmp image/tiff image/avif image/heic >/dev/null 2>&1 || true
+        xdg-mime default org.kde.ark.desktop application/zip application/x-7z-compressed application/x-rar application/vnd.rar application/x-tar application/x-compressed-tar application/x-bzip-compressed-tar application/x-xz-compressed-tar >/dev/null 2>&1 || true
     fi
 
     if command_exists systemctl; then
@@ -269,16 +271,20 @@ configure_lunar_runtime() {
     log_info "Preparing Lunar runtime directories..."
 
     mkdir -p "$HOME/.config/lunar"
+    mkdir -p "$HOME/.config/lunar-user"
     mkdir -p "$HOME/.local/state/lunar/generated/hypr/hyprland"
     mkdir -p "$HOME/.local/state/lunar/generated/hypr/hyprlock"
     mkdir -p "$HOME/.local/state/lunar/generated/quickshell"
     mkdir -p "$HOME/.local/state/lunar/generated/kitty"
     mkdir -p "$HOME/.local/state/lunar/generated/kde"
 
-    local user_config_source="$PROJECT_ROOT/dots/.config/lunar/config.json"
-    local user_config_target="$HOME/.config/lunar/config.json"
+    local user_config_source="$PROJECT_ROOT/dots/.config/lunar/defaults.json"
+    local legacy_user_config="$HOME/.config/lunar/config.json"
+    local user_config_target="$HOME/.config/lunar-user/config.json"
 
-    if [[ -f "$user_config_source" && ! -f "$user_config_target" ]]; then
+    if [[ -f "$legacy_user_config" && ! -f "$user_config_target" ]]; then
+        cp "$legacy_user_config" "$user_config_target" || log_warn "Could not migrate Lunar user config from legacy path"
+    elif [[ -f "$user_config_source" && ! -f "$user_config_target" ]]; then
         cp "$user_config_source" "$user_config_target" || log_warn "Could not seed Lunar user config"
     fi
 

@@ -138,7 +138,7 @@ Name=BreezeDark
 TerminalApplication=kitty -1
 
 [Icons]
-Theme=lunar-icon
+Theme=breeze
 
 [KDE]
 widgetStyle=Breeze

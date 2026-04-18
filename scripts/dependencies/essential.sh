@@ -5,6 +5,8 @@
 declare -A ESSENTIAL_DEPS=(
     ["rofi"]="Application launcher"
     ["dolphin"]="File manager"
+    ["gwenview"]="Image viewer"
+    ["ark"]="Archive manager"
     ["breeze"]="KDE widget theme"
     ["matugen"]="Theme generator"
     ["brightnessctl"]="Brightness control"
@@ -44,7 +46,7 @@ get_essential_deps() {
     case $os in
         "arch")
             deps=(
-                "awww" "rofi" "dolphin" "breeze" "matugen" "kitty" "nwg-displays"
+                "awww" "rofi" "dolphin" "gwenview" "ark" "breeze" "matugen" "kitty" "nwg-displays"
                 "brightnessctl" "ddcutil" "playerctl"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
