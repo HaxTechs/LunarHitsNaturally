@@ -1,16 +1,16 @@
 {
-  "version": 3,
-  "bar": {
-    "position": "top",
-    "shape": "slanted",
-    "horizontalMargin": 8,
-    "verticalMargin": 6,
-    "radius": 22,
-    "translucent": true,
-    "showScreenName": true
-  },
-  "clock": {
-    "use24Hour": false,
-    "showSeconds": false
-  }
+    "bar": {
+        "horizontalMargin": 8,
+        "position": "top",
+        "radius": 22,
+        "shape": "slanted",
+        "showScreenName": true,
+        "translucent": true,
+        "verticalMargin": 6
+    },
+    "clock": {
+        "showSeconds": false,
+        "use24Hour": false
+    },
+    "version": 3
 }
