@@ -33,6 +33,10 @@ Singleton {
         configAdapter.bar.verticalMargin = clampInt(value, 0, 64)
     }
 
+    function setBarOpacity(value) {
+        configAdapter.bar.opacity = clampInt(value, 35, 100)
+    }
+
     function setBarRadius(value) {
         configAdapter.bar.radius = clampInt(value, 0, 48)
     }
@@ -103,6 +107,7 @@ Singleton {
                 property string shape: "slanted"
                 property int horizontalMargin: 8
                 property int verticalMargin: 6
+                property int opacity: 72
                 property int radius: 22
                 property bool translucent: true
                 property bool showScreenName: true

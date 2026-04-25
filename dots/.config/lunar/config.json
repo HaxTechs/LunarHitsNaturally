@@ -1,6 +1,7 @@
 {
     "bar": {
         "horizontalMargin": 8,
+        "opacity": 50,
         "position": "top",
         "radius": 22,
         "shape": "slanted",

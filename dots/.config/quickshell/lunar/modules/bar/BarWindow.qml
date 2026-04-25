@@ -13,6 +13,7 @@ PanelWindow {
     required property var screenModel
     readonly property var barOptions: ConfigStore.options.bar
     readonly property bool anchoredToTop: barOptions.position !== "bottom"
+    readonly property real barSurfaceOpacity: Math.max(0.35, Math.min(1, Number((barOptions.opacity ?? 72)) / 100))
 
     screen: screenModel
     color: "transparent"
@@ -39,6 +40,6 @@ PanelWindow {
         }
 
         shapeKey: root.barOptions.shape || "slanted"
-        surfaceOpacity: root.barOptions.translucent ? 0.88 : 1
+        surfaceOpacity: root.barOptions.translucent ? root.barSurfaceOpacity : 0.96
     }
 }

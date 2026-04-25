@@ -11,6 +11,11 @@ Item {
     property color borderColor: Qt.alpha(Theme.primary, 0.78)
     property real borderWidth: 1.2
     property real surfaceOpacity: 1
+    property real archTopRadius: Math.min(root.drawRect.height * 0.5, 22)
+    property real archBottomRadius: Math.min(root.drawRect.height * 0.18, 8)
+    property real fanSmallRadius: Math.min(12, root.drawRect.height * 0.34)
+    property real fanLargeRadius: Math.min(root.drawRect.height * 0.5, root.drawRect.width * 0.5)
+    property real pillRadius: Math.min(root.drawRect.height * 0.5, root.drawRect.width * 0.5)
     property real contentLeftPadding: 18
     property real contentRightPadding: 18
     property real contentTopPadding: 8
@@ -63,13 +68,13 @@ Item {
     function pathForRect(rect) {
         switch (root.shapeKey) {
         case "pill":
-            return root.roundedRectPath(rect.x, rect.y, rect.width, rect.height, rect.height / 2)
+            return root.roundedRectPath(rect.x, rect.y, rect.width, rect.height, root.pillRadius)
         case "arch":
             return root.roundedRectPathWithCorners(rect.x, rect.y, rect.width, rect.height, {
-                topLeft: rect.height,
-                topRight: rect.height,
-                bottomRight: Math.min(rect.height * 0.18, 10),
-                bottomLeft: Math.min(rect.height * 0.18, 10)
+                topLeft: root.archTopRadius,
+                topRight: root.archTopRadius,
+                bottomRight: root.archBottomRadius,
+                bottomLeft: root.archBottomRadius
             })
         case "clamshell":
             return root.roundedPolygonPath([
@@ -81,7 +86,12 @@ Item {
                 Qt.point(rect.x, rect.y + rect.height / 2)
             ], Math.min(rect.height * 0.26, 12))
         case "fan":
-            return root.fanPath(rect)
+            return root.roundedRectPathWithCorners(rect.x, rect.y, rect.width, rect.height, {
+                topLeft: root.fanSmallRadius,
+                topRight: root.fanLargeRadius,
+                bottomRight: root.fanSmallRadius,
+                bottomLeft: root.fanSmallRadius
+            })
         case "slanted":
         default:
             return root.roundedPolygonPath([
@@ -185,21 +195,6 @@ Item {
             `Q ${root.formatNumber(x)} ${root.formatNumber(y + height)} ${root.formatNumber(x)} ${root.formatNumber(y + height - bottomLeft)}`,
             `L ${root.formatNumber(x)} ${root.formatNumber(y + topLeft)}`,
             `Q ${root.formatNumber(x)} ${root.formatNumber(y)} ${root.formatNumber(x + topLeft)} ${root.formatNumber(y)}`,
-            "Z"
-        ].join(" ")
-    }
-
-    function fanPath(rect) {
-        const cap = root.capSize(rect, 0.56)
-        const shoulderHeight = rect.height * 0.38
-
-        return [
-            `M ${root.formatNumber(rect.x)} ${root.formatNumber(rect.y + rect.height)}`,
-            `L ${root.formatNumber(rect.x)} ${root.formatNumber(rect.y + shoulderHeight)}`,
-            `Q ${root.formatNumber(rect.x)} ${root.formatNumber(rect.y)} ${root.formatNumber(rect.x + cap)} ${root.formatNumber(rect.y)}`,
-            `L ${root.formatNumber(rect.x + rect.width - cap)} ${root.formatNumber(rect.y)}`,
-            `Q ${root.formatNumber(rect.x + rect.width)} ${root.formatNumber(rect.y)} ${root.formatNumber(rect.x + rect.width)} ${root.formatNumber(rect.y + shoulderHeight)}`,
-            `L ${root.formatNumber(rect.x + rect.width)} ${root.formatNumber(rect.y + rect.height)}`,
             "Z"
         ].join(" ")
     }

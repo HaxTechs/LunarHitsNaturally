@@ -125,6 +125,21 @@ Item {
                     onValueModified: ConfigStore.setBarVerticalMargin(value)
                 }
 
+                Text {
+                    text: "Bar opacity"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                SpinBox {
+                    Layout.fillWidth: true
+                    from: 35
+                    to: 100
+                    value: root.barOptions.opacity ?? 72
+                    editable: true
+                    onValueModified: ConfigStore.setBarOpacity(value)
+                }
+
             }
 
             Rectangle {
