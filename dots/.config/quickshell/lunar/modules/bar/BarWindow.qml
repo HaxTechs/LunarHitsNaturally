@@ -18,6 +18,12 @@ PanelWindow {
     readonly property bool anchoredToLeft: barOptions.position === "left"
     readonly property bool anchoredToRight: barOptions.position === "right"
     readonly property real barSurfaceOpacity: Math.max(0.35, Math.min(1, Number((barOptions.opacity ?? 72)) / 100))
+    readonly property string resolvedShape: {
+        const configured = barOptions.shape || "slanted"
+        if (root.verticalMode && !["clamshell", "arch", "fan", "pill"].includes(configured))
+            return "clamshell"
+        return configured
+    }
 
     screen: screenModel
     color: "transparent"
@@ -47,7 +53,7 @@ PanelWindow {
             bottomMargin: root.barOptions.verticalMargin
         }
 
-        shapeKey: root.barOptions.shape || "slanted"
+        shapeKey: root.resolvedShape
         surfaceOpacity: root.barOptions.translucent ? root.barSurfaceOpacity : 0.96
         verticalMode: root.verticalMode
     }

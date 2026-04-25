@@ -14,13 +14,14 @@ Item {
     required property string shapeKey
     required property real surfaceOpacity
     property bool verticalMode: false
+    readonly property string effectiveShapeKey: (root.verticalMode && root.shapeKey === "slanted")
+        ? "clamshell"
+        : root.shapeKey
 
     readonly property real contentLeftPadding: {
-        switch (root.shapeKey) {
-        case "slanted":
-            return 34
+        switch (root.effectiveShapeKey) {
         case "clamshell":
-            return 28
+            return root.verticalMode ? 10 : 28
         case "fan":
             return 30
         case "arch":
@@ -33,11 +34,9 @@ Item {
     }
 
     readonly property real contentRightPadding: {
-        switch (root.shapeKey) {
-        case "slanted":
-            return 26
+        switch (root.effectiveShapeKey) {
         case "clamshell":
-            return 28
+            return root.verticalMode ? 10 : 28
         case "fan":
             return 34
         case "arch":
@@ -55,15 +54,16 @@ Item {
     BarShapeSurface {
         id: shell
         anchors.fill: parent
-        shapeKey: root.shapeKey
+        shapeKey: root.effectiveShapeKey
+        verticalMode: root.verticalMode
         fillColor: Theme.surface
         borderColor: Qt.alpha(Theme.primary, 0.78)
         borderWidth: 1.3
         surfaceOpacity: root.surfaceOpacity
-        contentLeftPadding: root.contentLeftPadding
-        contentRightPadding: root.contentRightPadding
-        contentTopPadding: root.verticalMode ? 12 : 8
-        contentBottomPadding: root.verticalMode ? 12 : 8
+        contentLeftPadding: root.verticalMode ? 10 : root.contentLeftPadding
+        contentRightPadding: root.verticalMode ? 10 : root.contentRightPadding
+        contentTopPadding: root.verticalMode ? 18 : 8
+        contentBottomPadding: root.verticalMode ? 18 : 8
 
         RowLayout {
             id: horizontalBarContent

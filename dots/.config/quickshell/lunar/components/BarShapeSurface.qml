@@ -7,6 +7,7 @@ Item {
     id: root
 
     property string shapeKey: "slanted"
+    property bool verticalMode: false
     property color fillColor: Theme.surface
     property color borderColor: Qt.alpha(Theme.primary, 0.78)
     property real borderWidth: 1.2
@@ -77,14 +78,7 @@ Item {
                 bottomLeft: root.archBottomRadius
             })
         case "clamshell":
-            return root.roundedPolygonPath([
-                Qt.point(rect.x + root.capSize(rect, 0.44), rect.y),
-                Qt.point(rect.x + rect.width - root.capSize(rect, 0.44), rect.y),
-                Qt.point(rect.x + rect.width, rect.y + rect.height / 2),
-                Qt.point(rect.x + rect.width - root.capSize(rect, 0.44), rect.y + rect.height),
-                Qt.point(rect.x + root.capSize(rect, 0.44), rect.y + rect.height),
-                Qt.point(rect.x, rect.y + rect.height / 2)
-            ], Math.min(rect.height * 0.26, 12))
+            return root.clamshellPath(rect)
         case "fan":
             return root.roundedRectPathWithCorners(rect.x, rect.y, rect.width, rect.height, {
                 topLeft: root.fanSmallRadius,
@@ -197,5 +191,30 @@ Item {
             `Q ${root.formatNumber(x)} ${root.formatNumber(y)} ${root.formatNumber(x + topLeft)} ${root.formatNumber(y)}`,
             "Z"
         ].join(" ")
+    }
+
+    function clamshellPath(rect) {
+        if (root.verticalMode) {
+            const tipInset = Math.min(rect.height * 0.2, Math.max(rect.width * 0.7, 22))
+            const sideInset = Math.min(rect.width * 0.08, 4)
+
+            return root.roundedPolygonPath([
+                Qt.point(rect.x + rect.width / 2, rect.y),
+                Qt.point(rect.x + rect.width - sideInset, rect.y + tipInset),
+                Qt.point(rect.x + rect.width - sideInset, rect.y + rect.height - tipInset),
+                Qt.point(rect.x + rect.width / 2, rect.y + rect.height),
+                Qt.point(rect.x + sideInset, rect.y + rect.height - tipInset),
+                Qt.point(rect.x + sideInset, rect.y + tipInset)
+            ], Math.min(rect.width * 0.24, 7))
+        }
+
+        return root.roundedPolygonPath([
+            Qt.point(rect.x + root.capSize(rect, 0.44), rect.y),
+            Qt.point(rect.x + rect.width - root.capSize(rect, 0.44), rect.y),
+            Qt.point(rect.x + rect.width, rect.y + rect.height / 2),
+            Qt.point(rect.x + rect.width - root.capSize(rect, 0.44), rect.y + rect.height),
+            Qt.point(rect.x + root.capSize(rect, 0.44), rect.y + rect.height),
+            Qt.point(rect.x, rect.y + rect.height / 2)
+        ], Math.min(rect.height * 0.26, 12))
     }
 }

@@ -13,6 +13,15 @@ Item {
 
     readonly property var barOptions: ConfigStore.options.bar
     readonly property var clockOptions: ConfigStore.options.clock
+    readonly property bool verticalBarMode: root.barOptions.position === "left" || root.barOptions.position === "right"
+    readonly property var availableBarShapes: root.verticalBarMode
+        ? ["clamshell", "arch", "fan", "pill"]
+        : ["slanted", "clamshell", "arch", "fan", "pill"]
+    readonly property string selectedBarShape: {
+        if (root.verticalBarMode && root.barOptions.shape === "slanted")
+            return "clamshell"
+        return root.barOptions.shape || "slanted"
+    }
 
     implicitWidth: 360
     implicitHeight: frame.implicitHeight
@@ -90,8 +99,8 @@ Item {
 
                 ComboBox {
                     Layout.fillWidth: true
-                    model: ["slanted", "clamshell", "arch", "fan", "pill"]
-                    currentIndex: model.indexOf(root.barOptions.shape || "slanted")
+                    model: root.availableBarShapes
+                    currentIndex: model.indexOf(root.selectedBarShape)
                     onActivated: index => ConfigStore.setBarShape(model[index])
                 }
 

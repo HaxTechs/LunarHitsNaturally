@@ -2,12 +2,12 @@
     "bar": {
         "horizontalMargin": 8,
         "opacity": 50,
-        "position": "left",
+        "position": "top",
         "radius": 22,
-        "shape": "clamshell",
+        "shape": "slanted",
         "showScreenName": true,
         "translucent": true,
-        "verticalMargin": 6
+        "verticalMargin": 4
     },
     "clock": {
         "showSeconds": false,
