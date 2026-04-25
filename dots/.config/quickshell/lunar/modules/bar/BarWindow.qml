@@ -12,25 +12,33 @@ PanelWindow {
 
     required property var screenModel
     readonly property var barOptions: ConfigStore.options.bar
-    readonly property bool anchoredToTop: barOptions.position !== "bottom"
+    readonly property bool verticalMode: barOptions.position === "left" || barOptions.position === "right"
+    readonly property bool anchoredToTop: barOptions.position === "top"
+    readonly property bool anchoredToBottom: barOptions.position === "bottom"
+    readonly property bool anchoredToLeft: barOptions.position === "left"
+    readonly property bool anchoredToRight: barOptions.position === "right"
     readonly property real barSurfaceOpacity: Math.max(0.35, Math.min(1, Number((barOptions.opacity ?? 72)) / 100))
 
     screen: screenModel
     color: "transparent"
-    implicitHeight: BarMetrics.height + (barOptions.verticalMargin * 2)
+    implicitHeight: root.verticalMode
+        ? content.implicitHeight + (barOptions.verticalMargin * 2)
+        : BarMetrics.height + (barOptions.verticalMargin * 2)
+    implicitWidth: root.verticalMode
+        ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
+        : content.implicitWidth
     WlrLayershell.namespace: "quickshell:bar"
 
     anchors {
-        top: root.anchoredToTop
-        bottom: !root.anchoredToTop
-        left: true
-        right: true
+        top: root.anchoredToLeft || root.anchoredToRight || root.anchoredToTop
+        bottom: root.anchoredToLeft || root.anchoredToRight || root.anchoredToBottom
+        left: root.anchoredToLeft || root.anchoredToTop || root.anchoredToBottom
+        right: root.anchoredToRight || root.anchoredToTop || root.anchoredToBottom
     }
 
     BarContent {
         id: content
 
-        implicitHeight: BarMetrics.height
         anchors {
             fill: parent
             leftMargin: root.barOptions.horizontalMargin
@@ -41,5 +49,6 @@ PanelWindow {
 
         shapeKey: root.barOptions.shape || "slanted"
         surfaceOpacity: root.barOptions.translucent ? root.barSurfaceOpacity : 0.96
+        verticalMode: root.verticalMode
     }
 }

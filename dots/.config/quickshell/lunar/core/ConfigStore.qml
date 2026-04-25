@@ -19,7 +19,7 @@ Singleton {
     }
 
     function setBarPosition(value) {
-        if (value !== "top" && value !== "bottom")
+        if (!["top", "bottom", "left", "right"].includes(value))
             return
 
         configAdapter.bar.position = value

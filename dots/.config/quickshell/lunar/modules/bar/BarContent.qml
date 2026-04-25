@@ -13,6 +13,7 @@ Item {
 
     required property string shapeKey
     required property real surfaceOpacity
+    property bool verticalMode: false
 
     readonly property real contentLeftPadding: {
         switch (root.shapeKey) {
@@ -48,7 +49,7 @@ Item {
         }
     }
 
-    implicitWidth: shell.implicitWidth
+    implicitWidth: root.verticalMode ? BarMetrics.sideThickness : shell.implicitWidth
     implicitHeight: shell.implicitHeight
 
     BarShapeSurface {
@@ -61,12 +62,14 @@ Item {
         surfaceOpacity: root.surfaceOpacity
         contentLeftPadding: root.contentLeftPadding
         contentRightPadding: root.contentRightPadding
-        contentTopPadding: 8
-        contentBottomPadding: 8
+        contentTopPadding: root.verticalMode ? 12 : 8
+        contentBottomPadding: root.verticalMode ? 12 : 8
 
         RowLayout {
+            id: horizontalBarContent
             anchors.fill: parent
             spacing: 14
+            visible: !root.verticalMode
 
             Item {
                 Layout.fillWidth: true
@@ -75,6 +78,39 @@ Item {
             }
 
             ClockSection {}
+        }
+
+        ColumnLayout {
+            id: verticalBarContent
+            anchors.fill: parent
+            spacing: 14
+            visible: root.verticalMode
+
+            Item {
+                Layout.fillHeight: true
+                implicitWidth: 1
+                implicitHeight: 1
+            }
+
+            Item {
+                Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
+                implicitWidth: rotatedClock.implicitWidth
+                implicitHeight: rotatedClock.implicitHeight
+
+                Item {
+                    id: rotatedClock
+                    anchors.centerIn: parent
+                    implicitWidth: clockChip.implicitHeight
+                    implicitHeight: clockChip.implicitWidth
+
+                    ClockSection {
+                        id: clockChip
+                        anchors.centerIn: parent
+                        rotation: -90
+                        transformOrigin: Item.Center
+                    }
+                }
+            }
         }
     }
 }

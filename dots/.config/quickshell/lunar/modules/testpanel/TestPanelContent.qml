@@ -77,7 +77,7 @@ Item {
 
                 ComboBox {
                     Layout.fillWidth: true
-                    model: ["top", "bottom"]
+                    model: ["top", "bottom", "left", "right"]
                     currentIndex: model.indexOf(root.barOptions.position)
                     onActivated: index => ConfigStore.setBarPosition(model[index])
                 }

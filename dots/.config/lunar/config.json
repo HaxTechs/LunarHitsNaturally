@@ -2,9 +2,9 @@
     "bar": {
         "horizontalMargin": 8,
         "opacity": 50,
-        "position": "top",
+        "position": "left",
         "radius": 22,
-        "shape": "slanted",
+        "shape": "clamshell",
         "showScreenName": true,
         "translucent": true,
         "verticalMargin": 6
