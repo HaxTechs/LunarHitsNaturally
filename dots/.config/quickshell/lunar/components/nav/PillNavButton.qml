@@ -14,7 +14,7 @@ Item {
     required property bool active
     signal triggered()
 
-    implicitWidth: root.active ? activeRow.implicitWidth + 24 : 42
+    implicitWidth: root.active ? activeRow.implicitWidth + 24 : 32
     implicitHeight: 42
 
     Behavior on implicitWidth {
@@ -27,9 +27,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.active ? Qt.alpha(Theme.primarySoft, 0.5) : Qt.alpha(Theme.surfaceRaised, 0.18)
-        border.width: root.active ? 1 : 0
-        border.color: Qt.alpha(Theme.outlineSoft, 0.72)
+        color: root.active ? Qt.alpha(Theme.primarySoft, 0.5) : 'transparent'
     }
 
     RowLayout {

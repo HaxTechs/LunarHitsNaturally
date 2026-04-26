@@ -12,15 +12,15 @@ Item {
     required property string currentItemId
     signal itemRequested(string itemId)
 
-    implicitWidth: buttonRow.implicitWidth + 18
+    implicitWidth: buttonRow.implicitWidth + 13
     implicitHeight: 54
 
     Rectangle {
         anchors.fill: parent
         radius: height / 2
         color: Qt.alpha(Theme.surface, 0.92)
-        border.width: 1
-        border.color: Qt.alpha(Theme.outlineSoft, 0.9)
+        border.width: 0.5
+        border.color: Qt.alpha(Theme.outlineSoft, 0.4)
     }
 
     Row {
