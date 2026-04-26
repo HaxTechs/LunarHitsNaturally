@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 
 Singleton {
@@ -11,6 +12,7 @@ Singleton {
     readonly property string filePath: "/tmp/lunar-command-center.state"
     property bool visible: false
     property string currentPage: "wallpapers"
+    property string targetMonitorName: ""
 
     Component.onCompleted: {
         Quickshell.execDetached(["touch", root.filePath])
@@ -25,10 +27,14 @@ Singleton {
         root.visible = parts[0] === "open"
         if (parts.length > 1 && parts[1])
             root.currentPage = parts[1]
+        root.targetMonitorName = parts.length > 2 ? parts[2] : ""
+
+        if (root.visible && !root.targetMonitorName)
+            root.targetMonitorName = Hyprland.focusedMonitor?.name || ""
     }
 
     function persist() {
-        stateFile.setText(`${root.visible ? "open" : "closed"} ${root.currentPage}\n`)
+        stateFile.setText(`${root.visible ? "open" : "closed"} ${root.currentPage} ${root.targetMonitorName}\n`)
     }
 
     function setPage(pageId) {
@@ -41,6 +47,8 @@ Singleton {
 
     function toggle() {
         root.visible = !root.visible
+        if (root.visible)
+            root.targetMonitorName = Hyprland.focusedMonitor?.name || ""
         root.persist()
     }
 
@@ -49,6 +57,7 @@ Singleton {
             root.currentPage = pageId
 
         root.visible = true
+        root.targetMonitorName = Hyprland.focusedMonitor?.name || ""
         root.persist()
     }
 
