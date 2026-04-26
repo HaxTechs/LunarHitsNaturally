@@ -4,6 +4,7 @@ import Quickshell.Io
 
 import "../core"
 import "../modules/bar"
+import "../modules/commandcenter"
 import "../modules/shapegallery"
 import "../modules/testpanel"
 import "../theme"
@@ -17,8 +18,25 @@ ShellRoot {
     }
 
     Bar {}
+    CommandCenter {}
     ShapeGallery {}
     TestPanel {}
+
+    IpcHandler {
+        target: "lunar.command-center"
+
+        function toggle(): void {
+            CommandCenterState.toggle()
+        }
+
+        function open(): void {
+            CommandCenterState.open()
+        }
+
+        function close(): void {
+            CommandCenterState.close()
+        }
+    }
 
     IpcHandler {
         target: "lunar.testpanel"

@@ -52,6 +52,10 @@ toggle_test_panel() {
     toggle_ui_state "test-panel"
 }
 
+toggle_command_center() {
+    toggle_ui_state "command-center"
+}
+
 toggle_shape_gallery() {
     toggle_ui_state "shape-gallery"
 }
@@ -79,6 +83,9 @@ case "$ACTION" in
         ;;
     test-panel)
         toggle_test_panel
+        ;;
+    command-center)
+        toggle_command_center
         ;;
     shape-gallery)
         toggle_shape_gallery
