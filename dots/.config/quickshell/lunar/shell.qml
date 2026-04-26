@@ -6,3 +6,4 @@ import QtQuick
 import "app"
 
 LunarShell {}
+//@ pragma IconTheme lunar-icons

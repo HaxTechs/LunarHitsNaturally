@@ -29,14 +29,23 @@ Item {
         spacing: 8
 
         Repeater {
-            model: root.items
+            model: root.items.length
 
-            delegate: PillNavButton {
-                itemId: modelData.id
-                iconText: modelData.icon
-                labelText: modelData.label
-                active: root.currentItemId === modelData.id
-                onTriggered: root.itemRequested(itemId)
+            delegate: Item {
+                required property int index
+                readonly property var navItem: root.items[index] || ({ id: "", icon: "apps", label: "" })
+
+                implicitWidth: button.implicitWidth
+                implicitHeight: button.implicitHeight
+
+                PillNavButton {
+                    id: button
+                    itemId: parent.navItem.id
+                    iconName: parent.navItem.icon
+                    labelText: parent.navItem.label
+                    active: root.currentItemId === parent.navItem.id
+                    onTriggered: root.itemRequested(itemId)
+                }
             }
         }
     }

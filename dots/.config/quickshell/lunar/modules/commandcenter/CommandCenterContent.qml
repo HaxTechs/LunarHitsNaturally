@@ -13,10 +13,10 @@ Item {
     id: root
 
     readonly property var pages: [
-        { id: "wallpapers", icon: "◫", label: "Wallpapers" },
-        { id: "settings", icon: "⚙", label: "Settings" },
-        { id: "clipboard", icon: "⧉", label: "Clipboard" },
-        { id: "apps", icon: "▦", label: "Apps" }
+        { id: "wallpapers", icon: "wallpaper-symbolic", label: "Wallpapers" },
+        { id: "settings", icon: "settings-symbolic", label: "Settings" },
+        { id: "clipboard", icon: "clipboard-symbolic", label: "Clipboard" },
+        { id: "apps", icon: "apps-symbolic", label: "Apps" }
     ]
 
     readonly property int currentIndex: {

@@ -8,7 +8,7 @@ Item {
     id: root
 
     required property string itemId
-    required property string iconText
+    required property string iconName
     required property string labelText
     required property bool active
     signal triggered()
@@ -36,11 +36,17 @@ Item {
         anchors.centerIn: parent
         spacing: root.active ? 8 : 0
 
-        Text {
-            text: root.iconText
-            color: Theme.backgroundForeground
-            font.pixelSize: 18
-            renderType: Text.NativeRendering
+        ShellIcon {
+            iconName: root.iconName
+            iconColor: Theme.backgroundForeground
+            scale: root.active ? 1 : 0.96
+
+            Behavior on scale {
+                NumberAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
 
         Text {
