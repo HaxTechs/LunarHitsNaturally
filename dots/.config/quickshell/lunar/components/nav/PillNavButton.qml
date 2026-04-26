@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import "../../theme"
 
@@ -14,8 +13,13 @@ Item {
     required property bool active
     signal triggered()
 
+    property real sidePadding: 12
+    property real iconGap: 8
+
     implicitWidth: root.active ? activeRow.implicitWidth + 24 : 32
     implicitHeight: 42
+    width: implicitWidth
+    height: implicitHeight
 
     Behavior on implicitWidth {
         NumberAnimation {
@@ -24,23 +28,22 @@ Item {
         }
     }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: root.active ? Qt.alpha(Theme.primarySoft, 0.5) : 'transparent'
-    }
-
-    RowLayout {
+    Item {
         id: activeRow
-        anchors.centerIn: parent
-        spacing: root.active ? 8 : 0
+        anchors.fill: parent
+        implicitWidth: iconItem.implicitWidth + (root.active ? root.iconGap + label.implicitWidth : 0)
+        implicitHeight: Math.max(iconItem.implicitHeight, label.implicitHeight)
 
         ShellIcon {
+            id: iconItem
             iconName: root.iconName
             iconColor:  root.active ? 'white' : Theme.navInactive
             implicitSize: 24
             scale: root.active ? 1 : 0.96
-            Layout.alignment: Qt.AlignVCenter
+            y: Math.round((parent.height - height) / 2)
+            x: root.active
+                ? root.sidePadding
+                : Math.round((root.width - width) / 2)
 
             Behavior on scale {
                 NumberAnimation {
@@ -48,10 +51,19 @@ Item {
                     easing.type: Easing.OutCubic
                 }
             }
+
+            Behavior on x {
+                NumberAnimation {
+                    duration: 210
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
 
         Text {
-            visible: root.active
+            id: label
+            x: iconItem.x + iconItem.width + root.iconGap
+            y: Math.round((parent.height - height) / 2)
             opacity: root.active ? 1 : 0
             text: root.labelText
             color: Theme.backgroundForeground
@@ -59,12 +71,20 @@ Item {
             font.bold: true
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
-            Layout.alignment: Qt.AlignVCenter
             height: Math.ceil(contentHeight)
+            visible: opacity > 0
+
+            Behavior on x {
+                NumberAnimation {
+                    duration: 210
+                    easing.type: Easing.OutCubic
+                }
+            }
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: 140
+                    duration: 170
+                    easing.type: Easing.OutCubic
                 }
             }
         }
