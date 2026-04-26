@@ -33,10 +33,10 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 38
-        color: Qt.alpha(Theme.background, 0.78)
+        radius: 35
+        color: Qt.alpha(Theme.surfaceDim, 0.5)
         border.width: 1
-        border.color: Qt.alpha(Theme.outlineSoft, 0.92)
+        border.color: Qt.alpha(Theme.outlineSoft, 0.19)
     }
 
     Rectangle {
