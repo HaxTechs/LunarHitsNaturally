@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 
 import "../../theme"
 
@@ -31,15 +32,17 @@ Item {
         border.color: Qt.alpha(Theme.outlineSoft, 0.72)
     }
 
-    Row {
+    RowLayout {
         id: activeRow
         anchors.centerIn: parent
         spacing: root.active ? 8 : 0
 
         ShellIcon {
             iconName: root.iconName
-            iconColor: Theme.backgroundForeground
+            iconColor: "white"
+            implicitSize: 24
             scale: root.active ? 1 : 0.96
+            Layout.alignment: Qt.AlignVCenter
 
             Behavior on scale {
                 NumberAnimation {
@@ -57,6 +60,9 @@ Item {
             font.pixelSize: 13
             font.bold: true
             renderType: Text.NativeRendering
+            verticalAlignment: Text.AlignVCenter
+            Layout.alignment: Qt.AlignVCenter
+            height: Math.ceil(contentHeight)
 
             Behavior on opacity {
                 NumberAnimation {

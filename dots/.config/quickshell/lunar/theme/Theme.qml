@@ -15,6 +15,7 @@ Singleton {
     property color backgroundForeground: "#f3f7ff"
     property color outline: "#384150"
     property color error: "#ffb4ab"
+    property color text: "#ffffff"
 
     property color surfaceRaised: Qt.tint(surface, "#14ffffff")
     property color surfaceMuted: Qt.tint(background, "#0affffff")

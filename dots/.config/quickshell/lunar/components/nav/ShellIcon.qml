@@ -1,7 +1,6 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import org.kde.kirigami as Kirigami
 import Quickshell
-import Quickshell.Widgets
 
 Item {
     id: root
@@ -9,7 +8,7 @@ Item {
     required property string iconName
     property color iconColor: "white"
     property bool colorize: true
-    property int implicitSize: 18
+    property int implicitSize: 24
 
     readonly property string symbolicIconName: root.iconName.endsWith("-symbolic")
         ? root.iconName
@@ -17,30 +16,28 @@ Item {
     readonly property string plainIconName: root.iconName.endsWith("-symbolic")
         ? root.iconName.slice(0, -11)
         : root.iconName
-    readonly property string resolvedIconName: Quickshell.hasThemeIcon(root.iconName)
-        ? root.iconName
-        : Quickshell.hasThemeIcon(root.symbolicIconName)
-            ? root.symbolicIconName
-            : Quickshell.hasThemeIcon(root.plainIconName)
-                ? root.plainIconName
-                : "image-missing"
+    readonly property string symbolicIconPath: Quickshell.iconPath(root.symbolicIconName, true)
+    readonly property string plainIconPath: Quickshell.iconPath(root.plainIconName, true)
+    readonly property string directIconPath: Quickshell.iconPath(root.iconName, true)
+    readonly property string resolvedIconPath: root.directIconPath !== ""
+        ? root.directIconPath
+        : root.symbolicIconPath !== ""
+            ? root.symbolicIconPath
+            : root.plainIconPath !== ""
+                ? root.plainIconPath
+                : Quickshell.iconPath("image-missing")
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize
 
-    IconImage {
+    Kirigami.Icon {
         id: iconImage
         anchors.fill: parent
-        source: Quickshell.iconPath(root.resolvedIconName)
-        opacity: root.colorize && root.resolvedIconName !== "image-missing" ? 0 : 1
-        mipmap: true
-        asynchronous: false
-    }
-
-    ColorOverlay {
-        anchors.fill: iconImage
-        source: iconImage
-        color: root.iconColor
-        visible: root.colorize && root.resolvedIconName !== "image-missing"
+        source: root.resolvedIconPath
+        isMask: root.colorize
+        color: root.colorize ? root.iconColor : "transparent"
+        roundToIconSize: false
+        smooth: true
+        animated: false
     }
 }
