@@ -18,9 +18,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Qt.alpha(Theme.surface, 0.92)
+        color: Qt.alpha(Theme.surfaceContainer, 0.92)
         border.width: 0.5
-        border.color: Qt.alpha(Theme.outlineSoft, 0.4)
+        border.color: Qt.alpha(Theme.outlineSoft, 0.16)
     }
 
     Row {
