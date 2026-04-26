@@ -37,7 +37,7 @@ Item {
 
         ShellIcon {
             iconName: root.iconName
-            iconColor: "white"
+            iconColor:  root.active ? 'white' : Theme.navInactive
             implicitSize: 24
             scale: root.active ? 1 : 0.96
             Layout.alignment: Qt.AlignVCenter
