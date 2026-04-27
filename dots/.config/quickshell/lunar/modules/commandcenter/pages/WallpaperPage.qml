@@ -22,6 +22,10 @@ Item {
     property string debugScanError: ""
     property int debugLastExitCode: 0
     property int debugLastScanCount: 0
+    property string debugDirectorySignature: ""
+    property bool hasLoadedWallpapers: false
+    property string lastDirectorySignature: ""
+    property var existingScanDirectories: []
 
     readonly property list<string> staticExtensions: ["jpg", "jpeg", "png", "webp", "avif", "bmp", "gif", "svg"]
     readonly property list<string> videoExtensions: ["mp4", "webm", "mkv", "avi", "mov"]
@@ -121,13 +125,27 @@ Item {
 
         root.wallpapers = nextWalls
         root.debugLastScanCount = nextWalls.length
+        root.hasLoadedWallpapers = true
 
         if (root.selectedPath && !nextWalls.some(entry => entry.path === root.selectedPath))
             root.selectedPath = ""
     }
 
-    function refreshWallpapers() {
-        const quotedDirs = root.scanDirectories.map(dir => `"${dir.replace(/(["\\$`])/g, "\\$1")}"`).join(" ")
+    function quoteForShell(value) {
+        return `"${(value || "").replace(/(["\\$`])/g, "\\$1")}"`
+    }
+
+    function runWallpaperScan(directories) {
+        root.existingScanDirectories = directories || []
+
+        if (root.existingScanDirectories.length === 0) {
+            root.ingestScanOutput("")
+            root.debugScanCommand = "no existing wallpaper directories found"
+            root.debugLastExitCode = 0
+            return
+        }
+
+        const quotedDirs = root.existingScanDirectories.map(dir => root.quoteForShell(dir)).join(" ")
         const staticPattern = root.staticExtensions.map(ext => `-iname '*.${ext}'`).join(" -o ")
         const videoPattern = root.videoExtensions.map(ext => `-iname '*.${ext}'`).join(" -o ")
         const command = `
@@ -142,6 +160,62 @@ done 2>/dev/null | sort -fu
         root.debugScanOutput = ""
         root.debugLastScanCount = 0
         scanProcess.exec(["bash", "-lc", command])
+    }
+
+    function ingestDirectoryMetadata(output) {
+        const lines = (output || "").split("\n")
+        const nextDirectories = []
+        const signatureParts = []
+        const seen = {}
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim()
+            if (!line)
+                continue
+
+            const separatorIndex = line.lastIndexOf("|")
+            if (separatorIndex <= 0)
+                continue
+
+            const dirPath = line.slice(0, separatorIndex)
+            const mtime = line.slice(separatorIndex + 1)
+            if (!dirPath || seen[dirPath])
+                continue
+
+            seen[dirPath] = true
+            nextDirectories.push(dirPath)
+            signatureParts.push(`${dirPath}|${mtime}`)
+        }
+
+        const nextSignature = signatureParts.join("\n")
+        root.existingScanDirectories = nextDirectories
+        root.debugDirectorySignature = nextSignature
+
+        if (root.hasLoadedWallpapers && nextSignature === root.lastDirectorySignature) {
+            root.debugScanCommand = `cache hit: skipped rescan for ${nextDirectories.length} director${nextDirectories.length === 1 ? "y" : "ies"}`
+            root.debugLastExitCode = 0
+            return
+        }
+
+        root.lastDirectorySignature = nextSignature
+        root.runWallpaperScan(nextDirectories)
+    }
+
+    function refreshWallpapers() {
+        const quotedDirs = root.scanDirectories.map(dir => root.quoteForShell(dir)).join(" ")
+        const command = `
+for dir in ${quotedDirs}; do
+    [ -d "$dir" ] || continue
+    if mtime=$(stat -c %Y "$dir" 2>/dev/null); then
+        printf '%s|%s\\n' "$dir" "$mtime"
+    else
+        mtime=$(stat -f %m "$dir" 2>/dev/null || printf '0')
+        printf '%s|%s\\n' "$dir" "$mtime"
+    fi
+done
+        `.trim()
+
+        directoryMetadataProcess.exec(["bash", "-lc", command])
     }
 
     function applyWallpaper(entry) {
@@ -160,6 +234,26 @@ done 2>/dev/null | sort -fu
         function onCurrentPageChanged() {
             if (CommandCenterState.currentPage === "wallpapers")
                 root.refreshWallpapers()
+        }
+    }
+
+    Process {
+        id: directoryMetadataProcess
+
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                root.debugLastExitCode = exitCode
+        }
+
+        stdout: StdioCollector {
+            onStreamFinished: root.ingestDirectoryMetadata(text)
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text && text.trim().length > 0)
+                    root.debugScanError = text
+            }
         }
     }
 
@@ -310,9 +404,19 @@ done 2>/dev/null | sort -fu
 
                             Text {
                                 width: parent.width
-                                text: `dirs: ${root.scanDirectories.join("  |  ")}`
+                                text: `dirs: ${(root.existingScanDirectories.length > 0 ? root.existingScanDirectories : root.scanDirectories).join("  |  ")}`
                                 color: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
                                 font.pixelSize: 11
+                                wrapMode: Text.Wrap
+                                renderType: Text.NativeRendering
+                            }
+
+                            Text {
+                                width: parent.width
+                                visible: root.debugDirectorySignature.length > 0
+                                text: `signature: ${root.debugDirectorySignature.split("\n").join(" | ")}`
+                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.72)
+                                font.pixelSize: 10
                                 wrapMode: Text.Wrap
                                 renderType: Text.NativeRendering
                             }
