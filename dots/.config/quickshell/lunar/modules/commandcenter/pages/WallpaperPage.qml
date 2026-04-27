@@ -17,6 +17,11 @@ Item {
     property string searchQuery: ""
     property string wallMode: "static"
     property string selectedPath: ""
+    property string debugScanCommand: ""
+    property string debugScanOutput: ""
+    property string debugScanError: ""
+    property int debugLastExitCode: 0
+    property int debugLastScanCount: 0
 
     readonly property list<string> staticExtensions: ["jpg", "jpeg", "png", "webp", "avif", "bmp", "gif", "svg"]
     readonly property list<string> videoExtensions: ["mp4", "webm", "mkv", "avi", "mov"]
@@ -92,6 +97,7 @@ Item {
     }
 
     function ingestScanOutput(output) {
+        root.debugScanOutput = output || ""
         const lines = (output || "").split("\n")
         const nextWalls = []
         const seen = {}
@@ -114,6 +120,7 @@ Item {
         }
 
         root.wallpapers = nextWalls
+        root.debugLastScanCount = nextWalls.length
 
         if (root.selectedPath && !nextWalls.some(entry => entry.path === root.selectedPath))
             root.selectedPath = ""
@@ -124,15 +131,17 @@ Item {
         const staticPattern = root.staticExtensions.map(ext => `-iname '*.${ext}'`).join(" -o ")
         const videoPattern = root.videoExtensions.map(ext => `-iname '*.${ext}'`).join(" -o ")
         const command = `
-            for dir in ${quotedDirs}; do
-                [ -d "$dir" ] || continue
-                find "$dir" -maxdepth 1 -type f \\( ${staticPattern} -o ${videoPattern} \\) -print
-            done | sort -fu
-        `.replace(/\n/g, " ")
+for dir in ${quotedDirs}; do
+    [ -d "$dir" ] || continue
+    find "$dir" -maxdepth 1 -type f \\( ${staticPattern} -o ${videoPattern} \\) -print
+done 2>/dev/null | sort -fu
+        `.trim()
 
-        scanProcess.running = false
-        scanProcess.command = ["bash", "-lc", command]
-        scanProcess.running = true
+        root.debugScanCommand = command.trim()
+        root.debugScanError = ""
+        root.debugScanOutput = ""
+        root.debugLastScanCount = 0
+        scanProcess.exec(["bash", "-lc", command])
     }
 
     function applyWallpaper(entry) {
@@ -157,8 +166,16 @@ Item {
     Process {
         id: scanProcess
 
+        onExited: (exitCode, exitStatus) => {
+            root.debugLastExitCode = exitCode
+        }
+
         stdout: StdioCollector {
             onStreamFinished: root.ingestScanOutput(text)
+        }
+
+        stderr: StdioCollector {
+            onStreamFinished: root.debugScanError = text || ""
         }
     }
 
@@ -168,6 +185,7 @@ Item {
 
         PillNavBar {
             Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: -10
             items: root.wallModeItems
             currentItemId: root.wallMode
             buttonHeight: 34
@@ -220,24 +238,116 @@ Item {
 
                 Column {
                     anchors.centerIn: parent
-                    spacing: 10
+                    width: Math.min(parent.width - 48, 420)
+                    spacing: 14
                     visible: root.filteredWalls.length === 0
 
-                    ShellIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        iconName: root.wallMode === "video" ? "video-x-generic" : "image-x-generic"
-                        iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
-                        implicitSize: 28
+                    Item {
+                        width: parent.width
+                        height: 88
+
+                        Text {
+                            id: oopsBack
+                            anchors.centerIn: parent
+                            text: "Oops!"
+                            rotation: -7
+                            color: Qt.alpha(Theme.primaryContainer, 0.9)
+                            font.pixelSize: 56
+                            font.bold: true
+                            font.family: "Sans Serif"
+                            style: Text.Outline
+                            styleColor: Qt.alpha(Theme.primary, 0.08)
+                            renderType: Text.NativeRendering
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: -2
+                            text: "Oops!"
+                            rotation: -7
+                            color: Theme.backgroundForeground
+                            font.pixelSize: 56
+                            font.bold: true
+                            font.family: "Sans Serif"
+                            renderType: Text.NativeRendering
+                        }
                     }
 
                     Text {
+                        width: parent.width
                         text: root.normalizedQuery
-                            ? `No ${root.wallMode} walls found for "${root.searchQuery}"`
-                            : `No ${root.wallMode} walls found in ~/Pictures/Wallpaper(s)`
+                            ? `No ${root.wallMode === "video" ? "live" : "static"} walls found for "${root.searchQuery}"`
+                            : `No ${root.wallMode === "video" ? "live" : "static"} walls found in ~/Pictures/Wallpaper(s)`
                         color: Theme.surfaceVariantForeground
                         opacity: 0.86
                         font.pixelSize: 14
                         renderType: Text.NativeRendering
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        radius: 18
+                        color: Qt.alpha(Theme.surfaceContainer, 0.36)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.outlineSoft, 0.22)
+                        implicitHeight: debugColumn.implicitHeight + 18
+
+                        Column {
+                            id: debugColumn
+                            anchors.fill: parent
+                            anchors.margins: 12
+                            spacing: 6
+
+                            Text {
+                                text: `debug: ${root.debugLastScanCount} item(s), exit ${root.debugLastExitCode}`
+                                color: Theme.backgroundForeground
+                                font.pixelSize: 12
+                                font.bold: true
+                                renderType: Text.NativeRendering
+                            }
+
+                            Text {
+                                width: parent.width
+                                text: `dirs: ${root.scanDirectories.join("  |  ")}`
+                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
+                                font.pixelSize: 11
+                                wrapMode: Text.Wrap
+                                renderType: Text.NativeRendering
+                            }
+
+                            Text {
+                                width: parent.width
+                                visible: root.debugScanError.length > 0
+                                text: `stderr: ${root.debugScanError.trim()}`
+                                color: Qt.alpha(Theme.errorContainerForeground, 0.92)
+                                font.pixelSize: 11
+                                wrapMode: Text.Wrap
+                                renderType: Text.NativeRendering
+                            }
+
+                            Text {
+                                width: parent.width
+                                visible: root.debugScanCommand.length > 0
+                                text: `cmd: ${root.debugScanCommand}`
+                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.7)
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                                renderType: Text.NativeRendering
+                            }
+
+                            Text {
+                                width: parent.width
+                                text: root.debugScanOutput.trim().length > 0
+                                    ? `sample: ${root.debugScanOutput.trim().split("\n").slice(0, 3).join(" | ")}`
+                                    : "sample: no scan output yet"
+                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.86)
+                                font.pixelSize: 11
+                                wrapMode: Text.Wrap
+                                renderType: Text.NativeRendering
+                            }
+                        }
                     }
                 }
             }
