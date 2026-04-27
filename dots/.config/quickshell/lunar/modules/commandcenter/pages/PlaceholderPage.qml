@@ -11,6 +11,7 @@ Item {
     required property string pageTitle
     required property string pageSubtitle
     property color accentColor: Theme.primarySoft
+    property string searchQuery: ""
 
     ColumnLayout {
         anchors.fill: parent
@@ -30,7 +31,9 @@ Item {
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: root.pageSubtitle
+                text: root.searchQuery
+                    ? `Search placeholder for "${root.searchQuery}" in ${root.pageTitle}.`
+                    : root.pageSubtitle
                 color: Theme.surfaceForeground
                 opacity: 0.78
                 font.pixelSize: 14

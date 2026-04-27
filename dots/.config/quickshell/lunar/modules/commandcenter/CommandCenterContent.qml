@@ -18,6 +18,20 @@ Item {
         { id: "clipboard", icon: "clipboard", label: "Clipboard" },
         { id: "apps", icon: "apps", label: "Apps" }
     ]
+    readonly property string currentSearchPlaceholder: {
+        switch (CommandCenterState.currentPage) {
+        case "wallpapers":
+            return "Search wallpapers by name or file format"
+        case "settings":
+            return "Search settings, toggles, and preferences"
+        case "clipboard":
+            return "Search clipboard history and pinned snippets"
+        case "apps":
+            return "Search apps, actions, and launch shortcuts"
+        default:
+            return "Search"
+        }
+    }
 
     readonly property int currentIndex: {
         for (let i = 0; i < root.pages.length; i++) {
@@ -56,29 +70,42 @@ Item {
             leftMargin: 24
             rightMargin: 24
             topMargin: 24
-            bottomMargin: 112
+            bottomMargin: 166
         }
         currentIndex: root.currentIndex
 
-        WallpaperPage {}
+        WallpaperPage {
+            searchQuery: CommandCenterState.searchQuery
+        }
 
         PlaceholderPage {
             pageTitle: "Settings"
             pageSubtitle: "A centralized home for Lunar behavior, looks, and shell preferences."
             accentColor: Theme.primarySoft
+            searchQuery: CommandCenterState.searchQuery
         }
 
         PlaceholderPage {
             pageTitle: "Clipboard"
             pageSubtitle: "Recent history, pinned snippets, and quick paste flows will live here."
             accentColor: Theme.secondary
+            searchQuery: CommandCenterState.searchQuery
         }
 
         PlaceholderPage {
             pageTitle: "Apps"
             pageSubtitle: "Launchers, quick actions, and app discovery will live here."
             accentColor: Theme.surfaceRaised
+            searchQuery: CommandCenterState.searchQuery
         }
+    }
+
+    CommandSearchBar {
+        id: searchBar
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: navbar.top
+        anchors.bottomMargin: 12
+        placeholderText: root.currentSearchPlaceholder
     }
 
     CNavbar {

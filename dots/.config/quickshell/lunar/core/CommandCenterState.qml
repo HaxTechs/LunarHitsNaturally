@@ -13,6 +13,8 @@ Singleton {
     property bool visible: false
     property string currentPage: "wallpapers"
     property string targetMonitorName: ""
+    property string searchQuery: ""
+    property bool searchActive: false
 
     Component.onCompleted: {
         Quickshell.execDetached(["touch", root.filePath])
@@ -41,8 +43,31 @@ Singleton {
         if (!pageId)
             return
 
+        if (root.currentPage !== pageId) {
+            root.searchQuery = ""
+            root.searchActive = false
+        }
+
         root.currentPage = pageId
         root.persist()
+    }
+
+    function setSearchQuery(query) {
+        root.searchQuery = query || ""
+    }
+
+    function activateSearch() {
+        root.searchActive = true
+    }
+
+    function deactivateSearch() {
+        if (!root.searchQuery)
+            root.searchActive = false
+    }
+
+    function clearSearch() {
+        root.searchQuery = ""
+        root.searchActive = false
     }
 
     function toggle() {
@@ -63,6 +88,8 @@ Singleton {
 
     function close() {
         root.visible = false
+        root.searchQuery = ""
+        root.searchActive = false
         root.persist()
     }
 
