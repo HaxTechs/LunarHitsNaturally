@@ -53,16 +53,6 @@ Item {
         border.color: Qt.alpha(Theme.outlineSoft, 0.19)
     }
 
-    Rectangle {
-        anchors {
-            fill: parent
-            margins: 18
-        }
-        radius: 28
-        color: Qt.alpha(Theme.surface, 0.22)
-        visible: CommandCenterState.currentPage === "wallpapers"
-    }
-
     StackLayout {
         id: pageStack
         anchors {

@@ -13,9 +13,19 @@ Item {
     signal itemRequested(string itemId)
 
     property var activeDelegate: null
+    property real backgroundHorizontalPadding: 6.5
+    property real backgroundVerticalPadding: 6
+    property real itemSpacing: 8
+    property real buttonHeight: 42
+    property real inactiveButtonWidth: 32
+    property real activeHorizontalPadding: 24
+    property real buttonSidePadding: 12
+    property real buttonIconGap: 8
+    property real iconSize: 24
+    property int labelPixelSize: 13
 
-    implicitWidth: buttonRow.implicitWidth + 13
-    implicitHeight: 54
+    implicitWidth: buttonRow.implicitWidth + (root.backgroundHorizontalPadding * 2)
+    implicitHeight: root.buttonHeight + (root.backgroundVerticalPadding * 2)
 
     Rectangle {
         anchors.fill: parent
@@ -60,7 +70,7 @@ Item {
     Row {
         id: buttonRow
         anchors.centerIn: parent
-        spacing: 8
+        spacing: root.itemSpacing
 
         Repeater {
             model: root.items.length
@@ -89,6 +99,13 @@ Item {
                     iconName: parent.navItem.icon
                     labelText: parent.navItem.label
                     active: root.currentItemId === parent.navItem.id
+                    buttonHeight: root.buttonHeight
+                    inactiveWidth: root.inactiveButtonWidth
+                    activeHorizontalPadding: root.activeHorizontalPadding
+                    sidePadding: root.buttonSidePadding
+                    iconGap: root.buttonIconGap
+                    iconSize: root.iconSize
+                    labelPixelSize: root.labelPixelSize
                     onActiveChanged: {
                         if (active)
                             root.activeDelegate = delegateRoot

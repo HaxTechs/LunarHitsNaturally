@@ -15,9 +15,14 @@ Item {
 
     property real sidePadding: 12
     property real iconGap: 8
+    property real inactiveWidth: 32
+    property real activeHorizontalPadding: 24
+    property real buttonHeight: 42
+    property real iconSize: 24
+    property int labelPixelSize: 13
 
-    implicitWidth: root.active ? activeRow.implicitWidth + 24 : 32
-    implicitHeight: 42
+    implicitWidth: root.active ? activeRow.implicitWidth + root.activeHorizontalPadding : root.inactiveWidth
+    implicitHeight: root.buttonHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -38,7 +43,7 @@ Item {
             id: iconItem
             iconName: root.iconName
             iconColor:  root.active ? 'white' : Theme.navInactive
-            implicitSize: 24
+            implicitSize: root.iconSize
             scale: root.active ? 1 : 0.96
             y: Math.round((parent.height - height) / 2)
             x: root.active
@@ -67,7 +72,7 @@ Item {
             opacity: root.active ? 1 : 0
             text: root.labelText
             color: Theme.backgroundForeground
-            font.pixelSize: 13
+            font.pixelSize: root.labelPixelSize
             font.bold: true
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter

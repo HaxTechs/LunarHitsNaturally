@@ -1,108 +1,243 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 
+import "../../../components/nav"
+import "../../../core"
 import "../../../theme"
+import "../components"
 
 Item {
     id: root
 
     property string searchQuery: ""
+    property string wallMode: "static"
+    property string selectedPath: ""
 
-    readonly property var wallpapers: [
-        { name: "alien-shores.jpg", format: "jpg", colors: ["#e58b7e", "#3950a0"] },
-        { name: "violet-flow.png", format: "png", colors: ["#4036a4", "#151b5f"] },
-        { name: "forest-cap.webp", format: "webp", colors: ["#3b3d44", "#8e5636"] },
-        { name: "midnight-bloom.jpg", format: "jpg", colors: ["#101726", "#5c6585"] },
-        { name: "ocean-ribbon.png", format: "png", colors: ["#0ab0db", "#07485f"] },
-        { name: "sunset-arch.jpg", format: "jpg", colors: ["#c1d9f7", "#596db2"] },
-        { name: "soft-haze.webp", format: "webp", colors: ["#dce8eb", "#121b22"] },
-        { name: "blue-stems.jpg", format: "jpg", colors: ["#b3c9ff", "#415b9d"] },
-        { name: "ember-triangle.png", format: "png", colors: ["#201a1a", "#d15d41"] }
+    readonly property list<string> staticExtensions: ["jpg", "jpeg", "png", "webp", "avif", "bmp", "gif", "svg"]
+    readonly property list<string> videoExtensions: ["mp4", "webm", "mkv", "avi", "mov"]
+    readonly property list<string> allowedShapes: [
+        "circle",
+        "square",
+        "slanted",
+        "arch",
+        "semicircle",
+        "oval",
+        "pill",
+        "triangle",
+        "arrow",
+        "fan",
+        "pentagon",
+        "gem",
+        "verysunny",
+        "sunny",
+        "cookie4",
+        "clover4",
+        "clover8",
+        "ghostish",
+        "pixelcircle",
+        "pixeltriangle",
+        "bun",
+        "heart"
+    ]
+    readonly property var wallModeItems: [
+        { id: "static", icon: "image-x-generic", label: "Static Walls" },
+        { id: "video", icon: "video-x-generic", label: "Live Walls" }
+    ]
+    readonly property var scanDirectories: [
+        `${Paths.homeRoot}/Pictures/Wallpaper`,
+        `${Paths.homeRoot}/Pictures/wallpaper`,
+        `${Paths.homeRoot}/Pictures/Wallpapers`,
+        `${Paths.homeRoot}/Pictures/wallpapers`
     ]
     readonly property string normalizedQuery: root.searchQuery.trim().toLowerCase()
+    readonly property var filteredWalls: root.wallpapers.filter(entry => root.matchesFilters(entry))
+    readonly property real tileSpacing: 18
+    readonly property real tileWidth: Math.max(154, Math.floor((gridViewport.width - root.tileSpacing * 2) / 3))
 
-    function matchesQuery(entry) {
+    property var wallpapers: []
+
+    function shapeFor(entry) {
+        const basis = entry.fileName || entry.path || ""
+        let hash = 0
+
+        for (let i = 0; i < basis.length; i++)
+            hash = ((hash * 31) + basis.charCodeAt(i)) >>> 0
+
+        return root.allowedShapes[hash % root.allowedShapes.length]
+    }
+
+    function fileExtension(path) {
+        const match = (path || "").match(/\.([^.\/]+)$/)
+        return match ? match[1].toLowerCase() : ""
+    }
+
+    function mediaKindFor(path) {
+        return root.videoExtensions.includes(root.fileExtension(path)) ? "video" : "static"
+    }
+
+    function matchesFilters(entry) {
+        if (root.wallMode !== entry.kind)
+            return false
+
         if (!root.normalizedQuery)
             return true
 
-        return entry.name.toLowerCase().includes(root.normalizedQuery)
-            || entry.format.toLowerCase().includes(root.normalizedQuery)
+        return entry.fileName.toLowerCase().includes(root.normalizedQuery)
+            || entry.extension.toLowerCase().includes(root.normalizedQuery)
+    }
+
+    function ingestScanOutput(output) {
+        const lines = (output || "").split("\n")
+        const nextWalls = []
+        const seen = {}
+
+        for (let i = 0; i < lines.length; i++) {
+            const path = lines[i].trim()
+            if (!path || seen[path])
+                continue
+
+            seen[path] = true
+            const fileName = path.split("/").pop()
+            const extension = root.fileExtension(path)
+
+            nextWalls.push({
+                path: path,
+                fileName: fileName,
+                extension: extension,
+                kind: root.mediaKindFor(path)
+            })
+        }
+
+        root.wallpapers = nextWalls
+
+        if (root.selectedPath && !nextWalls.some(entry => entry.path === root.selectedPath))
+            root.selectedPath = ""
+    }
+
+    function refreshWallpapers() {
+        const quotedDirs = root.scanDirectories.map(dir => `"${dir.replace(/(["\\$`])/g, "\\$1")}"`).join(" ")
+        const staticPattern = root.staticExtensions.map(ext => `-iname '*.${ext}'`).join(" -o ")
+        const videoPattern = root.videoExtensions.map(ext => `-iname '*.${ext}'`).join(" -o ")
+        const command = `
+            for dir in ${quotedDirs}; do
+                [ -d "$dir" ] || continue
+                find "$dir" -maxdepth 1 -type f \\( ${staticPattern} -o ${videoPattern} \\) -print
+            done | sort -fu
+        `.replace(/\n/g, " ")
+
+        scanProcess.running = false
+        scanProcess.command = ["bash", "-lc", command]
+        scanProcess.running = true
+    }
+
+    function applyWallpaper(entry) {
+        if (!entry || entry.kind !== "static")
+            return
+
+        root.selectedPath = entry.path
+        Quickshell.execDetached([`${Paths.configRoot}/hypr/hyprland/scripts/wallpaper.sh`, "set", entry.path])
+    }
+
+    Component.onCompleted: refreshWallpapers()
+
+    Connections {
+        target: CommandCenterState
+
+        function onCurrentPageChanged() {
+            if (CommandCenterState.currentPage === "wallpapers")
+                root.refreshWallpapers()
+        }
+    }
+
+    Process {
+        id: scanProcess
+
+        stdout: StdioCollector {
+            onStreamFinished: root.ingestScanOutput(text)
+        }
     }
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 18
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4
-
-            Text {
-                text: "Command Center"
-                color: Theme.backgroundForeground
-                font.pixelSize: 28
-                font.bold: true
-            }
-
-            Text {
-                text: root.normalizedQuery
-                    ? `Showing results for "${root.searchQuery}"`
-                    : "Wallpaper page scaffold with the floating Lunar command navbar."
-                color: Theme.surfaceForeground
-                opacity: 0.8
-                font.pixelSize: 14
-            }
+        PillNavBar {
+            Layout.alignment: Qt.AlignHCenter
+            items: root.wallModeItems
+            currentItemId: root.wallMode
+            buttonHeight: 34
+            inactiveButtonWidth: 30
+            activeHorizontalPadding: 18
+            buttonSidePadding: 10
+            buttonIconGap: 6
+            iconSize: 18
+            labelPixelSize: 12
+            itemSpacing: 6
+            backgroundHorizontalPadding: 5
+            backgroundVerticalPadding: 5
+            onItemRequested: itemId => root.wallMode = itemId
         }
 
-        GridLayout {
+        ScrollView {
+            id: gridViewport
             Layout.fillWidth: true
             Layout.fillHeight: true
-            columns: 3
-            columnSpacing: 18
-            rowSpacing: 18
+            clip: true
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
-            Repeater {
-                model: root.wallpapers.length
+            contentWidth: availableWidth
 
-                delegate: Rectangle {
-                    required property int index
-                    readonly property var wallpaperEntry: root.wallpapers[index]
+            Item {
+                width: gridViewport.availableWidth
+                implicitHeight: wallsFlow.implicitHeight
 
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.minimumHeight: 156
-                    visible: root.matchesQuery(wallpaperEntry)
-                    radius: 18
-                    color: Qt.alpha(Theme.surfaceRaised, 0.92)
-                    border.width: 1
-                    border.color: Qt.alpha(Theme.outlineSoft, 0.7)
+                Flow {
+                    id: wallsFlow
+                    width: parent.width
+                    spacing: root.tileSpacing
 
-                    Column {
-                        anchors.fill: parent
-                        anchors.margins: 14
-                        spacing: 10
+                    Repeater {
+                        model: root.filteredWalls
 
-                        Rectangle {
-                            width: parent.width
-                            height: 116
-                            radius: 14
-                            gradient: Gradient {
-                                GradientStop { position: 0.0; color: wallpaperEntry.colors[0] }
-                                GradientStop { position: 1.0; color: wallpaperEntry.colors[1] }
-                            }
+                        delegate: WallpaperShapeTile {
+                            required property var modelData
+
+                            width: root.tileWidth
+                            filePath: modelData.path
+                            fileName: modelData.fileName
+                            mediaKind: modelData.kind
+                            shapeKey: root.shapeFor(modelData)
+                            selected: root.selectedPath === modelData.path
+                            onActivated: root.applyWallpaper(modelData)
                         }
+                    }
+                }
 
-                        Text {
-                            text: wallpaperEntry.name
-                            color: Theme.backgroundForeground
-                            opacity: 0.8
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                        }
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 10
+                    visible: root.filteredWalls.length === 0
+
+                    ShellIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        iconName: root.wallMode === "video" ? "video-x-generic" : "image-x-generic"
+                        iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
+                        implicitSize: 28
+                    }
+
+                    Text {
+                        text: root.normalizedQuery
+                            ? `No ${root.wallMode} walls found for "${root.searchQuery}"`
+                            : `No ${root.wallMode} walls found in ~/Pictures/Wallpaper(s)`
+                        color: Theme.surfaceVariantForeground
+                        opacity: 0.86
+                        font.pixelSize: 14
+                        renderType: Text.NativeRendering
                     }
                 }
             }
