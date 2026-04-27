@@ -30,7 +30,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Qt.alpha(Theme.surfaceContainer, 0.92)
+        color: Qt.alpha(Theme.surfaceContainer, 1)
         border.width: 0.5
         border.color: Qt.alpha(Theme.outlineSoft, 0.16)
     }

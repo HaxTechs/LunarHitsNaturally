@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 
@@ -155,7 +155,7 @@ for dir in ${quotedDirs}; do
 done 2>/dev/null | sort -fu
         `.trim()
 
-        root.debugScanCommand = command.trim()
+        root.debugScanCommand = command
         root.debugScanError = ""
         root.debugScanOutput = ""
         root.debugLastScanCount = 0
@@ -273,184 +273,207 @@ done
         }
     }
 
-    ColumnLayout {
-        anchors.fill: parent
-        spacing: 18
+    PillNavBar {
+        id: wallModeBar
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 14
+        z: 3
+        items: root.wallModeItems
+        currentItemId: root.wallMode
+        buttonHeight: 34
+        inactiveButtonWidth: 30
+        activeHorizontalPadding: 18
+        buttonSidePadding: 10
+        buttonIconGap: 6
+        iconSize: 18
+        labelPixelSize: 12
+        itemSpacing: 6
+        backgroundHorizontalPadding: 5
+        backgroundVerticalPadding: 5
+        onItemRequested: itemId => root.wallMode = itemId
+    }
 
-        PillNavBar {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: -10
-            items: root.wallModeItems
-            currentItemId: root.wallMode
-            buttonHeight: 34
-            inactiveButtonWidth: 30
-            activeHorizontalPadding: 18
-            buttonSidePadding: 10
-            buttonIconGap: 6
-            iconSize: 18
-            labelPixelSize: 12
-            itemSpacing: 6
-            backgroundHorizontalPadding: 5
-            backgroundVerticalPadding: 5
-            onItemRequested: itemId => root.wallMode = itemId
+    RectangularShadow {
+        anchors.centerIn: wallModeBar
+        width: wallModeBar.width
+        height: wallModeBar.height
+        radius: height / 2
+        blur: 22
+        spread: 1
+        offset: Qt.vector2d(0, 6)
+        color: Qt.alpha(Theme.shadow, 0.74)
+        cached: true
+        z: 2
+    }
+
+    Rectangle {
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
         }
+        height: 144
+        color: "transparent"
+        z: 1
+    }
 
-        ScrollView {
-            id: gridViewport
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+    ScrollView {
+        id: gridViewport
+        anchors.fill: parent
+        clip: true
+        z: 0
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
-            contentWidth: availableWidth
+        contentWidth: availableWidth
 
-            Item {
-                width: gridViewport.availableWidth
-                implicitHeight: wallsFlow.implicitHeight
+        Item {
+            width: gridViewport.availableWidth
+            implicitHeight: Math.max(wallsFlow.implicitHeight + 62, gridViewport.height)
 
-                Flow {
-                    id: wallsFlow
-                    width: parent.width
-                    spacing: root.tileSpacing
+            Flow {
+                id: wallsFlow
+                width: parent.width
+                y: 62
+                spacing: root.tileSpacing
 
-                    Repeater {
-                        model: root.filteredWalls
+                Repeater {
+                    model: root.filteredWalls
 
-                        delegate: WallpaperShapeTile {
-                            required property var modelData
+                    delegate: WallpaperShapeTile {
+                        required property var modelData
 
-                            width: root.tileWidth
-                            filePath: modelData.path
-                            fileName: modelData.fileName
-                            mediaKind: modelData.kind
-                            shapeKey: root.shapeFor(modelData)
-                            selected: root.selectedPath === modelData.path
-                            onActivated: root.applyWallpaper(modelData)
-                        }
+                        width: root.tileWidth
+                        filePath: modelData.path
+                        fileName: modelData.fileName
+                        mediaKind: modelData.kind
+                        shapeKey: root.shapeFor(modelData)
+                        selected: root.selectedPath === modelData.path
+                        onActivated: root.applyWallpaper(modelData)
                     }
                 }
+            }
 
-                Column {
-                    anchors.centerIn: parent
-                    width: Math.min(parent.width - 48, 420)
-                    spacing: 14
-                    visible: root.filteredWalls.length === 0
+            Column {
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 48, 420)
+                spacing: 14
+                visible: root.filteredWalls.length === 0
 
-                    Item {
-                        width: parent.width
-                        height: 88
+                Item {
+                    width: parent.width
+                    height: 88
 
-                        Text {
-                            id: oopsBack
-                            anchors.centerIn: parent
-                            text: "Oops!"
-                            rotation: -7
-                            color: Qt.alpha(Theme.primaryContainer, 0.9)
-                            font.pixelSize: 56
-                            font.bold: true
-                            font.family: "Sans Serif"
-                            style: Text.Outline
-                            styleColor: Qt.alpha(Theme.primary, 0.08)
-                            renderType: Text.NativeRendering
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            anchors.verticalCenterOffset: -2
-                            text: "Oops!"
-                            rotation: -7
-                            color: Theme.backgroundForeground
-                            font.pixelSize: 56
-                            font.bold: true
-                            font.family: "Sans Serif"
-                            renderType: Text.NativeRendering
-                        }
+                    Text {
+                        id: oopsBack
+                        anchors.centerIn: parent
+                        text: "Oops!"
+                        rotation: -7
+                        color: Qt.alpha(Theme.primaryContainer, 0.9)
+                        font.pixelSize: 56
+                        font.bold: true
+                        font.family: "Sans Serif"
+                        style: Text.Outline
+                        styleColor: Qt.alpha(Theme.primary, 0.08)
+                        renderType: Text.NativeRendering
                     }
 
                     Text {
-                        width: parent.width
-                        text: root.normalizedQuery
-                            ? `No ${root.wallMode === "video" ? "live" : "static"} walls found for "${root.searchQuery}"`
-                            : `No ${root.wallMode === "video" ? "live" : "static"} walls found in ~/Pictures/Wallpaper(s)`
-                        color: Theme.surfaceVariantForeground
-                        opacity: 0.86
-                        font.pixelSize: 14
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -2
+                        text: "Oops!"
+                        rotation: -7
+                        color: Theme.backgroundForeground
+                        font.pixelSize: 56
+                        font.bold: true
+                        font.family: "Sans Serif"
                         renderType: Text.NativeRendering
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.Wrap
                     }
+                }
 
-                    Rectangle {
-                        width: parent.width
-                        radius: 18
-                        color: Qt.alpha(Theme.surfaceContainer, 0.36)
-                        border.width: 1
-                        border.color: Qt.alpha(Theme.outlineSoft, 0.22)
-                        implicitHeight: debugColumn.implicitHeight + 18
+                Text {
+                    width: parent.width
+                    text: root.normalizedQuery
+                        ? `No ${root.wallMode === "video" ? "live" : "static"} walls found for "${root.searchQuery}"`
+                        : `No ${root.wallMode === "video" ? "live" : "static"} walls found in ~/Pictures/Wallpaper(s)`
+                    color: Theme.surfaceVariantForeground
+                    opacity: 0.86
+                    font.pixelSize: 14
+                    renderType: Text.NativeRendering
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                }
 
-                        Column {
-                            id: debugColumn
-                            anchors.fill: parent
-                            anchors.margins: 12
-                            spacing: 6
+                Rectangle {
+                    width: parent.width
+                    radius: 18
+                    color: Qt.alpha(Theme.surfaceContainer, 0.36)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.outlineSoft, 0.22)
+                    implicitHeight: debugColumn.implicitHeight + 18
 
-                            Text {
-                                text: `debug: ${root.debugLastScanCount} item(s), exit ${root.debugLastExitCode}`
-                                color: Theme.backgroundForeground
-                                font.pixelSize: 12
-                                font.bold: true
-                                renderType: Text.NativeRendering
-                            }
+                    Column {
+                        id: debugColumn
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 6
 
-                            Text {
-                                width: parent.width
-                                text: `dirs: ${(root.existingScanDirectories.length > 0 ? root.existingScanDirectories : root.scanDirectories).join("  |  ")}`
-                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
-                                font.pixelSize: 11
-                                wrapMode: Text.Wrap
-                                renderType: Text.NativeRendering
-                            }
+                        Text {
+                            text: `debug: ${root.debugLastScanCount} item(s), exit ${root.debugLastExitCode}`
+                            color: Theme.backgroundForeground
+                            font.pixelSize: 12
+                            font.bold: true
+                            renderType: Text.NativeRendering
+                        }
 
-                            Text {
-                                width: parent.width
-                                visible: root.debugDirectorySignature.length > 0
-                                text: `signature: ${root.debugDirectorySignature.split("\n").join(" | ")}`
-                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.72)
-                                font.pixelSize: 10
-                                wrapMode: Text.Wrap
-                                renderType: Text.NativeRendering
-                            }
+                        Text {
+                            width: parent.width
+                            text: `dirs: ${(root.existingScanDirectories.length > 0 ? root.existingScanDirectories : root.scanDirectories).join("  |  ")}`
+                            color: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
+                            font.pixelSize: 11
+                            wrapMode: Text.Wrap
+                            renderType: Text.NativeRendering
+                        }
 
-                            Text {
-                                width: parent.width
-                                visible: root.debugScanError.length > 0
-                                text: `stderr: ${root.debugScanError.trim()}`
-                                color: Qt.alpha(Theme.errorContainerForeground, 0.92)
-                                font.pixelSize: 11
-                                wrapMode: Text.Wrap
-                                renderType: Text.NativeRendering
-                            }
+                        Text {
+                            width: parent.width
+                            visible: root.debugDirectorySignature.length > 0
+                            text: `signature: ${root.debugDirectorySignature.split("\n").join(" | ")}`
+                            color: Qt.alpha(Theme.surfaceVariantForeground, 0.72)
+                            font.pixelSize: 10
+                            wrapMode: Text.Wrap
+                            renderType: Text.NativeRendering
+                        }
 
-                            Text {
-                                width: parent.width
-                                visible: root.debugScanCommand.length > 0
-                                text: `cmd: ${root.debugScanCommand}`
-                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.7)
-                                font.pixelSize: 10
-                                wrapMode: Text.Wrap
-                                renderType: Text.NativeRendering
-                            }
+                        Text {
+                            width: parent.width
+                            visible: root.debugScanError.length > 0
+                            text: `stderr: ${root.debugScanError.trim()}`
+                            color: Qt.alpha(Theme.errorContainerForeground, 0.92)
+                            font.pixelSize: 11
+                            wrapMode: Text.Wrap
+                            renderType: Text.NativeRendering
+                        }
 
-                            Text {
-                                width: parent.width
-                                text: root.debugScanOutput.trim().length > 0
-                                    ? `sample: ${root.debugScanOutput.trim().split("\n").slice(0, 3).join(" | ")}`
-                                    : "sample: no scan output yet"
-                                color: Qt.alpha(Theme.surfaceVariantForeground, 0.86)
-                                font.pixelSize: 11
-                                wrapMode: Text.Wrap
-                                renderType: Text.NativeRendering
-                            }
+                        Text {
+                            width: parent.width
+                            visible: root.debugScanCommand.length > 0
+                            text: `cmd: ${root.debugScanCommand}`
+                            color: Qt.alpha(Theme.surfaceVariantForeground, 0.7)
+                            font.pixelSize: 10
+                            wrapMode: Text.Wrap
+                            renderType: Text.NativeRendering
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.debugScanOutput.trim().length > 0
+                                ? `sample: ${root.debugScanOutput.trim().split("\n").slice(0, 3).join(" | ")}`
+                                : "sample: no scan output yet"
+                            color: Qt.alpha(Theme.surfaceVariantForeground, 0.86)
+                            font.pixelSize: 11
+                            wrapMode: Text.Wrap
+                            renderType: Text.NativeRendering
                         }
                     }
                 }

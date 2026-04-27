@@ -52,7 +52,7 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Qt.alpha(expanded ? Theme.primarySoft : Theme.surfaceContainer, 0.4)
+        color: Qt.alpha(expanded ? Theme.primarySoft : Theme.surfaceContainer, 0.9)
         Behavior on color {
                 ColorAnimation {
                     duration: 500 

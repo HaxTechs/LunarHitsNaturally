@@ -44,6 +44,10 @@ Item {
 
     implicitWidth: 680
     implicitHeight: 700
+    readonly property bool showWallpaperAtmosphere: CommandCenterState.currentPage === "wallpapers"
+    readonly property int pageInset: root.showWallpaperAtmosphere ? 26 : 24
+    readonly property int pageTopInset: root.showWallpaperAtmosphere ? 0 : 16
+    readonly property int pageBottomInset: root.showWallpaperAtmosphere ? 0 : 16
 
     Rectangle {
         anchors.fill: parent
@@ -57,10 +61,10 @@ Item {
         id: pageStack
         anchors {
             fill: parent
-            leftMargin: 24
-            rightMargin: 24
-            topMargin: 24
-            bottomMargin: 166
+            leftMargin: root.pageInset
+            rightMargin: root.pageInset
+            topMargin: root.pageTopInset
+            bottomMargin: root.pageBottomInset
         }
         currentIndex: root.currentIndex
 
@@ -90,12 +94,32 @@ Item {
         }
     }
 
+    Rectangle {
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+        height: 212
+        radius: 35
+        color: "transparent"
+        visible: root.showWallpaperAtmosphere
+        z: 1
+        gradient: Gradient {
+            orientation: Gradient.Vertical
+            GradientStop { position: 0.0; color: "#00000000" }
+            GradientStop { position: 0.38; color: Qt.alpha(Theme.scrim, 0.08) }
+            GradientStop { position: 1.0; color: Qt.alpha(Theme.surfaceDim, 1.0) }
+        }
+    }
+
     CommandSearchBar {
         id: searchBar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: navbar.top
         anchors.bottomMargin: 8
         placeholderText: root.currentSearchPlaceholder
+        z: 2
     }
 
     CNavbar {
@@ -106,5 +130,6 @@ Item {
         pages: root.pages
         currentPage: CommandCenterState.currentPage
         onPageRequested: pageId => CommandCenterState.setPage(pageId)
+        z: 2
     }
 }
