@@ -104,7 +104,7 @@ Item {
         id: searchBar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: navbar.top
-        anchors.bottomMargin: 12
+        anchors.bottomMargin: 8
         placeholderText: root.currentSearchPlaceholder
     }
 

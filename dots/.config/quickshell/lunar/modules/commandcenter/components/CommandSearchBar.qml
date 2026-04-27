@@ -12,11 +12,23 @@ FocusScope {
     required property string placeholderText
 
     readonly property bool expanded: CommandCenterState.searchActive || CommandCenterState.searchQuery.length > 0 || input.activeFocus
-    readonly property real collapsedWidth: 250
-    readonly property real expandedWidth: Math.min(560, parent ? parent.width - 80 : 560)
+    readonly property real collapsedWidth: 300
+    readonly property real expandedWidth: Math.min(360, parent ? parent.width - 80 : 360)
 
     implicitWidth: expanded ? expandedWidth : collapsedWidth
-    implicitHeight: 42
+    implicitHeight: expanded ? 45 : 35
+
+    function collapseSearch(clearQuery = false) {
+        if (clearQuery) {
+            input.text = ""
+            CommandCenterState.clearSearch()
+        } else {
+            CommandCenterState.deactivateSearch()
+        }
+
+        input.focus = false
+        root.focus = true
+    }
 
     onExpandedChanged: {
         if (expanded)
@@ -30,12 +42,25 @@ FocusScope {
         }
     }
 
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: 240
+            easing.type: Easing.OutCubic
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Qt.alpha(Theme.surfaceContainerHigh, 0.92)
+        color: Qt.alpha(expanded ? Theme.primarySoft : Theme.surfaceContainer, 0.4)
+        Behavior on color {
+                ColorAnimation {
+                    duration: 500 
+                    easing.type: Easing.OutCubic
+                }
+            }        
         border.width: 1
-        border.color: Qt.alpha(Theme.outlineSoft, 0.24)
+        border.color: Qt.alpha(Theme.outlineSoft, 0.16)
     }
 
     ShellIcon {
@@ -80,6 +105,10 @@ FocusScope {
             else
                 CommandCenterState.deactivateSearch()
         }
+        Keys.onEscapePressed: event => {
+            root.collapseSearch(input.text.length > 0)
+            event.accepted = true
+        }
 
         Component.onCompleted: cursorPosition = text.length
     }
@@ -113,10 +142,16 @@ FocusScope {
             }
         }
 
+        Rectangle {
+            anchors.fill: parent
+            radius: 8
+            color: Qt.alpha(Theme.errorContainer, 0.56)
+        }
+
         ShellIcon {
             anchors.centerIn: parent
             iconName: "close"
-            iconColor: Qt.alpha(Theme.backgroundForeground, 0.88)
+            iconColor: Theme.errorContainerForeground
             implicitSize: 16
         }
 
@@ -124,11 +159,7 @@ FocusScope {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                CommandCenterState.clearSearch()
-                input.text = ""
-                input.forceActiveFocus()
-            }
+            onClicked: root.collapseSearch(true)
         }
     }
 
