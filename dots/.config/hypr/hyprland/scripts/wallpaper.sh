@@ -6,11 +6,14 @@ set -e
 
 WALLPAPER_DIR="$HOME/Pictures/Wallpapers"
 CACHE_DIR="$HOME/.cache/lunar"
+SPAN_CACHE_DIR="$CACHE_DIR/span-cache"
 CONFIG_DIR="$HOME/.config"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 CURRENT_WALLPAPER="$CACHE_DIR/current-wallpaper"
 MATUGEN_CONFIG="$CONFIG_DIR/matugen/config.toml"
 MATUGEN_SOURCE_COLOR_INDEX="${MATUGEN_SOURCE_COLOR_INDEX:-0}"
+AUTO_SPAN_WALLPAPERS="${AUTO_SPAN_WALLPAPERS:-1}"
+WALLPAPER_SPAN_HELPER="$CONFIG_DIR/hypr/hyprland/scripts/wallpaper-span.sh"
 
 # Colors
 BLUE='\033[0;34m'
@@ -23,6 +26,10 @@ log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
 log_success() { echo -e "${GREEN}[✓]${NC} $1"; }
 log_error() { echo -e "${RED}[✗]${NC} $1"; exit 1; }
 log_warn() { echo -e "${YELLOW}[⚠]${NC} $1"; }
+
+ensure_cache_dirs() {
+    mkdir -p "$CACHE_DIR" "$SPAN_CACHE_DIR"
+}
 
 kconfig_writer() {
     if command -v kwriteconfig6 &> /dev/null; then
@@ -198,6 +205,98 @@ apply_color_system() {
     log_success "🎨 Color system fully applied!"
 }
 
+apply_with_transition() {
+    local image="$1"
+    local outputs="$2"
+    local transition="$3"
+    local duration="$4"
+    local -a base_cmd=(awww img "$image")
+
+    if [[ -n "$outputs" ]]; then
+        base_cmd+=(--outputs "$outputs")
+    fi
+
+    case "$transition" in
+        wave)
+            "${base_cmd[@]}" \
+                --transition-type wave \
+                --transition-duration "$duration" \
+                --transition-fps 60 \
+                --transition-angle 30 \
+                --transition-step 90
+            ;;
+        grow)
+            "${base_cmd[@]}" \
+                --transition-type grow \
+                --transition-duration "$duration" \
+                --transition-fps 60 \
+                --transition-pos "$(get_cursor_position)"
+            ;;
+        outer)
+            "${base_cmd[@]}" \
+                --transition-type outer \
+                --transition-duration "$duration" \
+                --transition-fps 60 \
+                --transition-pos "0.5,0.5"
+            ;;
+        fade)
+            "${base_cmd[@]}" \
+                --transition-type fade \
+                --transition-duration "$duration" \
+                --transition-fps 60
+            ;;
+        wipe)
+            "${base_cmd[@]}" \
+                --transition-type wipe \
+                --transition-duration "$duration" \
+                --transition-fps 60 \
+                --transition-angle 45
+            ;;
+        *)
+            "${base_cmd[@]}" \
+                --transition-type simple \
+                --transition-duration "$duration" \
+                --transition-fps 60
+            ;;
+    esac
+}
+
+maybe_apply_spanned_wallpaper() {
+    local wallpaper="$1"
+    local transition="$2"
+    local duration="$3"
+    [[ "$AUTO_SPAN_WALLPAPERS" == "1" ]] || return 1
+    [[ -x "$WALLPAPER_SPAN_HELPER" ]] || return 1
+
+    local helper_output helper_status
+    helper_output="$("$WALLPAPER_SPAN_HELPER" apply "$wallpaper" "$transition" "$duration" 2>&1)" || helper_status=$?
+    helper_status="${helper_status:-0}"
+
+    case "$helper_status" in
+        0)
+            if [[ -n "$helper_output" ]]; then
+                while IFS= read -r line; do
+                    [[ -n "$line" ]] && log_info "$line"
+                done <<< "$helper_output"
+            fi
+            return 0
+            ;;
+        1)
+            return 1
+            ;;
+        *)
+            if [[ -n "$helper_output" ]]; then
+                while IFS= read -r line; do
+                    [[ -n "$line" ]] && log_warn "Auto-span: $line"
+                done <<< "$helper_output"
+            else
+                log_warn "Auto-span helper failed"
+            fi
+            return 1
+            ;;
+    esac
+}
+
 # Switch between color schemes
 switch_scheme() {
     local new_scheme="$1"
@@ -303,44 +402,33 @@ set_wallpaper() {
     if [ ! -f "$wallpaper" ]; then
         log_error "Wallpaper not found: $wallpaper"
     fi
+
+    ensure_cache_dirs
     
     log_info "Setting wallpaper with $transition transition..."
+
+    if maybe_apply_spanned_wallpaper "$wallpaper" "$transition" "$duration"; then
+        echo "$wallpaper" > "$CURRENT_WALLPAPER"
+        log_success "Wallpaper spanned across monitors: $(basename "$wallpaper")"
+        generate_theme "$wallpaper" "$scheme" "$mode"
+        return 0
+    fi
     
     case "$transition" in
         wave)
-            awww img "$wallpaper" \
-                --transition-type wave \
-                --transition-duration "$duration" \
-                --transition-fps 60 \
-                --transition-angle 30 \
-                --transition-step 90
+            apply_with_transition "$wallpaper" "" "wave" "$duration"
             ;;
         grow)
-            awww img "$wallpaper" \
-                --transition-type grow \
-                --transition-duration "$duration" \
-                --transition-fps 60 \
-                --transition-pos "$(get_cursor_position)"
+            apply_with_transition "$wallpaper" "" "grow" "$duration"
             ;;
         outer)
-            awww img "$wallpaper" \
-                --transition-type outer \
-                --transition-duration "$duration" \
-                --transition-fps 60 \
-                --transition-pos "0.5,0.5"
+            apply_with_transition "$wallpaper" "" "outer" "$duration"
             ;;
         fade)
-            awww img "$wallpaper" \
-                --transition-type fade \
-                --transition-duration "$duration" \
-                --transition-fps 60
+            apply_with_transition "$wallpaper" "" "fade" "$duration"
             ;;
         wipe)
-            awww img "$wallpaper" \
-                --transition-type wipe \
-                --transition-duration "$duration" \
-                --transition-fps 60 \
-                --transition-angle 45
+            apply_with_transition "$wallpaper" "" "wipe" "$duration"
             ;;
         random)
             local transitions=(wave grow outer fade wipe slide)
