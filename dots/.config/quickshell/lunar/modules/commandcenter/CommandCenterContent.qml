@@ -100,7 +100,7 @@ Item {
             right: parent.right
             bottom: parent.bottom
         }
-        height: 212
+        height: 272
         radius: 35
         color: "transparent"
         visible: root.showWallpaperAtmosphere
@@ -111,6 +111,15 @@ Item {
             GradientStop { position: 0.38; color: Qt.alpha(Theme.scrim, 0.08) }
             GradientStop { position: 1.0; color: Qt.alpha(Theme.surfaceDim, 1.0) }
         }
+    }
+
+    WallpaperColorStrip {
+        id: colorStrip
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: searchBar.top
+        anchors.bottomMargin: 8
+        visible: root.showWallpaperAtmosphere
+        z: 2
     }
 
     CommandSearchBar {

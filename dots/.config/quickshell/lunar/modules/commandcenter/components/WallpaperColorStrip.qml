@@ -26,11 +26,12 @@ Item {
     ]
     readonly property var previewShapes: [
         "circle",
-        "slanted",
-        "arch",
         "pill",
-        "ghostish",
+        "ghostish",        
+
+        "arch",
         "fan",
+        "slanted",
         "arrow"
     ]
     readonly property var previewColors: [
@@ -52,9 +53,10 @@ Item {
             if (root.schemeItems[index].id === root.currentScheme)
                 return root.schemeItems[index].label
         }
-
         return "Auto"
     }
+
+    readonly property real swatchSize: 26
 
     property real horizontalPadding: 10
     property real verticalPadding: 7
@@ -92,40 +94,17 @@ Item {
         ])
     }
 
-    function swatchWidth(shapeKey) {
-        switch (shapeKey) {
-        case "pill":
-            return 40
-        case "arrow":
-            return 36
-        case "slanted":
-        case "fan":
-            return 34
-        default:
-            return 28
-        }
-    }
-
-    function swatchHeight(shapeKey) {
-        switch (shapeKey) {
-        case "pill":
-            return 18
-        default:
-            return 24
-        }
-    }
-
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
-        color: Qt.alpha(Theme.surfaceContainer, 0.92)
+        radius: height / 3
+        color: Theme.surfaceContainer
         border.width: 1
         border.color: Qt.alpha(Theme.outlineSoft, 0.18)
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: height / 3
         color: "transparent"
         border.width: 1
         border.color: Qt.alpha(Theme.primaryContainerForeground, 0.04)
@@ -141,9 +120,7 @@ Item {
             width: schemeRow.implicitWidth + 18
             height: 34
             radius: height / 2
-            color: Qt.alpha(Theme.surfaceContainerHighest, 0.94)
-            border.width: 1
-            border.color: Qt.alpha(Theme.outlineSoft, 0.18)
+            color: Qt.alpha(Theme.primarySoft, 0.94)
 
             Row {
                 id: schemeRow
@@ -173,8 +150,10 @@ Item {
             }
         }
 
+        // Swatch row — all shapes in identical square containers, evenly spaced
         Row {
-            spacing: 7
+            spacing: 5
+            anchors.verticalCenter: parent.verticalCenter
 
             Repeater {
                 model: root.previewShapes.length
@@ -182,14 +161,16 @@ Item {
                 delegate: Item {
                     required property int index
 
-                    width: root.swatchWidth(root.previewShapes[index])
-                    height: root.swatchHeight(root.previewShapes[index])
+                    // Every swatch is the same square — the shape fills it naturally
+                    width:  root.swatchSize
+                    height: root.swatchSize
+                    anchors.verticalCenter: parent.verticalCenter
 
                     MaterialShape {
                         anchors.fill: parent
-                        insetRatio: 0.02
-                        preserveAspectRatio: true
-                        shapeKey: root.previewShapes[index]
+                        insetRatio:          0.02
+                        preserveAspectRatio: false
+                        shapeKey:  root.previewShapes[index]
                         fillColor: root.previewColors[index % root.previewColors.length]
                     }
                 }

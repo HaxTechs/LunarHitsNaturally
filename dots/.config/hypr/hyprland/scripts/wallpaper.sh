@@ -301,6 +301,7 @@ maybe_apply_spanned_wallpaper() {
 switch_scheme() {
     local new_scheme="$1"
     local wallpaper="$2"
+    local mode="${3:-}"
     
     if [ -z "$wallpaper" ]; then
         if [ -f "$CURRENT_WALLPAPER" ]; then
@@ -309,9 +310,26 @@ switch_scheme() {
             log_error "No wallpaper specified and no current wallpaper found"
         fi
     fi
+
+    if [ -z "$mode" ] && [ -f "$STATE_DIR/active-scheme.json" ]; then
+        mode=$(python3 - "$STATE_DIR/active-scheme.json" <<'PY'
+import json
+import sys
+
+try:
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        payload = json.load(handle)
+    print(payload.get("mode", "dark"))
+except Exception:
+    print("dark")
+PY
+)
+    fi
+
+    mode="${mode:-dark}"
     
     log_info "Switching to $new_scheme scheme..."
-    generate_theme "$wallpaper" "$new_scheme"
+    generate_theme "$wallpaper" "$new_scheme" "$mode"
 }
 
 # Switch between light/dark modes
@@ -352,9 +370,13 @@ list_schemes() {
 Available color schemes:
   scheme-tonal-spot   - Material 3 default (balanced, natural)
   scheme-vibrant      - High saturation (vivid)
-  scheme-monochrome   - Desaturated (minimalist)
   scheme-expressive   - Bold, artistic colors
-  scheme-neutral      - Neutral, balanced
+  scheme-rainbow      - Hue-shifted playful palette
+  scheme-fruit-salad  - Fresh and colorful accent split
+  scheme-monochrome   - Desaturated, minimal palette
+  scheme-neutral      - Neutral, balanced palette
+  scheme-content      - Content-first harmonized colors
+  scheme-fidelity     - Closest to source image color
 
 Use: $(basename "$0") scheme <scheme-name>
 Example: $(basename "$0") scheme scheme-vibrant
@@ -577,9 +599,13 @@ TRANSITIONS:
 COLOR SCHEMES:
     scheme-tonal-spot   Material 3 default (balanced)
     scheme-vibrant      High saturation (vivid)
-    scheme-monochrome   Desaturated (minimalist)
     scheme-expressive   Bold, artistic colors
+    scheme-rainbow      Hue-shifted playful palette
+    scheme-fruit-salad  Fresh colorful split palette
+    scheme-monochrome   Desaturated (minimalist)
     scheme-neutral      Neutral, balanced
+    scheme-content      Content-first harmonized palette
+    scheme-fidelity     Closest to source image
 
 MODES:
     light               Bright theme for daytime
