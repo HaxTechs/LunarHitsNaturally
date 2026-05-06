@@ -55,6 +55,7 @@ PanelWindow {
 
         shapeKey: root.resolvedShape
         surfaceOpacity: root.barOptions.translucent ? root.barSurfaceOpacity : 0.96
+        screenModel: root.screenModel
         verticalMode: root.verticalMode
     }
 }

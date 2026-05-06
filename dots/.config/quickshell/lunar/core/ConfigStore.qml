@@ -13,6 +13,39 @@ Singleton {
     readonly property alias options: configAdapter
     readonly property string filePath: Paths.lunarConfigFile
     property bool ready: false
+    readonly property var materialShapeKeys: [
+        "circle",
+        "square",
+        "slanted",
+        "arch",
+        "semicircle",
+        "oval",
+        "pill",
+        "triangle",
+        "arrow",
+        "fan",
+        "diamond",
+        "clamshell",
+        "pentagon",
+        "gem",
+        "verysunny",
+        "sunny",
+        "cookie4",
+        "clover4",
+        "clover8",
+        "burst",
+        "softburst",
+        "boom",
+        "softboom",
+        "flower",
+        "puffy",
+        "puffydiamond",
+        "ghostish",
+        "pixelcircle",
+        "pixeltriangle",
+        "bun",
+        "heart"
+    ]
 
     function clampInt(value, min, max) {
         return Math.max(min, Math.min(max, Math.round(Number(value))))
@@ -50,6 +83,31 @@ Singleton {
 
     function setBarTranslucent(value) {
         configAdapter.bar.translucent = !!value
+    }
+
+    function setWorkspaceCount(value) {
+        configAdapter.bar.workspaces.shown = clampInt(value, 1, 16)
+    }
+
+    function setWorkspaceEmptyShape(value) {
+        if (!root.materialShapeKeys.includes(value))
+            return
+
+        configAdapter.bar.workspaces.emptyShape = value
+    }
+
+    function setWorkspaceOccupiedShape(value) {
+        if (!root.materialShapeKeys.includes(value))
+            return
+
+        configAdapter.bar.workspaces.occupiedShape = value
+    }
+
+    function setWorkspaceActiveShape(value) {
+        if (!root.materialShapeKeys.includes(value))
+            return
+
+        configAdapter.bar.workspaces.activeShape = value
     }
 
     function setBarShowScreenName(value) {
@@ -111,6 +169,12 @@ Singleton {
                 property int radius: 22
                 property bool translucent: true
                 property bool showScreenName: true
+                property JsonObject workspaces: JsonObject {
+                    property int shown: 8
+                    property string emptyShape: "arch"
+                    property string occupiedShape: "fan"
+                    property string activeShape: "pixelcircle"
+                }
             }
 
             property JsonObject clock: JsonObject {

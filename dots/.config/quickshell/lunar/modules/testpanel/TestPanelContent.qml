@@ -13,10 +13,12 @@ Item {
 
     readonly property var barOptions: ConfigStore.options.bar
     readonly property var clockOptions: ConfigStore.options.clock
+    readonly property var workspaceOptions: ConfigStore.options.bar.workspaces
     readonly property bool verticalBarMode: root.barOptions.position === "left" || root.barOptions.position === "right"
     readonly property var availableBarShapes: root.verticalBarMode
         ? ["clamshell", "arch", "fan", "pill"]
         : ["slanted", "clamshell", "arch", "fan", "pill"]
+    readonly property var availableWorkspaceShapes: ConfigStore.materialShapeKeys
     readonly property string selectedBarShape: {
         if (root.verticalBarMode && root.barOptions.shape === "slanted")
             return "clamshell"
@@ -147,6 +149,60 @@ Item {
                     value: root.barOptions.opacity ?? 72
                     editable: true
                     onValueModified: ConfigStore.setBarOpacity(value)
+                }
+
+                Text {
+                    text: "Workspaces shown"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                SpinBox {
+                    Layout.fillWidth: true
+                    from: 1
+                    to: 16
+                    value: root.workspaceOptions.shown ?? 8
+                    editable: true
+                    onValueModified: ConfigStore.setWorkspaceCount(value)
+                }
+
+                Text {
+                    text: "Empty shape"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: root.availableWorkspaceShapes
+                    currentIndex: model.indexOf(root.workspaceOptions.emptyShape || "arch")
+                    onActivated: index => ConfigStore.setWorkspaceEmptyShape(model[index])
+                }
+
+                Text {
+                    text: "Occupied shape"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: root.availableWorkspaceShapes
+                    currentIndex: model.indexOf(root.workspaceOptions.occupiedShape || "fan")
+                    onActivated: index => ConfigStore.setWorkspaceOccupiedShape(model[index])
+                }
+
+                Text {
+                    text: "Active shape"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: root.availableWorkspaceShapes
+                    currentIndex: model.indexOf(root.workspaceOptions.activeShape || "pixelcircle")
+                    onActivated: index => ConfigStore.setWorkspaceActiveShape(model[index])
                 }
 
             }

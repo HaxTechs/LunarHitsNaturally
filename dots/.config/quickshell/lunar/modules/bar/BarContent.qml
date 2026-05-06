@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
-
 import "../../components"
 import "../../theme"
 import "."
@@ -13,6 +11,7 @@ Item {
 
     required property string shapeKey
     required property real surfaceOpacity
+    required property var screenModel
     property bool verticalMode: false
     readonly property string effectiveShapeKey: (root.verticalMode && root.shapeKey === "slanted")
         ? "clamshell"
@@ -65,35 +64,39 @@ Item {
         contentTopPadding: root.verticalMode ? 18 : 8
         contentBottomPadding: root.verticalMode ? 18 : 8
 
-        RowLayout {
+        Item {
             id: horizontalBarContent
             anchors.fill: parent
-            spacing: 14
             visible: !root.verticalMode
 
-            Item {
-                Layout.fillWidth: true
-                implicitWidth: 1
-                implicitHeight: 1
+            WorkspaceSection {
+                anchors.centerIn: parent
+                screenModel: root.screenModel
+                verticalMode: false
             }
 
-            ClockSection {}
+            ClockSection {
+                anchors.right: parent.right
+                anchors.rightMargin: 0
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
 
-        ColumnLayout {
+        Item {
             id: verticalBarContent
             anchors.fill: parent
-            spacing: 14
             visible: root.verticalMode
 
-            Item {
-                Layout.fillHeight: true
-                implicitWidth: 1
-                implicitHeight: 1
+            WorkspaceSection {
+                anchors.centerIn: parent
+                screenModel: root.screenModel
+                verticalMode: true
             }
 
             Item {
-                Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 0
                 implicitWidth: rotatedClock.implicitWidth
                 implicitHeight: rotatedClock.implicitHeight
 

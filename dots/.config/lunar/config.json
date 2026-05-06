@@ -7,7 +7,13 @@
         "shape": "slanted",
         "showScreenName": true,
         "translucent": true,
-        "verticalMargin": 6
+        "verticalMargin": 6,
+        "workspaces": {
+            "activeShape": "pixelcircle",
+            "emptyShape": "arch",
+            "occupiedShape": "fan",
+            "shown": 8
+        }
     },
     "clock": {
         "showSeconds": false,
