@@ -42,7 +42,7 @@ Item {
         width: root.activeDelegate ? root.activeDelegate.width : 32
         height: root.activeDelegate ? root.activeDelegate.height : 42
         radius: height / 2
-        color: Qt.alpha(Theme.primarySoft, 0.5)
+        color: Qt.alpha(Theme.primarySoft, 0.6)
         visible: root.activeDelegate !== null
 
         Behavior on x {
