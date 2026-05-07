@@ -60,6 +60,21 @@ toggle_shape_gallery() {
     toggle_ui_state "shape-gallery"
 }
 
+set_workspace_numbers_state() {
+    local next_state="$1"
+    local file_path="/tmp/lunar-workspace-numbers.state"
+
+    case "$next_state" in
+        down|up)
+            printf '%s\n' "$next_state" > "$file_path"
+            ;;
+        *)
+            safe_notify "Lunar" "Unknown workspace number state: $next_state"
+            return 1
+            ;;
+    esac
+}
+
 toggle_ui_state() {
     local name="$1"
     local file_path="/tmp/lunar-${name}.state"
@@ -89,6 +104,12 @@ case "$ACTION" in
         ;;
     shape-gallery)
         toggle_shape_gallery
+        ;;
+    workspace-numbers-down)
+        set_workspace_numbers_state down
+        ;;
+    workspace-numbers-up)
+        set_workspace_numbers_state up
         ;;
     settings)
         exec "$LAUNCH_FIRST_AVAILABLE" "gnome-control-center" "systemsettings"

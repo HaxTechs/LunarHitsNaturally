@@ -205,6 +205,21 @@ Item {
                     onActivated: index => ConfigStore.setWorkspaceActiveShape(model[index])
                 }
 
+                Text {
+                    text: "Number reveal delay"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 13
+                }
+
+                SpinBox {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: 400
+                    value: root.workspaceOptions.numberRevealDelay ?? 90
+                    editable: true
+                    onValueModified: ConfigStore.setWorkspaceNumberRevealDelay(value)
+                }
+
             }
 
             Rectangle {

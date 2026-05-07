@@ -110,6 +110,10 @@ Singleton {
         configAdapter.bar.workspaces.activeShape = value
     }
 
+    function setWorkspaceNumberRevealDelay(value) {
+        configAdapter.bar.workspaces.numberRevealDelay = clampInt(value, 0, 400)
+    }
+
     function setBarShowScreenName(value) {
         configAdapter.bar.showScreenName = !!value
     }
@@ -174,6 +178,7 @@ Singleton {
                     property string emptyShape: "arch"
                     property string occupiedShape: "fan"
                     property string activeShape: "pixelcircle"
+                    property int numberRevealDelay: 90
                 }
             }
 

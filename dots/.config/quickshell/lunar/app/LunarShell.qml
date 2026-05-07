@@ -69,4 +69,16 @@ ShellRoot {
             ShapeGalleryState.close()
         }
     }
+
+    IpcHandler {
+        target: "lunar.workspace-numbers"
+
+        function down(): void {
+            WorkspaceUiState.setSuperDown(true)
+        }
+
+        function up(): void {
+            WorkspaceUiState.setSuperDown(false)
+        }
+    }
 }

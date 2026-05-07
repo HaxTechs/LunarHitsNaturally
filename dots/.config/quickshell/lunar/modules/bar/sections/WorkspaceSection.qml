@@ -19,9 +19,10 @@ Item {
     readonly property int activeWorkspaceId: root.hyprMonitor?.activeWorkspace?.id || Hyprland.focusedWorkspace?.id || 1
     readonly property int workspaceGroup: Math.floor(Math.max(0, root.activeWorkspaceId - 1) / root.workspacesShown)
     readonly property int slotSize: root.verticalMode ? 20 : 18
-    readonly property int shapeSize: root.verticalMode ? 35 : 35
-    readonly property int activeShapeSize: root.verticalMode ? 32 : 35
+    readonly property int shapeSize: root.verticalMode ? 40 : 40
+    readonly property int activeShapeSize: root.verticalMode ? 40 : 40
     readonly property int spacing: root.verticalMode ? 7 : 9
+    property bool showNumbers: false
 
     function workspaceIdAt(index) {
         return (root.workspaceGroup * root.workspacesShown) + index + 1
@@ -41,6 +42,26 @@ Item {
     implicitHeight: root.verticalMode
         ? (root.slotSize * root.workspacesShown) + (root.spacing * Math.max(0, root.workspacesShown - 1))
         : root.slotSize
+
+    Timer {
+        id: revealNumbersTimer
+        interval: Math.max(0, root.workspaceOptions.numberRevealDelay || 90)
+        repeat: false
+        onTriggered: root.showNumbers = true
+    }
+
+    Connections {
+        target: WorkspaceUiState
+
+        function onSuperDownChanged() {
+            if (WorkspaceUiState.superDown) {
+                revealNumbersTimer.restart()
+            } else {
+                revealNumbersTimer.stop()
+                root.showNumbers = false
+            }
+        }
+    }
 
     Column {
         anchors.centerIn: parent
@@ -90,7 +111,14 @@ Item {
                 : occupiedWorkspace
                     ? Qt.alpha(Theme.secondaryContainerForeground, 0.12)
                     : Qt.alpha(Theme.outlineSoft, 0.08)
+            readonly property color resolvedTextColor: activeWorkspace
+                ? Theme.primaryForeground
+                : occupiedWorkspace
+                    ? Theme.secondaryContainerForeground
+                    : Theme.surfaceForeground
             readonly property int resolvedShapeSize: activeWorkspace ? root.activeShapeSize : root.shapeSize
+            readonly property bool showWorkspaceNumber: activeWorkspace || occupiedWorkspace || root.showNumbers
+            readonly property bool showWorkspaceDot: !activeWorkspace && !occupiedWorkspace && !root.showNumbers
 
             width: root.slotSize
             height: root.slotSize
@@ -119,6 +147,55 @@ Item {
                     shapeKey: parent.parent.resolvedShapeKey
                     fillColor: parent.parent.resolvedColor
                     preserveAspectRatio: true
+                }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: workspaceId
+                color: resolvedTextColor
+                font.pixelSize: activeWorkspace ? 10 : 10
+                font.bold: activeWorkspace || occupiedWorkspace
+                renderType: Text.NativeRendering
+                opacity: parent.showWorkspaceNumber ? (activeWorkspace ? 1 : occupiedWorkspace ? 0.96 : 0.9) : 0
+                scale: parent.showWorkspaceNumber ? 1 : 0.7
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 160
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 190
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: root.verticalMode ? 4 : 4
+                height: width
+                radius: width / 2
+                color: Qt.alpha(Theme.surfaceForeground, 0.42)
+                opacity: parent.showWorkspaceDot ? 1 : 0
+                scale: parent.showWorkspaceDot ? 1 : 0.72
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 160
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
                 }
             }
 
