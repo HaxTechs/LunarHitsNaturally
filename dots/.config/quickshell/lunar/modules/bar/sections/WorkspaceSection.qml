@@ -99,8 +99,8 @@ Item {
             readonly property string resolvedShapeKey: activeWorkspace
                 ? (root.workspaceOptions.activeShape || "pixelcircle")
                 : occupiedWorkspace
-                    ? (root.workspaceOptions.occupiedShape || "fan")
-                    : (root.workspaceOptions.emptyShape || "arch")
+                    ? (root.workspaceOptions.occupiedShape || "gem")
+                    : (root.workspaceOptions.emptyShape || "pill")
             readonly property color resolvedColor: activeWorkspace
                 ? Theme.primary
                 : occupiedWorkspace
