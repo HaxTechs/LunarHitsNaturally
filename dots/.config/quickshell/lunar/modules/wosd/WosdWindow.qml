@@ -14,6 +14,7 @@ PanelWindow {
     required property var screenModel
 
     readonly property string screenMonitorName: Hyprland.monitorFor(screenModel)?.name || ""
+    readonly property string wosdFontFamily: Fonts.wosdFamily
 
     property bool showing: false
     property int displayedWorkspaceId: 0
@@ -22,7 +23,7 @@ PanelWindow {
     visible: showing
     color: "transparent"
     exclusiveZone: 0
-    WlrLayershell.namespace: "quickshell:workspace-osd"
+    WlrLayershell.namespace: "quickshell:wosd"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     anchors {
@@ -33,18 +34,18 @@ PanelWindow {
     }
 
     Connections {
-        target: WorkspaceOverlayState
+        target: WosdState
 
         function onPulseChanged() {
-            if (!WorkspaceOverlayState.workspaceId)
+            if (!WosdState.workspaceId)
                 return
 
-            if (WorkspaceOverlayState.targetMonitorName
-                && WorkspaceOverlayState.targetMonitorName !== root.screenMonitorName) {
+            if (WosdState.targetMonitorName
+                && WosdState.targetMonitorName !== root.screenMonitorName) {
                 return
             }
 
-            root.displayedWorkspaceId = WorkspaceOverlayState.workspaceId
+            root.displayedWorkspaceId = WosdState.workspaceId
             pulseAnimation.restart()
         }
     }
@@ -70,6 +71,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 text: root.displayedWorkspaceId
                 color: Qt.alpha(Theme.secondary, 0.96)
+                font.family: root.wosdFontFamily
                 font.pixelSize: Math.min(root.width, root.height) * 0.62
                 font.weight: Font.DemiBold
                 renderType: Text.NativeRendering

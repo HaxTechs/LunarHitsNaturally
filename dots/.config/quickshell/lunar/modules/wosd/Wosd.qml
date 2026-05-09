@@ -8,7 +8,7 @@ Scope {
     Variants {
         model: Quickshell.screens
 
-        WorkspaceOsdWindow {
+        WosdWindow {
             required property var modelData
             screenModel: modelData
         }

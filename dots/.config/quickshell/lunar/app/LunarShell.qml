@@ -7,7 +7,7 @@ import "../modules/bar"
 import "../modules/commandcenter"
 import "../modules/shapegallery"
 import "../modules/testpanel"
-import "../modules/workspaceosd"
+import "../modules/wosd"
 import "../theme"
 
 ShellRoot {
@@ -22,7 +22,7 @@ ShellRoot {
     CommandCenter {}
     ShapeGallery {}
     TestPanel {}
-    WorkspaceOsd {}
+    Wosd {}
 
     IpcHandler {
         target: "lunar.command-center"
