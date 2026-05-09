@@ -155,11 +155,11 @@ Item {
                 text: workspaceId
                 color: resolvedTextColor
                 font.pixelSize: activeWorkspace ? 10 : 10
-                font.bold: activeWorkspace || occupiedWorkspace
+                font.weight: activeWorkspace ? Font.ExtraBold : occupiedWorkspace ? Font.Medium : Font.Normal
                 renderType: Text.NativeRendering
                 opacity: parent.showWorkspaceNumber ? (activeWorkspace ? 1 : occupiedWorkspace ? 0.96 : 0.9) : 0
                 scale: parent.showWorkspaceNumber ? 1 : 0.7
-
+                
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 160

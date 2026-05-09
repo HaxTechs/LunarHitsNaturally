@@ -56,8 +56,8 @@ Item {
         shapeKey: root.effectiveShapeKey
         verticalMode: root.verticalMode
         fillColor: Theme.surface
-        borderColor: Qt.alpha(Theme.primary, 0.78)
-        borderWidth: 1.3
+        borderColor: Qt.alpha(Theme.primary, 0.58)
+        borderWidth: 1
         surfaceOpacity: root.surfaceOpacity
         contentLeftPadding: root.verticalMode ? 10 : root.contentLeftPadding
         contentRightPadding: root.verticalMode ? 10 : root.contentRightPadding
