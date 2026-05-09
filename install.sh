@@ -443,10 +443,20 @@ EOF
 
 configure_hyprpm_plugins() {
     local plugin_bootstrap="$HOME/.config/hypr/hyprland/scripts/setup_plugins.sh"
+    local hyprpm_cache_root="/var/cache/hyprpm"
+    local hyprpm_user_cache="${hyprpm_cache_root}/${USER}"
 
     if [[ ! -x "$plugin_bootstrap" ]]; then
         log_warn "Hyprland plugin bootstrap script not found, skipping plugin setup"
         return 0
+    fi
+
+    if command_exists hyprpm; then
+        log_info "Preparing Hyprland plugin cache ownership..."
+        sudo mkdir -p "$hyprpm_user_cache" >/dev/null 2>&1 || \
+            log_warn "Could not create ${hyprpm_user_cache}"
+        sudo chown -R "$USER:$USER" "$hyprpm_user_cache" >/dev/null 2>&1 || \
+            log_warn "Could not assign ownership for ${hyprpm_user_cache}"
     fi
 
     log_info "Deferring Hyprland plugin compilation to first Hyprland login to keep install time sane"
