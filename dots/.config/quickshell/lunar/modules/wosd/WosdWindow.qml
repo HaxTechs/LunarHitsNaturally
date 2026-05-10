@@ -70,13 +70,14 @@ PanelWindow {
 
                 anchors.centerIn: parent
                 text: root.displayedWorkspaceId
-                color: Qt.alpha(Theme.secondary, 0.96)
+                color: Qt.alpha(Theme.secondary, 0.18)
+
                 font.family: root.wosdFontFamily
-                font.pixelSize: Math.min(root.width, root.height) * 0.62
-                font.weight: Font.DemiBold
+                font.pixelSize: Math.min(root.width, root.height) * 0.46
+                font.weight: Font.Normal
                 renderType: Text.NativeRendering
                 style: Text.Outline
-                styleColor: Qt.alpha(Theme.outlineVariant, 0.18)
+                styleColor: Qt.alpha(Theme.primary, 0.82)
             }
         }
     }

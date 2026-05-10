@@ -32,12 +32,18 @@ Singleton {
         source: "../assets/fonts/wosd/lokanova/LokanovaRoundedDemo-SemiBold.otf"
     }
 
+    FontLoader {
+        id: wosdBeonRegular
+        source: "../assets/fonts/wosd/beon/Beon-Regular.otf"
+    }
+
     readonly property string wosdRoundelayRegularFamily: wosdRoundelayRegular.name || ""
     readonly property string wosdRoundelayBoldFamily: wosdRoundelayBold.name || wosdRoundelayRegularFamily
     readonly property string wosdLokanovaRegularFamily: wosdLokanovaRegular.name || ""
     readonly property string wosdLokanovaMediumFamily: wosdLokanovaMedium.name || wosdLokanovaRegularFamily
     readonly property string wosdLokanovaSemiBoldFamily: wosdLokanovaSemiBold.name || wosdLokanovaMediumFamily
+    readonly property string wosdBeonRegularFamily: wosdBeonRegular.name || ""
 
     // Change this one property to audition workspace OSD fonts globally.
-    readonly property string wosdFamily: wosdRoundelayBoldFamily
+    readonly property string wosdFamily: wosdRoundelayRegularFamily
 }
