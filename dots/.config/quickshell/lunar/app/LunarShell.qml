@@ -5,6 +5,7 @@ import Quickshell.Io
 import "../core"
 import "../modules/bar"
 import "../modules/commandcenter"
+import "../modules/desktopcontext"
 import "../modules/shapegallery"
 import "../modules/testpanel"
 import "../modules/wosd"
@@ -20,6 +21,7 @@ ShellRoot {
 
     Bar {}
     CommandCenter {}
+    DesktopContext {}
     ShapeGallery {}
     TestPanel {}
     Wosd {}

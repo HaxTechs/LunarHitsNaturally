@@ -86,6 +86,15 @@ Singleton {
         root.persist()
     }
 
+    function openOnMonitor(pageId = "", monitorName = "") {
+        if (pageId)
+            root.currentPage = pageId
+
+        root.visible = true
+        root.targetMonitorName = monitorName || Hyprland.focusedMonitor?.name || ""
+        root.persist()
+    }
+
     function close() {
         root.visible = false
         root.searchQuery = ""
