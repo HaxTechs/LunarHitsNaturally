@@ -19,7 +19,6 @@ PanelWindow {
         {
             id: "wallpaper",
             label: "Wallpaper",
-            subtitle: "Open wallpaper page",
             action: () => {
                 CommandCenterState.openOnMonitor("wallpapers", root.screenMonitorName)
             }
@@ -27,7 +26,6 @@ PanelWindow {
         {
             id: "clipboard",
             label: "Clipboard",
-            subtitle: "Recent snippets",
             action: () => {
                 CommandCenterState.openOnMonitor("clipboard", root.screenMonitorName)
             }
@@ -35,7 +33,6 @@ PanelWindow {
         {
             id: "keybinds",
             label: "Keybinds",
-            subtitle: "Open bindings file",
             action: () => {
                 Quickshell.execDetached(["xdg-open", Paths.hyprKeybindsFile])
             }
@@ -43,7 +40,6 @@ PanelWindow {
         {
             id: "customize",
             label: "Customize",
-            subtitle: "Open settings page",
             action: () => {
                 CommandCenterState.openOnMonitor("settings", root.screenMonitorName)
             }
@@ -57,12 +53,19 @@ PanelWindow {
     property real menuAnchorX: 0
     property real menuAnchorY: 0
     property int currentActionIndex: -1
+    property real driftX: 0
+    property real driftY: 0
+    readonly property real motionStrength: Math.sqrt((driftX * driftX) + (driftY * driftY))
 
-    readonly property real dotSize: 18
+    readonly property real dotSize: 16
+    readonly property real orbitSize: 35
+    readonly property real driftLimit: Math.max(5, (orbitSize - dotSize) / 2 - 1)
     readonly property real menuWidth: 244
-    readonly property real menuHeight: 202
-    readonly property real dotTargetX: Math.max(12, Math.min(root.width - dotSize - 12, root.pointerX - (dotSize / 2)))
-    readonly property real dotTargetY: Math.max(12, Math.min(root.height - dotSize - 12, root.pointerY - (dotSize / 2)))
+    readonly property real menuHeight: 170
+    readonly property real orbitTargetX: Math.max(12, Math.min(root.width - orbitSize - 12, root.pointerX - (orbitSize / 2)))
+    readonly property real orbitTargetY: Math.max(12, Math.min(root.height - orbitSize - 12, root.pointerY - (orbitSize / 2)))
+    readonly property real dotTargetX: Math.max(12, Math.min(root.width - dotSize - 12, root.pointerX - (dotSize / 2) + root.driftX))
+    readonly property real dotTargetY: Math.max(12, Math.min(root.height - dotSize - 12, root.pointerY - (dotSize / 2) + root.driftY))
     readonly property real menuTargetX: {
         const preferred = root.menuAnchorX - 18
         return Math.max(18, Math.min(root.width - root.menuWidth - 18, preferred))
@@ -91,6 +94,8 @@ PanelWindow {
     function closeMenu() {
         root.menuOpen = false
         root.currentActionIndex = -1
+        root.driftX = 0
+        root.driftY = 0
     }
 
     function triggerAction(index) {
@@ -125,6 +130,18 @@ PanelWindow {
         }
     }
 
+    Timer {
+        id: recenterTimer
+        interval: 90
+        repeat: false
+        onTriggered: {
+            if (!root.menuOpen) {
+                root.driftX = 0
+                root.driftY = 0
+            }
+        }
+    }
+
     MouseArea {
         id: tracker
 
@@ -135,17 +152,26 @@ PanelWindow {
         cursorShape: Qt.ArrowCursor
 
         onPositionChanged: mouse => {
+            const deltaX = mouse.x - root.pointerX
+            const deltaY = mouse.y - root.pointerY
             root.pointerX = mouse.x
             root.pointerY = mouse.y
+            root.driftX = Math.max(-root.driftLimit, Math.min(root.driftLimit, deltaX * 1.28))
+            root.driftY = Math.max(-root.driftLimit, Math.min(root.driftLimit, deltaY * 1.28))
             root.dotVisible = true
             fadeOutTimer.restart()
             if (!root.menuOpen)
                 showPulseTimer.restart()
+            if (!root.menuOpen)
+                recenterTimer.restart()
         }
 
         onExited: {
-            if (!root.menuOpen)
+            if (!root.menuOpen) {
                 root.dotVisible = false
+                root.driftX = 0
+                root.driftY = 0
+            }
         }
 
         onPressed: mouse => {
@@ -158,8 +184,11 @@ PanelWindow {
                 root.menuOpen = !root.menuOpen
                 root.dotVisible = true
                 root.currentActionIndex = -1
+                root.driftX = 0
+                root.driftY = 0
                 fadeOutTimer.stop()
                 showPulseTimer.stop()
+                recenterTimer.stop()
                 mouse.accepted = true
                 return
             }
@@ -176,6 +205,52 @@ PanelWindow {
     }
 
     Item {
+        id: orbitRoot
+
+        x: root.orbitTargetX
+        y: root.orbitTargetY
+        width: root.orbitSize
+        height: root.orbitSize
+        opacity: root.dotVisible && !root.menuOpen ? 1 : 0
+        visible: opacity > 0.001
+        z: 1
+        scale: root.menuOpen ? 1 : Math.min(1.12, 1 + (root.motionStrength / 70))
+
+        Behavior on x {
+            SmoothedAnimation {
+                velocity: 420
+                duration: 260
+            }
+        }
+
+        Behavior on y {
+            SmoothedAnimation {
+                velocity: 420
+                duration: 260
+            }
+        }
+
+        Behavior on scale {
+            SmoothedAnimation {
+                velocity: 1.8
+                duration: 240
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.alpha(Theme.primary, 0.37)
+        }
+    }
+
+    Item {
         id: morphRoot
 
         x: root.menuOpen ? root.menuTargetX : root.dotTargetX
@@ -187,11 +262,17 @@ PanelWindow {
         z: 2
 
         Behavior on x {
-            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            SmoothedAnimation {
+                velocity: root.menuOpen ? 880 : 660
+                duration: root.menuOpen ? 220 : 180
+            }
         }
 
         Behavior on y {
-            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            SmoothedAnimation {
+                velocity: root.menuOpen ? 880 : 660
+                duration: root.menuOpen ? 220 : 180
+            }
         }
 
         Behavior on width {
@@ -213,9 +294,9 @@ PanelWindow {
             radius: root.menuOpen ? 28 : width / 2
             color: root.menuOpen
                 ? Qt.alpha(Theme.surfaceContainerHigh, 0.88)
-                : Qt.alpha(Theme.primaryContainer, 0.76)
+                : Qt.alpha(Theme.primarySoft, 0.76)
             border.width: root.menuOpen ? 1 : 0
-            border.color: Qt.alpha(Theme.outlineSoft, root.menuOpen ? 0.56 : 0)
+            border.color: Qt.alpha(Theme.outlineSoft, root.menuOpen ? 0.18 : 0)
 
             Behavior on radius {
                 NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
@@ -278,11 +359,11 @@ PanelWindow {
                         onClicked: root.triggerAction(index)
                     }
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        spacing: 10
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 10
 
                         Rectangle {
                             Layout.preferredWidth: 8
@@ -302,13 +383,6 @@ PanelWindow {
                                 color: Theme.backgroundForeground
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
-                            }
-
-                            Text {
-                                text: modelData.subtitle
-                                color: Theme.surfaceForeground
-                                opacity: 0.72
-                                font.pixelSize: 11
                             }
                         }
                     }
