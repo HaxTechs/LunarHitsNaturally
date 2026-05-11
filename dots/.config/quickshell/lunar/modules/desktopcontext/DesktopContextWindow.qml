@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
+import "../../components/nav"
 import "../../core"
 import "../../theme"
 
@@ -19,6 +20,7 @@ PanelWindow {
         {
             id: "wallpaper",
             label: "Wallpaper",
+            icon: "wallpaper",
             action: () => {
                 CommandCenterState.openOnMonitor("wallpapers", root.screenMonitorName)
             }
@@ -26,6 +28,7 @@ PanelWindow {
         {
             id: "clipboard",
             label: "Clipboard",
+            icon: "clipboard",
             action: () => {
                 CommandCenterState.openOnMonitor("clipboard", root.screenMonitorName)
             }
@@ -33,6 +36,7 @@ PanelWindow {
         {
             id: "keybinds",
             label: "Keybinds",
+            icon: "keybinds",
             action: () => {
                 Quickshell.execDetached(["xdg-open", Paths.hyprKeybindsFile])
             }
@@ -40,6 +44,7 @@ PanelWindow {
         {
             id: "customize",
             label: "Customize",
+            icon: "settings",
             action: () => {
                 CommandCenterState.openOnMonitor("settings", root.screenMonitorName)
             }
@@ -61,7 +66,7 @@ PanelWindow {
     readonly property real orbitSize: 35
     readonly property real driftLimit: Math.max(5, (orbitSize - dotSize) / 2 - 1)
     readonly property real menuWidth: 244
-    readonly property real menuHeight: 170
+    readonly property real menuHeight: 154
     readonly property real orbitTargetX: Math.max(12, Math.min(root.width - orbitSize - 12, root.pointerX - (orbitSize / 2)))
     readonly property real orbitTargetY: Math.max(12, Math.min(root.height - orbitSize - 12, root.pointerY - (orbitSize / 2)))
     readonly property real dotTargetX: Math.max(12, Math.min(root.width - dotSize - 12, root.pointerX - (dotSize / 2) + root.driftX))
@@ -321,8 +326,8 @@ PanelWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 12
-            spacing: 6
+            anchors.margins: 10
+            spacing: 4
             visible: root.menuOpen
             opacity: root.menuOpen ? 1 : 0
 
@@ -338,13 +343,14 @@ PanelWindow {
                     required property var modelData
 
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 40
-                    radius: 18
+                    Layout.preferredHeight: 30
+                    radius: 15
                     color: root.currentActionIndex === index
                         ? Qt.alpha(Theme.primaryContainer, 0.58)
                         : "transparent"
                     border.width: root.currentActionIndex === index ? 1 : 0
                     border.color: Qt.alpha(Theme.primarySoft, 0.32)
+                    scale: root.currentActionIndex === index ? 1 : 0.985
 
                     MouseArea {
                         anchors.fill: parent
@@ -359,31 +365,33 @@ PanelWindow {
                         onClicked: root.triggerAction(index)
                     }
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 10
+                    Behavior on scale {
+                        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                    }
 
-                        Rectangle {
-                            Layout.preferredWidth: 8
-                            Layout.preferredHeight: 8
-                            radius: 4
-                            color: root.currentActionIndex === index
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        spacing: 10
+
+                        ShellIcon {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
+                            implicitSize: 16
+                            iconName: modelData.icon
+                            iconColor: root.currentActionIndex === index
                                 ? Theme.primary
-                                : Qt.alpha(Theme.surfaceForeground, 0.5)
+                                : Qt.alpha(Theme.surfaceForeground, 0.8)
                         }
 
-                        ColumnLayout {
+                        Text {
                             Layout.fillWidth: true
-                            spacing: 0
-
-                            Text {
-                                text: modelData.label
-                                color: Theme.backgroundForeground
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
+                            text: modelData.label
+                            color: Theme.backgroundForeground
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            renderType: Text.NativeRendering
+                            verticalAlignment: Text.AlignVCenter
                         }
                     }
                 }
