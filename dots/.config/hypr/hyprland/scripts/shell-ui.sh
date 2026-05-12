@@ -7,6 +7,7 @@ ROFI_LAUNCHER="$HOME/.config/rofi/launchers/styles/launcher.sh"
 LAUNCH_FIRST_AVAILABLE="$HOME/.config/hypr/hyprland/scripts/launch_first_available.sh"
 THEME_SWITCHER="$HOME/.config/hypr/hyprland/scripts/theme-switcher.sh"
 QS_BIN="$(command -v qs || command -v quickshell || true)"
+COMMAND_CENTER_STATE_FILE="/tmp/lunar-command-center.state"
 
 safe_notify() {
     command -v notify-send >/dev/null 2>&1 || return 0
@@ -48,12 +49,28 @@ pick_wallpaper() {
     "$THEME_SWITCHER" "$selection"
 }
 
+open_command_center_page() {
+    local page_id="${1:-wallpapers}"
+
+    mkdir -p "$(dirname "$COMMAND_CENTER_STATE_FILE")"
+    printf 'open %s \n' "$page_id" > "$COMMAND_CENTER_STATE_FILE"
+}
+
 toggle_test_panel() {
     toggle_ui_state "test-panel"
 }
 
 toggle_command_center() {
-    toggle_ui_state "command-center"
+    if [[ -f "$COMMAND_CENTER_STATE_FILE" ]]; then
+        local state_line
+        state_line="$(<"$COMMAND_CENTER_STATE_FILE" 2>/dev/null || true)"
+        if [[ "$state_line" =~ ^open[[:space:]] ]]; then
+            printf 'closed wallpapers \n' > "$COMMAND_CENTER_STATE_FILE"
+            return
+        fi
+    fi
+
+    open_command_center_page "wallpapers"
 }
 
 toggle_shape_gallery() {
@@ -94,7 +111,7 @@ toggle_ui_state() {
 
 case "$ACTION" in
     wallpaper)
-        pick_wallpaper
+        open_command_center_page "wallpapers"
         ;;
     test-panel)
         toggle_test_panel
@@ -112,13 +129,13 @@ case "$ACTION" in
         set_workspace_numbers_state up
         ;;
     settings)
-        exec "$LAUNCH_FIRST_AVAILABLE" "gnome-control-center" "systemsettings"
+        open_command_center_page "settings"
         ;;
     clipboard)
-        pick_clipboard_entry
+        open_command_center_page "clipboard"
         ;;
     apps)
-        exec "$ROFI_LAUNCHER"
+        open_command_center_page "apps"
         ;;
     *)
         safe_notify "Lunar" "Unknown shell action: ${ACTION:-none}"

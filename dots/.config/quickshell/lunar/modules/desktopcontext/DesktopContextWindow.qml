@@ -118,8 +118,8 @@ PanelWindow {
         const entry = root.menuEntries[index]
         root.closeMenu()
         root.dotVisible = false
-        root.fadeOutTimer.stop()
-        root.showPulseTimer.stop()
+        fadeOutTimer.stop()
+        showPulseTimer.stop()
         entry.action()
     }
 
