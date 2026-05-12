@@ -36,7 +36,7 @@ PanelWindow {
         {
             id: "keybinds",
             label: "Keybinds",
-            icon: "keybinds",
+            icon: "preferences-desktop-keyboard-symbolic",
             action: () => {
                 Quickshell.execDetached(["xdg-open", Paths.hyprKeybindsFile])
             }
@@ -101,6 +101,14 @@ PanelWindow {
         root.currentActionIndex = -1
         root.driftX = 0
         root.driftY = 0
+    }
+
+    function pointerInsideMenu(mouseX, mouseY) {
+        return root.menuOpen
+            && mouseX >= morphRoot.x
+            && mouseX <= morphRoot.x + morphRoot.width
+            && mouseY >= morphRoot.y
+            && mouseY <= morphRoot.y + morphRoot.height
     }
 
     function triggerAction(index) {
@@ -182,6 +190,11 @@ PanelWindow {
         onPressed: mouse => {
             root.pointerX = mouse.x
             root.pointerY = mouse.y
+
+            if (root.pointerInsideMenu(mouse.x, mouse.y) && mouse.button === Qt.LeftButton) {
+                mouse.accepted = false
+                return
+            }
 
             if (mouse.button === Qt.RightButton) {
                 root.menuAnchorX = mouse.x
@@ -350,7 +363,6 @@ PanelWindow {
                         : "transparent"
                     border.width: root.currentActionIndex === index ? 1 : 0
                     border.color: Qt.alpha(Theme.primarySoft, 0.32)
-                    scale: root.currentActionIndex === index ? 1 : 0.985
 
                     MouseArea {
                         anchors.fill: parent
@@ -365,8 +377,12 @@ PanelWindow {
                         onClicked: root.triggerAction(index)
                     }
 
-                    Behavior on scale {
-                        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                    Behavior on color {
+                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    }
+
+                    Behavior on border.color {
+                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
                     }
 
                     RowLayout {
