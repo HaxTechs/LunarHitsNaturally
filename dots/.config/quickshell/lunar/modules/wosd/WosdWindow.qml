@@ -122,7 +122,7 @@ PanelWindow {
         }
 
         PauseAnimation {
-            duration: 130
+            duration: 100
         }
 
         ParallelAnimation {
