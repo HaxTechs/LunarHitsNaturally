@@ -65,7 +65,16 @@ PanelWindow {
     readonly property real dotSize: 16
     readonly property real orbitSize: 35
     readonly property real driftLimit: Math.max(5, (orbitSize - dotSize) / 2 - 1)
-    readonly property real menuWidth: 244
+    readonly property real driftResponse: 1.2
+    readonly property real orbitFollowVelocity: 780
+    readonly property real orbitFollowDuration: 240
+    readonly property real orbitScaleVelocity: 1.5
+    readonly property real orbitScaleDuration: 280
+    readonly property real dotFollowVelocity: 1050
+    readonly property real dotFollowDuration: 180
+    readonly property real menuFollowVelocity: 880
+    readonly property real menuFollowDuration: 120
+    readonly property real menuWidth: 200
     readonly property real menuHeight: 154
     readonly property real orbitTargetX: Math.max(12, Math.min(root.width - orbitSize - 12, root.pointerX - (orbitSize / 2)))
     readonly property real orbitTargetY: Math.max(12, Math.min(root.height - orbitSize - 12, root.pointerY - (orbitSize / 2)))
@@ -169,8 +178,8 @@ PanelWindow {
             const deltaY = mouse.y - root.pointerY
             root.pointerX = mouse.x
             root.pointerY = mouse.y
-            root.driftX = Math.max(-root.driftLimit, Math.min(root.driftLimit, deltaX * 1.28))
-            root.driftY = Math.max(-root.driftLimit, Math.min(root.driftLimit, deltaY * 1.28))
+            root.driftX = Math.max(-root.driftLimit, Math.min(root.driftLimit, deltaX * root.driftResponse))
+            root.driftY = Math.max(-root.driftLimit, Math.min(root.driftLimit, deltaY * root.driftResponse))
             root.dotVisible = true
             fadeOutTimer.restart()
             if (!root.menuOpen)
@@ -236,22 +245,22 @@ PanelWindow {
 
         Behavior on x {
             SmoothedAnimation {
-                velocity: 420
-                duration: 260
+                velocity: root.orbitFollowVelocity
+                duration: root.orbitFollowDuration
             }
         }
 
         Behavior on y {
             SmoothedAnimation {
-                velocity: 420
-                duration: 260
+                velocity: root.orbitFollowVelocity
+                duration: root.orbitFollowDuration
             }
         }
 
         Behavior on scale {
             SmoothedAnimation {
-                velocity: 1.8
-                duration: 240
+                velocity: root.orbitScaleVelocity
+                duration: root.orbitScaleDuration
             }
         }
 
@@ -281,15 +290,15 @@ PanelWindow {
 
         Behavior on x {
             SmoothedAnimation {
-                velocity: root.menuOpen ? 880 : 660
-                duration: root.menuOpen ? 220 : 180
+                velocity: root.menuOpen ? root.menuFollowVelocity : root.dotFollowVelocity
+                duration: root.menuOpen ? root.menuFollowDuration : root.dotFollowDuration
             }
         }
 
         Behavior on y {
             SmoothedAnimation {
-                velocity: root.menuOpen ? 880 : 660
-                duration: root.menuOpen ? 220 : 180
+                velocity: root.menuOpen ? root.menuFollowVelocity : root.dotFollowVelocity
+                duration: root.menuOpen ? root.menuFollowDuration : root.dotFollowDuration
             }
         }
 
