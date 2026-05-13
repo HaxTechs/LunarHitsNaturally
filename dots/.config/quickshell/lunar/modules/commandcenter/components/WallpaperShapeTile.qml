@@ -48,7 +48,7 @@ MouseArea {
                 id: borderShape
                 anchors.fill: parent
                 insetRatio: 0
-                preserveAspectRatio: false
+                preserveAspectRatio: true
                 shapeKey: root.shapeKey
                 fillColor: root.selected
                     ? Qt.alpha(Theme.primary, 0.95)
@@ -59,7 +59,7 @@ MouseArea {
                 id: maskShape
                 anchors.fill: previewFill
                 insetRatio: 0
-                preserveAspectRatio: false
+                preserveAspectRatio: true
                 shapeKey: root.shapeKey
                 fillColor: "white"
                 visible: false
@@ -69,6 +69,11 @@ MouseArea {
                 id: previewFill
                 anchors.fill: parent
                 anchors.margins: 1.5
+                layer.enabled: true
+                layer.smooth: true
+                layer.effect: OpacityMask {
+                    maskSource: maskShape
+                }
 
                 Image {
                     id: previewImage
@@ -80,11 +85,6 @@ MouseArea {
                     source: root.isVideo ? "" : root.fileUrl
                     sourceSize.width: Math.max(256, width * 2)
                     sourceSize.height: Math.max(256, height * 2)
-                    layer.enabled: true
-                    layer.smooth: true
-                    layer.effect: OpacityMask {
-                        maskSource: maskShape
-                    }
                 }
 
                 Rectangle {
@@ -94,11 +94,6 @@ MouseArea {
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: Qt.alpha(Theme.secondaryContainer, 0.95) }
                         GradientStop { position: 1.0; color: Qt.alpha(Theme.tertiaryContainer, 0.95) }
-                    }
-                    layer.enabled: true
-                    layer.smooth: true
-                    layer.effect: OpacityMask {
-                        maskSource: maskShape
                     }
 
                     Rectangle {
@@ -123,11 +118,6 @@ MouseArea {
                     anchors.fill: parent
                     color: Qt.alpha(root.containsMouse ? Theme.scrim : "black", root.containsMouse ? 0.08 : 0.02)
                     visible: root.containsMouse || root.selected
-                    layer.enabled: true
-                    layer.smooth: true
-                    layer.effect: OpacityMask {
-                        maskSource: maskShape
-                    }
                 }
             }
         }

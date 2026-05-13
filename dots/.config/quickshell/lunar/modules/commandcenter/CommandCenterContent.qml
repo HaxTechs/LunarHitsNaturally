@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import "../../components"
 import "../../core"
@@ -48,6 +47,20 @@ Item {
     readonly property int pageInset: root.showWallpaperAtmosphere ? 26 : 24
     readonly property int pageTopInset: root.showWallpaperAtmosphere ? 0 : 16
     readonly property int pageBottomInset: root.showWallpaperAtmosphere ? 0 : 16
+    property var warmPages: ({ "wallpapers": true })
+
+    function pageWarm(pageId) {
+        return !!root.warmPages[pageId]
+    }
+
+    function markPageWarm(pageId) {
+        if (!pageId || root.warmPages[pageId])
+            return
+
+        const nextWarmPages = Object.assign({}, root.warmPages)
+        nextWarmPages[pageId] = true
+        root.warmPages = nextWarmPages
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -57,8 +70,15 @@ Item {
         border.color: Qt.alpha(Theme.outlineSoft, 0.19)
     }
 
-    StackLayout {
-        id: pageStack
+    Connections {
+        target: CommandCenterState
+
+        function onCurrentPageChanged() {
+            root.markPageWarm(CommandCenterState.currentPage)
+        }
+    }
+
+    Item {
         anchors {
             fill: parent
             leftMargin: root.pageInset
@@ -66,31 +86,90 @@ Item {
             topMargin: root.pageTopInset
             bottomMargin: root.pageBottomInset
         }
-        currentIndex: root.currentIndex
 
-        WallpaperPage {
-            searchQuery: CommandCenterState.searchQuery
+        Loader {
+            anchors.fill: parent
+            active: root.pageWarm("wallpapers") || CommandCenterState.currentPage === "wallpapers"
+            asynchronous: true
+            visible: active && CommandCenterState.currentPage === "wallpapers"
+            opacity: visible ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 140
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            sourceComponent: WallpaperPage {
+                searchQuery: CommandCenterState.searchQuery
+            }
         }
 
-        PlaceholderPage {
-            pageTitle: "Settings"
-            pageSubtitle: "A centralized home for Lunar behavior, looks, and shell preferences."
-            accentColor: Theme.primarySoft
-            searchQuery: CommandCenterState.searchQuery
+        Loader {
+            anchors.fill: parent
+            active: root.pageWarm("settings") || CommandCenterState.currentPage === "settings"
+            asynchronous: true
+            visible: active && CommandCenterState.currentPage === "settings"
+            opacity: visible ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 140
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            sourceComponent: PlaceholderPage {
+                pageTitle: "Settings"
+                pageSubtitle: "A centralized home for Lunar behavior, looks, and shell preferences."
+                accentColor: Theme.primarySoft
+                searchQuery: CommandCenterState.searchQuery
+            }
         }
 
-        PlaceholderPage {
-            pageTitle: "Clipboard"
-            pageSubtitle: "Recent history, pinned snippets, and quick paste flows will live here."
-            accentColor: Theme.secondary
-            searchQuery: CommandCenterState.searchQuery
+        Loader {
+            anchors.fill: parent
+            active: root.pageWarm("clipboard") || CommandCenterState.currentPage === "clipboard"
+            asynchronous: true
+            visible: active && CommandCenterState.currentPage === "clipboard"
+            opacity: visible ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 140
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            sourceComponent: PlaceholderPage {
+                pageTitle: "Clipboard"
+                pageSubtitle: "Recent history, pinned snippets, and quick paste flows will live here."
+                accentColor: Theme.secondary
+                searchQuery: CommandCenterState.searchQuery
+            }
         }
 
-        PlaceholderPage {
-            pageTitle: "Apps"
-            pageSubtitle: "Launchers, quick actions, and app discovery will live here."
-            accentColor: Theme.surfaceRaised
-            searchQuery: CommandCenterState.searchQuery
+        Loader {
+            anchors.fill: parent
+            active: root.pageWarm("apps") || CommandCenterState.currentPage === "apps"
+            asynchronous: true
+            visible: active && CommandCenterState.currentPage === "apps"
+            opacity: visible ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 140
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            sourceComponent: PlaceholderPage {
+                pageTitle: "Apps"
+                pageSubtitle: "Launchers, quick actions, and app discovery will live here."
+                accentColor: Theme.surfaceRaised
+                searchQuery: CommandCenterState.searchQuery
+            }
         }
     }
 
