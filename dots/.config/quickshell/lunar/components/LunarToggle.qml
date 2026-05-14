@@ -3,11 +3,17 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
+import Quickshell
 
 import "../theme"
+import "nav"
 
 Switch {
     id: root
+
+    readonly property string offIconName: Quickshell.iconPath("close-symbolic", true) !== ""
+        ? "close-symbolic"
+        : "gtk-close-symbolic"
 
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight, implicitContentHeight + topPadding + bottomPadding)
@@ -47,7 +53,7 @@ Switch {
             color: root.checked
                 ? Qt.alpha(Theme.primaryFixed, root.enabled ? 1 : 0.7)
                 : Qt.alpha(Theme.surfaceContainerHigh, root.enabled ? 1.72 : 0.34)
-            border.width: 2
+            border.width: root.checked ? 0 : 2
             border.color: root.checked
                 ? Qt.alpha(Theme.primaryFixedForeground, 0.14)
                 : Qt.alpha(Theme.outlineVariant, root.enabled ? 0.72 : 0.28)
@@ -93,17 +99,15 @@ Switch {
                 }
             }
 
-            Text {
+            ShellIcon {
                 anchors.centerIn: parent
-                text: root.checked ? "✓" : "×"
-                color: root.checked
+                iconName: root.checked ? "check-symbolic" : root.offIconName
+                iconColor: root.checked
                     ? Qt.alpha(Theme.primaryFixed, 0.98)
                     : Qt.alpha(Theme.surfaceVariantForeground, 0.96)
-                font.pixelSize: 14
-                font.weight: Font.DemiBold
-                renderType: Text.NativeRendering
+                implicitSize: 13
 
-                Behavior on color {
+                Behavior on iconColor {
                     ColorAnimation {
                         duration: 180
                         easing.type: Easing.OutCubic
