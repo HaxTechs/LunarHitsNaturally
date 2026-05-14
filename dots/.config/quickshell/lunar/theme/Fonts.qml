@@ -45,5 +45,5 @@ Singleton {
     readonly property string wosdBeonRegularFamily: wosdBeonRegular.name || ""
 
     // Change this one property to audition workspace OSD fonts globally.
-    readonly property string wosdFamily: wosdRoundelayRegularFamily
+    readonly property string wosdFamily: wosdBeonRegularFamily
 }

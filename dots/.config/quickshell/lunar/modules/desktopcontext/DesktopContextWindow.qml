@@ -272,8 +272,8 @@ PanelWindow {
             anchors.fill: parent
             radius: width / 2
             color: "transparent"
-            border.width: 1
-            border.color: Qt.alpha(Theme.primary, 0.37)
+            border.width: 2
+            border.color: Qt.alpha(Theme.primarySoft, 0.87)
         }
     }
 
@@ -320,10 +320,10 @@ PanelWindow {
             anchors.fill: parent
             radius: root.menuOpen ? 28 : width / 2
             color: root.menuOpen
-                ? Qt.alpha(Theme.surfaceContainerHigh, 0.88)
-                : Qt.alpha(Theme.primarySoft, 0.76)
+                ? Qt.alpha(Theme.surfaceContainerHigh, 0.18)
+                : Qt.alpha(Theme.primarySoft, 0.86)
             border.width: root.menuOpen ? 1 : 0
-            border.color: Qt.alpha(Theme.outlineSoft, root.menuOpen ? 0.18 : 0)
+            border.color: Qt.alpha(Theme.outlineSoft, root.menuOpen ? 0.1 : 0)
 
             Behavior on radius {
                 NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
@@ -346,12 +346,45 @@ PanelWindow {
             }
         }
 
+        Rectangle {
+            id: hoverPill
+
+            readonly property real itemHeight: 34
+            readonly property real itemSpacing: 0
+            readonly property real columnMargin: 10
+
+            x: columnMargin
+            y: columnMargin + (root.currentActionIndex < 0 ? 0 : root.currentActionIndex * (itemHeight + itemSpacing))
+            width: morphRoot.width - columnMargin * 2
+            height: itemHeight
+            radius: 15
+            color: Qt.alpha(Theme.primaryContainer, 0.58)
+            border.width: 1
+            border.color: Qt.alpha(Theme.primarySoft, 0.32)
+            opacity: root.menuOpen && root.currentActionIndex >= 0 ? 1 : 0
+            visible: opacity > 0.001
+            z: 0
+
+            Behavior on y {
+                SmoothedAnimation {
+                    velocity: 600
+                    duration: 360
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
+            }
+        }
+
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 10
-            spacing: 4
+            spacing: 0
             visible: root.menuOpen
             opacity: root.menuOpen ? 1 : 0
+            z: 1
 
             Behavior on opacity {
                 NumberAnimation { duration: 170; easing.type: Easing.OutCubic }
@@ -365,13 +398,9 @@ PanelWindow {
                     required property var modelData
 
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 30
+                    Layout.preferredHeight: 34
                     radius: 15
-                    color: root.currentActionIndex === index
-                        ? Qt.alpha(Theme.primaryContainer, 0.58)
-                        : "transparent"
-                    border.width: root.currentActionIndex === index ? 1 : 0
-                    border.color: Qt.alpha(Theme.primarySoft, 0.32)
+                    color: "transparent"
 
                     MouseArea {
                         anchors.fill: parent
@@ -384,14 +413,6 @@ PanelWindow {
                                 root.currentActionIndex = -1
                         }
                         onClicked: root.triggerAction(index)
-                    }
-
-                    Behavior on color {
-                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
-                    }
-
-                    Behavior on border.color {
-                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
                     }
 
                     RowLayout {
@@ -407,6 +428,10 @@ PanelWindow {
                             iconColor: root.currentActionIndex === index
                                 ? Theme.primary
                                 : Qt.alpha(Theme.surfaceForeground, 0.8)
+
+                            Behavior on iconColor {
+                                ColorAnimation { duration: 120; easing.type: Easing.OutCubic }
+                            }
                         }
 
                         Text {

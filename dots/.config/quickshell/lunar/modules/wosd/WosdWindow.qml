@@ -73,7 +73,7 @@ PanelWindow {
                 color: Qt.alpha(Theme.secondary, 0.18)
 
                 font.family: root.wosdFontFamily
-                font.pixelSize: Math.min(root.width, root.height) * 0.46
+                font.pixelSize: Math.min(root.width, root.height) * 0.36
                 font.weight: Font.Normal
                 renderType: Text.NativeRendering
                 style: Text.Outline
@@ -122,7 +122,7 @@ PanelWindow {
         }
 
         PauseAnimation {
-            duration: 100
+            duration: 80
         }
 
         ParallelAnimation {
