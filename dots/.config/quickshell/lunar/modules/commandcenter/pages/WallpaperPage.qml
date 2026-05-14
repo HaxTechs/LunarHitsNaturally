@@ -142,17 +142,72 @@ Item {
         z: 1
     }
 
-    ScrollView {
+    Flickable {
         id: gridViewport
         anchors.fill: parent
         clip: true
         z: 0
-        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        pixelAligned: false
+        acceptedButtons: Qt.NoButton
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.OvershootBounds
+        boundsMovement: Flickable.FollowBoundsBehavior
+        flickDeceleration: 2400
+        maximumFlickVelocity: 9600
+        contentWidth: width
+        contentHeight: Math.max(contentSurface.implicitHeight, height)
+        property real wheelTargetY: 0
 
-        contentWidth: availableWidth
+        function clampContentY(value) {
+            return Math.max(0, Math.min(value, Math.max(0, contentHeight - height)))
+        }
+
+        onMovementStarted: wheelTargetY = contentY
+        onMovementEnded: wheelTargetY = contentY
+        onContentYChanged: {
+            if (!wheelScrollAnimation.running && !wheelHandler.active)
+                wheelTargetY = contentY
+        }
+
+        WheelHandler {
+            id: wheelHandler
+
+            target: null
+            orientation: Qt.Vertical
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
+            onWheel: event => {
+                const delta = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 2
+                const nextTarget = gridViewport.clampContentY(gridViewport.wheelTargetY - delta)
+
+                gridViewport.wheelTargetY = nextTarget
+                wheelScrollAnimation.to = nextTarget
+                wheelScrollAnimation.restart()
+                event.accepted = true
+            }
+        }
+
+        NumberAnimation {
+            id: wheelScrollAnimation
+
+            target: gridViewport
+            property: "contentY"
+            duration: 220
+            easing.type: Easing.OutCubic
+        }
+
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+        }
+
+        ScrollBar.horizontal: ScrollBar {
+            policy: ScrollBar.AlwaysOff
+        }
 
         Item {
-            width: gridViewport.availableWidth
+            id: contentSurface
+
+            width: gridViewport.width
             implicitHeight: Math.max(wallsFlow.implicitHeight + 62, gridViewport.height)
 
             Flow {
