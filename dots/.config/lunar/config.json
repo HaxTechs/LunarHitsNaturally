@@ -20,5 +20,8 @@
         "showSeconds": false,
         "use24Hour": false
     },
-    "version": 3
+    "ui": {
+        "toggleIcons": true
+    },
+    "version": 4
 }

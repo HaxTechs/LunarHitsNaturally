@@ -126,6 +126,10 @@ Singleton {
         configAdapter.clock.showSeconds = !!value
     }
 
+    function setToggleIconsEnabled(value) {
+        configAdapter.ui.toggleIcons = !!value
+    }
+
     function reload() {
         configFile.reload()
     }
@@ -162,7 +166,7 @@ Singleton {
         adapter: JsonAdapter {
             id: configAdapter
 
-            property int version: 3
+            property int version: 4
 
             property JsonObject bar: JsonObject {
                 property string position: "top"
@@ -185,6 +189,10 @@ Singleton {
             property JsonObject clock: JsonObject {
                 property bool use24Hour: false
                 property bool showSeconds: false
+            }
+
+            property JsonObject ui: JsonObject {
+                property bool toggleIcons: true
             }
         }
     }

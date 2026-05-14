@@ -13,6 +13,7 @@ Item {
 
     readonly property var barOptions: ConfigStore.options.bar
     readonly property var clockOptions: ConfigStore.options.clock
+    readonly property var uiOptions: ConfigStore.options.ui
     readonly property var workspaceOptions: ConfigStore.options.bar.workspaces
     readonly property bool verticalBarMode: root.barOptions.position === "left" || root.barOptions.position === "right"
     readonly property var availableBarShapes: root.verticalBarMode
@@ -249,6 +250,12 @@ Item {
                     text: "Show seconds"
                     checked: root.clockOptions.showSeconds
                     onToggled: ConfigStore.setClockShowSeconds(checked)
+                }
+
+                LunarToggle {
+                    text: "Toggle icons"
+                    checked: root.uiOptions.toggleIcons
+                    onToggled: ConfigStore.setToggleIconsEnabled(checked)
                 }
             }
         }

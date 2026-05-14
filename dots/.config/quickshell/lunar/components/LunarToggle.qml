@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Effects
 import Quickshell
 
+import "../core"
 import "../theme"
 import "nav"
 
@@ -52,7 +53,7 @@ Switch {
             radius: height / 2
             color: root.checked
                 ? Qt.alpha(Theme.primaryFixed, root.enabled ? 1 : 0.7)
-                : Qt.alpha(Theme.surfaceContainerHigh, root.enabled ? 1.72 : 0.34)
+                : Qt.alpha(Theme.surfaceContainerHigh, root.enabled ? 0.72 : 0.34)
             border.width: root.checked ? 0 : 2
             border.color: root.checked
                 ? Qt.alpha(Theme.primaryFixedForeground, 0.14)
@@ -101,6 +102,7 @@ Switch {
 
             ShellIcon {
                 anchors.centerIn: parent
+                visible: ConfigStore.options.ui.toggleIcons
                 iconName: root.checked ? "check-symbolic" : root.offIconName
                 iconColor: root.checked
                     ? Qt.alpha(Theme.primaryFixed, 0.98)
