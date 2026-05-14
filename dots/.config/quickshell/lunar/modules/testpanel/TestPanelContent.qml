@@ -231,21 +231,21 @@ Item {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 20
 
-                Switch {
+                LunarToggle {
                     text: "Translucent bar"
                     checked: root.barOptions.translucent
                     onToggled: ConfigStore.setBarTranslucent(checked)
                 }
 
-                Switch {
+                LunarToggle {
                     text: "24-hour clock"
                     checked: root.clockOptions.use24Hour
                     onToggled: ConfigStore.setClockUse24Hour(checked)
                 }
 
-                Switch {
+                LunarToggle {
                     text: "Show seconds"
                     checked: root.clockOptions.showSeconds
                     onToggled: ConfigStore.setClockShowSeconds(checked)
