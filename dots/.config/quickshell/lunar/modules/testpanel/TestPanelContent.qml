@@ -87,7 +87,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                ComboBox {
+                LunarComboBox {
                     Layout.fillWidth: true
                     model: ["top", "bottom", "left", "right"]
                     currentIndex: model.indexOf(root.barOptions.position)
@@ -100,7 +100,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                ComboBox {
+                LunarComboBox {
                     Layout.fillWidth: true
                     model: root.availableBarShapes
                     currentIndex: model.indexOf(root.selectedBarShape)
@@ -173,7 +173,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                ComboBox {
+                LunarComboBox {
                     Layout.fillWidth: true
                     model: root.availableWorkspaceShapes
                     currentIndex: model.indexOf(root.workspaceOptions.emptyShape || "arch")
@@ -186,7 +186,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                ComboBox {
+                LunarComboBox {
                     Layout.fillWidth: true
                     model: root.availableWorkspaceShapes
                     currentIndex: model.indexOf(root.workspaceOptions.occupiedShape || "fan")
@@ -199,7 +199,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                ComboBox {
+                LunarComboBox {
                     Layout.fillWidth: true
                     model: root.availableWorkspaceShapes
                     currentIndex: model.indexOf(root.workspaceOptions.activeShape || "pixelcircle")
