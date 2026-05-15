@@ -15,7 +15,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 18
+        spacing: Variables.radiusXxl
 
         ColumnLayout {
             Layout.fillWidth: true
@@ -43,7 +43,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 30
+            radius: Variables.radiusPanelLarge
             color: Qt.alpha(root.accentColor, 0.14)
             border.width: 1
             border.color: Qt.alpha(Theme.outlineSoft, 0.62)

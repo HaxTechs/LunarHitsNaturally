@@ -18,12 +18,12 @@ ComboBox {
             : "arrow"
 
     implicitWidth: Math.max(144, implicitContentWidth + leftPadding + rightPadding + indicator.width)
-    implicitHeight: 36
+    implicitHeight: Variables.controlHeightMd
 
-    spacing: 10
+    spacing: Variables.spaceSm
     padding: 0
-    leftPadding: 12
-    rightPadding: 36
+    leftPadding: Variables.spaceMd
+    rightPadding: 32
     topPadding: 0
     bottomPadding: 0
 
@@ -34,16 +34,19 @@ ComboBox {
         required property var modelData
 
         width: ListView.view ? ListView.view.width : 180
-        height: 34
+        height: Variables.controlHeightMd - 2
         padding: 0
         highlighted: root.highlightedIndex === index
 
         background: Rectangle {
-            radius: 12
+            anchors.fill: parent
+            anchors.leftMargin: 0
+            anchors.rightMargin: 15
+            radius: Variables.radiusSm
             color: delegateRoot.highlighted
                 ? Qt.alpha(Theme.primaryContainer, 0.82)
                 : delegateRoot.hovered
-                    ? Qt.alpha(Theme.surfaceContainerHighest, 0.7)
+                    ? Qt.alpha(Theme.surfaceContainerHighest, 0.5)
                     : "transparent"
 
             Behavior on color {
@@ -56,30 +59,40 @@ ComboBox {
 
         contentItem: Text {
             text: root.textRole ? delegateRoot.modelData[root.textRole] : delegateRoot.modelData
-            color: delegateRoot.highlighted ? Theme.primaryContainerForeground : Theme.backgroundForeground
+            color: delegateRoot.highlighted
+                ? Theme.primaryContainerForeground
+                : Qt.alpha(Theme.backgroundForeground, 0.88)
             font.pixelSize: 13
             font.weight: delegateRoot.highlighted ? Font.Medium : Font.Normal
             verticalAlignment: Text.AlignVCenter
-            leftPadding: 12
-            rightPadding: 12
+            leftPadding: Variables.spaceMd
+            rightPadding: Variables.spaceMd
             renderType: Text.NativeRendering
             elide: Text.ElideRight
+
+            Behavior on color {
+                ColorAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
         }
     }
 
     indicator: ShellIcon {
-        x: root.width - width - 12
+        x: root.width - width - 11
         y: (root.height - height) / 2
-        implicitSize: 16
+        implicitSize: 13
         iconName: root.arrowIconName
-        iconColor: Qt.alpha(Theme.primaryFixedDim, root.enabled ? 0.96 : 0.42)
-        rotation: root.popup.visible ? 180 : 0
+        iconColor: Qt.alpha(Theme.primaryFixedDim, root.enabled ? 0.48 : 0.22)
+        rotation: root.popup.visible ? 90 : 0
 
         Behavior on rotation {
             NumberAnimation {
-                duration: 180
+                duration: 200
                 easing.type: Easing.OutCubic
             }
+        }
+
+        Behavior on iconColor {
+            ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
         }
     }
 
@@ -87,7 +100,9 @@ ComboBox {
         leftPadding: 0
         rightPadding: 0
         text: root.displayText
-        color: root.enabled ? Theme.backgroundForeground : Qt.alpha(Theme.backgroundForeground, 0.5)
+        color: root.enabled
+            ? Theme.backgroundForeground
+            : Qt.alpha(Theme.backgroundForeground, 0.45)
         font.pixelSize: 13
         font.weight: Font.Medium
         verticalAlignment: Text.AlignVCenter
@@ -95,27 +110,48 @@ ComboBox {
         elide: Text.ElideRight
     }
 
-    background: Rectangle {
-        id: fieldBackground
+    background: Item {
+        RectangularShadow {
+            anchors.centerIn: fieldBackground
+            width: fieldBackground.width
+            height: fieldBackground.height
+            radius: fieldBackground.radius
+            blur: 10
+            spread: 0
+            offset: Qt.vector2d(0, 3)
+            color: Qt.alpha(Theme.shadow, root.pressed ? 0.10 : 0.18)
+            cached: true
 
-        radius: 14
-        color: root.pressed
-            ? Qt.alpha(Theme.secondaryContainer, 0.78)
-            : Qt.alpha(Theme.secondaryContainer, 0.58)
-        border.width: 1
-        border.color: Qt.alpha(Theme.secondaryFixedDim, root.visualFocus ? 0.6 : 0.32)
-
-        Behavior on color {
-            ColorAnimation {
-                duration: 160
-                easing.type: Easing.OutCubic
+            Behavior on color {
+                ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
             }
         }
 
-        Behavior on border.color {
-            ColorAnimation {
-                duration: 160
-                easing.type: Easing.OutCubic
+        Rectangle {
+            id: fieldBackground
+
+            anchors.fill: parent
+            radius: Variables.radiusMd
+            color: root.pressed
+                ? Qt.alpha(Theme.secondaryContainer, 0.82)
+                : root.hovered
+                    ? Qt.alpha(Theme.secondaryContainer, 0.68)
+                    : Qt.alpha(Theme.secondaryContainer, 0.52)
+            border.width: root.pressed ? 0 : 0
+            border.color: Qt.alpha(Theme.outlineSoft, root.visualFocus ? 0.55 : root.hovered ? 0.22 : 0.12)
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Behavior on border.color {
+                ColorAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
             }
         }
     }
@@ -130,6 +166,17 @@ ComboBox {
         dim: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "y"; from: root.height + 2; to: root.height + 6; duration: 160; easing.type: Easing.OutCubic }
+            }
+        }
+
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 120; easing.type: Easing.InCubic }
+        }
+
         background: Item {
             implicitWidth: root.width
             implicitHeight: listView.implicitHeight + 12
@@ -139,10 +186,10 @@ ComboBox {
                 width: popupFrame.width
                 height: popupFrame.height
                 radius: popupFrame.radius
-                blur: 18
+                blur: 22
                 spread: 0
-                offset: Qt.vector2d(0, 5)
-                color: Qt.alpha(Theme.shadow, 0.26)
+                offset: Qt.vector2d(0, 6)
+                color: Qt.alpha(Theme.shadow, 0.28)
                 cached: true
             }
 
@@ -150,28 +197,33 @@ ComboBox {
                 id: popupFrame
 
                 anchors.fill: parent
-                radius: 16
+                radius: Variables.radiusXl
                 color: Qt.alpha(Theme.surfaceContainer, 0.98)
                 border.width: 1
-                border.color: Qt.alpha(Theme.outlineVariant, 0.26)
+                border.color: Qt.alpha(Theme.outlineVariant, 0.22)
             }
         }
 
-        contentItem: ListView {
-            id: listView
+        contentItem: Item {
+            implicitHeight: Math.min(listView.contentHeight, 220)
 
-            clip: true
-            implicitHeight: Math.min(contentHeight, 220)
-            model: root.popup.visible ? root.delegateModel : null
-            currentIndex: root.highlightedIndex
-            spacing: 4
-            boundsBehavior: Flickable.StopAtBounds
-            leftMargin: 6
-            rightMargin: 6
-            topMargin: 6
-            bottomMargin: 6
-            ScrollBar.vertical: ScrollBar {
-                policy: ScrollBar.AsNeeded
+            ListView {
+                id: listView
+
+                anchors.fill: parent
+                clip: true
+                implicitHeight: Math.min(contentHeight, 220)
+                model: root.popup.visible ? root.delegateModel : null
+                currentIndex: root.highlightedIndex
+                spacing: 0
+                boundsBehavior: Flickable.StopAtBounds
+                leftMargin: 6
+                rightMargin: 6
+                topMargin: 6
+                bottomMargin: 6
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                }
             }
         }
     }

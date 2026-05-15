@@ -188,7 +188,7 @@ Item {
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
         background: Rectangle {
-            radius: 18
+            radius: Variables.radiusXxl
             color: Qt.alpha(Theme.surfaceContainerHigh, 0.98)
             border.width: 1
             border.color: Qt.alpha(Theme.outlineSoft, 0.22)
@@ -204,7 +204,7 @@ Item {
                     required property var modelData
                     width: popup.width - (popup.padding * 2)
                     height: 34
-                    radius: 14
+                    radius: Variables.radiusLg
                     color: root.currentScheme === modelData.id
                         ? Qt.alpha(Theme.primaryContainer, 0.78)
                         : mouseArea.containsMouse

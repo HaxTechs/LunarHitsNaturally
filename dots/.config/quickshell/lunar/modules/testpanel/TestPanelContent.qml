@@ -33,7 +33,7 @@ Item {
         id: frame
         anchors.fill: parent
         padding: 10
-        frameRadius: 28
+        frameRadius: Variables.radiusPanelLarge
         surfaceOpacity: 0.96
 
         ColumnLayout {

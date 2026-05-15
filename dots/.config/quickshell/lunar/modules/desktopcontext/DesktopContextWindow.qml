@@ -357,7 +357,7 @@ PanelWindow {
             y: columnMargin + (root.currentActionIndex < 0 ? 0 : root.currentActionIndex * (itemHeight + itemSpacing))
             width: morphRoot.width - columnMargin * 2
             height: itemHeight
-            radius: 15
+            radius: Variables.radiusLg
             color: Qt.alpha(Theme.primaryContainer, 0.58)
             border.width: 1
             border.color: Qt.alpha(Theme.primarySoft, 0.32)
@@ -380,7 +380,7 @@ PanelWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 10
+            anchors.margins: Variables.spaceSm + 2
             spacing: 0
             visible: root.menuOpen
             opacity: root.menuOpen ? 1 : 0
@@ -399,7 +399,7 @@ PanelWindow {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    radius: 15
+                    radius: Variables.radiusLg
                     color: "transparent"
 
                     MouseArea {
@@ -417,8 +417,8 @@ PanelWindow {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
+                        anchors.leftMargin: Variables.spaceMd
+                        anchors.rightMargin: Variables.spaceMd
                         spacing: 10
 
                         ShellIcon {

@@ -19,7 +19,7 @@ Switch {
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight, implicitContentHeight + topPadding + bottomPadding)
 
-    spacing: 12
+    spacing: Variables.spaceMd
     padding: 0
     leftPadding: 0
     rightPadding: indicator.width + spacing
@@ -29,8 +29,8 @@ Switch {
 
         x: root.mirrored ? 0 : root.width - width
         y: (root.height - height) / 2
-        width: 50
-        height: 27
+        width: Variables.toggleWidth
+        height: Variables.toggleHeight
         implicitWidth: width
         implicitHeight: height
 
@@ -77,8 +77,8 @@ Switch {
         Rectangle {
             id: thumb
 
-            width: 20
-            height: 20
+            width: Variables.toggleThumbSize
+            height: Variables.toggleThumbSize
             radius: height / 2
             y: (indicatorRoot.height - height) / 2
             x: root.checked ? indicatorRoot.width - width - 4 : 4

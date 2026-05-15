@@ -64,7 +64,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 35
+        radius: Variables.radiusWindow
         color: Qt.alpha(Theme.surfaceDim, 0.5)
         border.width: 1
         border.color: Qt.alpha(Theme.outlineSoft, 0.19)
@@ -180,7 +180,7 @@ Item {
             bottom: parent.bottom
         }
         height: 272
-        radius: 35
+        radius: Variables.radiusWindow
         color: "transparent"
         visible: root.showWallpaperAtmosphere
         z: 1

@@ -12,7 +12,7 @@ WrapperRectangle {
     rightMargin: paddingX
     topMargin: paddingY
     bottomMargin: paddingY
-    radius: 16
+    radius: Variables.radiusXl
     color: Theme.surfaceMuted
     border.width: 1
     border.color: Theme.outlineSoft

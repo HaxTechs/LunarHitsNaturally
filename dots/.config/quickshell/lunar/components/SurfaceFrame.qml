@@ -7,7 +7,7 @@ WrapperRectangle {
     id: root
 
     property real padding: 2
-    property real frameRadius: 22
+    property real frameRadius: Variables.radiusPanel
     property real surfaceOpacity: 1
 
     margin: padding
