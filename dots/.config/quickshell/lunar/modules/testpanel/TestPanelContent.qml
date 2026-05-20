@@ -113,7 +113,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                SpinBox {
+                LunarSpinBox {
                     Layout.fillWidth: true
                     from: 0
                     to: 64
@@ -128,7 +128,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                SpinBox {
+                LunarSpinBox {
                     Layout.fillWidth: true
                     from: 0
                     to: 64
@@ -143,7 +143,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                SpinBox {
+                LunarSpinBox {
                     Layout.fillWidth: true
                     from: 35
                     to: 100
@@ -158,7 +158,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                SpinBox {
+                LunarSpinBox {
                     Layout.fillWidth: true
                     from: 1
                     to: 16
@@ -212,7 +212,7 @@ Item {
                     font.pixelSize: 13
                 }
 
-                SpinBox {
+                LunarSpinBox {
                     Layout.fillWidth: true
                     from: 0
                     to: 400
