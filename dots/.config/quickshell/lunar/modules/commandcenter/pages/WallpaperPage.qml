@@ -51,7 +51,7 @@ Item {
     readonly property bool showLoadingState: WallpaperLibraryState.loading && !WallpaperLibraryState.hasLoadedWallpapers
     readonly property bool showEmptyState: !root.showLoadingState && WallpaperLibraryState.hasLoadedWallpapers && root.filteredWalls.length === 0
     readonly property bool showDebugPanel: WallpaperLibraryState.debugLastExitCode !== 0 || WallpaperLibraryState.debugScanError.trim().length > 0
-    readonly property color titleColor: root.wallMode === "video" ? Theme.tertiary : Theme.primary
+    readonly property color titleColor: root.wallMode === "video" ? Theme.secondaryContainerForeground : Theme.tertiary
 
     function shapeFor(entry) {
         const basis = entry.fileName || entry.path || ""

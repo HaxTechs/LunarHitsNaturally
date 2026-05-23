@@ -42,9 +42,9 @@ Singleton {
     readonly property int ccPageSideInsetWide: 26
     readonly property int ccPageVerticalInset: 2
     readonly property int ccPageFloatingNavTopMargin: 14
-    readonly property int ccPageTitleTop: 66
+    readonly property int ccPageTitleTop: 120
     readonly property int ccPageTitleVisualHeight: 34
-    readonly property int ccPageTitleBottomGap: 18
+    readonly property int ccPageTitleBottomGap: 60
     readonly property int ccPageContentTop: ccPageTitleTop + ccPageTitleVisualHeight + ccPageTitleBottomGap
     readonly property int ccPageFooterSpace: 20
 }
