@@ -16,8 +16,6 @@ ComboBox {
         ? Variables.radiusControlInnerPressed
         : Variables.radiusControlInner
     readonly property int arrowSegmentWidth: Variables.comboArrowSegmentWidth
-    readonly property int arrowSegmentOpenWidth: Variables.comboArrowSegmentOpenWidth
-    readonly property int activeArrowSegmentWidth: popup.visible ? root.arrowSegmentOpenWidth : root.arrowSegmentWidth
     readonly property int segmentGap: Variables.controlSegmentGap
     readonly property string arrowIconName: Quickshell.iconPath("adw-expander-arrow-symbolic", true) !== ""
         ? "adw-expander-arrow-symbolic"
@@ -186,7 +184,7 @@ ComboBox {
 
             x: root.width - width
             y: 0
-            width: root.activeArrowSegmentWidth
+            width: root.arrowSegmentWidth
             height: root.height
             topLeftRadius: popup.visible ? height / 2 : root.innerRadius
             bottomLeftRadius: popup.visible ? height / 2 : root.innerRadius
@@ -200,14 +198,6 @@ ComboBox {
 
             Behavior on color {
                 ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
-            }
-
-            Behavior on width {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-            }
-
-            Behavior on x {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
             }
 
             Behavior on topLeftRadius {
@@ -228,8 +218,8 @@ ComboBox {
             bottomLeftRadius: popup.visible
                 ? Math.max((trailingSegment.height / 2) - 2, 4)
                 : Math.max(root.innerRadius - 1, 2)
-            topRightRadius: Math.max(root.outerRadius - 2, 4)
-            bottomRightRadius: Math.max(root.outerRadius - 2, 4)
+            topRightRadius: Math.max((trailingSegment.height / 2) - 2, 4)
+            bottomRightRadius: Math.max((trailingSegment.height / 2) - 2, 4)
             color: Qt.alpha(Theme.primaryFixed, popup.visible ? 0.16 : 0.08)
 
             Behavior on topLeftRadius {
@@ -285,8 +275,6 @@ ComboBox {
                 anchors.fill: parent
                 radius: Variables.radiusXl
                 color: Qt.alpha(Theme.surfaceContainer, 0.98)
-                border.width: 1
-                border.color: Qt.alpha(Theme.outlineVariant, 0.22)
             }
         }
 

@@ -28,7 +28,6 @@ Singleton {
     readonly property int toggleHeight: 27
     readonly property int toggleThumbSize: 20
     readonly property int comboArrowSegmentWidth: 42
-    readonly property int comboArrowSegmentOpenWidth: 36
     readonly property int controlSegmentGap: 3
 
     // Spacing
