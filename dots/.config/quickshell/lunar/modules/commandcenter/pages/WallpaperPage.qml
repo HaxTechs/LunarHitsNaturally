@@ -202,7 +202,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 66
+                y: Variables.ccPageTitleTop
                 text: "Wallpapers"
                 color: Qt.alpha(root.titleColor, 0.92)
                 font.pixelSize: 34
@@ -215,7 +215,7 @@ Item {
             Flow {
                 id: wallsFlow
                 width: parent.width
-                y: 118
+                y: Variables.ccPageContentTop
                 spacing: root.tileSpacing
 
                 Repeater {

@@ -36,4 +36,15 @@ Singleton {
     readonly property int spaceMd: 12
     readonly property int spaceLg: 16
     readonly property int spaceXl: 20
+
+    // Command Center page layout
+    readonly property int ccPageSideInset: 24
+    readonly property int ccPageSideInsetWide: 26
+    readonly property int ccPageVerticalInset: 2
+    readonly property int ccPageFloatingNavTopMargin: 14
+    readonly property int ccPageTitleTop: 66
+    readonly property int ccPageTitleVisualHeight: 34
+    readonly property int ccPageTitleBottomGap: 18
+    readonly property int ccPageContentTop: ccPageTitleTop + ccPageTitleVisualHeight + ccPageTitleBottomGap
+    readonly property int ccPageFooterSpace: 20
 }

@@ -69,7 +69,7 @@ Item {
         id: sectionBar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 14
+        anchors.topMargin: Variables.ccPageFloatingNavTopMargin
         z: 3
         items: root.sectionItems
         currentItemId: root.sectionId
@@ -134,7 +134,7 @@ Item {
         Flickable {
             clip: true
             contentWidth: width
-            contentHeight: Math.max(settingsColumn.implicitHeight + 118, height)
+            contentHeight: Math.max(settingsColumn.implicitHeight + Variables.ccPageTitleTop, height)
             boundsBehavior: Flickable.OvershootBounds
             ScrollBar.vertical: ScrollBar {
                 policy: ScrollBar.AsNeeded
@@ -143,7 +143,7 @@ Item {
             ColumnLayout {
                 id: settingsColumn
                 width: parent.width
-                y: 118
+                y: Variables.ccPageTitleTop
                 spacing: Variables.spaceLg
 
                 Text {
@@ -155,6 +155,11 @@ Item {
                     style: Text.Outline
                     styleColor: Qt.alpha(root.currentAccentColor, 0.08)
                     renderType: Text.NativeRendering
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Variables.ccPageTitleBottomGap
                 }
 
                 SettingsGroup {
@@ -343,7 +348,7 @@ Item {
 
                 Item {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 20
+                    Layout.preferredHeight: Variables.ccPageFooterSpace
                 }
             }
         }
