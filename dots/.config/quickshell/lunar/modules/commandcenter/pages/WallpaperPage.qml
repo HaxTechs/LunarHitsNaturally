@@ -51,6 +51,7 @@ Item {
     readonly property bool showLoadingState: WallpaperLibraryState.loading && !WallpaperLibraryState.hasLoadedWallpapers
     readonly property bool showEmptyState: !root.showLoadingState && WallpaperLibraryState.hasLoadedWallpapers && root.filteredWalls.length === 0
     readonly property bool showDebugPanel: WallpaperLibraryState.debugLastExitCode !== 0 || WallpaperLibraryState.debugScanError.trim().length > 0
+    readonly property color titleColor: root.wallMode === "video" ? Theme.tertiary : Theme.primary
 
     function shapeFor(entry) {
         const basis = entry.fileName || entry.path || ""
@@ -131,17 +132,6 @@ Item {
         z: 2
     }
 
-    Rectangle {
-        anchors {
-            left: parent.left
-            right: parent.right
-            top: parent.top
-        }
-        height: 144
-        color: "transparent"
-        z: 1
-    }
-
     Flickable {
         id: gridViewport
         anchors.fill: parent
@@ -208,12 +198,24 @@ Item {
             id: contentSurface
 
             width: gridViewport.width
-            implicitHeight: Math.max(wallsFlow.implicitHeight + 62, gridViewport.height)
+            implicitHeight: Math.max(wallsFlow.implicitHeight + 118, gridViewport.height)
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 66
+                text: "Wallpapers"
+                color: Qt.alpha(root.titleColor, 0.92)
+                font.pixelSize: 34
+                font.weight: Font.DemiBold
+                style: Text.Outline
+                styleColor: Qt.alpha(root.titleColor, 0.08)
+                renderType: Text.NativeRendering
+            }
 
             Flow {
                 id: wallsFlow
                 width: parent.width
-                y: 62
+                y: 118
                 spacing: root.tileSpacing
 
                 Repeater {

@@ -44,8 +44,9 @@ Item {
     implicitWidth: 680
     implicitHeight: 700
     readonly property bool showWallpaperAtmosphere: CommandCenterState.currentPage === "wallpapers"
+    readonly property bool useOverlayPageHeader: CommandCenterState.currentPage === "wallpapers" || CommandCenterState.currentPage === "settings"
     readonly property int pageInset: root.showWallpaperAtmosphere ? 26 : 24
-    readonly property int pageTopInset: root.showWallpaperAtmosphere ? 0 : 16
+    readonly property int pageTopInset: root.useOverlayPageHeader ? 0 : 16
     readonly property int pageBottomInset: root.showWallpaperAtmosphere ? 0 : 16
     property var warmPages: ({ "wallpapers": true })
 
@@ -120,10 +121,7 @@ Item {
                 }
             }
 
-            sourceComponent: PlaceholderPage {
-                pageTitle: "Settings"
-                pageSubtitle: "A centralized home for Lunar behavior, looks, and shell preferences."
-                accentColor: Theme.primarySoft
+            sourceComponent: SettingsPage {
                 searchQuery: CommandCenterState.searchQuery
             }
         }
