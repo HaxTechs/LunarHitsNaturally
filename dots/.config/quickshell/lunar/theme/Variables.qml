@@ -47,4 +47,13 @@ Singleton {
     readonly property int ccPageTitleBottomGap: 60
     readonly property int ccPageContentTop: ccPageTitleTop + ccPageTitleVisualHeight + ccPageTitleBottomGap
     readonly property int ccPageFooterSpace: 20
+
+    // Settings rows
+    readonly property int settingsRowOuterRadius: 18
+    readonly property int settingsRowInnerRadius: 7
+    readonly property int settingsRowPaddingX: 14
+    readonly property int settingsRowPaddingY: 12
+    readonly property int settingsRowSpacing: 3
+    readonly property int settingsRowMinHeight: 56
+    readonly property int settingsRowDescriptionMinHeight: 66
 }

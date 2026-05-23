@@ -13,10 +13,32 @@ SurfaceFrame {
     property string subtitle: ""
     default property alias content: contentColumn.data
 
+    function syncRowPositions() {
+        const rows = []
+
+        for (let i = 0; i < contentColumn.children.length; i++) {
+            const child = contentColumn.children[i]
+            if (child && child.settingsRowItem && child.visible)
+                rows.push(child)
+        }
+
+        for (let i = 0; i < rows.length; i++) {
+            if (rows.length === 1)
+                rows[i].rowPosition = "single"
+            else if (i === 0)
+                rows[i].rowPosition = "first"
+            else if (i === rows.length - 1)
+                rows[i].rowPosition = "last"
+            else
+                rows[i].rowPosition = "middle"
+        }
+    }
+
     Layout.fillWidth: true
     padding: 1
     frameRadius: Variables.radiusPanel
     surfaceOpacity: 0.92
+    Component.onCompleted: Qt.callLater(root.syncRowPositions)
 
     ColumnLayout {
         anchors.fill: parent
@@ -49,7 +71,8 @@ SurfaceFrame {
         ColumnLayout {
             id: contentColumn
             Layout.fillWidth: true
-            spacing: Variables.spaceSm
+            spacing: Variables.settingsRowSpacing
+            onChildrenChanged: Qt.callLater(root.syncRowPositions)
         }
     }
 }
