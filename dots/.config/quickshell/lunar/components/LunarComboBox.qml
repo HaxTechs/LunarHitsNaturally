@@ -193,8 +193,8 @@ ComboBox {
             color: popup.visible
                 ? Qt.alpha(Theme.primary, 0.86)
                 : root.hovered
-                    ? Qt.alpha(Theme.primaryContainer, 0.90)
-                    : Qt.alpha(Theme.primaryContainer, 0.78)
+                    ? Qt.alpha(Theme.secondaryContainer, 0.72)
+                    : Qt.alpha(Theme.secondaryContainer, 0.56)
 
             Behavior on color {
                 ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
@@ -211,7 +211,7 @@ ComboBox {
 
         Rectangle {
             anchors.fill: trailingSegment
-            anchors.margins: 2
+            anchors.margins: popup.visible ? 2 : 0
             topLeftRadius: popup.visible
                 ? Math.max((trailingSegment.height / 2) - 2, 4)
                 : Math.max(root.innerRadius - 1, 2)
@@ -220,7 +220,9 @@ ComboBox {
                 : Math.max(root.innerRadius - 1, 2)
             topRightRadius: Math.max((trailingSegment.height / 2) - 2, 4)
             bottomRightRadius: Math.max((trailingSegment.height / 2) - 2, 4)
-            color: Qt.alpha(Theme.primaryFixed, popup.visible ? 0.16 : 0.08)
+            color: popup.visible
+                ? Qt.alpha(Theme.primaryFixed, 0.16)
+                : "transparent"
 
             Behavior on topLeftRadius {
                 NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
@@ -228,6 +230,10 @@ ComboBox {
 
             Behavior on bottomLeftRadius {
                 NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on color {
+                ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
             }
         }
     }
