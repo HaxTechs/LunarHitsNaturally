@@ -9,12 +9,15 @@ import "../theme"
 SpinBox {
     id: root
 
+    readonly property int outerRadius: Variables.radiusControlOuter
+    readonly property int innerRadius: root.activeFocus || root.up.pressed || root.down.pressed
+        ? Variables.radiusControlInnerPressed
+        : Variables.radiusControlInner
+    readonly property int segmentGap: Variables.controlSegmentGap
     readonly property int buttonWidth: 38
-    readonly property int fieldWidth: 72
-    readonly property int innerGap: 6
-    readonly property int fieldInset: 2
+    readonly property int fieldWidth: 74
 
-    implicitWidth: buttonWidth * 2 + fieldWidth + innerGap * 2
+    implicitWidth: buttonWidth * 2 + fieldWidth + segmentGap * 2
     implicitHeight: Variables.controlHeightMd
 
     editable: true
@@ -45,32 +48,43 @@ SpinBox {
         y: 0
 
         RectangularShadow {
-            anchors.centerIn: downButton
-            width: downButton.width
-            height: downButton.height
-            radius: downButton.radius
-            blur: 10
+            anchors.centerIn: downSegment
+            width: downSegment.width
+            height: downSegment.height
+            radius: root.outerRadius
+            blur: 12
             spread: 0
             offset: Qt.vector2d(0, 4)
-            color: Qt.alpha(Theme.shadow, root.down.pressed ? 0.12 : 0.22)
+            color: Qt.alpha(Theme.shadow, root.down.pressed ? 0.14 : 0.22)
             cached: true
         }
 
         Rectangle {
-            id: downButton
+            id: downSegment
 
             anchors.fill: parent
-            radius: height / 2
+            topLeftRadius: root.outerRadius
+            bottomLeftRadius: root.outerRadius
+            topRightRadius: root.innerRadius
+            bottomRightRadius: root.innerRadius
             color: !root.enabled
-                ? Qt.alpha(Theme.surfaceContainerHighest, 0.38)
+                ? Qt.alpha(Theme.secondaryContainer, 0.36)
                 : root.down.pressed
-                    ? Qt.alpha(Theme.primaryFixedDim, 0.96)
+                    ? Qt.alpha(Theme.primary, 0.86)
                     : root.down.hovered
-                        ? Qt.alpha(Theme.primaryFixed, 0.96)
-                        : Qt.alpha(Theme.primaryFixed, 0.88)
+                        ? Qt.alpha(Theme.secondaryContainer, 0.78)
+                        : Qt.alpha(Theme.secondaryContainer, 0.56)
 
             Behavior on color {
                 ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on topRightRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on bottomRightRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
             }
         }
 
@@ -78,9 +92,11 @@ SpinBox {
             anchors.centerIn: parent
             text: "\u2212"
             color: !root.enabled
-                ? Qt.alpha(Theme.surfaceVariantForeground, 0.46)
-                : Qt.alpha(Theme.surface, 0.66)
-            font.pixelSize: 26
+                ? Qt.alpha(Theme.surfaceVariantForeground, 0.44)
+                : root.down.pressed
+                    ? Qt.alpha(Theme.primaryContainerForeground, 0.98)
+                    : Qt.alpha(Theme.backgroundForeground, 0.78)
+            font.pixelSize: 23
             font.weight: Font.DemiBold
             renderType: Text.NativeRendering
         }
@@ -93,32 +109,43 @@ SpinBox {
         y: 0
 
         RectangularShadow {
-            anchors.centerIn: upButton
-            width: upButton.width
-            height: upButton.height
-            radius: upButton.radius
-            blur: 10
+            anchors.centerIn: upSegment
+            width: upSegment.width
+            height: upSegment.height
+            radius: root.outerRadius
+            blur: 12
             spread: 0
             offset: Qt.vector2d(0, 4)
-            color: Qt.alpha(Theme.shadow, root.up.pressed ? 0.12 : 0.22)
+            color: Qt.alpha(Theme.shadow, root.up.pressed ? 0.14 : 0.22)
             cached: true
         }
 
         Rectangle {
-            id: upButton
+            id: upSegment
 
             anchors.fill: parent
-            radius: height / 2
+            topLeftRadius: root.innerRadius
+            bottomLeftRadius: root.innerRadius
+            topRightRadius: root.outerRadius
+            bottomRightRadius: root.outerRadius
             color: !root.enabled
-                ? Qt.alpha(Theme.surfaceContainerHighest, 0.38)
+                ? Qt.alpha(Theme.secondaryContainer, 0.36)
                 : root.up.pressed
-                    ? Qt.alpha(Theme.primaryFixedDim, 0.96)
+                    ? Qt.alpha(Theme.primary, 0.86)
                     : root.up.hovered
-                        ? Qt.alpha(Theme.primaryFixed, 0.96)
-                        : Qt.alpha(Theme.primaryFixed, 0.88)
+                        ? Qt.alpha(Theme.secondaryContainer, 0.78)
+                        : Qt.alpha(Theme.secondaryContainer, 0.56)
 
             Behavior on color {
                 ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on topLeftRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on bottomLeftRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
             }
         }
 
@@ -126,9 +153,11 @@ SpinBox {
             anchors.centerIn: parent
             text: "+"
             color: !root.enabled
-                ? Qt.alpha(Theme.surfaceVariantForeground, 0.46)
-                : Qt.alpha(Theme.surface, 0.66)
-            font.pixelSize: 22
+                ? Qt.alpha(Theme.surfaceVariantForeground, 0.44)
+                : root.up.pressed
+                    ? Qt.alpha(Theme.primaryContainerForeground, 0.98)
+                    : Qt.alpha(Theme.backgroundForeground, 0.78)
+            font.pixelSize: 21
             font.weight: Font.DemiBold
             renderType: Text.NativeRendering
         }
@@ -152,9 +181,9 @@ SpinBox {
 
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
-        anchors.leftMargin: root.buttonWidth + root.innerGap
+        anchors.leftMargin: root.buttonWidth + root.segmentGap
         anchors.right: parent.right
-        anchors.rightMargin: root.buttonWidth + root.innerGap
+        anchors.rightMargin: root.buttonWidth + root.segmentGap
         height: root.height
 
         onTextEdited: function() {
@@ -170,47 +199,49 @@ SpinBox {
             anchors.centerIn: valueShell
             width: valueShell.width
             height: valueShell.height
-            radius: valueShell.radius
+            radius: Variables.radiusSm
             blur: 12
             spread: 0
             offset: Qt.vector2d(0, 4)
-            color: Qt.alpha(Theme.shadow, 0.16)
+            color: Qt.alpha(Theme.shadow, 0.18)
             cached: true
         }
 
         Rectangle {
             id: valueShell
 
-            x: root.buttonWidth + root.innerGap
+            x: root.buttonWidth + root.segmentGap
             y: 0
-            width: root.width - (root.buttonWidth * 2) - (root.innerGap * 2)
+            width: root.width - (root.buttonWidth * 2) - (root.segmentGap * 2)
             height: root.height
             radius: Variables.radiusSm
-            color: Qt.alpha(Theme.surfaceContainerHighest, 0.30)
-            border.width: 1
-            border.color: Qt.alpha(Theme.outline, root.activeFocus ? 0.92 : 0.72)
+            color: root.activeFocus
+                ? Qt.alpha(Theme.primarySoft, 0.30)
+                : Qt.alpha(Theme.primarySoft, 0.18)
+            border.width: 0
+            border.color: "transparent"
 
-            Behavior on border.color {
-                ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
+            Behavior on color {
+                ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
             }
         }
 
         Rectangle {
             anchors.fill: valueShell
-            anchors.margins: 3
+            anchors.margins: 2
             radius: Math.max(Variables.radiusSm - 2, 4)
-            color: "transparent"
-            border.width: 1
-            border.color: Qt.alpha(Theme.outlineVariant, 0.42)
+            color: Qt.alpha(Theme.surfaceContainerLow, root.activeFocus ? 0.06 : 0.03)
+            border.width: 0
+            border.color: "transparent"
         }
 
         Rectangle {
             anchors.fill: valueShell
-            anchors.margins: root.fieldInset
+            anchors.margins: 2
             radius: Math.max(Variables.radiusSm - 1, 4)
-            color: Qt.alpha(Theme.surfaceContainerLow, 0.14)
-            border.width: 1
-            border.color: Qt.alpha(Theme.backgroundForeground, 0.12)
+            color: Qt.alpha(Theme.primaryFixed, root.activeFocus ? 0.05 : 0.02)
+            border.width: 0
+            border.color: "transparent"
         }
     }
 }
