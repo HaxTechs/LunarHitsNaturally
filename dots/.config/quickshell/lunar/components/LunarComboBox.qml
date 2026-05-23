@@ -11,19 +11,27 @@ import "nav"
 ComboBox {
     id: root
 
+    readonly property int outerRadius: Variables.radiusControlOuter
+    readonly property int innerRadius: popup.visible || pressed
+        ? Variables.radiusControlInnerPressed
+        : Variables.radiusControlInner
+    readonly property int arrowSegmentWidth: Variables.comboArrowSegmentWidth
+    readonly property int arrowSegmentOpenWidth: Variables.comboArrowSegmentOpenWidth
+    readonly property int activeArrowSegmentWidth: popup.visible ? root.arrowSegmentOpenWidth : root.arrowSegmentWidth
+    readonly property int segmentGap: Variables.controlSegmentGap
     readonly property string arrowIconName: Quickshell.iconPath("adw-expander-arrow-symbolic", true) !== ""
         ? "adw-expander-arrow-symbolic"
         : Quickshell.iconPath("arrow-symbolic", true) !== ""
             ? "arrow-symbolic"
             : "arrow"
 
-    implicitWidth: Math.max(144, implicitContentWidth + leftPadding + rightPadding + indicator.width)
+    implicitWidth: Math.max(148, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Variables.controlHeightMd
 
     spacing: Variables.spaceSm
     padding: 0
     leftPadding: Variables.spaceMd
-    rightPadding: 32
+    rightPadding: root.arrowSegmentWidth + root.segmentGap + Variables.spaceMd - 2
     topPadding: 0
     bottomPadding: 0
 
@@ -41,7 +49,7 @@ ComboBox {
         background: Rectangle {
             anchors.fill: parent
             anchors.leftMargin: 0
-            anchors.rightMargin: 15
+            anchors.rightMargin: 0
             radius: Variables.radiusSm
             color: delegateRoot.highlighted
                 ? Qt.alpha(Theme.primaryContainer, 0.82)
@@ -77,11 +85,13 @@ ComboBox {
     }
 
     indicator: ShellIcon {
-        x: root.width - width - 11
+        x: trailingSegment.x + (trailingSegment.width - width) / 2
         y: (root.height - height) / 2
         implicitSize: 13
         iconName: root.arrowIconName
-        iconColor: Qt.alpha(Theme.primaryFixedDim, root.enabled ? 0.48 : 0.22)
+        iconColor: root.enabled
+            ? Qt.alpha(Theme.primaryContainerForeground, popup.visible ? 0.98 : 0.92)
+            : Qt.alpha(Theme.primaryContainerForeground, 0.28)
         rotation: root.popup.visible ? 90 : 0
 
         Behavior on rotation {
@@ -111,47 +121,123 @@ ComboBox {
     }
 
     background: Item {
+        implicitWidth: root.implicitWidth
+        implicitHeight: root.implicitHeight
+
         RectangularShadow {
-            anchors.centerIn: fieldBackground
-            width: fieldBackground.width
-            height: fieldBackground.height
-            radius: fieldBackground.radius
-            blur: 10
+            anchors.centerIn: leadingSegment
+            width: leadingSegment.width
+            height: leadingSegment.height
+            radius: root.outerRadius
+            blur: 12
             spread: 0
-            offset: Qt.vector2d(0, 3)
-            color: Qt.alpha(Theme.shadow, root.pressed ? 0.10 : 0.18)
+            offset: Qt.vector2d(0, 4)
+            color: Qt.alpha(Theme.shadow, root.pressed ? 0.12 : 0.22)
             cached: true
+        }
+
+        RectangularShadow {
+            anchors.centerIn: trailingSegment
+            width: trailingSegment.width
+            height: trailingSegment.height
+            radius: root.outerRadius
+            blur: 12
+            spread: 0
+            offset: Qt.vector2d(0, 4)
+            color: Qt.alpha(Theme.shadow, popup.visible ? 0.18 : 0.24)
+            cached: true
+        }
+
+        Rectangle {
+            id: leadingSegment
+
+            x: 0
+            y: 0
+            width: root.width - trailingSegment.width - root.segmentGap
+            height: root.height
+            topLeftRadius: root.outerRadius
+            bottomLeftRadius: root.outerRadius
+            topRightRadius: root.innerRadius
+            bottomRightRadius: root.innerRadius
+            color: root.pressed
+                ? Qt.alpha(Theme.secondaryContainer, 0.86)
+                : root.hovered
+                    ? Qt.alpha(Theme.secondaryContainer, 0.72)
+                    : Qt.alpha(Theme.secondaryContainer, 0.56)
 
             Behavior on color {
                 ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
             }
+
         }
 
         Rectangle {
-            id: fieldBackground
+            anchors.fill: leadingSegment
+            anchors.margins: 2
+            topLeftRadius: Math.max(root.outerRadius - 2, 4)
+            bottomLeftRadius: Math.max(root.outerRadius - 2, 4)
+            topRightRadius: Math.max(root.innerRadius - 1, 2)
+            bottomRightRadius: Math.max(root.innerRadius - 1, 2)
+            color: Qt.alpha(Theme.surfaceContainerLow, 0.10)
+        }
 
-            anchors.fill: parent
-            radius: Variables.radiusMd
-            color: root.pressed
-                ? Qt.alpha(Theme.secondaryContainer, 0.82)
+        Rectangle {
+            id: trailingSegment
+
+            x: root.width - width
+            y: 0
+            width: root.activeArrowSegmentWidth
+            height: root.height
+            topLeftRadius: popup.visible ? height / 2 : root.innerRadius
+            bottomLeftRadius: popup.visible ? height / 2 : root.innerRadius
+            topRightRadius: height / 2
+            bottomRightRadius: height / 2
+            color: popup.visible
+                ? Qt.alpha(Theme.primary, 0.86)
                 : root.hovered
-                    ? Qt.alpha(Theme.secondaryContainer, 0.68)
-                    : Qt.alpha(Theme.secondaryContainer, 0.52)
-            border.width: root.pressed ? 0 : 0
-            border.color: Qt.alpha(Theme.outlineSoft, root.visualFocus ? 0.55 : root.hovered ? 0.22 : 0.12)
+                    ? Qt.alpha(Theme.primaryContainer, 0.90)
+                    : Qt.alpha(Theme.primaryContainer, 0.78)
 
             Behavior on color {
-                ColorAnimation {
-                    duration: 160
-                    easing.type: Easing.OutCubic
-                }
+                ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
             }
 
-            Behavior on border.color {
-                ColorAnimation {
-                    duration: 160
-                    easing.type: Easing.OutCubic
-                }
+            Behavior on width {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on x {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on topLeftRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on bottomLeftRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+        }
+
+        Rectangle {
+            anchors.fill: trailingSegment
+            anchors.margins: 2
+            topLeftRadius: popup.visible
+                ? Math.max((trailingSegment.height / 2) - 2, 4)
+                : Math.max(root.innerRadius - 1, 2)
+            bottomLeftRadius: popup.visible
+                ? Math.max((trailingSegment.height / 2) - 2, 4)
+                : Math.max(root.innerRadius - 1, 2)
+            topRightRadius: Math.max(root.outerRadius - 2, 4)
+            bottomRightRadius: Math.max(root.outerRadius - 2, 4)
+            color: Qt.alpha(Theme.primaryFixed, popup.visible ? 0.16 : 0.08)
+
+            Behavior on topLeftRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            Behavior on bottomLeftRadius {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
             }
         }
     }

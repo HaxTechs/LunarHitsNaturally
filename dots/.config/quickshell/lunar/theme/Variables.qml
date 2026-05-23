@@ -16,6 +16,9 @@ Singleton {
     readonly property int radiusPanel: 22
     readonly property int radiusPanelLarge: 28
     readonly property int radiusWindow: 35
+    readonly property int radiusControlOuter: 16
+    readonly property int radiusControlInner: 7
+    readonly property int radiusControlInnerPressed: 5
 
     // Control sizes
     readonly property int controlHeightSm: 30
@@ -24,6 +27,9 @@ Singleton {
     readonly property int toggleWidth: 50
     readonly property int toggleHeight: 27
     readonly property int toggleThumbSize: 20
+    readonly property int comboArrowSegmentWidth: 42
+    readonly property int comboArrowSegmentOpenWidth: 36
+    readonly property int controlSegmentGap: 3
 
     // Spacing
     readonly property int spaceXs: 4
