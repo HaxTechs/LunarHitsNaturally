@@ -46,10 +46,10 @@ Item {
     RectangularShadow {
         anchors.fill: cardSurface
         radius: cardSurface.radius
-        blur: 18
-        spread: 1
+        blur: 5
+        spread: 0
         offset: Qt.vector2d(0, 5)
-        color: Qt.alpha(Theme.shadow, 0.44)
+        color: Qt.alpha(Theme.shadow, 0.14)
         cached: true
     }
 
