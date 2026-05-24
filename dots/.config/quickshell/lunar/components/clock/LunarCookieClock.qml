@@ -19,6 +19,7 @@ Item {
     property color minuteHandColor: Qt.alpha(Theme.primaryForeground, 0.92)
     property color secondHandColor: Qt.alpha(Theme.primaryFixed, 0.9)
     property color centerColor: Qt.alpha(Theme.primaryContainer, 0.92)
+    readonly property bool compactMode: Math.min(root.width, root.height) < 40
     readonly property list<string> markerShapes: [
         "circle",
         "oval",
@@ -66,7 +67,7 @@ Item {
     }
 
     Repeater {
-        model: root.variant === "dial" ? 12 : 0
+        model: root.variant === "dial" && !root.compactMode ? 12 : 0
 
         delegate: Item {
             required property int index
@@ -96,15 +97,19 @@ Item {
         anchors.fill: parent
         angle: root.hourAngle
         handLength: root.width * 0.24
-        handThickness: Math.max(8, root.width * 0.075)
+        handThickness: root.compactMode
+            ? Math.max(3, root.width * 0.12)
+            : Math.max(8, root.width * 0.075)
         handColor: root.hourHandColor
     }
 
     LunarClockHand {
         anchors.fill: parent
         angle: root.minuteAngle
-        handLength: root.width * 0.34
-        handThickness: Math.max(5, root.width * 0.036)
+        handLength: root.compactMode ? root.width * 0.31 : root.width * 0.34
+        handThickness: root.compactMode
+            ? Math.max(2, root.width * 0.06)
+            : Math.max(5, root.width * 0.036)
         handColor: root.minuteHandColor
     }
 
@@ -119,14 +124,16 @@ Item {
 
     Rectangle {
         anchors.centerIn: parent
-        width: Math.max(8, root.width * 0.07)
+        width: root.compactMode
+            ? Math.max(3, root.width * 0.12)
+            : Math.max(8, root.width * 0.07)
         height: width
         radius: width / 2
         color: root.centerColor
     }
 
     Rectangle {
-        visible: root.variant === "badge"
+        visible: root.variant === "badge" && !root.compactMode
         width: Math.max(10, root.width * 0.08)
         height: width
         radius: width / 2

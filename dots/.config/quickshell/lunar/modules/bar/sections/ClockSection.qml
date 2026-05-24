@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 
-import "../../../components/nav"
+import "../../../components/clock"
 import "../../../core"
 import "../../../theme"
 
@@ -19,8 +19,8 @@ Item {
     property string timeText: root.formattedTime()
     property string dateText: root.formattedDate()
 
-    readonly property int surfacePaddingX: 10
-    readonly property int surfacePaddingY: 6
+    readonly property int surfacePaddingX: 6
+    readonly property int surfacePaddingY: 3
     readonly property int surfaceRadius: Variables.radiusXl
 
     function formattedTime() {
@@ -55,7 +55,7 @@ Item {
         id: surface
         anchors.fill: parent
         radius: root.surfaceRadius
-        color: Qt.alpha(Theme.secondaryContainer, 0.22)
+        color: Qt.alpha(Theme.secondaryContainer, 0.42)
 
     }
 
@@ -68,11 +68,14 @@ Item {
         anchors.bottomMargin: root.surfacePaddingY
         spacing: 8
 
-        ShellIcon {
+        LunarCookieClock {
             Layout.alignment: Qt.AlignVCenter
-            implicitSize: 16
-            iconName: "clock-symbolic"
-            iconColor: Qt.alpha(Theme.primarySoft, 0.9)
+            implicitSize: 20
+            variant: "badge"
+            showSecondHand: true
+            shellColor: Qt.alpha(Theme.inversePrimary, 0.94)
+            markerColor: Qt.alpha(Theme.primarySoft, 0.42)
+            centerColor: Qt.alpha(Theme.primaryContainer, 0.9)
         }
 
         Text {
