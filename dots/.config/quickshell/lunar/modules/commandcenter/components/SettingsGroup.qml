@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
+import "../../../components/shapes"
 import "../../../theme"
 
 Item {
@@ -11,6 +12,24 @@ Item {
     required property string title
     property string subtitle: ""
     default property alias content: contentColumn.data
+    readonly property list<string> headerShapes: [
+        "circle",
+        "arch",
+        "fan",
+        "pill",
+        "ghostish",
+        "arrow",
+        "cookie4",
+        "clover4",
+        "pixelcircle",
+        "gem"
+    ]
+    readonly property string headerShape: {
+        let hash = 0
+        for (let i = 0; i < root.title.length; i++)
+            hash = ((hash * 31) + root.title.charCodeAt(i)) >>> 0
+        return root.headerShapes[hash % root.headerShapes.length]
+    }
 
     function syncRowPositions() {
         const rows = []
@@ -50,23 +69,36 @@ Item {
             Layout.fillWidth: true
             spacing: 3
 
-            Text {
-                text: root.title
-                color: Theme.backgroundForeground
-                font.pixelSize: 15
-                font.weight: Font.DemiBold
-                renderType: Text.NativeRendering
+            RowLayout {
+                spacing: 8
+
+                MaterialShape {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: 15
+                    implicitHeight: 15
+                    shapeKey: root.headerShape
+                    fillColor: Qt.alpha(Theme.primarySoft, 0.92)
+                    insetRatio: 0.14
+                }
+
+                Text {
+                    text: root.title
+                    color: Qt.alpha(Theme.primarySoft, 0.88)
+                    font.pixelSize: 17
+                    font.weight: Font.DemiBold
+                    renderType: Text.NativeRendering
+                }
             }
 
-            Text {
-                visible: root.subtitle.length > 0
-                text: root.subtitle
-                color: Theme.surfaceForeground
-                opacity: 0.72
-                font.pixelSize: 12
-                wrapMode: Text.Wrap
-                renderType: Text.NativeRendering
-            }
+            // Text {
+            //     visible: root.subtitle.length > 0
+            //     text: root.subtitle
+            //     color: Theme.surfaceForeground
+            //     opacity: 0.72
+            //     font.pixelSize: 12
+            //     wrapMode: Text.Wrap
+            //     renderType: Text.NativeRendering
+            // }
         }
 
         ColumnLayout {

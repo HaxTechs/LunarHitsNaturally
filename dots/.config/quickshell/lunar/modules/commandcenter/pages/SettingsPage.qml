@@ -298,7 +298,7 @@ Item {
                     SettingsRow {
                         visible: root.matchesLabels(["number reveal delay", "super"])
                         label: "Number reveal delay"
-                        description: "How long workspace numbers wait before appearing when Super is pressed."
+                        description: "Leave it if you don't know what it is, DEFAULT IS 90 btw!"
 
                         LunarSpinBox {
                             Layout.preferredWidth: 164
