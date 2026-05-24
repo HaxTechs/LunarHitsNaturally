@@ -3,10 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-import "../../../components"
 import "../../../theme"
 
-SurfaceFrame {
+Item {
     id: root
 
     required property string title
@@ -35,14 +34,16 @@ SurfaceFrame {
     }
 
     Layout.fillWidth: true
-    padding: 1
-    frameRadius: Variables.radiusPanel
-    surfaceOpacity: 0.92
+    implicitHeight: groupColumn.implicitHeight
     Component.onCompleted: Qt.callLater(root.syncRowPositions)
 
     ColumnLayout {
+        id: groupColumn
         anchors.fill: parent
-        anchors.margins: Variables.spaceMd
+        anchors.leftMargin: 0
+        anchors.rightMargin: 0
+        anchors.topMargin: 0
+        anchors.bottomMargin: 0
         spacing: Variables.spaceMd
 
         ColumnLayout {
