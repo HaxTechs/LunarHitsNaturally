@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -35,15 +36,39 @@ Item {
         return `workspace ${root.activeWorkspaceId}`
     }
     readonly property string iconName: AppIdentity.guessIcon(root.displayWindow?.class || root.displayWindow?.appId || root.displayWindow?.initialClass || "")
+    readonly property int cardPaddingX: 10
+    readonly property int cardPaddingY: 0
+    readonly property int cardRadius: Variables.radiusXl
 
-    implicitWidth: Math.min(260, contentRow.implicitWidth)
-    implicitHeight: Math.max(32, contentRow.implicitHeight)
+    implicitWidth: Math.min(260, contentRow.implicitWidth + (root.cardPaddingX * 2))
+    implicitHeight: Math.max(25, contentRow.implicitHeight + (root.cardPaddingY * 2))
+
+    RectangularShadow {
+        anchors.fill: cardSurface
+        radius: cardSurface.radius
+        blur: 18
+        spread: 1
+        offset: Qt.vector2d(0, 5)
+        color: Qt.alpha(Theme.shadow, 0.44)
+        cached: true
+    }
+
+    Rectangle {
+        id: cardSurface
+        anchors.fill: parent
+        radius: root.cardRadius
+        color: Qt.alpha(Theme.primarySoft, 0.28)
+    }
 
     RowLayout {
         id: contentRow
         anchors.fill: parent
-        spacing: 10
-        
+        anchors.leftMargin: root.cardPaddingX
+        anchors.rightMargin: root.cardPaddingX
+        anchors.topMargin: root.cardPaddingY
+        anchors.bottomMargin: root.cardPaddingY
+        spacing: 7
+
         ShellIcon {
             Layout.alignment: Qt.AlignVCenter
             implicitSize: 18
