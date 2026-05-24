@@ -33,11 +33,11 @@ Item {
     }
     readonly property string normalizedQuery: root.searchQuery.trim().toLowerCase()
     readonly property var sectionItems: [
-        { id: "appearance", icon: "preferences-desktop-theme", label: "Appearance", color: Theme.primary },
-        { id: "interface", icon: "preferences-system", label: "Interface", color: Theme.secondary },
-        { id: "services", icon: "applications-system", label: "Services", color: Theme.tertiary },
-        { id: "advanced", icon: "applications-development", label: "Advanced", color: Theme.primaryContainerForeground },
-        { id: "about", icon: "help-about", label: "About", color: Theme.secondaryContainerForeground }
+        { id: "appearance", icon: "appearance-symbolic", label: "Appearance", color: Theme.primary },
+        { id: "interface", icon: "interface-symbolic", label: "Interface", color: Theme.secondary },
+        { id: "services", icon: "services-symbolic", label: "Services", color: Theme.tertiary },
+        { id: "advanced", icon: "advance-symbolic", label: "Advanced", color: Theme.primaryContainerForeground },
+        { id: "about", icon: "about-symbolic", label: "About", color: Theme.secondaryContainerForeground }
     ]
     readonly property var currentSection: {
         for (let i = 0; i < root.sectionItems.length; i++) {
