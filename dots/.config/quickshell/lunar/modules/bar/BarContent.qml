@@ -69,6 +69,14 @@ Item {
             anchors.fill: parent
             visible: !root.verticalMode
 
+            ActiveAppSection {
+                anchors.left: parent.left
+                anchors.leftMargin: 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(260, Math.max(140, parent.width * 0.28))
+                screenModel: root.screenModel
+            }
+
             WorkspaceSection {
                 anchors.centerIn: parent
                 screenModel: root.screenModel
