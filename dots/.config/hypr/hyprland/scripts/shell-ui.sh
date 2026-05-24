@@ -77,6 +77,10 @@ toggle_shape_gallery() {
     toggle_ui_state "shape-gallery"
 }
 
+toggle_clock_lab() {
+    toggle_ui_state "clock-lab"
+}
+
 set_workspace_numbers_state() {
     local next_state="$1"
     local file_path="/tmp/lunar-workspace-numbers.state"
@@ -121,6 +125,9 @@ case "$ACTION" in
         ;;
     shape-gallery)
         toggle_shape_gallery
+        ;;
+    clock-lab)
+        toggle_clock_lab
         ;;
     workspace-numbers-down)
         set_workspace_numbers_state down

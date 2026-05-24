@@ -4,6 +4,7 @@ import Quickshell.Io
 
 import "../core"
 import "../modules/bar"
+import "../modules/clocklab"
 import "../modules/commandcenter"
 import "../modules/desktopcontext"
 import "../modules/shapegallery"
@@ -20,11 +21,28 @@ ShellRoot {
     }
 
     Bar {}
+    ClockLab {}
     CommandCenter {}
     DesktopContext {}
     ShapeGallery {}
     TestPanel {}
     Wosd {}
+
+    IpcHandler {
+        target: "lunar.clock-lab"
+
+        function toggle(): void {
+            ClockLabState.toggle()
+        }
+
+        function open(): void {
+            ClockLabState.open()
+        }
+
+        function close(): void {
+            ClockLabState.close()
+        }
+    }
 
     IpcHandler {
         target: "lunar.command-center"

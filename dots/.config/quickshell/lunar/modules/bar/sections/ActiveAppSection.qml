@@ -31,6 +31,7 @@ Item {
             || root.displayWindow?.appId
             || root.displayWindow?.initialClass
             || root.displayWindow?.class
+            || ""
         if (identifier.length > 0)
             return identifier
         return `workspace ${root.activeWorkspaceId}`
