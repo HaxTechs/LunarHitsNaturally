@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
+import Quickshell.Wayland
 
 import "../../../components/nav"
 import "../../../core"
@@ -17,6 +18,7 @@ Item {
     readonly property string monitorName: root.hyprMonitor?.name || ""
     readonly property int activeWorkspaceId: root.hyprMonitor?.activeWorkspace?.id || 1
     readonly property bool focusedMonitor: Hyprland.focusedMonitor?.name === root.monitorName
+    readonly property var activeToplevel: ToplevelManager.activeToplevel
     readonly property var fallbackWindow: HyprlandWindowState.biggestWindowForWorkspace(root.activeWorkspaceId)
     readonly property var displayWindow: root.focusedMonitor && HyprlandWindowState.activeWindow
         ? HyprlandWindowState.activeWindow
@@ -24,7 +26,10 @@ Item {
     readonly property string displayName: AppIdentity.displayNameFor(root.displayWindow)
     readonly property string primaryText: AppIdentity.primaryTextFor(root.displayWindow)
     readonly property string identifierText: {
-        const identifier = AppIdentity.identifierFor(root.displayWindow)
+        const identifier = (root.focusedMonitor ? root.activeToplevel?.appId : "")
+            || root.displayWindow?.appId
+            || root.displayWindow?.initialClass
+            || root.displayWindow?.class
         if (identifier.length > 0)
             return identifier
         return `workspace ${root.activeWorkspaceId}`
@@ -38,23 +43,23 @@ Item {
         id: contentRow
         anchors.fill: parent
         spacing: 10
-
+        
         ShellIcon {
             Layout.alignment: Qt.AlignVCenter
-            implicitSize: 22
+            implicitSize: 18
             iconName: root.displayWindow ? root.iconName : "desktop-symbolic"
             colorize: false
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: -1
+            spacing: -2
 
             Text {
                 Layout.fillWidth: true
                 text: root.primaryText
-                color: Theme.backgroundForeground
-                font.pixelSize: 12
+                color: Theme.primaryContainerForeground
+                font.pixelSize: 11
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 wrapMode: Text.NoWrap
