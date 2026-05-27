@@ -5,6 +5,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
+import "."
+
 Singleton {
     id: root
 
@@ -18,7 +20,7 @@ Singleton {
     property int lastSeenWorkspaceId: 0
 
     function showWorkspace(workspaceId, monitorName) {
-        if (!workspaceId)
+        if (!workspaceId || !ConfigStore.options.ui.showWosd)
             return
 
         root.workspaceId = workspaceId
@@ -27,7 +29,7 @@ Singleton {
     }
 
     onFocusedWorkspaceIdChanged: {
-        if (!root.focusedWorkspaceId)
+        if (!root.focusedWorkspaceId || !ConfigStore.options.ui.showWosd)
             return
 
         if (!root.initialized) {

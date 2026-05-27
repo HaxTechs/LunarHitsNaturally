@@ -21,7 +21,8 @@
         "use24Hour": false
     },
     "ui": {
+        "showWosd": false,
         "toggleIcons": true
     },
-    "version": 4
+    "version": 5
 }

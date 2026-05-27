@@ -130,6 +130,10 @@ Singleton {
         configAdapter.ui.toggleIcons = !!value
     }
 
+    function setWosdEnabled(value) {
+        configAdapter.ui.showWosd = !!value
+    }
+
     function reload() {
         configFile.reload()
     }
@@ -193,6 +197,7 @@ Singleton {
 
             property JsonObject ui: JsonObject {
                 property bool toggleIcons: true
+                property bool showWosd: true
             }
         }
     }

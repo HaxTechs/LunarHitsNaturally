@@ -13,4 +13,5 @@ Singleton {
     readonly property string lunarConfigFile: `${lunarConfigRoot}/config.json`
     readonly property string lunarGeneratedRoot: `${stateRoot}/lunar/generated`
     readonly property string generatedColors: `${lunarGeneratedRoot}/quickshell/colors.json`
+    readonly property string quickNotesFile: `${lunarConfigRoot}/quick-notes.json`
 }

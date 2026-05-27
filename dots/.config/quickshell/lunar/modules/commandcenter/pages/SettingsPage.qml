@@ -242,7 +242,7 @@ Item {
                 }
 
                 SettingsGroup {
-                    visible: root.groupVisible(["workspaces shown", "empty shape", "occupied shape", "active shape", "number reveal delay"])
+                    visible: root.groupVisible(["workspaces shown", "empty shape", "occupied shape", "active shape", "number reveal delay", "workspace osd", "wosd"])
                     title: "Workspaces"
                     subtitle: "Control how Lunar workspaces look and how much information they reveal."
 
@@ -306,6 +306,17 @@ Item {
                             to: 400
                             value: root.workspaceOptions.numberRevealDelay ?? 90
                             onValueModified: ConfigStore.setWorkspaceNumberRevealDelay(value)
+                        }
+                    }
+
+                    SettingsRow {
+                        visible: root.matchesLabels(["workspace osd", "wosd", "workspace numbers"])
+                        label: "Workspace OSD"
+                        description: "Show the large workspace number overlay when switching workspaces."
+
+                        LunarToggle {
+                            checked: root.uiOptions.showWosd ?? true
+                            onToggled: ConfigStore.setWosdEnabled(checked)
                         }
                     }
                 }

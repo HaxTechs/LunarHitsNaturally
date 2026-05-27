@@ -20,7 +20,7 @@ PanelWindow {
     property int displayedWorkspaceId: 0
 
     screen: screenModel
-    visible: showing
+    visible: showing && ConfigStore.options.ui.showWosd
     color: "transparent"
     exclusiveZone: 0
     WlrLayershell.namespace: "quickshell:wosd"
