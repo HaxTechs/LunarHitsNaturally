@@ -83,3 +83,7 @@ output_path = "~/.local/state/lunar/generated/kitty/theme.conf"
 [templates.json-export]
 input_path = "~/.config/matugen/templates/data/colors.json"
 output_path = "~/.cache/lunar/colors.json"
+
+[templates.starship]
+input_path = "~/.config/matugen/templates/terminals/starship.toml"
+output_path = "~/.config/starship.toml"

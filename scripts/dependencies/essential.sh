@@ -37,6 +37,7 @@ declare -A ESSENTIAL_DEPS=(
     ["sddm"]="Display manager"
     ["konsole"]="Dolphin terminal integration"
     ["ttf-jetbrains-mono-nerd"]="Font for kitty"
+    ["starship"]="Shell prompt"
 )
 
 # Get essential dependencies for current OS
@@ -53,7 +54,7 @@ get_essential_deps() {
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
                 "cliphist" "qt5-wayland" "qt6-wayland" "qt5ct" "qt6ct" "xdg-user-dirs"
                 "xdg-desktop-portal-gtk" "xdg-desktop-portal-kde"
-                "polkit-kde-agent" "sddm" "konsole" "ttf-jetbrains-mono-nerd"
+                "polkit-kde-agent" "sddm" "konsole" "ttf-jetbrains-mono-nerd" "starship"
             )
             ;;
         "fedora")
@@ -62,7 +63,7 @@ get_essential_deps() {
                 "brightnessctl" "ddcutil" "playerctl"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist"
-                "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd"
+                "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship"
             )
             ;;
         "debian")
@@ -71,7 +72,7 @@ get_essential_deps() {
                "brightnessctl" "ddcutil" "playerctl"
                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
                "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist"
-               "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd"
+               "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship"
             )
             ;;
         *)
