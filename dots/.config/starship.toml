@@ -5,7 +5,7 @@ palette = "lunar"
 # Powerline symbols                                    
 # Wedges 🭧🭒 🭣🭧🭓
 # Random noise 🬖🬥🬔🬗
-# Cool stuff 󰜥          󰃛  
+# Cool stuff 󰜥          󰃛   
 # Emojis         
 # Google 
 
@@ -34,7 +34,7 @@ style = "bg: tertiary"
 symbol = "󰘬"
 truncation_length = 12
 truncation_symbol = ""
-format = " 󰜥 [](bold fg:tertiary)[$symbol $branch(:$remote_branch)](fg:surface bg:tertiary)[ ](bold fg:tertiary)"
+format = "󰜥 [](bold fg:tertiary)[$symbol $branch(:$remote_branch)](fg:surface bg:tertiary)[ ](bold fg:tertiary)"
 
 [git_commit]
 commit_hash_length = 4
@@ -89,7 +89,7 @@ read_only = "  "
 style = "bg:primary fg:pri_cont"
 truncation_length = 2
 truncation_symbol = ".../"
-format = '[](bold fg:primary)[󰉋 → $path]($style)[](bold fg:primary)'
+format = '[](bold fg:primary)[󰉋 → $path]($style)[](bold fg:primary)'
 
 
 [directory.substitutions]
@@ -103,18 +103,21 @@ format = '[](bold fg:primary)[󰉋 → $path]($style)[](bold fg:primary)'
 
 [cmd_duration]
 min_time = 0
-format = '[](bold fg:primary)[󰪢 $duration](bold bg:primary fg:pri_cont)[](bold fg:primary)'
+format = '[](bold fg:inverse_primary)[ $duration](bold bg:inverse_primary fg:on_bg)[](bold fg:inverse_primary)'
 
 [palettes.lunar]
-primary     = '#99ccf9'
-pri_cont    = '#074b72'
-on_pri_cont = '#cce5ff'
-secondary   = '#b8c8da'
-tertiary    = '#d1bfe7'
+primary     = '#ffb595'
+pri_fixed_dim = '#ffb595'
+pri_cont    = '#71361a'
+on_pri_cont = '#ffdbcd'
+secondary   = '#e6bead'
+sec_fixed_dim   = '#e6bead'
+inverse_primary       = '#8e4d2e'
+tertiary    = '#d2c78f'
 error       = '#ffb4ab'
-surface     = '#101418'
-on_surface  = '#e0e2e8'
-bg          = '#101418'
-on_bg       = '#e0e2e8'
-outline     = '#8c9198'
-dim         = '#42474e'
+surface     = '#1a110e'
+on_surface  = '#f1dfd8'
+bg          = '#1a110e'
+on_bg       = '#f1dfd8'
+outline     = '#a08d85'
+dim         = '#52443d'

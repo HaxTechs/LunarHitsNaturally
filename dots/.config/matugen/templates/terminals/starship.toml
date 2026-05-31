@@ -5,7 +5,7 @@ palette = "lunar"
 # Powerline symbols                                    
 # Wedges 🭧🭒 🭣🭧🭓
 # Random noise 🬖🬥🬔🬗
-# Cool stuff 󰜥          󰃛  
+# Cool stuff 󰜥          󰃛   
 # Emojis         
 # Google 
 
@@ -89,7 +89,7 @@ read_only = "  "
 style = "bg:primary fg:pri_cont"
 truncation_length = 2
 truncation_symbol = ".../"
-format = '[](bold fg:primary)[󰉋 → $path]($style)[](bold fg:primary)'
+format = '[](bold fg:primary)[󰉋 → $path]($style)[](bold fg:primary)'
 
 
 [directory.substitutions]
@@ -103,13 +103,16 @@ format = '[](bold fg:primary)[󰉋 → $path]($style)[](bold fg:primary)'
 
 [cmd_duration]
 min_time = 0
-format = '[](bold fg:primary)[󰪢 $duration](bold bg:primary fg:pri_cont)[](bold fg:primary)'
+format = '[](bold fg:inverse_primary)[ $duration](bold bg:inverse_primary fg:on_bg)[](bold fg:inverse_primary)'
 
 [palettes.lunar]
 primary     = '{{ colors.primary.default.hex }}'
+pri_fixed_dim = '{{ colors.primary_fixed_dim.default.hex }}'
 pri_cont    = '{{ colors.primary_container.default.hex }}'
 on_pri_cont = '{{ colors.on_primary_container.default.hex }}'
 secondary   = '{{ colors.secondary.default.hex }}'
+sec_fixed_dim   = '{{ colors.secondary_fixed_dim.default.hex }}'
+inverse_primary       = '{{ colors.inverse_primary.default.hex }}'
 tertiary    = '{{ colors.tertiary.default.hex }}'
 error       = '{{ colors.error.default.hex }}'
 surface     = '{{ colors.surface.default.hex }}'
