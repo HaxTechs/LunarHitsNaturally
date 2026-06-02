@@ -13,7 +13,7 @@ palette = "lunar"
 # $directory $fill $git_branch $cmd_duration
 #  $character"""
 format = """
-$cmd_duration $directory$git_branch
+$cmd_duration$directory$git_branch
   $character"""
 
 [fill]
@@ -34,7 +34,7 @@ style = "bg: tertiary"
 symbol = "󰘬"
 truncation_length = 12
 truncation_symbol = ""
-format = "󰜥 [](bold fg:tertiary)[$symbol $branch(:$remote_branch)](fg:surface bg:tertiary)[ ](bold fg:tertiary)"
+format = " 󰜥 [](bold fg:tertiary)[$symbol $branch(:$remote_branch)](fg:surface bg:tertiary)[ ](bold fg:tertiary)"
 
 [git_commit]
 commit_hash_length = 4
@@ -106,18 +106,18 @@ min_time = 0
 format = '[](bold fg:inverse_primary)[ $duration](bold bg:inverse_primary fg:on_bg)[](bold fg:inverse_primary)'
 
 [palettes.lunar]
-primary     = '#ffb595'
-pri_fixed_dim = '#ffb595'
-pri_cont    = '#71361a'
-on_pri_cont = '#ffdbcd'
-secondary   = '#e6bead'
-sec_fixed_dim   = '#e6bead'
-inverse_primary       = '#8e4d2e'
-tertiary    = '#d2c78f'
+primary     = '#a3c9fe'
+pri_fixed_dim = '#a3c9fe'
+pri_cont    = '#1e4876'
+on_pri_cont = '#d3e4ff'
+secondary   = '#bcc7db'
+sec_fixed_dim   = '#bcc7db'
+inverse_primary = '#39608f'
+tertiary    = '#d8bde3'
 error       = '#ffb4ab'
-surface     = '#1a110e'
-on_surface  = '#f1dfd8'
-bg          = '#1a110e'
-on_bg       = '#f1dfd8'
-outline     = '#a08d85'
-dim         = '#52443d'
+surface     = '#111418'
+on_surface  = '#e1e2e8'
+bg          = '#111418'
+on_bg       = '#e1e2e8'
+outline     = '#8d9199'
+dim         = '#43474e'

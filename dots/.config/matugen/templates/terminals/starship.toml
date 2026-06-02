@@ -13,7 +13,7 @@ palette = "lunar"
 # $directory $fill $git_branch $cmd_duration
 #  $character"""
 format = """
-$cmd_duration $directory$git_branch
+$cmd_duration$directory$git_branch
   $character"""
 
 [fill]
