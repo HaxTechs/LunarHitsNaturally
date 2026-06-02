@@ -13,7 +13,7 @@ palette = "lunar"
 # $directory $fill $git_branch $cmd_duration
 #  $character"""
 format = """
-$cmd_duration$directory$git_branch
+$cmd_duration$directory$git_branch$git_status
   $character"""
 
 [fill]
@@ -46,14 +46,14 @@ cherry_pick = "[🍒 PICKING](bold red)"
 
 [git_status]
 conflicted = " 🏳 "
-ahead = " 🏎💨 "
-behind = " 😰 "
-diverged = " 😵 "
-untracked = " 🤷 ‍"
-stashed = " 📦 "
-modified = " 📝 "
+ahead      = " ↑ "
+behind     = " ↓ "
+diverged   = " ⇕ "
+untracked  = " ? "
+stashed    = " ≡"
+modified   = "  ✱ "
 staged = '[++\($count\)](green)'
-renamed = " ✍️ "
+renamed    = " ➜ "
 deleted = " 🗑 "
 
 [hostname]
