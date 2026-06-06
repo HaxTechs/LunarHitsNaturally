@@ -13,7 +13,7 @@ palette = "lunar"
 # $directory $fill $git_branch $cmd_duration
 #  $character"""
 format = """
-$cmd_duration$directory$git_branch
+$cmd_duration$directory$git_branch$git_status
   $character"""
 
 [fill]
@@ -46,14 +46,14 @@ cherry_pick = "[🍒 PICKING](bold red)"
 
 [git_status]
 conflicted = " 🏳 "
-ahead = " 🏎💨 "
-behind = " 😰 "
-diverged = " 😵 "
-untracked = " 🤷 ‍"
-stashed = " 📦 "
-modified = " 📝 "
+ahead      = " ↑ "
+behind     = " ↓ "
+diverged   = " ⇕ "
+untracked  = " ? "
+stashed    = " ≡"
+modified   = "  ✱ "
 staged = '[++\($count\)](green)'
-renamed = " ✍️ "
+renamed    = " ➜ "
 deleted = " 🗑 "
 
 [hostname]
@@ -106,18 +106,18 @@ min_time = 0
 format = '[](bold fg:inverse_primary)[ $duration](bold bg:inverse_primary fg:on_bg)[](bold fg:inverse_primary)'
 
 [palettes.lunar]
-primary     = '#a3c9fe'
-pri_fixed_dim = '#a3c9fe'
-pri_cont    = '#1e4876'
-on_pri_cont = '#d3e4ff'
-secondary   = '#bcc7db'
-sec_fixed_dim   = '#bcc7db'
-inverse_primary = '#39608f'
-tertiary    = '#d8bde3'
+primary     = '#ffb4a6'
+pri_fixed_dim = '#ffb4a6'
+pri_cont    = '#733428'
+on_pri_cont = '#ffdad3'
+secondary   = '#e7bdb5'
+sec_fixed_dim   = '#e7bdb5'
+inverse_primary       = '#904b3e'
+tertiary    = '#dcc48c'
 error       = '#ffb4ab'
-surface     = '#111418'
-on_surface  = '#e1e2e8'
-bg          = '#111418'
-on_bg       = '#e1e2e8'
-outline     = '#8d9199'
-dim         = '#43474e'
+surface     = '#1a1110'
+on_surface  = '#f1dfdb'
+bg          = '#1a1110'
+on_bg       = '#f1dfdb'
+outline     = '#a08c89'
+dim         = '#534340'
