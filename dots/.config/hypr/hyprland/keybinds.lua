@@ -28,8 +28,8 @@ hl.bind("SUPER + mouse:274", hl.dsp.window.drag(),   { mouse = true })  -- Move 
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })  -- Resize window
 
 -- Cycle windows with mouse scroll
-hl.bind("SUPER + ALT + mouse_down", hl.dsp.focus({ cycle = "next" }))
-hl.bind("SUPER + ALT + mouse_up",   hl.dsp.focus({ cycle = "prev" }))
+hl.bind("SUPER + ALT + mouse_down", hl.dsp.window.cycle_next())
+hl.bind("SUPER + ALT + mouse_up",   hl.dsp.window.cycle_next({ next = false }))
 
 -- ============================================================================
 -- WINDOW MANAGEMENT
@@ -68,13 +68,13 @@ hl.bind("SUPER + SHIFT + F",  hl.dsp.window.fullscreen({ mode = 0 }))   -- true 
 hl.bind("SUPER + ALT + F",    hl.dsp.exec_cmd("hyprctl dispatch fullscreenstate 0 3")) -- spoof
 
 -- Cycle through windows
-hl.bind("ALT + Tab",         hl.dsp.focus({ cycle = "next" }))
+hl.bind("ALT + Tab",         hl.dsp.window.cycle_next())
 hl.bind("ALT + Tab",         hl.dsp.exec_cmd("hyprctl dispatch bringactivetotop"))
-hl.bind("ALT + SHIFT + Tab", hl.dsp.focus({ cycle = "prev" }))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ prev = true }))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("hyprctl dispatch bringactivetotop"))
-hl.bind("SUPER + Tab",         hl.dsp.focus({ cycle = "next" }))
+hl.bind("SUPER + Tab",         hl.dsp.window.cycle_next())
 hl.bind("SUPER + Tab",         hl.dsp.exec_cmd("hyprctl dispatch bringactivetotop"))
-hl.bind("SUPER + SHIFT + Tab", hl.dsp.focus({ cycle = "prev" }))
+hl.bind("SUPER + SHIFT + Tab", hl.dsp.window.cycle_next({ prev = true }))
 hl.bind("SUPER + SHIFT + Tab", hl.dsp.exec_cmd("hyprctl dispatch bringactivetotop"))
 
 -- Float toggle
@@ -85,59 +85,108 @@ hl.bind("SUPER + space",       hl.dsp.window.float({ action = "toggle" }))
 -- WORKSPACES
 -- ============================================================================
 
--- Super key taps → workspace number overlay
-hl.bind("SUPER + Super_L", hl.dsp.exec_cmd("qs -c lunar ipc call lunar.workspace-numbers down"), { onrelease = true })
-hl.bind("SUPER + Super_R", hl.dsp.exec_cmd("qs -c lunar ipc call lunar.workspace-numbers down"), { onrelease = true })
+-- Workspace number overlay
+hl.bind(
+    "SUPER + Super_L",
+    hl.dsp.exec_cmd("qs -c lunar ipc call lunar.workspace-numbers down"),
+    { release = true }
+)
 
--- Switch workspace (number row  — code:10 = 1, code:19 = 0)
-for i = 1, 10 do
-    local keycode = "code:" .. (i + 9)  -- code:10 → 1, ..., code:19 → 0
-    hl.bind("SUPER + " .. keycode, hl.dsp.exec_cmd(scripts .. "/workspace_action.sh workspace " .. i))
+hl.bind(
+    "SUPER + Super_R",
+    hl.dsp.exec_cmd("qs -c lunar ipc call lunar.workspace-numbers down"),
+    { release = true }
+)
+
+-- Number row
+local workspaces = {"1","2","3","4","5","6","7","8","9","0"}
+
+for i, key in ipairs(workspaces) do
+    -- Switch workspace
+    hl.bind(
+        "SUPER + " .. key,
+        hl.dsp.focus({ workspace = i })
+    )
+
+    -- Move active window
+    hl.bind(
+        "SUPER + SHIFT + " .. key,
+        hl.dsp.window.move({ workspace = i })
+    )
 end
 
--- Switch workspace (numpad)
-local numpad_codes = { 87, 88, 89, 83, 84, 85, 79, 80, 81, 90 }
-for i, code in ipairs(numpad_codes) do
-    hl.bind("SUPER + code:" .. code,
-        hl.dsp.exec_cmd(scripts .. "/workspace_action.sh workspace " .. i),
-        { numpad = true })
+-- Numpad
+local numpad = {
+    [87] = 1,
+    [88] = 2,
+    [89] = 3,
+    [83] = 4,
+    [84] = 5,
+    [85] = 6,
+    [79] = 7,
+    [80] = 8,
+    [81] = 9,
+    [90] = 10,
+}
+
+for code, ws in pairs(numpad) do
+    hl.bind(
+        "SUPER + code:" .. code,
+        hl.dsp.focus({ workspace = ws }),
+        { numpad = true }
+    )
+
+    hl.bind(
+        "SUPER + SHIFT + code:" .. code,
+        hl.dsp.window.move({ workspace = ws }),
+        { numpad = true }
+    )
 end
 
--- Move to workspace (number row)
-local num_keys = {"1","2","3","4","5","6","7","8","9","0"}
-for i, k in ipairs(num_keys) do
-    hl.bind("SUPER + SHIFT + " .. k, hl.dsp.exec_cmd(scripts .. "/workspace_action.sh movetoworkspace " .. i))
-end
+-- ============================================================================
+-- WORKSPACE NAVIGATION
+-- ============================================================================
 
--- Move to workspace silently (numpad)
-for i, code in ipairs(numpad_codes) do
-    hl.bind("SUPER + SHIFT + code:" .. code,
-        hl.dsp.exec_cmd(scripts .. "/workspace_action.sh movetoworkspacesilent " .. i),
-        { numpad = true })
-end
+-- Previous / next workspace
+hl.bind("SUPER + Page_Up",   hl.dsp.focus({ workspace = "r-1" }))
+hl.bind("SUPER + Page_Down", hl.dsp.focus({ workspace = "r+1" }))
 
--- Workspace scrolling (mouse)
-hl.bind("SUPER + SHIFT + mouse_down", hl.dsp.window.move({ workspace = "r-1" }))
-hl.bind("SUPER + SHIFT + mouse_up",   hl.dsp.window.move({ workspace = "r+1" }))
-hl.bind("SUPER + ALT + mouse_down",   hl.dsp.window.move({ workspace = "-1" }))
-hl.bind("SUPER + ALT + mouse_up",     hl.dsp.window.move({ workspace = "+1" }))
+-- Move active window and follow it
+hl.bind("SUPER + SHIFT + Page_Up",   hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind("SUPER + SHIFT + Page_Down", hl.dsp.window.move({ workspace = "r+1" }))
 
--- Page Up / Down
-hl.bind("SUPER + ALT + Page_Down",       hl.dsp.window.move({ workspace = "+1" }))
-hl.bind("SUPER + ALT + Page_Up",         hl.dsp.window.move({ workspace = "-1" }))
-hl.bind("SUPER + SHIFT + Page_Down",     hl.dsp.window.move({ workspace = "r+1" }))
-hl.bind("SUPER + SHIFT + Page_Up",       hl.dsp.window.move({ workspace = "r-1" }))
-hl.bind("CTRL + SUPER + SHIFT + right",  hl.dsp.window.move({ workspace = "r+1" }))
-hl.bind("CTRL + SUPER + SHIFT + left",   hl.dsp.window.move({ workspace = "r-1" }))
+-- Vim-style navigation
+hl.bind("CTRL + SUPER + left",  hl.dsp.focus({ workspace = "r-1" }))
+hl.bind("CTRL + SUPER + right", hl.dsp.focus({ workspace = "r+1" }))
+
+hl.bind("CTRL + SUPER + SHIFT + left",
+    hl.dsp.window.move({ workspace = "r-1" }))
+
+hl.bind("CTRL + SUPER + SHIFT + right",
+    hl.dsp.window.move({ workspace = "r+1" }))
 
 -- ============================================================================
 -- SPECIAL WORKSPACE (SCRATCHPAD)
 -- ============================================================================
-hl.bind("SUPER + S",            hl.dsp.workspace.toggle_special("special"))
-hl.bind("SUPER + SHIFT + S",    hl.dsp.window.move({ workspace = "special" }))
-hl.bind("CTRL + SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprctl dispatch movetoworkspacesilent special"))
 
--- ============================================================================
+hl.bind(
+    "SUPER + S",
+    hl.dsp.workspace.toggle_special("special")
+)
+
+hl.bind(
+    "SUPER + SHIFT + S",
+    hl.dsp.window.move({ workspace = "special" })
+)
+
+hl.bind(
+    "CTRL + SUPER + SHIFT + S",
+    hl.dsp.exec_cmd(
+        "hyprctl dispatch movetoworkspacesilent special"
+    )
+)
+
+-- ======================================================================
 -- SESSION MANAGEMENT
 -- ============================================================================
 hl.bind("SUPER + L",                      hl.dsp.exec_cmd("loginctl lock-session"),          { description = "Lock" })
