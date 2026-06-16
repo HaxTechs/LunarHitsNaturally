@@ -105,10 +105,8 @@ if ! cache_writable; then
 fi
 
 ensure_plugin_enabled "dynamic-cursors" || true
-ensure_plugin_enabled "hyprexpo" || true
-ensure_plugin_enabled "hyprglass" || true
 
-if plugin_enabled "dynamic-cursors" && plugin_enabled "hyprexpo" && plugin_enabled "hyprglass"; then
+if plugin_enabled "dynamic-cursors"; then
     touch "$STAMP_FILE"
     reload_plugins
     exit 0
@@ -116,14 +114,12 @@ fi
 
 run_hyprpm hyprpm update -s -f || exit 1
 run_hyprpm hyprpm add "https://github.com/virtcode/hypr-dynamic-cursors" || true
-run_hyprpm hyprpm add "https://github.com/hyprwm/hyprland-plugins" || true
-run_hyprpm hyprpm add "https://github.com/hyprnux/hyprglass" || true
+
 
 ensure_plugin_enabled "dynamic-cursors" || true
-ensure_plugin_enabled "hyprexpo" || true
-ensure_plugin_enabled "hyprglass" || true
 
-if plugin_enabled "dynamic-cursors" && plugin_enabled "hyprexpo" && plugin_enabled "hyprglass"; then
+
+if plugin_enabled "dynamic-cursors"; then
     touch "$STAMP_FILE"
 else
     run_hyprpm hyprpm list -v || true
