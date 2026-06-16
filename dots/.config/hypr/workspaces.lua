@@ -1,0 +1,18 @@
+-- workspaces.lua
+-- This file is to be overwritten by nwg-displays if you choose to use it.
+-- nwg-displays is a graphical tool for managing monitors.
+-- - Installation for Arch Linux: sudo pacman -S nwg-displays
+-- - Repo: https://github.com/nwg-piotr/nwg-displays
+--
+-- NOTE: nwg-displays currently writes hyprlang (.conf) syntax.
+-- Until it gains Lua output support, you have two options:
+--
+--   Option A (recommended for now): Keep workspaces.conf and source it
+--   from a small compatibility shim. Add this to hyprland.lua instead:
+--     hl.exec_cmd("hyprctl keyword source ~/.config/hypr/workspaces.conf")
+--
+--   Option B: After nwg-displays runs, post-process workspaces.conf into
+--   Lua with a script, then reload. Example rule shape when you do it manually:
+--
+--     hl.workspace_rule({ workspace = "1", monitor = "eDP-1", default = true })
+--     hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1" })

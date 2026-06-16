@@ -1,0 +1,7 @@
+-- custom/rules.lua
+-- Your personal overrides. This file is sourced last so anything
+-- here takes precedence over the defaults in hyprland/rules.lua.
+--
+-- Examples:
+--   hl.env("MY_VAR", "value")
+--   hl.bind("SUPER + Y", hl.dsp.exec_cmd("my-tool"))

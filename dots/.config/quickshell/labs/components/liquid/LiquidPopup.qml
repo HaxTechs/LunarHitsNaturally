@@ -5,54 +5,22 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 
-// ─────────────────────────────────────────────────────────────────────────────
-// LiquidPopup
-//
-// Drop anywhere. Owns its own PanelWindow overlay so it escapes bar clipping.
-// The liquid morphs from a ghost anchor stub positioned at the bar trigger.
-//
-// USAGE:
-//   LiquidPopup {
-//       screenModel:   root.screenModel
-//       anchorScreenX: trigger.mapToGlobal(0, 0).x
-//       anchorScreenY: trigger.mapToGlobal(0, 0).y
-//       anchorW:       trigger.width
-//       anchorH:       trigger.height
-//       barEdgeY:      0           // screen Y of bar top edge (top bar)
-//       expandDown:    true        // panel expands downward from bar
-//
-//       popupWidth:  320
-//       popupHeight: 280
-//       liquidColor: "#23252f"
-//
-//       popupContent: Component { YourContent {} }
-//   }
-//
-//   Call: popup.toggle() / popup.open() / popup.close()
-// ─────────────────────────────────────────────────────────────────────────────
-
 Scope {
     id: root
 
     // ── Required ──────────────────────────────────────────────────────────────
     required property var screenModel
 
-    // Anchor position in screen/global coords — sample these when opening
+    // Anchor position in screen/global coords
     property real anchorScreenX: 0
     property real anchorScreenY: 0
     property real anchorW:       32
     property real anchorH:       28
     property real anchorRadius:  14
 
-    // Which side of the bar does the panel emerge from?
-    property bool expandDown:  true   // top bar
-    property bool expandUp:    false  // bottom bar
-    property bool expandLeft:  false  // right bar
-    property bool expandRight: false  // left bar
-
-    // Gap between bar edge and panel
-    property real barEdgeY: 0         // for top/bottom bars: Y of the near edge
-    property real barEdgeX: 0         // for left/right bars: X of the near edge
+    // ── Routing ───────────────────────────────────────────────────────────────
+    property string direction: "bottom" // "top", "bottom", "left", "right"
+    property real popupMargin: 12       // Gap between anchor and popup
 
     // ── Panel size ────────────────────────────────────────────────────────────
     property real popupWidth:  320
@@ -60,9 +28,16 @@ Scope {
 
     // ── Liquid tuning ─────────────────────────────────────────────────────────
     property color liquidColor:  "#23252f"
-    property real  blurRadius:   18.0
-    property real  threshold:     0.38
-    property real  colorBoost:    1.35
+    property real edgeSoftness:       0.85
+    property real smoothK:            38.0
+    property real neckStrength:       1.05
+    property real pinchStrength:      0.78
+    property real gravity:            7.0
+    property real volumePreservation: 0.55
+    property real breatheAmplitude:   0.42
+    property real rimStrength:        0.55
+    property real separationProgress: 0.82
+    property real overshoot:          0.035
 
     // ── Content ───────────────────────────────────────────────────────────────
     property Component popupContent: null
@@ -81,35 +56,40 @@ Scope {
         progressAnim.restart()
     }
 
-    // ── Progress animation ────────────────────────────────────────────────────
     NumberAnimation {
         id: progressAnim
         target: root
         property: "_progress"
-        duration: 720
-        easing.type: Easing.InOutQuint
+        duration: root.isOpen ? 760 : 520
+        easing.type: root.isOpen ? Easing.OutCubic : Easing.InOutCubic
     }
 
-    // ── Derived geometry (all in screen coords, matches overlay window) ────────
-    // Panel target position — emerges from the correct bar edge
+    // ── Derived geometry (Dynamic Routing) ────────────────────────────────────
     readonly property real _panelTargetX: {
-        if (expandLeft)  return anchorScreenX - popupWidth - 8
-        if (expandRight) return anchorScreenX + anchorW + 8
-        // top/bottom: centre over anchor, clamp to screen
-        return anchorScreenX - popupWidth / 2 + anchorW / 2
+        if (direction === "left")  return anchorScreenX - popupWidth - popupMargin
+        if (direction === "right") return anchorScreenX + anchorW + popupMargin
+        return anchorScreenX + anchorW / 2 - popupWidth / 2 // Center horizontally
     }
     readonly property real _panelTargetY: {
-        if (expandDown) return barEdgeY + 10
-        if (expandUp)   return barEdgeY - popupHeight - 10
-        // left/right: centre on anchor
-        return anchorScreenY - popupHeight / 2 + anchorH / 2
+        if (direction === "top")    return anchorScreenY - popupHeight - popupMargin
+        if (direction === "bottom") return anchorScreenY + anchorH + popupMargin
+        return anchorScreenY + anchorH / 2 - popupHeight / 2 // Center vertically
     }
 
-    // Body interpolation
-    readonly property real _bodyX: anchorScreenX + ((root._panelTargetX - anchorScreenX) * _progress)
-    readonly property real _bodyY: anchorScreenY + ((root._panelTargetY - anchorScreenY) * _progress)
-    readonly property real _bodyW: anchorW  + ((popupWidth  - anchorW)  * _progress)
-    readonly property real _bodyH: anchorH  + ((popupHeight - anchorH)  * _progress)
+    readonly property real _settlePulse: root.isOpen
+        ? Math.sin(Math.PI * Math.max(0, Math.min(1, (root._progress - 0.58) / 0.42)))
+        : 0
+    
+    readonly property real _bodyScale: 1 + root.overshoot * root._settlePulse
+    readonly property real _baseBodyW: anchorW  + ((popupWidth  - anchorW)  * _progress)
+    readonly property real _baseBodyH: anchorH  + ((popupHeight - anchorH)  * _progress)
+    readonly property real _baseBodyX: anchorScreenX + ((_panelTargetX - anchorScreenX) * _progress)
+    readonly property real _baseBodyY: anchorScreenY + ((_panelTargetY - anchorScreenY) * _progress)
+    
+    readonly property real _bodyW: _baseBodyW * _bodyScale
+    readonly property real _bodyH: _baseBodyH * _bodyScale
+    readonly property real _bodyX: _baseBodyX - (_bodyW - _baseBodyW) / 2
+    readonly property real _bodyY: _baseBodyY - (_bodyH - _baseBodyH) / 2
     readonly property real _bodyR: anchorRadius + ((28 - anchorRadius)  * _progress)
 
     // ── Overlay window ────────────────────────────────────────────────────────
@@ -127,7 +107,6 @@ Scope {
         WlrLayershell.namespace:     "quickshell:liquid-popup"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-        // ── Click outside to close ────────────────────────────────────────────
         MouseArea {
             anchors.fill: parent
             z: 0
@@ -145,32 +124,36 @@ Scope {
             }
         }
 
-        // ── Liquid morph layer ────────────────────────────────────────────────
         LiquidBody {
             anchors.fill: parent
             z: 1
 
-            // Anchor stub — ghost of the bar trigger
             anchorX:      root.anchorScreenX
             anchorY:      root.anchorScreenY
             anchorWidth:  root.anchorW
             anchorHeight: root.anchorH
             anchorRadius: root.anchorRadius
 
-            // Morphing body
             bodyX:      root._bodyX
             bodyY:      root._bodyY
             bodyWidth:  root._bodyW
             bodyHeight: root._bodyH
             bodyRadius: root._bodyR
 
-            liquidColor: root.liquidColor
-            blurRadius:  root.blurRadius
-            threshold:   root.threshold
-            colorBoost:  root.colorBoost
+            liquidColor:        root.liquidColor
+            progress:           root._progress
+            edgeSoftness:       root.edgeSoftness
+            smoothK:            root.smoothK
+            neckStrength:       root.neckStrength
+            pinchStrength:      root.pinchStrength
+            gravity:            root.gravity
+            volumePreservation: root.volumePreservation
+            breatheAmplitude:   root.breatheAmplitude
+            rimStrength:        root.rimStrength
+            separationProgress: root.separationProgress
+            animateSurface:     progressAnim.running
         }
 
-        // ── Drop shadow ───────────────────────────────────────────────────────
         RectangularShadow {
             x:      root._bodyX
             y:      root._bodyY
@@ -185,7 +168,6 @@ Scope {
             z:      0
         }
 
-        // ── Popup content ─────────────────────────────────────────────────────
         Item {
             x:       root._bodyX + 14
             y:       root._bodyY + 14

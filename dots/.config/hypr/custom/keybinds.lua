@@ -1,0 +1,7 @@
+-- custom/keybinds.lua
+-- Your personal overrides. This file is sourced last so anything
+-- here takes precedence over the defaults in hyprland/keybinds.lua.
+--
+-- Examples:
+--   hl.env("MY_VAR", "value")
+--   hl.bind("SUPER + Y", hl.dsp.exec_cmd("my-tool"))
