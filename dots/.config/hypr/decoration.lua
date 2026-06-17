@@ -1,17 +1,16 @@
 -- /* ---- https://github.com/haxtechs/lunarhitsnaturally ---- */
 -- Decoration Settings
--- https://wiki.hyprland.org/Configuring/Variables/#decoration
+-- https://wiki.hypr.land/Configuring/Basics/Variables/
 
--- NOTE: $primary, $tertiary, $surface_variant, $secondary, $background are
--- color variables injected by Lunar's generated colors file. Make sure that
--- file is loaded before this one in hyprland.lua.
+-- Pull in the Lunar/matugen-generated color table.
+-- colors.lua returns a plain Lua table (no hl.color() — that doesn't exist).
+local colors = require("colors")
 
 hl.config({
     general = {
-        -- Border colors come from your Lunar color theme
         col = {
-            active_border   = "$primary",
-            inactive_border = "$tertiary",
+            active_border   = colors.primary,
+          inactive_border = colors.tertiary,
         },
         border_size             = 2,
         gaps_in                 = 4,
@@ -36,42 +35,42 @@ hl.config({
         dim_special  = 0.05,
 
         shadow = {
-            enabled       = true,
-            color         = "$surface_variant",
-            range         = 4,
-            offset        = "0 0",
-            render_power  = 3,
-            color_inactive = "$secondary",
+            enabled        = true,
+          color          = colors.surface_variant,
+          color_inactive = colors.secondary,
+          range          = 4,
+          offset         = "0 0",
+          render_power   = 3,
         },
 
         blur = {
             enabled            = true,
-            size               = 2,
-            passes             = 4,
-            ignore_opacity     = true,
-            new_optimizations  = true,
-            special            = true,
-            popups             = true,
-            popups_ignorealpha = 0.2,
-            noise              = 0.04,
-            brightness         = 0.95,
-            contrast           = 1.0,
-            vibrancy           = 0.20,
-            vibrancy_darkness  = 0.15,
+          size               = 2,
+          passes             = 4,
+          ignore_opacity     = true,
+          new_optimizations  = true,
+          special            = true,
+          popups             = true,
+          popups_ignorealpha = 0.2,
+          noise              = 0.04,
+          brightness         = 0.95,
+          contrast           = 1.0,
+          vibrancy           = 0.20,
+          vibrancy_darkness  = 0.15,
         },
     },
 
     misc = {
-        background_color          = "$background",
-        disable_hyprland_logo     = true,
-        disable_splash_rendering  = true,
-        force_default_wallpaper   = 0,
-        vrr                       = 1,
-        focus_on_activate         = true,
-        mouse_move_focuses_monitor = true,
-        animate_manual_resizes    = true,
-        animate_mouse_windowdragging = true,
-        disable_autoreload        = true,
+        background_color             = colors.background,
+        disable_hyprland_logo        = true,
+        disable_splash_rendering     = true,
+        force_default_wallpaper      = 0,
+            vrr                          = 1,
+          focus_on_activate            = true,
+          mouse_move_focuses_monitor   = true,
+          animate_manual_resizes       = true,
+          animate_mouse_windowdragging = true,
+          disable_autoreload           = true,
     },
 
     debug = {

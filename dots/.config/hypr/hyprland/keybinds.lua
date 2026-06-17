@@ -256,6 +256,7 @@ hl.bind("SUPER + ALT + T",      hl.dsp.exec_cmd(scripts .. "/theme-switcher.sh -
 -- Quickshell restart
 hl.bind("SUPER + SHIFT + A",    hl.dsp.exec_cmd(scripts .. "/shell.sh restart"))
 
+-- hl.bind("SUPER + CTRL + SHIFT + A",   anim_cycle)
 -- ============================================================================
 -- ROFI
 -- ============================================================================
