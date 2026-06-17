@@ -6,9 +6,9 @@
  state_dir = "~/.local/state/lunar"
  cache_dir = "~/.cache/lunar"
 
- [templates.hyprland-colors]
- input_path = "~/.config/matugen/templates/wm/hyprland_colors.conf"
- output_path = "~/.local/state/lunar/generated/hypr/hyprland/colors.conf"
+ [templates.hyprland-colors-lua]
+input_path  = "~/.config/matugen/templates/wm/hyprland_colors.lua"
+output_path = "~/.config/hypr/colors.lua"
 
  [templates.hyprlock-colors]
  input_path = "~/.config/matugen/templates/wm/hyprlock_colors.conf"
