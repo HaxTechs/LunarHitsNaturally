@@ -121,6 +121,8 @@ hl.window_rule({ name = "no-shadow-tiled", no_shadow = true, match = { float = f
 -- ─── App-specific opacity ─────────────────────────────────────────────────────
 hl.window_rule({ name = "opacity-vscode", opacity = 0.780, match = { class = "code" } })
 
+hl.window_rule({ name = "tag-opaque", opacity = "1.0 override", match = { tag = "opaque" } })
+
 -- ─── Workspace rules ──────────────────────────────────────────────────────────
 hl.workspace_rule({ workspace = "special:special", gaps_out = 30 })
 

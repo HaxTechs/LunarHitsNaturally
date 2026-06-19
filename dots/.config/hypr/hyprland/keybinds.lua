@@ -41,7 +41,7 @@ hl.bind("SUPER + SHIFT + ALT + Q", hl.dsp.exec_cmd("hyprctl kill"))
 hl.bind("ALT + F4",               hl.dsp.window.close())
 
 -- Opacity toggle
-hl.bind("SUPER + CTRL + O", hl.dsp.exec_cmd("hyprctl setprop activewindow opaque toggle"))
+hl.bind("SUPER + CTRL + O", hl.dsp.window.tag({ tag = "opaque" }))
 
 -- Focus movement
 hl.bind("SUPER + left",         hl.dsp.focus({ direction = "left" }))
