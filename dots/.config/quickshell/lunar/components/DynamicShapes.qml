@@ -72,6 +72,8 @@ Item {
     property int closeEasing: Easing.OutCubic  // clean, no overshoot, on close
     property real bounceOvershoot: 1.4         // higher = snappier bounce
 
+    property alias currentRadius: shapeBg.radius
+
     signal opened()
     signal closed()
 
