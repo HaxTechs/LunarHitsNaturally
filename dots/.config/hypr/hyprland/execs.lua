@@ -30,7 +30,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("bash -lc '[ -x /usr/lib/polkit-kde-authentication-agent-1 ] && /usr/lib/polkit-kde-authentication-agent-1 || true'")
 
     -- Hyprland plugins
-    hl.exec_cmd("bash -lc '~/.config/hypr/hyprland/scripts/setup_plugins.sh >/dev/null 2>&1 &'")
+    hl.exec_cmd("hyprpm reload -n")
+
+    hl.exec_cmd("hyprctl reload")
 
     -- Audio effects
     hl.exec_cmd("easyeffects --gapplication-service")
@@ -40,7 +42,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
     -- Cursor theme
-    hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
+    hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 16")
 
     -- Input method (uncomment to enable):
     -- hl.exec_cmd("fcitx5")
