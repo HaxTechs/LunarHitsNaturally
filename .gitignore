@@ -8,3 +8,7 @@ gtk.css
 .codex
 note.md
 colors.lua
+examples
+README.md
+monitors.lua
+monitors.conf
