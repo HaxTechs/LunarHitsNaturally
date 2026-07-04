@@ -1,45 +1,5 @@
 import QtQuick
 
-/*
-    IDEA!!!
-    ExpandingShape
-    ──────────────
-    A small shape — round, pill, square, whatever radius you give it — that
-    morphs smoothly into a bigger "popup" shape on click, and back down
-    again. Two independent content slots let the collapsed and expanded
-    states be completely different things.
-
-    QUICK USAGE
-    -----------
-    import "../../components"   
-
-    ExpandingShape {
-        id: myShape
-        collapsedWidth: 32;  collapsedHeight: 32;  collapsedRadius: 16
-        expandedWidth: 280;  expandedHeight: 180;  expandedRadius: 20
-        shapeColor: "#7c83fd"
-
-        collapsedContent: Component { Text { text: "hi"; anchors.centerIn: parent } }
-        content:          Component { Text { text: "expanded!"; anchors.centerIn: parent } }
-    }
-
-    Closing is left to the host (your bar / window background), e.g.:
-        MouseArea { anchors.fill: parent; onClicked: myShape.close() }
-
-    See README.md and modules/shapeshowcase/ for full worked examples
-    (clock, quick-settings panel, notification list, action grid) and for
-    how to make several shapes close each other automatically.
-
-    WHY STATES/TRANSITIONS INSTEAD OF A SIMPLE Behavior
-    -----------------------------------------------------
-    Open and close use different easing (bounce on open, clean on close).
-    A Behavior with `easing.type: expanded ? A : B` looks reasonable but is
-    a race condition — the property being animated and the easing binding
-    both depend on `expanded` at the same instant, and QML doesn't guarantee
-    they update in the same tick. The symptom is the *previous* click's
-    easing showing up on the *current* click. States/Transitions match
-    `from`/`to` explicitly, so direction is structural, not inferred.
-*/
 Item {
     id: root
 
@@ -62,17 +22,48 @@ Item {
     // sits once expanded. 0 = flush against the bar, no gap.
     property real dropGap: 0
 
-    // Content slots. Each takes a Component — put whatever you want in here.
+    property string horizontalAnchor: "left"   
+    property string verticalAnchor: "top"      
+
+    property real anchorX: 0
+    property real anchorY: 0
+
+    property real gapOffset: 0
+
+    x: {
+        switch (horizontalAnchor) {
+            case "center": return anchorX - width / 2
+            case "right":  return anchorX - width
+            default:       return anchorX // "left"
+        }
+    }
+    y: {
+        var base
+        switch (verticalAnchor) {
+            case "center": base = anchorY - height / 2; break
+            case "bottom": base = anchorY - height; break
+            default:       base = anchorY // "top"
+        }
+        return base + gapOffset
+    }
+
     property alias content: contentLoader.sourceComponent
     property alias collapsedContent: collapsedLoader.sourceComponent
 
-    // Animation tuning — safe to override per-instance.
+    // Animation tuning  safe to override per-instance.
     property int animationDuration: 420
-    property int openEasing: Easing.OutBack    // bounce on launch
-    property int closeEasing: Easing.OutCubic  // clean, no overshoot, on close
-    property real bounceOvershoot: 1.4         // higher = snappier bounce
+    property int openEasing: Easing.OutBack
+    property int closeEasing: Easing.OutCubic  
+    property real bounceOvershoot: 1.4         
 
     property alias currentRadius: shapeBg.radius
+
+
+    implicitWidth: width
+    implicitHeight: height
+
+    property alias collapsedItem: collapsedLoader.item
+    property alias expandedItem: contentLoader.item
 
     signal opened()
     signal closed()
@@ -90,14 +81,12 @@ Item {
     states: [
         State {
             name: "collapsed"
-            PropertyChanges { target: root; width: root.collapsedWidth; height: root.collapsedHeight }
-            PropertyChanges { target: root; anchors.topMargin: 0 }
+            PropertyChanges { target: root; width: root.collapsedWidth; height: root.collapsedHeight; gapOffset: 0 }
             PropertyChanges { target: shapeBg; radius: root.collapsedRadius }
         },
         State {
             name: "expanded"
-            PropertyChanges { target: root; width: root.expandedWidth; height: root.expandedHeight }
-            PropertyChanges { target: root; anchors.topMargin: root.dropGap }
+            PropertyChanges { target: root; width: root.expandedWidth; height: root.expandedHeight; gapOffset: root.dropGap }
             PropertyChanges { target: shapeBg; radius: root.expandedRadius }
         }
     ]
@@ -106,13 +95,7 @@ Item {
         Transition {
             from: "collapsed"; to: "expanded"
             NumberAnimation {
-                target: root; properties: "width,height"
-                duration: root.animationDuration
-                easing.type: root.openEasing
-                easing.overshoot: root.bounceOvershoot
-            }
-            NumberAnimation {
-                target: root; property: "anchors.topMargin"
+                target: root; properties: "width,height,gapOffset"
                 duration: root.animationDuration
                 easing.type: root.openEasing
                 easing.overshoot: root.bounceOvershoot
@@ -127,12 +110,7 @@ Item {
         Transition {
             from: "expanded"; to: "collapsed"
             NumberAnimation {
-                target: root; properties: "width,height"
-                duration: root.animationDuration
-                easing.type: root.closeEasing
-            }
-            NumberAnimation {
-                target: root; property: "anchors.topMargin"
+                target: root; properties: "width,height,gapOffset"
                 duration: root.animationDuration
                 easing.type: root.closeEasing
             }
@@ -148,12 +126,12 @@ Item {
         id: shapeBg
         anchors.fill: parent
         color: root.shapeColor
-        radius: root.collapsedRadius // initial value; the State machine takes over
+        radius: root.collapsedRadius 
 
         // Only toggles open while collapsed. Once expanded, this no longer
         // swallows clicks: interactive content (sliders, switches, buttons)
         // behaves normally, and clicking "dead" space inside the popup
-        // falls through to whatever's behind it — typically your bar's
+        // falls through to whatever's behind it, typically your bar's
         // background MouseArea, which should call close() on the open shape.
         MouseArea {
             anchors.fill: parent
