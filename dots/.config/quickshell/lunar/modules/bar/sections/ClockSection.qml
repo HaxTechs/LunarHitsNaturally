@@ -416,109 +416,14 @@ DynamicShape {
                 }
             }
 
-            // 3. Segmented Tab Bar
-            RowLayout {
-                id: tabRow
+            // 3. Segmented Tab Bar (Material 3 Reusable Button Group)
+            ButtonGroupC {
                 Layout.fillWidth: true
-                height: 36
-                spacing: Variables.controlSegmentGap
-
-                // Week Tab Button
-                Rectangle {
-                    id: weekTabBtn
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 36
-                    
-                    topLeftRadius: height / 2
-                    bottomLeftRadius: height / 2
-                    topRightRadius: root.currentTab === "week" ? height / 2 : Variables.radiusControlInner
-                    bottomRightRadius: root.currentTab === "week" ? height / 2 : Variables.radiusControlInner
-                    
-                    color: root.currentTab === "week"
-                        ? Theme.primaryContainer
-                        : weekMouse.hovered
-                            ? Qt.alpha(Theme.surfaceContainerHighest, 0.6)
-                            : Qt.alpha(Theme.surfaceContainerHighest, 0.3)
-                    
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on topRightRadius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                    Behavior on bottomRightRadius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-                    MouseArea {
-                        id: weekMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.currentTab = "week"
-                    }
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 6
-                        ShellIcon {
-                            iconName: "check"
-                            implicitSize: 12
-                            iconColor: Theme.primaryContainerForeground
-                            visible: root.currentTab === "week"
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Text {
-                            text: "Week"
-                            color: root.currentTab === "week" ? Theme.primaryContainerForeground : Theme.backgroundForeground
-                            font.pixelSize: 12
-                            font.weight: root.currentTab === "week" ? Font.Medium : Font.Normal
-                            anchors.verticalCenter: parent.verticalCenter
-                            renderType: Text.NativeRendering
-                        }
-                    }
-                }
-
-                // Month Tab Button
-                Rectangle {
-                    id: monthTabBtn
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 36
-                    
-                    topLeftRadius: root.currentTab === "month" ? height / 2 : Variables.radiusControlInner
-                    bottomLeftRadius: root.currentTab === "month" ? height / 2 : Variables.radiusControlInner
-                    topRightRadius: height / 2
-                    bottomRightRadius: height / 2
-                    
-                    color: root.currentTab === "month"
-                        ? Theme.primaryContainer
-                        : monthMouse.hovered
-                            ? Qt.alpha(Theme.surfaceContainerHighest, 0.6)
-                            : Qt.alpha(Theme.surfaceContainerHighest, 0.3)
-                    
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on topLeftRadius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                    Behavior on bottomLeftRadius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-                    MouseArea {
-                        id: monthMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.currentTab = "month"
-                    }
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 6
-                        ShellIcon {
-                            iconName: "check"
-                            implicitSize: 12
-                            iconColor: Theme.primaryContainerForeground
-                            visible: root.currentTab === "month"
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Text {
-                            text: "Month"
-                            color: root.currentTab === "month" ? Theme.primaryContainerForeground : Theme.backgroundForeground
-                            font.pixelSize: 12
-                            font.weight: root.currentTab === "month" ? Font.Medium : Font.Normal
-                            anchors.verticalCenter: parent.verticalCenter
-                            renderType: Text.NativeRendering
-                        }
-                    }
+                Layout.preferredHeight: 36
+                model: ["Week", "Month"]
+                currentIndex: root.currentTab === "week" ? 0 : 1
+                onSelected: (index, modelData) => {
+                    root.currentTab = (index === 0) ? "week" : "month"
                 }
             }
         }
