@@ -35,10 +35,10 @@ PanelWindow {
     // Fallback only, used if root.screen isn't available yet at bind time.
     readonly property real maxPopupExtra: 340
 
-    // Full screen height 
+    // Full screen height : root.screen.height
     implicitHeight: root.verticalMode
         ? content.implicitHeight + (barOptions.verticalMargin * 2)
-        : (root.screen ? root.screen.height : root.collapsedHeight + 340)
+        : (root.screen ? maxPopupExtra : root.collapsedHeight + 340)
     implicitWidth: root.verticalMode
         ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
         : root.collapsedWidth
