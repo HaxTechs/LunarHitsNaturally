@@ -27,12 +27,26 @@ PanelWindow {
 
     screen: screenModel
     color: "transparent"
+
+    // check DynamicShape Guide for details on these properties.
+    readonly property real collapsedHeight: BarMetrics.height + (barOptions.verticalMargin * 2)
+    readonly property real collapsedWidth: content.implicitWidth
+
+    // Fallback only, used if root.screen isn't available yet at bind time.
+    readonly property real maxPopupExtra: 340
+
+    // Full screen height 
     implicitHeight: root.verticalMode
         ? content.implicitHeight + (barOptions.verticalMargin * 2)
-        : BarMetrics.height + (barOptions.verticalMargin * 2)
+        : (root.screen ? root.screen.height : root.collapsedHeight + 340)
     implicitWidth: root.verticalMode
         ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
-        : content.implicitWidth
+        : root.collapsedWidth
+
+    exclusiveZone: root.verticalMode
+        ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
+        : root.collapsedHeight
+
     WlrLayershell.namespace: "quickshell:bar"
 
     anchors {
@@ -42,20 +56,42 @@ PanelWindow {
         right: root.anchoredToRight || root.anchoredToTop || root.anchoredToBottom
     }
 
+    Item {
+        id: fullWindowArea
+        anchors.fill: parent
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        z: -1
+        enabled: PopupState.activeShape !== ""
+        onClicked: PopupState.close()
+    }
+
     BarContent {
         id: content
 
         anchors {
-            fill: parent
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            bottom: root.verticalMode ? parent.bottom : undefined
             leftMargin: root.barOptions.horizontalMargin
             rightMargin: root.barOptions.horizontalMargin
             topMargin: root.barOptions.verticalMargin
-            bottomMargin: root.barOptions.verticalMargin
+            bottomMargin: root.verticalMode ? root.barOptions.verticalMargin : undefined
         }
+
+        height: root.verticalMode ? undefined : BarMetrics.height
 
         shapeKey: root.resolvedShape
         surfaceOpacity: root.barOptions.translucent ? root.barSurfaceOpacity : 0.96
         screenModel: root.screenModel
         verticalMode: root.verticalMode
+    }
+
+    
+    mask: Region {
+        item: PopupState.activeShape !== "" ? fullWindowArea : content
     }
 }
