@@ -36,6 +36,7 @@ Singleton {
     readonly property int spaceMd: 12
     readonly property int spaceLg: 16
     readonly property int spaceXl: 20
+    readonly property int spaceDshape: 35
 
     // Command Center page layout
     readonly property int ccPageSideInset: 24

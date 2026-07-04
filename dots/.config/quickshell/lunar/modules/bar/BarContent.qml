@@ -83,11 +83,7 @@ Item {
                 verticalMode: false
             }
 
-            ClockSection {
-                anchors.right: parent.right
-                anchors.rightMargin: 0
-                anchors.verticalCenter: parent.verticalCenter
-            }
+            ClockSection {}
         }
 
         Item {
