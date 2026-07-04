@@ -20,6 +20,7 @@ DynamicShape {
     readonly property string dateFormat: "ddd dd MMM"
     property string timeText: root.formattedTime()
     property string dateText: root.formattedDate()
+    property string headerDateText: root.formattedHeaderDate()
     property string currentTab: "week" // "week" or "month"
 
     readonly property int surfacePaddingX: 6
@@ -32,6 +33,13 @@ DynamicShape {
 
     function formattedDate() {
         return Qt.formatDateTime(new Date(), root.dateFormat)
+    }
+
+    function formattedHeaderDate() {
+        var d = new Date()
+        var monthName = Qt.formatDateTime(d, "MMMM")
+        var displayMonth = monthName.length > 6 ? monthName.substring(0, 5) + "…" : monthName
+        return displayMonth + " " + d.getDate()
     }
 
     function getWeekDays() {
@@ -105,6 +113,7 @@ DynamicShape {
     function refreshTexts() {
         root.timeText = root.formattedTime()
         root.dateText = root.formattedDate()
+        root.headerDateText = root.formattedHeaderDate()
     }
 
     onTimeFormatChanged: root.refreshTexts()
@@ -215,24 +224,43 @@ DynamicShape {
             anchors.fill: parent
             spacing: Variables.spaceSm
 
-            // 1. Time & Date Header
             Column {
                 Layout.fillWidth: true
-                spacing: 2
-                
+                spacing: 6
+
                 Text {
-                    text: root.timeText
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.headerDateText
                     color: Theme.backgroundForeground
-                    font.pixelSize: 28
-                    font.weight: Font.DemiBold
+                    font.pixelSize: 40
+                    font.weight: Font.Medium
                     renderType: Text.NativeRendering
                 }
-                Text {
-                    text: root.dateText
-                    color: Theme.surfaceForeground
-                    opacity: 0.78
-                    font.pixelSize: 13
-                    renderType: Text.NativeRendering
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 8
+
+                    LunarCookieClock {
+                        implicitSize: 24
+                        variant: "badge"
+                        showSecondHand: true
+                        shellColor: Qt.alpha(Theme.inversePrimary, 0.94)
+                        markerColor: Qt.alpha(Theme.primarySoft, 0.42)
+                        centerColor: Qt.alpha(Theme.primaryContainer, 0.9)
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: root.timeText
+                        color: Theme.surfaceForeground
+                        opacity: 0.85
+                        font.pixelSize: 18
+                        font.weight: Font.Medium
+                        renderType: Text.NativeRendering
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
             }
 
@@ -261,6 +289,7 @@ DynamicShape {
                         Repeater {
                             model: root.getWeekDays()
                             delegate: Rectangle {
+                                required property var modelData
                                 Layout.fillWidth: true
                                 height: 44
                                 radius: Variables.radiusMd
@@ -367,8 +396,9 @@ DynamicShape {
                         spacing: 0
 
                         Repeater {
-                            model: ["S", "M", "T", "W", "T", "F", "S"]
+                            model: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
                             delegate: Text {
+                                required property string modelData
                                 Layout.fillWidth: true
                                 text: modelData
                                 color: Qt.alpha(Theme.backgroundForeground, 0.9)
@@ -391,6 +421,7 @@ DynamicShape {
                         Repeater {
                             model: root.getMonthDays()
                             delegate: Rectangle {
+                                required property var modelData
                                 Layout.fillWidth: true
                                 height: 20
                                 radius: height / 2
