@@ -39,6 +39,8 @@ DynamicShape {
         var d = new Date()
         var monthName = Qt.formatDateTime(d, "MMMM")
         var displayMonth = monthName.length > 6 ? monthName.substring(0, 5) + "…" : monthName
+
+        displayMonth = displayMonth.charAt(0).toUpperCase() + displayMonth.slice(1)
         return displayMonth + " " + d.getDate()
     }
 
@@ -136,7 +138,7 @@ DynamicShape {
     collapsedContentMargins: 0 // padding is baked into the visual below already
 
     expandedWidth: 290
-    expandedHeight: 310
+    expandedHeight: 330
     expandedRadius: Variables.radiusPanel
     expandedContentMargins: Variables.spaceLg
 
@@ -276,7 +278,7 @@ DynamicShape {
                     spacing: Variables.spaceMd
                     visible: root.currentTab === "week"
                     opacity: root.currentTab === "week" ? 1.0 : 0.0
-                    
+
                     Behavior on opacity {
                         NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                     }
@@ -291,7 +293,7 @@ DynamicShape {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                height: 44
+                                height: 45
                                 radius: Variables.radiusMd
                                 color: modelData.isToday
                                     ? Theme.primary
@@ -323,59 +325,10 @@ DynamicShape {
                         }
                     }
 
-                    // Today's schedule placeholder info
-                    Column {
+                    // Timer — fills remaining vertical space
+                    LunarTimer {
                         width: parent.width
-                        spacing: Variables.spaceXs
-
-                        Text {
-                            text: "TODAY'S SCHEDULE"
-                            color: Qt.alpha(Theme.backgroundForeground, 0.4)
-                            font.pixelSize: 9
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1
-                            renderType: Text.NativeRendering
-                        }
-
-                        Rectangle {
-                            width: parent.width
-                            height: 48
-                            radius: Variables.radiusMd
-                            color: Qt.alpha(Theme.surfaceContainerLow, 0.5)
-                            border.color: Qt.alpha(Theme.outline, 0.2)
-                            border.width: 1
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: Variables.spaceMd
-                                anchors.rightMargin: Variables.spaceMd
-                                spacing: 8
-
-                                Rectangle {
-                                    width: 3
-                                    height: 24
-                                    radius: 1.5
-                                    color: Theme.tertiary
-                                }
-
-                                Column {
-                                    Layout.fillWidth: true
-                                    Text {
-                                        text: "Review Material 3 Design"
-                                        color: Theme.backgroundForeground
-                                        font.pixelSize: 11
-                                        font.weight: Font.Medium
-                                        renderType: Text.NativeRendering
-                                    }
-                                    Text {
-                                        text: "4:30 PM - 5:30 PM"
-                                        color: Qt.alpha(Theme.backgroundForeground, 0.6)
-                                        font.pixelSize: 9
-                                        renderType: Text.NativeRendering
-                                    }
-                                }
-                            }
-                        }
+                        height: 72
                     }
                 }
 
