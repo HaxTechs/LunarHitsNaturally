@@ -37,13 +37,18 @@ Singleton {
         source: "../assets/fonts/wosd/beon/Beon-Regular.otf"
     }
 
+    FontLoader {
+        id: robotoFlex
+        source: "../assets/fonts/material/flex/RobotoFlex-VariableFont.ttf"
+    }
+
     readonly property string wosdRoundelayRegularFamily: wosdRoundelayRegular.name || ""
     readonly property string wosdRoundelayBoldFamily: wosdRoundelayBold.name || wosdRoundelayRegularFamily
     readonly property string wosdLokanovaRegularFamily: wosdLokanovaRegular.name || ""
     readonly property string wosdLokanovaMediumFamily: wosdLokanovaMedium.name || wosdLokanovaRegularFamily
     readonly property string wosdLokanovaSemiBoldFamily: wosdLokanovaSemiBold.name || wosdLokanovaMediumFamily
     readonly property string wosdBeonRegularFamily: wosdBeonRegular.name || ""
-
+    readonly property string robotoFlexFamily: robotoFlex.name || ""
     // Change this one property to audition workspace OSD fonts globally.
     readonly property string wosdFamily: wosdBeonRegularFamily
 }

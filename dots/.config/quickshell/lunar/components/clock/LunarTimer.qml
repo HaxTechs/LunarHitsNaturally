@@ -50,6 +50,17 @@ Item {
         if (root._progress > 0.25)       return "#FFD54F"
         return Theme.error
     }
+    
+    // My beautiful Font
+    readonly property var _timerAxes: ({
+    "wght": 480,   
+    "wdth": 58,    
+    "opsz": 96,    
+    "YTUC": 760,   
+    "YTLC": 570,   
+    "YTAS": 850,   
+    "YTDE": -305
+})
 
     // ── Actions ─────────────────────────────────────────────────
     function start() {
@@ -131,12 +142,13 @@ Item {
             y: _sc.offset
 
             Text {
+                font.family: Fonts.robotoFlexFamily
+                font.variableAxes: root._timerAxes
                 width: _sc.width; height: sd.height
                 y: -sd._direction * sd.height
                 text: sd._outgoingValue.toString()
                 color: sd.textColor
                 font.pixelSize: sd.fontSize
-                font.weight: Font.Medium
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment:   Text.AlignVCenter
                 renderType: Text.NativeRendering
@@ -148,7 +160,8 @@ Item {
                 text: sd.value.toString()
                 color: sd.textColor
                 font.pixelSize: sd.fontSize
-                font.weight: Font.Medium
+                font.family: Fonts.robotoFlexFamily
+                font.variableAxes: root._timerAxes
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment:   Text.AlignVCenter
                 renderType: Text.NativeRendering
@@ -231,7 +244,8 @@ Item {
             text: "TIMER"
             color: Qt.alpha(Theme.backgroundForeground, 0.4)
             font.pixelSize: 9
-            font.weight: Font.Bold
+            font.family: Fonts.robotoFlexFamily
+            font.variableAxes: root._timerAxes
             font.letterSpacing: 1
             renderType: Text.NativeRendering
         }
@@ -304,8 +318,9 @@ Item {
                         text: ":"
                         color: root.timerColor
                         font.pixelSize: 48
-                        font.weight: Font.Medium
-                        Layout.preferredWidth: 14
+                font.family: Fonts.robotoFlexFamily
+                font.variableAxes: root._timerAxes                        
+                Layout.preferredWidth: 14
                         Layout.fillHeight: true
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment:   Text.AlignVCenter
@@ -331,8 +346,9 @@ Item {
                         text: ":"
                         color: root.timerColor
                         font.pixelSize: 48
-                        font.weight: Font.Medium
-                        Layout.preferredWidth: 14
+                font.family: Fonts.robotoFlexFamily
+                font.variableAxes: root._timerAxes
+                                        Layout.preferredWidth: 14
                         Layout.fillHeight: true
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment:   Text.AlignVCenter

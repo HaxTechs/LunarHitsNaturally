@@ -325,7 +325,7 @@ DynamicShape {
                         }
                     }
 
-                    // Timer — fills remaining vertical space
+                    // Timer
                     LunarTimer {
                         width: parent.width
                         height: 72
