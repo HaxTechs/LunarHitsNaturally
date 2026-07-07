@@ -328,7 +328,7 @@ DynamicShape {
                     // Timer
                     LunarTimer {
                         width: parent.width
-                        height: 72
+                        height: 90
                     }
                 }
 

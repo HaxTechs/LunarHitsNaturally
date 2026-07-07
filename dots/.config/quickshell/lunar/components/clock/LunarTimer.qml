@@ -47,13 +47,25 @@ Item {
 
     // My beautiful Font
     readonly property var _timerAxes: ({
-            "wght": 480,
-            "wdth": 58,
-            "opsz": 96,
-            "YTUC": 760,
-            "YTLC": 570,
-            "YTAS": 850,
-            "YTDE": -305
+            "wght": 480   // weight
+            ,
+            "wdth": 58    // width
+            ,
+            "opsz": 96    // optical size
+            ,
+            // "GRAD": 0,     // grade
+            // "slnt": 0,     // slant
+            // "XOPQ": 96,    // thick stroke
+            // "XTRA": 468,   // counter width
+            // "YOPQ": 79,    // thin stroke
+            "YTAS": 850   // ascender height
+            ,
+            "YTDE": -305  // descender depth
+            ,
+            // "YTFI": 738,   // figure height
+            "YTLC": 170   // lowercase height
+            ,
+            "YTUC": 160   // uppercase height
         })
 
     // ── Actions ─────────────────────────────────────────────────
