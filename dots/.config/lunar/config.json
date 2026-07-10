@@ -9,10 +9,10 @@
         "translucent": true,
         "verticalMargin": 6,
         "workspaces": {
-            "activeShape": "pixelcircle",
-            "emptyShape": "pill",
+            "activeShape": "puffydiamond",
+            "emptyShape": "slanted",
             "numberRevealDelay": 90,
-            "occupiedShape": "gem",
+            "occupiedShape": "softboom",
             "shown": 8
         }
     },

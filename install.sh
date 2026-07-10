@@ -186,7 +186,7 @@ configure_desktop_defaults() {
     if command_exists gsettings; then
         gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" >/dev/null 2>&1 || true
         gsettings set org.gnome.desktop.interface gtk-theme "Adwaita" >/dev/null 2>&1 || true
-        gsettings set org.gnome.desktop.interface icon-theme "breeze" >/dev/null 2>&1 || true
+        gsettings set org.gnome.desktop.interface icon-theme "lunar-icons" >/dev/null 2>&1 || true
     fi
 
     if command_exists xdg-mime; then
@@ -207,34 +207,37 @@ install_lunacons_theme() {
     log_info "Installing LunaCons icon theme..."
 
     local icons_source="$PROJECT_ROOT/../LunaCons"
-    local icons_target="$HOME/.local/share/icons/lunar-icon"
+    local temp_clone=false
 
     if [[ ! -d "$icons_source" ]]; then
-        log_warn "LunaCons repository not found at $icons_source"
+        log_info "LunaCons repository not found at $icons_source, cloning..."
+        icons_source="/tmp/LunaCons"
+        rm -rf "$icons_source"
+        if ! command_exists git || ! git clone https://github.com/HaxTechs/LunaCons.git "$icons_source" >/dev/null 2>&1; then
+            log_warn "Failed to clone LunaCons repository"
+            return 1
+        fi
+        temp_clone=true
+    fi
+
+    if [[ ! -f "$icons_source/convert.py" ]]; then
+        log_warn "LunaCons python installer not found at $icons_source/convert.py"
         return 0
     fi
 
-    mkdir -p "$HOME/.local/share/icons"
-    rm -rf "$icons_target"
-
-    if command_exists rsync; then
-        rsync -a --delete \
-            --exclude='.git' \
-            --exclude='.gitignore' \
-            "$icons_source/" "$icons_target/" || {
-            log_warn "Failed to sync LunaCons icon theme with rsync"
-            return 1
-        }
-    else
-        cp -r "$icons_source" "$icons_target" || {
-            log_warn "Failed to copy LunaCons icon theme"
-            return 1
-        }
-        rm -rf "$icons_target/.git" "$icons_target/.gitignore" 2>/dev/null || true
+    # Run the convert script to build and install the theme
+    cd "$icons_source" || return 1
+    log_info "Building and installing LunaCons theme..."
+    if ! echo "y" | python3 convert.py . build >/dev/null 2>&1; then
+        log_warn "Failed to build or install LunaCons theme"
+        cd - >/dev/null || true
+        return 1
     fi
+    
+    cd - >/dev/null || true
 
-    if command_exists gtk-update-icon-cache; then
-        gtk-update-icon-cache -f -t "$icons_target" >/dev/null 2>&1 || true
+    if [[ "$temp_clone" == "true" ]]; then
+        rm -rf "$icons_source"
     fi
 
     success "LunaCons icon theme installed"
@@ -509,6 +512,9 @@ post_installation() {
     configure_dolphin_places
     configure_brightness_controls
     configure_hyprpm_plugins
+    
+    log_info "Updating font cache..."
+    fc-cache -fv >/dev/null 2>&1 || true
     
     success "Installation complete!"
     echo ""
