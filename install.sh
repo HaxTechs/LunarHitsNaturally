@@ -497,6 +497,31 @@ configure_brightness_controls() {
     success "Brightness controls configured"
 }
 
+configure_default_wallpaper() {
+    log_info "Configuring default wallpaper and generating initial themes..."
+    
+    local default_wall="$PROJECT_ROOT/assets/wallpapers/lunar-default.jpg"
+    local user_wall_dir="$HOME/Pictures/Wallpapers"
+    local target_wall="$user_wall_dir/lunar-default.jpg"
+    
+    if [[ -f "$default_wall" ]]; then
+        mkdir -p "$user_wall_dir"
+        cp "$default_wall" "$target_wall"
+        
+        if command_exists matugen; then
+            log_info "Running matugen to generate initial color themes (starship, hyprland, etc)..."
+            matugen image "$target_wall" --mode dark --type expressive >/dev/null 2>&1 || log_warn "Matugen theme generation failed"
+        fi
+        
+        mkdir -p "$HOME/.cache/lunar"
+        echo "$target_wall" > "$HOME/.cache/lunar/current-wallpaper"
+        
+        success "Default wallpaper configured"
+    else
+        log_warn "Default wallpaper image not found at $default_wall"
+    fi
+}
+
 # Post-installation steps
 post_installation() {
     log_info "Performing post-installation tasks..."
@@ -512,6 +537,7 @@ post_installation() {
     configure_dolphin_places
     configure_brightness_controls
     configure_hyprpm_plugins
+    configure_default_wallpaper
     
     log_info "Updating font cache..."
     fc-cache -fv >/dev/null 2>&1 || true
