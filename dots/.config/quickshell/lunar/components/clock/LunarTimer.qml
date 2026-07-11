@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import "../../theme"
+import "../../core"
 
 Item {
     id: root
@@ -11,17 +12,16 @@ Item {
     // ── Public API ──────────────────────────────────────────────
     signal timerCompleted
 
-    property int setHours: 0
-    property int setMinutes: 5
-    property int setSeconds: 0
+    property int setHours: LunarTimerState.setHours
+    property int setMinutes: LunarTimerState.setMinutes
+    property int setSeconds: LunarTimerState.setSeconds
 
-    // ── Internal state ──────────────────────────────────────────
-    property int _remainingSeconds: root.setHours * 3600 + root.setMinutes * 60 + root.setSeconds
-    property int _initialTotalSeconds: 0
-    property bool _running: false
-    property bool _paused: false
-
-    readonly property bool isActive: root._running || root._paused
+    // ── Internal state (bound to global singleton) ────────────
+    property int _remainingSeconds: LunarTimerState.remainingSeconds
+    property int _initialTotalSeconds: LunarTimerState.initialTotalSeconds
+    property bool _running: LunarTimerState.running
+    property bool _paused: LunarTimerState.paused
+    readonly property bool isActive: LunarTimerState.isActive
 
     // ── Display values (full two-digit numbers) ─────────────────
     readonly property int _displayHours: root.isActive ? Math.floor(root._remainingSeconds / 3600) : root.setHours
@@ -70,49 +70,27 @@ Item {
 
     // ── Actions ─────────────────────────────────────────────────
     function start() {
-        if (root._paused) {
-            root._paused = false;
-            root._running = true;
-            return;
-        }
-        var total = root.setHours * 3600 + root.setMinutes * 60 + root.setSeconds;
-        if (total <= 0)
-            return;
-        root._initialTotalSeconds = total;
-        root._remainingSeconds = total;
-        root._running = true;
+        LunarTimerState.start();
     }
 
     function pause() {
-        root._running = false;
-        root._paused = true;
+        LunarTimerState.pause();
     }
+
     function toggleStartPause() {
-        root._running ? root.pause() : root.start();
+        LunarTimerState.toggleStartPause();
     }
 
     function reset() {
-        root._running = false;
-        root._paused = false;
-        root._remainingSeconds = root.setHours * 3600 + root.setMinutes * 60 + root.setSeconds;
-        root._initialTotalSeconds = 0;
+        LunarTimerState.reset();
         completionPulse.stop();
     }
 
-    // ── Countdown tick ──────────────────────────────────────────
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root._running
-        onTriggered: {
-            if (root._remainingSeconds > 0)
-                root._remainingSeconds -= 1;
-            if (root._remainingSeconds === 0) {
-                root._running = false;
-                root._paused = false;
-                completionPulse.start();
-                root.timerCompleted();
-            }
+    Connections {
+        target: LunarTimerState
+        function onTimerCompleted() {
+            completionPulse.start();
+            root.timerCompleted();
         }
     }
 
@@ -360,8 +338,8 @@ Item {
                         Layout.fillHeight: true
 
                         onScrolled: delta => {
-                            var n = root.setHours + delta;
-                            root.setHours = n > 23 ? 0 : n < 0 ? 23 : n;
+                            var n = LunarTimerState.setHours + delta;
+                            LunarTimerState.setHours = n > 23 ? 0 : n < 0 ? 23 : n;
                         }
                     }
 
@@ -392,8 +370,8 @@ Item {
                         Layout.fillHeight: true
 
                         onScrolled: delta => {
-                            var n = root.setMinutes + delta;
-                            root.setMinutes = n > 59 ? 0 : n < 0 ? 59 : n;
+                            var n = LunarTimerState.setMinutes + delta;
+                            LunarTimerState.setMinutes = n > 59 ? 0 : n < 0 ? 59 : n;
                         }
                     }
 
@@ -424,8 +402,8 @@ Item {
                         Layout.fillHeight: true
 
                         onScrolled: delta => {
-                            var n = root.setSeconds + delta;
-                            root.setSeconds = n > 59 ? 0 : n < 0 ? 59 : n;
+                            var n = LunarTimerState.setSeconds + delta;
+                            LunarTimerState.setSeconds = n > 59 ? 0 : n < 0 ? 59 : n;
                         }
                     }
                 }
