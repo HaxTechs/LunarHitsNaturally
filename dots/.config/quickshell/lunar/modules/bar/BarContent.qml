@@ -73,8 +73,15 @@ Item {
                 anchors.left: parent.left
                 anchors.leftMargin: 0
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(260, Math.max(140, parent.width * 0.28))
+                width: Math.min(Math.min(260, Math.max(140, parent.width * 0.28)), implicitWidth)
                 screenModel: root.screenModel
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
 
             WorkspaceSection {
