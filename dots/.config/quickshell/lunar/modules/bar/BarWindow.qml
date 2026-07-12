@@ -48,6 +48,8 @@ PanelWindow {
         : root.collapsedHeight
 
     WlrLayershell.namespace: "quickshell:bar"
+    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
 
     anchors {
         top: root.anchoredToLeft || root.anchoredToRight || root.anchoredToTop

@@ -96,7 +96,7 @@ DynamicShape {
     expandedWidth: 300
     expandedHeight: 300
     expandedRadius: Variables.radiusPanel
-    expandedContentMargins: Variables.spaceLg
+    expandedContentMargins: Variables.spaceSm
 
     shapeColor: Qt.alpha(Theme.primaryContainer, 0.42)
     dropGap: Variables.spaceDshape
