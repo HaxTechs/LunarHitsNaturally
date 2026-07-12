@@ -70,6 +70,7 @@ Item {
             visible: !root.verticalMode
 
             ActiveAppSection {
+                id: activeAppSection
                 anchors.left: parent.left
                 anchors.leftMargin: 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -77,6 +78,18 @@ Item {
                 screenModel: root.screenModel
 
                 Behavior on width {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
+            QuickNoteSection {
+                id: quickNoteSection
+                anchorX: activeAppSection.x + activeAppSection.width + Variables.spaceSm
+
+                Behavior on anchorX {
                     NumberAnimation {
                         duration: 250
                         easing.type: Easing.OutCubic
