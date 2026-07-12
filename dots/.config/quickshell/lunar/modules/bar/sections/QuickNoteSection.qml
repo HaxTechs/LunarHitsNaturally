@@ -5,12 +5,32 @@ import QtQuick.Effects
 import QtQuick.Layouts
 
 import "../../../components"
+import "../../../components/shapes"
 import "../../../core"
 import "../../../theme"
 
 
 DynamicShape {
     id: root
+
+    property string currentShapeKey: "circle"
+
+    Component.onCompleted: root.randomizeShape()
+
+    function randomizeShape() {
+        const shapes = [
+            "circle", "square", "slanted", "arch", "semicircle", "oval", "pill", "triangle",
+            "arrow", "fan", "diamond", "clamshell", "pentagon", "gem", "sunny", "cookie4",
+            "cookie6", "cookie7", "cookie9", "cookie12", "clover4", "clover8", "burst",
+            "softburst", "boom", "softboom", "flower", "puffy", "puffydiamond", "ghostish",
+            "pixelcircle", "pixeltriangle", "bun", "heart"
+        ]
+        var newShape = shapes[Math.floor(Math.random() * shapes.length)]
+        while (newShape === root.currentShapeKey && shapes.length > 1) {
+             newShape = shapes[Math.floor(Math.random() * shapes.length)]
+        }
+        root.currentShapeKey = newShape
+    }
 
     // ---- in-memory note state (TODO(later): move to core/QuickNoteState.qml) ----
     property ListModel noteModel: ListModel {}
@@ -51,6 +71,7 @@ DynamicShape {
 
     // Reset transient UI state whenever the popover closes.
     onExpandedChanged: {
+        root.randomizeShape()
         if (!root.expanded) {
             root.composing = false
             root.confirmingDeleteAll = false
@@ -124,12 +145,13 @@ DynamicShape {
                 anchors.bottomMargin: root.surfacePaddingY
                 spacing: 6
 
-                Rectangle {
+                MaterialShape {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 16
                     Layout.preferredHeight: 16
-                    radius: 8
-                    color: Qt.alpha(Theme.primary, 0.85)
+                    shapeKey: root.currentShapeKey
+                    fillColor: Qt.alpha(Theme.primary, 0.85)
+                    insetRatio: 0
 
                     Text {
                         anchors.centerIn: parent
