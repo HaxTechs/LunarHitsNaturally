@@ -13,7 +13,7 @@ FocusScope {
     property bool disabled: false
 
     property real collapsedWidth: 150
-    property real expandedWidth: 290
+    property real expandedWidth: 270
     property real collapsedHeight: 28
     property real expandedHeight: 40
 
@@ -64,12 +64,12 @@ FocusScope {
     Rectangle {
         id: badge
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: root.active ? 8 : 16
         anchors.verticalCenter: parent.verticalCenter
         width: 22
         height: 22
         radius: 11
-        color: root.active ? "transparent" : Qt.alpha(Theme.primary, 0.85)
+        color: root.active ? "transparent" : "transparent"
 
         Behavior on color {
             ColorAnimation { duration: 320; easing.type: Easing.OutCubic }
@@ -78,14 +78,16 @@ FocusScope {
         Text {
             anchors.centerIn: parent
             text: "+" // TODO(later): swap for ShellIcon glyph
-            font.pixelSize: 15
+            font.pixelSize: 18
             font.weight: Font.Bold
-            color: Theme.primaryForeground
+            color: root.active ? Theme.primaryForeground : Theme.outline
+            Behavior on color {
+                ColorAnimation { duration: 320; easing.type: Easing.OutCubic }
+            }
             renderType: Text.NativeRendering
         }
     }
 
-    // ---- Separator — only meaningful once expanded, so just fade it in ----
     Rectangle {
         anchors.left: badge.right
         anchors.leftMargin: 8
