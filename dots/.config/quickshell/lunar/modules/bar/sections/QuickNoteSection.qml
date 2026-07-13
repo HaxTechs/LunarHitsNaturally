@@ -6,6 +6,7 @@ import QtQuick.Layouts
 
 import "../../../components"
 import "../../../components/shapes"
+import "../../../components/notes"
 import "../../../core"
 import "../../../theme"
 
@@ -35,7 +36,6 @@ DynamicShape {
     // ---- in-memory note state (TODO(later): move to core/QuickNoteState.qml) ----
     property ListModel noteModel: ListModel {}
     readonly property bool hasNotes: root.noteModel.count > 0
-    property bool composing: false
     property bool confirmingDeleteAll: false
 
     readonly property string collapsedLabel: root.hasNotes
@@ -69,11 +69,12 @@ DynamicShape {
         root.confirmingDeleteAll = false
     }
 
-    // Reset transient UI state whenever the popover closes.
+    // Reset transient UI state whenever the popover closes. NotePill lives
+    // inside the expanded-content Loader, so it resets itself for free
+    // every time it's recreated — nothing to do for it here.
     onExpandedChanged: {
         root.randomizeShape()
         if (!root.expanded) {
-            root.composing = false
             root.confirmingDeleteAll = false
         }
     }
@@ -96,7 +97,7 @@ DynamicShape {
     expandedWidth: 300
     expandedHeight: 300
     expandedRadius: Variables.radiusPanel
-    expandedContentMargins: Variables.spaceSm
+    expandedContentMargins: Variables.spaceLg
 
     shapeColor: Qt.alpha(Theme.primaryContainer, 0.42)
     dropGap: Variables.spaceDshape
@@ -176,108 +177,35 @@ DynamicShape {
         }
     }
 
-    // ---- Expanded content: composer pill + delete + note list ----
+    // ---- Expanded content: NotePill + delete + note list ----
     content: Component {
         ColumnLayout {
             anchors.fill: parent
             spacing: Variables.spaceMd
 
-            // ---- Header row: composer pill + delete button ----
-            RowLayout {
+            // ---- Header: NotePill centered so it grows both directions,
+            // delete button pinned to the corner, independent of the pill ----
+            Item {
                 Layout.fillWidth: true
-                spacing: Variables.spaceSm
+                Layout.preferredHeight: 40
 
-                // TODO(next): extract into components/notes/NoteComposerPill.qml
-                Rectangle {
-                    id: composerPill
-                    Layout.fillWidth: root.composing
-                    Layout.preferredWidth: root.composing ? -1 : 160
-                    Layout.preferredHeight: 36
-                    radius: height / 2
-                    clip: true
-                    color: root.composing
-                        ? Qt.alpha(Theme.primary, 0.92)
-                        : Qt.alpha(Theme.secondaryContainer, 0.55)
+                NotePill {
+                    id: notePill
+                    anchors.centerIn: parent
 
-                    Behavior on Layout.preferredWidth {
-                        enabled: !root.composing
-                        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
-                    }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 12
-                        spacing: 8
-
-                        Rectangle {
-                            Layout.preferredWidth: 24
-                            Layout.preferredHeight: 24
-                            Layout.alignment: Qt.AlignVCenter
-                            radius: 12
-                            color: root.composing
-                                ? Qt.alpha(Theme.primaryForeground, 0.2)
-                                : Qt.alpha(Theme.primary, 0.85)
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "+"
-                                color: root.composing ? Theme.primaryForeground : Theme.primaryForeground
-                                font.pixelSize: 15
-                                font.weight: Font.Bold
-                                renderType: Text.NativeRendering
-                            }
-                        }
-
-                        Text {
-                            visible: !root.composing
-                            Layout.fillWidth: true
-                            text: "Add a note"
-                            color: Theme.secondaryContainerForeground
-                            font.pixelSize: 13
-                            font.weight: Font.Medium
-                            renderType: Text.NativeRendering
-                        }
-
-                        TextInput {
-                            id: composerInput
-                            visible: root.composing
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            color: Theme.primaryForeground
-                            font.pixelSize: 13
-                            selectByMouse: true
-                            clip: true
-
-                            onAccepted: {
-                                root.addNote(text)
-                                text = ""
-                                root.composing = false
-                            }
-
-                            Keys.onEscapePressed: {
-                                text = ""
-                                root.composing = false
-                            }
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: !root.composing
-                        onClicked: {
-                            root.composing = true
-                            composerInput.forceActiveFocus()
-                        }
-                    }
+                    onNoteSubmitted: text => root.addNote(text)
                 }
 
-                // TODO(next): fold into NoteComposerPill as a trailing action
+                // TODO(next): fold into NotePill as a trailing action, or leave
+                // standalone — works either way since it only needs to hide
+                // while the pill is active.
                 Rectangle {
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 32
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 32
+                    height: 32
                     radius: 16
-                    visible: root.hasNotes && !root.composing
+                    visible: root.hasNotes && !notePill.active
                     color: Qt.alpha(Theme.errorContainer, 0.35)
 
                     Text {
