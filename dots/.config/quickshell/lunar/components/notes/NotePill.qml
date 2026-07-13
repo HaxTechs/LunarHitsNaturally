@@ -58,8 +58,6 @@ FocusScope {
         color: root.disabled
             ? Qt.alpha(Theme.secondaryContainer, 0.3)
             : (root.active ? Qt.alpha(Theme.primary, 0.92) : Qt.alpha(Theme.secondaryContainer, 0.55))
-        border.width: root.active ? 0 : 1
-        border.color: Qt.alpha(Theme.outlineSoft, 0.16)
 
         Behavior on color {
             ColorAnimation { duration: 320; easing.type: Easing.OutCubic }
