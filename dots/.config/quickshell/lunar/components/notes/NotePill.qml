@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
+import "../../components/nav"
 import "../../theme"
 
 FocusScope {
@@ -25,11 +26,16 @@ FocusScope {
     implicitWidth: root.active ? root.expandedWidth : root.collapsedWidth
     implicitHeight: root.active ? root.expandedHeight : root.collapsedHeight
 
+    scale: !root.active && tapArea.pressed ? 0.95 : (!root.active && tapArea.containsMouse ? 1.03 : 1.0)
+
+    Behavior on scale {
+        NumberAnimation { duration: 250; easing.type: Easing.OutBack; easing.overshoot: 2.0 }
+    }
     Behavior on implicitWidth {
-        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: 450; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
     }
     Behavior on implicitHeight {
-        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: 450; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
     }
 
     function open() {
@@ -75,16 +81,19 @@ FocusScope {
             ColorAnimation { duration: 320; easing.type: Easing.OutCubic }
         }
 
-        Text {
+        ShellIcon {
             anchors.centerIn: parent
-            text: "+" // TODO(later): swap for ShellIcon glyph
-            font.pixelSize: 18
-            font.weight: Font.Bold
-            color: root.active ? Theme.primaryForeground : Theme.outline
-            Behavior on color {
+            iconName: "list-add-symbolic"
+            implicitSize: 16
+            iconColor: root.active ? Theme.primaryForeground : Theme.outline
+            rotation: root.active ? 180 : 0
+            
+            Behavior on iconColor {
                 ColorAnimation { duration: 320; easing.type: Easing.OutCubic }
             }
-            renderType: Text.NativeRendering
+            Behavior on rotation {
+                NumberAnimation { duration: 500; easing.type: Easing.OutBack; easing.overshoot: 1.5 }
+            }
         }
     }
 
@@ -144,8 +153,10 @@ FocusScope {
 
     // ---- Tap to focus ----
     MouseArea {
+        id: tapArea
         anchors.fill: parent
         enabled: !root.disabled && !root.active
+        hoverEnabled: true
         onClicked: root.open()
     }
 }

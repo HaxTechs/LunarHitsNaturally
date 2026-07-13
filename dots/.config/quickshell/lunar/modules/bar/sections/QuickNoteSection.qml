@@ -5,6 +5,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 
 import "../../../components"
+import "../../../components/nav"
 import "../../../components/shapes"
 import "../../../components/notes"
 import "../../../core"
@@ -154,13 +155,11 @@ DynamicShape {
                     fillColor: Qt.alpha(Theme.primary, 0.85)
                     insetRatio: 0
 
-                    Text {
+                    ShellIcon {
                         anchors.centerIn: parent
-                        text: root.hasNotes ? "\u270E" : "+" // TODO(next): swap for ShellIcon glyph
-                        color: Theme.primaryForeground
-                        font.pixelSize: 9
-                        font.weight: Font.Bold
-                        renderType: Text.NativeRendering
+                        iconName: root.hasNotes ? "document-edit-symbolic" : "list-add-symbolic"
+                        iconColor: Theme.primaryForeground
+                        implicitSize: 12
                     }
                 }
 
@@ -202,18 +201,17 @@ DynamicShape {
                 Rectangle {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 32
-                    height: 32
-                    radius: 16
+                    width: 48
+                    height: 28
+                    radius: height / 2
                     visible: root.hasNotes && !notePill.active
-                    color: Qt.alpha(Theme.errorContainer, 0.35)
+                    color: Qt.alpha(Theme.errorContainer, 0.55)
 
-                    Text {
+                    ShellIcon {
                         anchors.centerIn: parent
-                        text: "\u2715" // TODO(next): swap for a proper trash glyph via ShellIcon
-                        color: Theme.errorContainerForeground
-                        font.pixelSize: 12
-                        renderType: Text.NativeRendering
+                        iconName: "edit-delete-symbolic"
+                        iconColor: Theme.error
+                        implicitSize: 14
                     }
 
                     MouseArea {
