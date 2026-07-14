@@ -305,9 +305,10 @@ DynamicShape {
                         implicitHeight: cardColumn.implicitHeight + 16
                         radius: Variables.radiusMd
                         color: Qt.alpha(Theme.surfaceContainerHigh, 0.85)
+                        clip: true
 
                         Behavior on implicitHeight {
-                            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                            NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
                         }
 
                         MouseArea {
