@@ -180,7 +180,7 @@ DynamicShape {
     content: Component {
         ColumnLayout {
             anchors.fill: parent
-            spacing: Variables.spaceMd
+            spacing: Variables.spaceSm
 
             // ---- Header: NotePill centered so it grows both directions,
             // delete button pinned to the corner, independent of the pill ----
@@ -202,10 +202,10 @@ DynamicShape {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 48
-                    height: 28
+                    height: 24
                     radius: height / 2
                     visible: root.hasNotes && !notePill.active
-                    color: Qt.alpha(Theme.errorContainer, 0.55)
+                    color: Qt.alpha(Theme.errorContainer, 0.25)
 
                     ShellIcon {
                         anchors.centerIn: parent
@@ -299,17 +299,27 @@ DynamicShape {
                         id: noteCard
                         required property string body
                         required property string timestamp
+                        property bool expanded: false
 
                         width: ListView.view ? ListView.view.width : 0
                         implicitHeight: cardColumn.implicitHeight + 16
                         radius: Variables.radiusMd
                         color: Qt.alpha(Theme.surfaceContainerHigh, 0.85)
 
+                        Behavior on implicitHeight {
+                            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: noteCard.expanded = !noteCard.expanded
+                        }
+
                         ColumnLayout {
                             id: cardColumn
                             anchors.fill: parent
                             anchors.margins: 10
-                            spacing: 2
+                            spacing: 4
 
                             RowLayout {
                                 Layout.fillWidth: true
@@ -322,18 +332,26 @@ DynamicShape {
                                     font.pixelSize: 12
                                     wrapMode: Text.WordWrap
                                     renderType: Text.NativeRendering
+                                    maximumLineCount: noteCard.expanded ? 999 : 2
+                                    elide: noteCard.expanded ? Text.ElideNone : Text.ElideRight
                                 }
 
-                                Rectangle {
-                                    Layout.preferredWidth: 14
-                                    Layout.preferredHeight: 14
+                                ShellIcon {
                                     Layout.alignment: Qt.AlignTop
-                                    radius: 3
-                                    color: Qt.alpha(Theme.primary, 0.7)
+                                    implicitSize: 14
+                                    iconName: "edit-copy-symbolic"
+                                    iconColor: copyArea.containsMouse ? Theme.primary : Qt.alpha(Theme.primary, 0.7)
 
-                                    // TODO(later): wire this up once clipboard/copy is implemented
+                                    Behavior on iconColor { ColorAnimation { duration: 150 } }
+
                                     MouseArea {
+                                        id: copyArea
                                         anchors.fill: parent
+                                        anchors.margins: -4
+                                        hoverEnabled: true
+                                        onClicked: {
+                                            // TODO(later): clipboard copy
+                                        }
                                     }
                                 }
                             }
