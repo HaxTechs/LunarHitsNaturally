@@ -8,8 +8,8 @@ import "../../theme"
 FocusScope {
     id: root
 
-    property string placeholderText: "Add a note"
-    property string expandedPlaceholder: "Type a quick note…"
+    property string placeholderText: "Add a ToDo"
+    property string expandedPlaceholder: "Type a ToDo…"
     property alias text: input.text
     property bool disabled: false
 

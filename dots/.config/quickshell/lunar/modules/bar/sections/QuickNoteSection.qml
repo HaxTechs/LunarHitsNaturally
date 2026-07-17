@@ -39,9 +39,25 @@ DynamicShape {
     readonly property bool hasNotes: root.noteModel.count > 0
     property bool confirmingDeleteAll: false
 
-    readonly property string collapsedLabel: root.hasNotes
-        ? root.previewText(root.noteModel.get(0).body, 4)
-        : "Add a note"
+    property string latestTodoText: ""
+
+    function updateLatestTodo() {
+        for (var i = 0; i < root.noteModel.count; i++) {
+            if (!root.noteModel.get(i).checked) {
+                root.latestTodoText = root.noteModel.get(i).body
+                return
+            }
+        }
+        if (root.noteModel.count > 0) {
+            root.latestTodoText = root.noteModel.get(0).body
+        } else {
+            root.latestTodoText = ""
+        }
+    }
+
+    readonly property string collapsedLabel: root.latestTodoText !== ""
+        ? root.previewText(root.latestTodoText, 4)
+        : "Add a ToDo"
 
     function previewText(fullText, wordCount) {
         var words = fullText.trim().split(/\s+/)
@@ -56,18 +72,23 @@ DynamicShape {
             return
         root.noteModel.insert(0, {
             "body": trimmed,
-            "timestamp": Qt.formatDateTime(new Date(), "MMM dd, h:mm ap")
+            "timestamp": Qt.formatDateTime(new Date(), "MMM dd, h:mm ap"),
+            "checked": false
         })
+        root.updateLatestTodo()
     }
 
     function deleteLatest() {
-        if (root.noteModel.count > 0)
+        if (root.noteModel.count > 0) {
             root.noteModel.remove(0)
+            root.updateLatestTodo()
+        }
     }
 
     function deleteAll() {
         root.noteModel.clear()
         root.confirmingDeleteAll = false
+        root.updateLatestTodo()
     }
 
     // Reset transient UI state whenever the popover closes. NotePill lives
@@ -235,7 +256,7 @@ DynamicShape {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "Delete all notes?"
+                    text: "Delete all ToDos?"
                     color: Theme.errorForeground
                     font.pixelSize: 12
                     font.weight: Font.Medium
@@ -279,7 +300,7 @@ DynamicShape {
                 Text {
                     anchors.centerIn: parent
                     visible: !root.hasNotes
-                    text: "No Notes"
+                    text: "No ToDos"
                     color: Qt.alpha(Theme.backgroundForeground, 0.6)
                     font.pixelSize: 13
                     renderType: Text.NativeRendering
@@ -293,12 +314,34 @@ DynamicShape {
                     spacing: 6
                     model: root.noteModel
 
+                    section.property: "checked"
+                    section.delegate: Item {
+                        width: ListView.view ? ListView.view.width : 0
+                        height: (section === "true" || section === true) ? 26 : 0
+                        visible: height > 0
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 6
+                            text: "Completed"
+                            color: Theme.backgroundForeground
+                            opacity: 0.5
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            renderType: Text.NativeRendering
+                        }
+                    }
+
                     // TODO(next): extract into components/notes/NoteCard.qml
                     // (add expand-on-click + wire the copy icon to the clipboard)
                     delegate: Rectangle {
                         id: noteCard
+                        required property int index
                         required property string body
                         required property string timestamp
+                        required property bool checked
                         property bool expanded: false
 
                         width: ListView.view ? ListView.view.width : 0
@@ -326,15 +369,64 @@ DynamicShape {
                                 Layout.fillWidth: true
                                 spacing: 6
 
+                                Rectangle {
+                                    id: checkbox
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: 0
+                                    width: 16
+                                    height: 16
+                                    radius: noteCard.checked ? 4 : 8
+                                    color: noteCard.checked ? Theme.primary : "transparent"
+                                    border.width: noteCard.checked ? 0 : 2
+                                    border.color: noteCard.checked ? "transparent" : Qt.alpha(Theme.outline, 0.6)
+
+                                    Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+                                    Behavior on color { ColorAnimation { duration: 200 } }
+
+                                    ShellIcon {
+                                        anchors.centerIn: parent
+                                        iconName: "check-symbolic"
+                                        implicitSize: 12
+                                        iconColor: Theme.primaryForeground
+                                        opacity: noteCard.checked ? 1 : 0
+                                        scale: noteCard.checked ? 1 : 0.5
+                                        Behavior on opacity { NumberAnimation { duration: 200 } }
+                                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        anchors.margins: -4
+                                        onClicked: {
+                                            var newChecked = !noteCard.checked
+                                            var idx = noteCard.index
+                                            var item = root.noteModel.get(idx)
+                                            var body = item.body
+                                            var timestamp = item.timestamp
+                                            root.noteModel.remove(idx)
+                                            if (newChecked) {
+                                                root.noteModel.append({"body": body, "timestamp": timestamp, "checked": true})
+                                            } else {
+                                                root.noteModel.insert(0, {"body": body, "timestamp": timestamp, "checked": false})
+                                            }
+                                            root.updateLatestTodo()
+                                        }
+                                    }
+                                }
+
                                 Text {
                                     Layout.fillWidth: true
                                     text: noteCard.body
                                     color: Theme.backgroundForeground
                                     font.pixelSize: 12
+                                    font.strikeout: noteCard.checked
+                                    opacity: noteCard.checked ? 0.6 : 1.0
                                     wrapMode: Text.WordWrap
                                     renderType: Text.NativeRendering
                                     maximumLineCount: noteCard.expanded ? 999 : 2
                                     elide: noteCard.expanded ? Text.ElideNone : Text.ElideRight
+                                    
+                                    Behavior on opacity { NumberAnimation { duration: 200 } }
                                 }
 
                                 ShellIcon {

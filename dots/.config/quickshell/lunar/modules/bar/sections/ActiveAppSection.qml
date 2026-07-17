@@ -39,7 +39,7 @@ Item {
     readonly property string iconName: AppIdentity.guessIcon(root.displayWindow?.class || root.displayWindow?.appId || root.displayWindow?.initialClass || "")
     readonly property int cardPaddingX: 10
     readonly property int cardPaddingY: 0
-    readonly property int cardRadius: Variables.radiusXl
+    readonly property int cardRadius: Variables.radiusMd
 
     implicitWidth: Math.min(260, contentRow.implicitWidth + (root.cardPaddingX * 2))
     implicitHeight: Math.max(25, contentRow.implicitHeight + (root.cardPaddingY * 2))
