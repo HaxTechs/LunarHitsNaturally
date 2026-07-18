@@ -33,6 +33,7 @@ Item {
     }
 
     function activateWorkspace(workspaceId) {
+        Hyprland.dispatch(`hl.dsp.focus({workspace = ${workspaceId}})`)
         Hyprland.dispatch(`workspace ${workspaceId}`)
     }
 
@@ -124,7 +125,10 @@ Item {
             height: root.slotSize
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.activateWorkspace(workspaceId)
+            onClicked: {
+                DesktopContextState.close()
+                root.activateWorkspace(workspaceId)
+            }
 
             Behavior on scale {
                 NumberAnimation {
