@@ -61,7 +61,27 @@ PanelWindow {
 
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Escape) {
-                CommandCenterState.close()
+                if (CommandCenterState.searchQuery.length > 0) {
+                    CommandCenterState.clearSearch()
+                } else {
+                    CommandCenterState.close()
+                }
+                event.accepted = true
+                return
+            }
+
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                if (CommandCenterState.currentPage === "apps" && content.topMatchingApp) {
+                    content.topMatchingApp.execute()
+                    CommandCenterState.close()
+                    event.accepted = true
+                    return
+                }
+            }
+
+            if (event.text && event.text.length === 1 && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
+                CommandCenterState.activateSearch()
+                CommandCenterState.setSearchQuery(CommandCenterState.searchQuery + event.text)
                 event.accepted = true
             }
         }

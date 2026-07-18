@@ -243,7 +243,7 @@ Item {
                     SettingsRow {
                         visible: root.matchesLabels(["autohide bar", "autohide", "hide bar"])
                         label: "Autohide bar"
-                        description: "Automatically hide the bar and reveal it when hovering near the screen edge."
+                        // description: "Automatically hide the bar and reveal it when hovering near the screen edge."
 
                         LunarToggle {
                             checked: root.barOptions.autoHide ?? false

@@ -43,6 +43,7 @@ Item {
 
     implicitWidth: 680
     implicitHeight: 700
+    readonly property var topMatchingApp: appsPageLoader.item ? appsPageLoader.item.topMatchingApp : null
     readonly property bool showWallpaperAtmosphere: CommandCenterState.currentPage === "wallpapers"
     readonly property int pageInset: root.showWallpaperAtmosphere ? Variables.ccPageSideInsetWide : Variables.ccPageSideInset
     readonly property int pageTopInset: Variables.ccPageVerticalInset
@@ -148,6 +149,7 @@ Item {
         }
 
         Loader {
+            id: appsPageLoader
             anchors.fill: parent
             active: root.pageWarm("apps") || CommandCenterState.currentPage === "apps"
             asynchronous: true
@@ -161,10 +163,7 @@ Item {
                 }
             }
 
-            sourceComponent: PlaceholderPage {
-                pageTitle: "Apps"
-                pageSubtitle: "Launchers, quick actions, and app discovery will live here."
-                accentColor: Theme.surfaceRaised
+            sourceComponent: AppsPage {
                 searchQuery: CommandCenterState.searchQuery
             }
         }

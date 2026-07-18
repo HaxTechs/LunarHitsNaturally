@@ -17,6 +17,7 @@ PanelWindow {
 
     readonly property string screenMonitorName: Hyprland.monitorFor(screenModel)?.name || ""
     readonly property var menuEntries: [
+
         {
             id: "wallpaper",
             label: "Wallpaper",
@@ -48,7 +49,15 @@ PanelWindow {
             action: () => {
                 CommandCenterState.openOnMonitor("settings", root.screenMonitorName)
             }
-        }
+        },
+                {
+            id: "apps",
+            label: "Apps",
+            icon: "apps",
+            action: () => {
+                CommandCenterState.openOnMonitor("apps", root.screenMonitorName)
+            }
+        },
     ]
 
     property real pointerX: width * 0.5
@@ -75,7 +84,7 @@ PanelWindow {
     readonly property real menuFollowVelocity: 880
     readonly property real menuFollowDuration: 120
     readonly property real menuWidth: 200
-    readonly property real menuHeight: 154
+    readonly property real menuHeight: (root.menuEntries.length * 34) + 18
     readonly property real orbitTargetX: Math.max(12, Math.min(root.width - orbitSize - 12, root.pointerX - (orbitSize / 2)))
     readonly property real orbitTargetY: Math.max(12, Math.min(root.height - orbitSize - 12, root.pointerY - (orbitSize / 2)))
     readonly property real dotTargetX: Math.max(12, Math.min(root.width - dotSize - 12, root.pointerX - (dotSize / 2) + root.driftX))
