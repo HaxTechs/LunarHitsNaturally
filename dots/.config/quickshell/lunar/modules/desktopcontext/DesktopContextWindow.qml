@@ -105,6 +105,13 @@ PanelWindow {
         left: true
     }
 
+    Connections {
+        target: DesktopContextState
+        function onRequestClose() {
+            root.closeMenu()
+        }
+    }
+
     function closeMenu() {
         root.menuOpen = false
         root.currentActionIndex = -1

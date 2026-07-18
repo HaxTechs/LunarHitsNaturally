@@ -25,6 +25,30 @@ PanelWindow {
         return configured
     }
 
+    readonly property bool autoHideEnabled: barOptions.autoHide ?? false
+    property bool barRevealed: true
+    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== ""
+
+    Timer {
+        id: hideTimer
+        interval: 600
+        repeat: false
+        onTriggered: {
+            if (!root.mustShow) {
+                root.barRevealed = false
+            }
+        }
+    }
+
+    onMustShowChanged: {
+        if (mustShow) {
+            hideTimer.stop()
+            barRevealed = true
+        } else {
+            hideTimer.restart()
+        }
+    }
+
     screen: screenModel
     color: "transparent"
 
@@ -43,13 +67,14 @@ PanelWindow {
         ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
         : root.collapsedWidth
 
-    exclusiveZone: root.verticalMode
-        ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
-        : root.collapsedHeight
+    exclusiveZone: (root.autoHideEnabled && !root.barRevealed) ? 0 : (
+        root.verticalMode
+            ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
+            : root.collapsedHeight
+    )
 
     WlrLayershell.namespace: "quickshell:bar"
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
 
     anchors {
         top: root.anchoredToLeft || root.anchoredToRight || root.anchoredToTop
@@ -63,25 +88,67 @@ PanelWindow {
         anchors.fill: parent
     }
 
+    Item {
+        id: edgeTrigger
+        height: root.verticalMode ? undefined : 8
+        width: root.verticalMode ? 8 : undefined
+
+        anchors {
+            top: root.anchoredToBottom ? undefined : parent.top
+            bottom: root.anchoredToBottom ? parent.bottom : (root.verticalMode ? parent.bottom : undefined)
+            left: root.anchoredToRight ? undefined : parent.left
+            right: root.anchoredToRight ? parent.right : (root.verticalMode ? undefined : parent.right)
+        }
+
+        HoverHandler {
+            id: edgeTriggerHandler
+        }
+    }
+
     MouseArea {
         anchors.fill: parent
         z: -1
         enabled: PopupState.activeShape !== ""
-        onClicked: PopupState.close()
+        onClicked: {
+            PopupState.close()
+            DesktopContextState.close()
+        }
     }
 
     BarContent {
         id: content
 
         anchors {
-            top: parent.top
-            left: parent.left
-            right: parent.right
-            bottom: root.verticalMode ? parent.bottom : undefined
-            leftMargin: root.barOptions.horizontalMargin
-            rightMargin: root.barOptions.horizontalMargin
-            topMargin: root.barOptions.verticalMargin
-            bottomMargin: root.verticalMode ? root.barOptions.verticalMargin : undefined
+            top: root.anchoredToBottom ? undefined : parent.top
+            bottom: root.anchoredToBottom ? parent.bottom : (root.verticalMode ? parent.bottom : undefined)
+            left: root.anchoredToRight ? undefined : parent.left
+            right: root.anchoredToRight ? parent.right : (root.verticalMode ? undefined : parent.right)
+
+            topMargin: root.anchoredToTop && root.autoHideEnabled && !root.barRevealed
+                ? -(BarMetrics.height + root.barOptions.verticalMargin * 2 + 24)
+                : root.barOptions.verticalMargin
+            bottomMargin: root.anchoredToBottom && root.autoHideEnabled && !root.barRevealed
+                ? -(BarMetrics.height + root.barOptions.verticalMargin * 2 + 24)
+                : (root.verticalMode ? root.barOptions.verticalMargin : undefined)
+            leftMargin: root.anchoredToLeft && root.autoHideEnabled && !root.barRevealed
+                ? -(BarMetrics.sideThickness + root.barOptions.horizontalMargin * 2 + 24)
+                : root.barOptions.horizontalMargin
+            rightMargin: root.anchoredToRight && root.autoHideEnabled && !root.barRevealed
+                ? -(BarMetrics.sideThickness + root.barOptions.horizontalMargin * 2 + 24)
+                : (root.verticalMode ? undefined : root.barOptions.horizontalMargin)
+        }
+
+        Behavior on anchors.topMargin {
+            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        }
+        Behavior on anchors.bottomMargin {
+            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        }
+        Behavior on anchors.leftMargin {
+            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        }
+        Behavior on anchors.rightMargin {
+            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
         }
 
         height: root.verticalMode ? undefined : BarMetrics.height
@@ -90,10 +157,31 @@ PanelWindow {
         surfaceOpacity: root.barOptions.translucent ? root.barSurfaceOpacity : 0.96
         screenModel: root.screenModel
         verticalMode: root.verticalMode
+
+        HoverHandler {
+            id: barHoverHandler
+        }
+
+        TapHandler {
+            onTapped: {
+                if (PopupState.activeShape !== "") {
+                    PopupState.close()
+                }
+                DesktopContextState.close()
+            }
+        }
     }
 
-    
+    Item {
+        id: revealedMaskItem
+        anchors.fill: content
+    }
+
     mask: Region {
-        item: PopupState.activeShape !== "" ? fullWindowArea : content
+        item: PopupState.activeShape !== ""
+            ? fullWindowArea
+            : (root.autoHideEnabled
+                ? (root.barRevealed ? revealedMaskItem : edgeTrigger)
+                : content)
     }
 }
