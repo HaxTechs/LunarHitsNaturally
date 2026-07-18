@@ -244,7 +244,7 @@ hl.bind("SUPER + SHIFT + R",    hl.dsp.exec_cmd(scripts .. "/screenshot.sh stop"
 hl.bind("SUPER + W",            hl.dsp.exec_cmd(scripts .. "/shell-ui.sh wallpaper"))
 hl.bind("SUPER + CTRL + S",     hl.dsp.exec_cmd(scripts .. "/shell-ui.sh settings"))
 hl.bind("SUPER + V",            hl.dsp.exec_cmd(scripts .. "/shell-ui.sh clipboard"))
-hl.bind("SUPER + CTRL + A",     hl.dsp.exec_cmd(scripts .. "/shell-ui.sh apps"))
+hl.bind("SUPER + D",     hl.dsp.exec_cmd(scripts .. "/shell-ui.sh apps"))
 hl.bind("SUPER + SHIFT + W",    hl.dsp.exec_cmd(scripts .. "/wallpaper.sh cycle"))
 hl.bind("SUPER + CTRL + W",     hl.dsp.exec_cmd(scripts .. "/wallpaper.sh random"))
 
@@ -261,7 +261,7 @@ hl.bind("SUPER + SHIFT + A",    hl.dsp.exec_cmd(scripts .. "/shell.sh restart"))
 -- ROFI
 -- ============================================================================
 hl.bind("SUPER + CTRL + B",     hl.dsp.exec_cmd("~/.config/rofi/scripts/rofi-launcher-picker.sh"))
-hl.bind("SUPER + D",            hl.dsp.exec_cmd("~/.config/rofi/launchers/styles/launcher.sh"))
+hl.bind("SUPER + SHIFT + D",            hl.dsp.exec_cmd("~/.config/rofi/launchers/styles/launcher.sh"))
 
 -- ============================================================================
 -- SYSTEM MODS
