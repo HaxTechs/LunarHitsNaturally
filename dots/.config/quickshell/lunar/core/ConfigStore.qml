@@ -85,6 +85,10 @@ Singleton {
         configAdapter.bar.translucent = !!value
     }
 
+    function setBarAutoHide(value) {
+        configAdapter.bar.autoHide = !!value
+    }
+
     function setWorkspaceCount(value) {
         configAdapter.bar.workspaces.shown = clampInt(value, 1, 16)
     }
@@ -180,6 +184,7 @@ Singleton {
                 property int opacity: 72
                 property int radius: 22
                 property bool translucent: true
+                property bool autoHide: false
                 property bool showScreenName: true
                 property JsonObject workspaces: JsonObject {
                     property int shown: 8

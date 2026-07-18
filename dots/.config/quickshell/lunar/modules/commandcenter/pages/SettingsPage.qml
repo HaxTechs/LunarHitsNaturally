@@ -163,7 +163,7 @@ Item {
                 }
 
                 SettingsGroup {
-                    visible: root.groupVisible(["bar position", "bar shape", "horizontal margin", "vertical margin", "bar opacity", "translucent bar"])
+                    visible: root.groupVisible(["bar position", "bar shape", "horizontal margin", "vertical margin", "bar opacity", "translucent bar", "autohide bar", "autohide"])
                     title: "Bar"
                     subtitle: "Placement, silhouette, and surface feel for the main bar."
 
@@ -237,6 +237,17 @@ Item {
                         LunarToggle {
                             checked: root.barOptions.translucent
                             onToggled: ConfigStore.setBarTranslucent(checked)
+                        }
+                    }
+
+                    SettingsRow {
+                        visible: root.matchesLabels(["autohide bar", "autohide", "hide bar"])
+                        label: "Autohide bar"
+                        description: "Automatically hide the bar and reveal it when hovering near the screen edge."
+
+                        LunarToggle {
+                            checked: root.barOptions.autoHide ?? false
+                            onToggled: ConfigStore.setBarAutoHide(checked)
                         }
                     }
                 }
