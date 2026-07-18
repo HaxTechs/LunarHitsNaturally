@@ -34,29 +34,13 @@ DynamicShape {
         root.currentShapeKey = newShape
     }
 
-    // ---- in-memory note state (TODO(later): move to core/QuickNoteState.qml) ----
-    property ListModel noteModel: ListModel {}
+    // ---- global note state ----
+    property ListModel noteModel: QuickNoteState.noteModel
     readonly property bool hasNotes: root.noteModel.count > 0
     property bool confirmingDeleteAll: false
 
-    property string latestTodoText: ""
-
-    function updateLatestTodo() {
-        for (var i = 0; i < root.noteModel.count; i++) {
-            if (!root.noteModel.get(i).checked) {
-                root.latestTodoText = root.noteModel.get(i).body
-                return
-            }
-        }
-        if (root.noteModel.count > 0) {
-            root.latestTodoText = root.noteModel.get(0).body
-        } else {
-            root.latestTodoText = ""
-        }
-    }
-
-    readonly property string collapsedLabel: root.latestTodoText !== ""
-        ? root.previewText(root.latestTodoText, 4)
+    readonly property string collapsedLabel: QuickNoteState.latestTodoText !== ""
+        ? root.previewText(QuickNoteState.latestTodoText, 4)
         : "Add a ToDo"
 
     function previewText(fullText, wordCount) {
@@ -75,20 +59,20 @@ DynamicShape {
             "timestamp": Qt.formatDateTime(new Date(), "MMM dd, h:mm ap"),
             "checked": false
         })
-        root.updateLatestTodo()
+        QuickNoteState.saveNotes()
     }
 
     function deleteLatest() {
         if (root.noteModel.count > 0) {
             root.noteModel.remove(0)
-            root.updateLatestTodo()
+            QuickNoteState.saveNotes()
         }
     }
 
     function deleteAll() {
         root.noteModel.clear()
+        QuickNoteState.saveNotes()
         root.confirmingDeleteAll = false
-        root.updateLatestTodo()
     }
 
     // Reset transient UI state whenever the popover closes. NotePill lives
@@ -314,146 +298,154 @@ DynamicShape {
                     spacing: 6
                     model: root.noteModel
 
-                    section.property: "checked"
-                    section.delegate: Item {
-                        width: ListView.view ? ListView.view.width : 0
-                        height: (section === "true" || section === true) ? 26 : 0
-                        visible: height > 0
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 8
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 6
-                            text: "Completed"
-                            color: Theme.backgroundForeground
-                            opacity: 0.5
-                            font.pixelSize: 11
-                            font.weight: Font.DemiBold
-                            renderType: Text.NativeRendering
-                        }
-                    }
-
-                    // TODO(next): extract into components/notes/NoteCard.qml
-                    // (add expand-on-click + wire the copy icon to the clipboard)
-                    delegate: Rectangle {
-                        id: noteCard
+                    delegate: Item {
+                        id: delegateItem
                         required property int index
                         required property string body
                         required property string timestamp
                         required property bool checked
                         property bool expanded: false
 
+                        readonly property bool isFirstCompleted: checked && (index === 0 || !root.noteModel.get(index - 1).checked)
+
                         width: ListView.view ? ListView.view.width : 0
-                        implicitHeight: cardColumn.implicitHeight + 16
-                        radius: Variables.radiusMd
-                        color: Qt.alpha(Theme.surfaceContainerHigh, 0.85)
-                        clip: true
-
-                        Behavior on implicitHeight {
-                            NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: noteCard.expanded = !noteCard.expanded
-                        }
+                        implicitHeight: mainColumn.implicitHeight
 
                         ColumnLayout {
-                            id: cardColumn
+                            id: mainColumn
                             anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 4
+                            spacing: 6
 
-                            RowLayout {
+                            Item {
                                 Layout.fillWidth: true
-                                spacing: 6
-
-                                Rectangle {
-                                    id: checkbox
-                                    Layout.alignment: Qt.AlignTop
-                                    Layout.topMargin: 0
-                                    width: 16
-                                    height: 16
-                                    radius: noteCard.checked ? 4 : 8
-                                    color: noteCard.checked ? Theme.primary : "transparent"
-                                    border.width: noteCard.checked ? 0 : 2
-                                    border.color: noteCard.checked ? "transparent" : Qt.alpha(Theme.outline, 0.6)
-
-                                    Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                                    Behavior on color { ColorAnimation { duration: 200 } }
-
-                                    ShellIcon {
-                                        anchors.centerIn: parent
-                                        iconName: "check-symbolic"
-                                        implicitSize: 12
-                                        iconColor: Theme.primaryForeground
-                                        opacity: noteCard.checked ? 1 : 0
-                                        scale: noteCard.checked ? 1 : 0.5
-                                        Behavior on opacity { NumberAnimation { duration: 200 } }
-                                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        anchors.margins: -4
-                                        onClicked: {
-                                            var newChecked = !noteCard.checked
-                                            var idx = noteCard.index
-                                            var item = root.noteModel.get(idx)
-                                            var body = item.body
-                                            var timestamp = item.timestamp
-                                            root.noteModel.remove(idx)
-                                            if (newChecked) {
-                                                root.noteModel.append({"body": body, "timestamp": timestamp, "checked": true})
-                                            } else {
-                                                root.noteModel.insert(0, {"body": body, "timestamp": timestamp, "checked": false})
-                                            }
-                                            root.updateLatestTodo()
-                                        }
-                                    }
-                                }
+                                Layout.preferredHeight: 32
+                                visible: delegateItem.isFirstCompleted
 
                                 Text {
-                                    Layout.fillWidth: true
-                                    text: noteCard.body
+                                    anchors.centerIn: parent
+                                    text: "Completed"
                                     color: Theme.backgroundForeground
-                                    font.pixelSize: 12
-                                    font.strikeout: noteCard.checked
-                                    opacity: noteCard.checked ? 0.6 : 1.0
-                                    wrapMode: Text.WordWrap
+                                    opacity: 0.5
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
                                     renderType: Text.NativeRendering
-                                    maximumLineCount: noteCard.expanded ? 999 : 2
-                                    elide: noteCard.expanded ? Text.ElideNone : Text.ElideRight
-                                    
-                                    Behavior on opacity { NumberAnimation { duration: 200 } }
-                                }
-
-                                ShellIcon {
-                                    Layout.alignment: Qt.AlignTop
-                                    implicitSize: 14
-                                    iconName: "edit-copy-symbolic"
-                                    iconColor: copyArea.containsMouse ? Theme.primary : Qt.alpha(Theme.primary, 0.7)
-
-                                    Behavior on iconColor { ColorAnimation { duration: 150 } }
-
-                                    MouseArea {
-                                        id: copyArea
-                                        anchors.fill: parent
-                                        anchors.margins: -4
-                                        hoverEnabled: true
-                                        onClicked: {
-                                            // TODO(later): clipboard copy
-                                        }
-                                    }
                                 }
                             }
 
-                            Text {
-                                text: noteCard.timestamp
-                                color: Qt.alpha(Theme.backgroundForeground, 0.5)
-                                font.pixelSize: 9
-                                renderType: Text.NativeRendering
+                            Rectangle {
+                                id: noteCard
+                                Layout.fillWidth: true
+                                implicitHeight: cardColumn.implicitHeight + 16
+                                radius: Variables.radiusMd
+                                color: Qt.alpha(Theme.surfaceContainerHigh, 0.85)
+                                clip: true
+
+                                Behavior on implicitHeight {
+                                    NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: delegateItem.expanded = !delegateItem.expanded
+                                }
+
+                                ColumnLayout {
+                                    id: cardColumn
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    spacing: 4
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 6
+
+                                        Rectangle {
+                                            id: checkbox
+                                            Layout.alignment: Qt.AlignTop
+                                            Layout.topMargin: 0
+                                            width: 16
+                                            height: 16
+                                            radius: delegateItem.checked ? 4 : 8
+                                            color: delegateItem.checked ? Theme.primary : "transparent"
+                                            border.width: delegateItem.checked ? 0 : 2
+                                            border.color: delegateItem.checked ? "transparent" : Qt.alpha(Theme.outline, 0.6)
+
+                                            Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+                                            Behavior on color { ColorAnimation { duration: 200 } }
+
+                                            ShellIcon {
+                                                anchors.centerIn: parent
+                                                iconName: "check-symbolic"
+                                                implicitSize: 12
+                                                iconColor: Theme.primaryForeground
+                                                opacity: delegateItem.checked ? 1 : 0
+                                                scale: delegateItem.checked ? 1 : 0.5
+                                                Behavior on opacity { NumberAnimation { duration: 200 } }
+                                                Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+                                            }
+
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                anchors.margins: -4
+                                                onClicked: {
+                                                    var newChecked = !delegateItem.checked
+                                                    var idx = delegateItem.index
+                                                    var item = root.noteModel.get(idx)
+                                                    var body = item.body
+                                                    var timestamp = item.timestamp
+                                                    root.noteModel.remove(idx)
+                                                    if (newChecked) {
+                                                        root.noteModel.append({"body": body, "timestamp": timestamp, "checked": true})
+                                                    } else {
+                                                        root.noteModel.insert(0, {"body": body, "timestamp": timestamp, "checked": false})
+                                                    }
+                                                    QuickNoteState.saveNotes()
+                                                }
+                                            }
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: delegateItem.body
+                                            color: Theme.backgroundForeground
+                                            font.pixelSize: 12
+                                            font.strikeout: delegateItem.checked
+                                            opacity: delegateItem.checked ? 0.6 : 1.0
+                                            wrapMode: Text.WordWrap
+                                            renderType: Text.NativeRendering
+                                            maximumLineCount: delegateItem.expanded ? 999 : 2
+                                            elide: delegateItem.expanded ? Text.ElideNone : Text.ElideRight
+
+                                            Behavior on opacity { NumberAnimation { duration: 200 } }
+                                        }
+
+                                        ShellIcon {
+                                            Layout.alignment: Qt.AlignTop
+                                            implicitSize: 14
+                                            iconName: "edit-copy-symbolic"
+                                            iconColor: copyArea.containsMouse ? Theme.primary : Qt.alpha(Theme.primary, 0.7)
+
+                                            Behavior on iconColor { ColorAnimation { duration: 150 } }
+
+                                            MouseArea {
+                                                id: copyArea
+                                                anchors.fill: parent
+                                                anchors.margins: -4
+                                                hoverEnabled: true
+                                                onClicked: {
+                                                    // TODO(later): clipboard copy
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Text {
+                                        text: delegateItem.timestamp
+                                        color: Qt.alpha(Theme.backgroundForeground, 0.5)
+                                        font.pixelSize: 9
+                                        renderType: Text.NativeRendering
+                                    }
+                                }
                             }
                         }
                     }
