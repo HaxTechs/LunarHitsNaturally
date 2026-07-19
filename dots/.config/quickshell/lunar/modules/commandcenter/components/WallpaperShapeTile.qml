@@ -15,6 +15,7 @@ MouseArea {
     required property string shapeKey
     required property string mediaKind
     property bool selected: false
+    property bool focused: false
     signal activated()
 
     readonly property bool isVideo: root.mediaKind === "video"
@@ -33,7 +34,7 @@ MouseArea {
         }
     }
 
-    scale: pressed ? 0.985 : 1
+    scale: pressed ? 0.985 : (root.focused ? 1.04 : 1)
 
     Column {
         anchors.fill: parent
@@ -50,9 +51,11 @@ MouseArea {
                 insetRatio: 0
                 preserveAspectRatio: true
                 shapeKey: root.shapeKey
-                fillColor: root.selected
-                    ? Qt.alpha(Theme.primary, 0.95)
-                    : Qt.alpha(root.containsMouse ? Theme.outline : Theme.outlineSoft, 0.85)
+                fillColor: root.focused
+                    ? Theme.primary
+                    : (root.selected
+                        ? Qt.alpha(Theme.primary, 0.95)
+                        : Qt.alpha(root.containsMouse ? Theme.outline : Theme.outlineSoft, 0.85))
             }
 
             MaterialShape {
@@ -68,7 +71,7 @@ MouseArea {
             Item {
                 id: previewFill
                 anchors.fill: parent
-                anchors.margins: 1.5
+                anchors.margins: root.focused ? 3 : 1.5
                 layer.enabled: true
                 layer.smooth: true
                 layer.effect: OpacityMask {
@@ -117,7 +120,7 @@ MouseArea {
                 Rectangle {
                     anchors.fill: parent
                     color: Qt.alpha(root.containsMouse ? Theme.scrim : "black", root.containsMouse ? 0.08 : 0.02)
-                    visible: root.containsMouse || root.selected
+                    visible: root.containsMouse || root.selected || root.focused
                 }
             }
         }
@@ -127,9 +130,10 @@ MouseArea {
             text: root.fileName
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
-            color: Theme.backgroundForeground
-            opacity: root.selected ? 1 : 0.8
+            color: (root.focused || root.selected) ? Theme.primary : Theme.backgroundForeground
+            opacity: (root.focused || root.selected) ? 1 : 0.8
             font.pixelSize: 13
+            font.weight: (root.focused || root.selected) ? Font.Bold : Font.Normal
             renderType: Text.NativeRendering
         }
     }

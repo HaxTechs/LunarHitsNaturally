@@ -15,6 +15,8 @@ Item {
 
     property string searchQuery: ""
     property string wallMode: "static"
+    property int focusedIndex: -1
+    readonly property int columns: 3
 
     readonly property list<string> allowedShapes: [
         "circle",
@@ -53,6 +55,85 @@ Item {
     readonly property bool showDebugPanel: WallpaperLibraryState.debugLastExitCode !== 0 || WallpaperLibraryState.debugScanError.trim().length > 0
     readonly property color titleColor: root.wallMode === "video" ? Theme.secondaryContainerForeground : Theme.tertiary
 
+    onFilteredWallsChanged: {
+        root.updateFocusedIndexOnFilterChange()
+    }
+
+    function updateFocusedIndexOnFilterChange() {
+        if (!root.filteredWalls || root.filteredWalls.length === 0) {
+            root.focusedIndex = -1
+            return
+        }
+        if (root.focusedIndex < 0 || root.focusedIndex >= root.filteredWalls.length) {
+            root.updateFocusedToSelected()
+        }
+    }
+
+    function updateFocusedToSelected() {
+        if (!root.filteredWalls || root.filteredWalls.length === 0) {
+            root.focusedIndex = -1
+            return
+        }
+        const idx = root.filteredWalls.findIndex(w => w.path === WallpaperLibraryState.selectedPath)
+        root.focusedIndex = idx >= 0 ? idx : 0
+    }
+
+    function navigateLeft() {
+        if (!root.filteredWalls || root.filteredWalls.length === 0) return
+        if (root.focusedIndex < 0) root.focusedIndex = 0
+        else root.focusedIndex = Math.max(0, root.focusedIndex - 1)
+        root.ensureFocusedVisible()
+    }
+
+    function navigateRight() {
+        if (!root.filteredWalls || root.filteredWalls.length === 0) return
+        if (root.focusedIndex < 0) root.focusedIndex = 0
+        else root.focusedIndex = Math.min(root.filteredWalls.length - 1, root.focusedIndex + 1)
+        root.ensureFocusedVisible()
+    }
+
+    function navigateUp() {
+        if (!root.filteredWalls || root.filteredWalls.length === 0) return
+        if (root.focusedIndex < 0) root.focusedIndex = 0
+        else root.focusedIndex = Math.max(0, root.focusedIndex - root.columns)
+        root.ensureFocusedVisible()
+    }
+
+    function navigateDown() {
+        if (!root.filteredWalls || root.filteredWalls.length === 0) return
+        if (root.focusedIndex < 0) root.focusedIndex = 0
+        else root.focusedIndex = Math.min(root.filteredWalls.length - 1, root.focusedIndex + root.columns)
+        root.ensureFocusedVisible()
+    }
+
+    function applyFocusedWallpaper() {
+        if (root.focusedIndex >= 0 && root.focusedIndex < root.filteredWalls.length) {
+            root.applyWallpaper(root.filteredWalls[root.focusedIndex])
+        }
+    }
+
+    function ensureFocusedVisible() {
+        if (root.focusedIndex < 0 || root.focusedIndex >= root.filteredWalls.length) return
+        const tileItem = wallsRepeater.itemAt(root.focusedIndex)
+        if (!tileItem) return
+
+        const itemY = wallsFlow.y + tileItem.y
+        const itemHeight = tileItem.height
+        const itemBottom = itemY + itemHeight
+        const topMargin = 80
+        const bottomMargin = 80
+
+        if (itemY < gridViewport.contentY + topMargin) {
+            gridViewport.wheelTargetY = gridViewport.clampContentY(itemY - topMargin)
+            wheelScrollAnimation.to = gridViewport.wheelTargetY
+            wheelScrollAnimation.restart()
+        } else if (itemBottom > gridViewport.contentY + gridViewport.height - bottomMargin) {
+            gridViewport.wheelTargetY = gridViewport.clampContentY(itemBottom - gridViewport.height + bottomMargin)
+            wheelScrollAnimation.to = gridViewport.wheelTargetY
+            wheelScrollAnimation.restart()
+        }
+    }
+
     function shapeFor(entry) {
         const basis = entry.fileName || entry.path || ""
         let hash = 0
@@ -82,19 +163,26 @@ Item {
         Quickshell.execDetached([`${Paths.configRoot}/hypr/hyprland/scripts/wallpaper.sh`, "set", entry.path])
     }
 
-    Component.onCompleted: WallpaperLibraryState.ensureLoaded()
+    Component.onCompleted: {
+        WallpaperLibraryState.ensureLoaded()
+        root.updateFocusedToSelected()
+    }
 
     Connections {
         target: CommandCenterState
 
         function onCurrentPageChanged() {
-            if (CommandCenterState.currentPage === "wallpapers")
+            if (CommandCenterState.currentPage === "wallpapers") {
                 WallpaperLibraryState.refresh()
+                root.updateFocusedToSelected()
+            }
         }
 
         function onVisibleChanged() {
-            if (CommandCenterState.visible && CommandCenterState.currentPage === "wallpapers")
+            if (CommandCenterState.visible && CommandCenterState.currentPage === "wallpapers") {
                 WallpaperLibraryState.refresh()
+                root.updateFocusedToSelected()
+            }
         }
     }
 
@@ -116,7 +204,10 @@ Item {
         itemSpacing: 6
         backgroundHorizontalPadding: 5
         backgroundVerticalPadding: 5
-        onItemRequested: itemId => root.wallMode = itemId
+        onItemRequested: itemId => {
+            root.wallMode = itemId
+            root.updateFocusedToSelected()
+        }
     }
 
     RectangularShadow {
@@ -219,10 +310,12 @@ Item {
                 spacing: root.tileSpacing
 
                 Repeater {
+                    id: wallsRepeater
                     model: root.filteredWalls
 
                     delegate: WallpaperShapeTile {
                         required property var modelData
+                        required property int index
 
                         width: root.tileWidth
                         filePath: modelData.path
@@ -230,7 +323,11 @@ Item {
                         mediaKind: modelData.kind
                         shapeKey: root.shapeFor(modelData)
                         selected: WallpaperLibraryState.selectedPath === modelData.path
-                        onActivated: root.applyWallpaper(modelData)
+                        focused: root.focusedIndex === index
+                        onActivated: {
+                            root.focusedIndex = index
+                            root.applyWallpaper(modelData)
+                        }
                     }
                 }
             }

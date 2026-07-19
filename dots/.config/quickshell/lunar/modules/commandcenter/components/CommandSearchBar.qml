@@ -10,7 +10,8 @@ FocusScope {
     id: root
 
     required property string placeholderText
-    signal searchAccepted()   
+    signal searchAccepted()
+    signal navigateRequested(string direction)
 
     readonly property bool expanded: CommandCenterState.searchActive || CommandCenterState.searchQuery.length > 0 || input.activeFocus
     readonly property real collapsedWidth: 300
@@ -105,6 +106,21 @@ FocusScope {
                 CommandCenterState.activateSearch()
             else
                 CommandCenterState.deactivateSearch()
+        }
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Up) {
+                root.navigateRequested("up")
+                event.accepted = true
+            } else if (event.key === Qt.Key_Down) {
+                root.navigateRequested("down")
+                event.accepted = true
+            } else if (event.key === Qt.Key_Left && input.cursorPosition === 0) {
+                root.navigateRequested("left")
+                event.accepted = true
+            } else if (event.key === Qt.Key_Right && input.cursorPosition === input.text.length) {
+                root.navigateRequested("right")
+                event.accepted = true
+            }
         }
         Keys.onEscapePressed: event => {
             root.collapseSearch(input.text.length > 0)

@@ -71,11 +71,45 @@ PanelWindow {
             }
 
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                if (CommandCenterState.currentPage === "apps") {
-                    content.launchTopMatch()
-                    event.accepted = true
-                    return
-                }
+                content.handleEnter()
+                event.accepted = true
+                return
+            }
+
+            if (event.key === Qt.Key_Tab) {
+                content.nextPage()
+                event.accepted = true
+                return
+            }
+
+            if (event.key === Qt.Key_Backtab) {
+                content.previousPage()
+                event.accepted = true
+                return
+            }
+
+            if (event.key === Qt.Key_Left) {
+                content.handleNavigation("left")
+                event.accepted = true
+                return
+            }
+
+            if (event.key === Qt.Key_Right) {
+                content.handleNavigation("right")
+                event.accepted = true
+                return
+            }
+
+            if (event.key === Qt.Key_Up) {
+                content.handleNavigation("up")
+                event.accepted = true
+                return
+            }
+
+            if (event.key === Qt.Key_Down) {
+                content.handleNavigation("down")
+                event.accepted = true
+                return
             }
 
             if (event.text && event.text.length === 1 && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {

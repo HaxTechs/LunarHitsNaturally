@@ -63,6 +63,37 @@ Item {
         root.warmPages = nextWarmPages
     }
 
+    function handleEnter() {
+        if (CommandCenterState.currentPage === "wallpapers") {
+            if (wallpaperPageLoader.item)
+                wallpaperPageLoader.item.applyFocusedWallpaper()
+        } else if (CommandCenterState.currentPage === "apps") {
+            launchTopMatch()
+        }
+    }
+
+    function handleNavigation(direction) {
+        if (CommandCenterState.currentPage === "wallpapers") {
+            if (!wallpaperPageLoader.item) return
+            switch (direction) {
+            case "left": wallpaperPageLoader.item.navigateLeft(); break
+            case "right": wallpaperPageLoader.item.navigateRight(); break
+            case "up": wallpaperPageLoader.item.navigateUp(); break
+            case "down": wallpaperPageLoader.item.navigateDown(); break
+            }
+        }
+    }
+
+    function nextPage() {
+        const nextIndex = (root.currentIndex + 1) % root.pages.length
+        CommandCenterState.setPage(root.pages[nextIndex].id)
+    }
+
+    function previousPage() {
+        const prevIndex = (root.currentIndex - 1 + root.pages.length) % root.pages.length
+        CommandCenterState.setPage(root.pages[prevIndex].id)
+    }
+
     // Shared "launch whatever Enter should launch" entry point — called
     // both from the search bar's TextInput.onAccepted and from the
     // window-level Keys.onPressed handler, so there's one source of truth.
@@ -99,6 +130,7 @@ Item {
         }
 
         Loader {
+            id: wallpaperPageLoader
             anchors.fill: parent
             active: root.pageWarm("wallpapers") || CommandCenterState.currentPage === "wallpapers"
             asynchronous: true
@@ -213,7 +245,8 @@ Item {
         anchors.bottom: navbar.top
         anchors.bottomMargin: 8
         placeholderText: root.currentSearchPlaceholder
-        onSearchAccepted: root.launchTopMatch()
+        onSearchAccepted: root.handleEnter()
+        onNavigateRequested: direction => root.handleNavigation(direction)
         z: 2
     }
 
