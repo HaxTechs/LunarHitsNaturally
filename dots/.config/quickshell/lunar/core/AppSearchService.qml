@@ -32,6 +32,22 @@ Singleton {
         return result
     }
 
+    // Precomputed lowercase search fields, keyed by app id/name.
+    // Only rebuilt when `applications` changes (rare) — never per keystroke.
+    readonly property var searchIndex: {
+        const index = new Map()
+        for (const app of root.applications) {
+            const key = app.id || app.name
+            index.set(key, {
+                name: (app.name || "").toLowerCase(),
+                words: (app.name || "").toLowerCase().split(/\s+/),
+                id: (app.id || "").toLowerCase(),
+                comment: (app.comment || "").toLowerCase()
+            })
+        }
+        return index
+    }
+
     function iconExists(iconName) {
         if (!iconName || iconName.length === 0)
             return false
@@ -79,12 +95,49 @@ Singleton {
             return root.applications
 
         return root.applications.filter(app => {
-            const name = (app.name || "").toLowerCase()
-            const comment = (app.comment || "").toLowerCase()
-            const id = (app.id || "").toLowerCase()
-            return name.includes(queryStr)
-                || comment.includes(queryStr)
-                || id.includes(queryStr)
+            const key = app.id || app.name
+            const fields = root.searchIndex.get(key)
+            if (!fields)
+                return false
+            return fields.name.includes(queryStr) || fields.comment.includes(queryStr) || fields.id.includes(queryStr)
         })
+    }
+
+
+    function search(searchQuery) {
+        const queryStr = (searchQuery || "").trim().toLowerCase()
+        if (!queryStr)
+            return { matched: null, top: null, count: root.applications.length }
+
+        let best = null
+        let bestScore = -1
+        const matched = new Set()
+
+        for (const app of root.applications) {
+            const key = app.id || app.name
+            const fields = root.searchIndex.get(key)
+            if (!fields)
+                continue
+
+            let score = -1
+            if (fields.name === queryStr) score = 100
+            else if (fields.name.startsWith(queryStr)) score = 80
+            else if (fields.id.startsWith(queryStr)) score = 70
+            else if (fields.words.some(w => w.startsWith(queryStr))) score = 60
+            else if (fields.name.includes(queryStr)) score = 40
+            else if (fields.id.includes(queryStr)) score = 30
+            else if (fields.comment.includes(queryStr)) score = 10
+
+            if (score < 0)
+                continue
+
+            matched.add(key)
+            if (score > bestScore) {
+                bestScore = score
+                best = app
+            }
+        }
+
+        return { matched, top: best, count: matched.size }
     }
 }
