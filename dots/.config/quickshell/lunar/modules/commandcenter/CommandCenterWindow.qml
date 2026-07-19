@@ -17,8 +17,8 @@ PanelWindow {
 
     readonly property var barOptions: ConfigStore.options.bar
     readonly property string screenMonitorName: Hyprland.monitorFor(screenModel)?.name || ""
-    readonly property real contentWidth: Math.min(720, Math.max(560, screen.width * 0.34))
-    readonly property real contentHeight: Math.min(760, Math.max(620, screen.height * 0.74))
+    readonly property real contentWidth: Math.min(720, Math.max(560, root.width * 0.34))
+    readonly property real contentHeight: Math.min(760, Math.max(620, root.height * 0.74))
 
     screen: screenModel
     visible: CommandCenterState.visible && (!CommandCenterState.targetMonitorName || CommandCenterState.targetMonitorName === root.screenMonitorName)
