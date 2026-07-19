@@ -10,6 +10,7 @@ FocusScope {
     id: root
 
     required property string placeholderText
+    signal searchAccepted()   
 
     readonly property bool expanded: CommandCenterState.searchActive || CommandCenterState.searchQuery.length > 0 || input.activeFocus
     readonly property real collapsedWidth: 300
@@ -98,6 +99,7 @@ FocusScope {
         text: CommandCenterState.searchQuery
 
         onTextEdited: CommandCenterState.setSearchQuery(text)
+        onAccepted: root.searchAccepted()
         onActiveFocusChanged: {
             if (activeFocus)
                 CommandCenterState.activateSearch()

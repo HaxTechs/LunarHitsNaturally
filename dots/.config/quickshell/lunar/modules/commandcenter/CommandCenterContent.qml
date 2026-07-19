@@ -203,6 +203,7 @@ Item {
         anchors.bottom: navbar.top
         anchors.bottomMargin: 8
         placeholderText: root.currentSearchPlaceholder
+        onSearchAccepted: root.launchTopMatch()
         z: 2
     }
 

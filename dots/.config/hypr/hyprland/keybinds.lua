@@ -36,7 +36,7 @@ hl.bind("SUPER + ALT + mouse_up",   hl.dsp.window.cycle_next({ next = false }))
 -- ============================================================================
 
 -- Close / kill
-hl.bind("SUPER + Q",              hl.dsp.window.close())
+hl.bind("SUPER + Q", hl.dsp.exec_cmd(scripts .. "/killCC.sh"))
 hl.bind("SUPER + SHIFT + ALT + Q", hl.dsp.exec_cmd("hyprctl kill"))
 hl.bind("ALT + F4",               hl.dsp.window.close())
 

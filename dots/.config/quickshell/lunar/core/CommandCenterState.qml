@@ -16,6 +16,13 @@ Singleton {
     property string searchQuery: ""
     property bool searchActive: false
 
+    onVisibleChanged: {
+        if (!root.visible) {
+            root.searchQuery = ""
+            root.searchActive = false
+        }
+    }
+
     Component.onCompleted: {
         Quickshell.execDetached(["touch", root.filePath])
         startupReload.start()
@@ -100,6 +107,25 @@ Singleton {
         root.searchQuery = ""
         root.searchActive = false
         root.persist()
+    }
+
+    // qs -c lunar ipc call commandCenter close
+    // qs -c lunar ipc call commandCenter toggle
+    // qs -c lunar ipc call commandCenter open <pageId>
+    IpcHandler {
+        target: "commandCenter"
+
+        function open(pageId: string): void {
+            root.open(pageId)
+        }
+
+        function close(): void {
+            root.close()
+        }
+
+        function toggle(): void {
+            root.toggle()
+        }
     }
 
     FileView {
