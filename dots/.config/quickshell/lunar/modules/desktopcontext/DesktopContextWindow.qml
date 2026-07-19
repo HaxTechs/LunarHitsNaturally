@@ -49,15 +49,7 @@ PanelWindow {
             action: () => {
                 CommandCenterState.openOnMonitor("settings", root.screenMonitorName)
             }
-        },
-                {
-            id: "apps",
-            label: "Apps",
-            icon: "apps",
-            action: () => {
-                CommandCenterState.openOnMonitor("apps", root.screenMonitorName)
-            }
-        },
+        }
     ]
 
     property real pointerX: width * 0.5
