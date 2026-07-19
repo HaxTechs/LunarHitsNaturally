@@ -20,7 +20,6 @@ FocusScope {
 
     function collapseSearch(clearQuery = false) {
         if (clearQuery) {
-            input.text = ""
             CommandCenterState.clearSearch()
         } else {
             CommandCenterState.deactivateSearch()

@@ -123,10 +123,4 @@ Singleton {
         repeat: false
         onTriggered: stateFile.reload()
     }
-    onVisibleChanged: {
-        if (!root.visible) {
-            root.searchQuery = ""
-            root.searchActive = false
-        }
-    }
 }
