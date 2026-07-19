@@ -89,6 +89,10 @@ Singleton {
         configAdapter.bar.autoHide = !!value
     }
 
+    function toggleBarAutoHide() {
+        configAdapter.bar.autoHide = !configAdapter.bar.autoHide
+    }
+
     function setWorkspaceCount(value) {
         configAdapter.bar.workspaces.shown = clampInt(value, 1, 16)
     }

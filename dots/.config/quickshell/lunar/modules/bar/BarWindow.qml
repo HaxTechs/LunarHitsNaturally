@@ -70,7 +70,7 @@ PanelWindow {
     exclusiveZone: (root.autoHideEnabled && !root.barRevealed) ? 0 : (
         root.verticalMode
             ? BarMetrics.sideThickness + (barOptions.horizontalMargin * 2)
-            : root.collapsedHeight
+            : root.collapsedHeight - 6
     )
 
     WlrLayershell.namespace: "quickshell:bar"

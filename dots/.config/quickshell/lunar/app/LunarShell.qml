@@ -103,4 +103,24 @@ ShellRoot {
             WorkspaceUiState.setSuperDown(false)
         }
     }
+
+    IpcHandler {
+        target: "lunar.bar"
+
+        function toggleAutoHide(): void {
+            ConfigStore.toggleBarAutoHide()
+        }
+
+        function setAutoHide(value: bool): void {
+            ConfigStore.setBarAutoHide(value)
+        }
+
+        function enableAutoHide(): void {
+            ConfigStore.setBarAutoHide(true)
+        }
+
+        function disableAutoHide(): void {
+            ConfigStore.setBarAutoHide(false)
+        }
+    }
 }

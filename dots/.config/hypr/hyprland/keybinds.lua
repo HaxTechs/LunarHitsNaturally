@@ -273,3 +273,6 @@ hl.bind("SUPER + SHIFT + A",    hl.dsp.exec_cmd(scripts .. "/switch-animation.sh
 -- ============================================================================
 hl.bind("SUPER + SHIFT + T",      hl.dsp.exec_cmd("kitten quick-access-terminal"))
 hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitten quick-access-terminal"))
+
+-- CC_SPECIFICS
+hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("qs -c lunar ipc call lunar.bar toggleAutoHide"))
