@@ -60,18 +60,19 @@ PanelWindow {
         focus: root.visible
 
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                if (CommandCenterState.currentPage === "apps") {
-                    content.launchTopMatch()
-                    event.accepted = true
-                    return
+            if (event.key === Qt.Key_Escape) {
+                if (CommandCenterState.searchQuery.length > 0) {
+                    CommandCenterState.clearSearch()
+                } else {
+                    CommandCenterState.close()
                 }
+                event.accepted = true
+                return
             }
 
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                if (CommandCenterState.currentPage === "apps" && content.topMatchingApp) {
-                    content.topMatchingApp.execute()
-                    CommandCenterState.close()
+                if (CommandCenterState.currentPage === "apps") {
+                    content.launchTopMatch()
                     event.accepted = true
                     return
                 }

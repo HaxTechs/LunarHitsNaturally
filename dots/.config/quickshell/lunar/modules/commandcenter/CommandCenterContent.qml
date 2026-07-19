@@ -63,6 +63,16 @@ Item {
         root.warmPages = nextWarmPages
     }
 
+    // Shared "launch whatever Enter should launch" entry point — called
+    // both from the search bar's TextInput.onAccepted and from the
+    // window-level Keys.onPressed handler, so there's one source of truth.
+    function launchTopMatch() {
+        if (root.topMatchingApp) {
+            root.topMatchingApp.execute()
+            CommandCenterState.close()
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: Variables.radiusWindow
