@@ -17,13 +17,12 @@ Item {
 
     property string searchQuery: ""
     readonly property var searchResult: AppSearchService.search(root.searchQuery)
-    readonly property var topMatchingApp: root.searchResult.top
     readonly property int visibleCount: root.searchResult.count
 
     readonly property real tileSpacing: 16
     readonly property real minTileWidth: 96
-    readonly property int columns: Math.max(2, Math.floor((gridViewport.width + root.tileSpacing) / (root.minTileWidth + root.tileSpacing)))
-    readonly property real tileWidth: Math.max(80, Math.floor((gridViewport.width - root.tileSpacing * (root.columns - 1)) / root.columns))
+    readonly property int columns: Math.max(2, Math.floor((root.width + root.tileSpacing) / (root.minTileWidth + root.tileSpacing)))
+    readonly property real tileWidth: Math.max(80, Math.floor((root.width - root.tileSpacing * (root.columns - 1)) / root.columns))
 
     function shapeFor(entry) {
         const basis = (entry && (entry.id || entry.name)) || ""
@@ -46,22 +45,31 @@ Item {
         return !!root.searchQuery && root.topMatchingApp === entry
     }
 
-    Flickable {
+    readonly property var bestMatchingApp: root.searchResult.top
+    readonly property var topMatchingApp: gridViewport.model && gridViewport.currentIndex >= 0 && gridViewport.model.length > 0 ? gridViewport.model[gridViewport.currentIndex] : null
+
+    function navigateLeft() { gridViewport.moveCurrentIndexLeft() }
+    function navigateRight() { gridViewport.moveCurrentIndexRight() }
+    function navigateUp() { gridViewport.moveCurrentIndexUp() }
+    function navigateDown() { gridViewport.moveCurrentIndexDown() }
+
+    GridView {
         id: gridViewport
-        anchors.fill: parent
+        width: root.width + root.tileSpacing
+        height: root.height
         clip: true
         z: 0
-        pixelAligned: false
-        acceptedButtons: Qt.NoButton
-        flickableDirection: Flickable.VerticalFlick
+
+        cellWidth: root.tileWidth + root.tileSpacing
+        cellHeight: 136 + root.tileSpacing
+        keyNavigationWraps: false
+
         boundsBehavior: Flickable.OvershootBounds
         boundsMovement: Flickable.FollowBoundsBehavior
         flickDeceleration: 2400
         maximumFlickVelocity: 9600
-        contentWidth: width
-        contentHeight: Math.max(contentSurface.implicitHeight, height)
-        property real wheelTargetY: 0
 
+        property real wheelTargetY: 0
         function clampContentY(value) {
             return Math.max(0, Math.min(value, Math.max(0, contentHeight - height)))
         }
@@ -106,10 +114,23 @@ Item {
             policy: ScrollBar.AlwaysOff
         }
 
-        Item {
-            id: contentSurface
-            width: gridViewport.width
-            implicitHeight: Math.max(appsFlow.implicitHeight + Variables.ccPageContentTop + 140, gridViewport.height)
+        model: AppSearchService.query(root.searchQuery)
+
+        onModelChanged: {
+            if (root.searchQuery && root.bestMatchingApp && gridViewport.model) {
+                for (let i = 0; i < gridViewport.count; i++) {
+                    if (gridViewport.model[i] === root.bestMatchingApp) {
+                        gridViewport.currentIndex = i
+                        return
+                    }
+                }
+            }
+            gridViewport.currentIndex = 0
+        }
+
+        header: Item {
+            width: root.width
+            height: Variables.ccPageContentTop + 20
 
             ColumnLayout {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -135,116 +156,103 @@ Item {
                     renderType: Text.NativeRendering
                 }
             }
+        }
 
+        delegate: Item {
+            id: tile
+            required property var modelData
+            required property int index
 
-            Flow {
-                id: appsFlow
-                width: parent.width
-                y: Variables.ccPageContentTop + 20
-                spacing: root.tileSpacing
+            readonly property bool isTop: gridViewport.currentIndex === index
 
-                Repeater {
-                    model: AppSearchService.applications
+            width: root.tileWidth
+            height: 136
 
-                    delegate: Item {
-                        id: tile
-                        required property var modelData
+            MouseArea {
+                id: tileMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
 
-                        readonly property bool matches: root.isMatch(tile.modelData)
-                        readonly property bool isTop: root.isTopMatch(tile.modelData)
+                onClicked: {
+                    tile.modelData.execute()
+                    CommandCenterState.close()
+                }
 
-                        width: root.tileWidth
-                        height: 136
-                        visible: tile.matches
+                Item {
+                    id: iconContainer
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: 4
+                    width: 84
+                    height: 84
 
-                        MouseArea {
-                            id: tileMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
+                    MaterialShape {
+                        anchors.fill: parent
+                        shapeKey: root.shapeFor(tile.modelData)
+                        fillColor: Qt.alpha(Theme.primary, tile.isTop ? 0.4 : 0.24)
+                        preserveAspectRatio: true
+                        insetRatio: 0
+                        opacity: (tileMouse.containsMouse || tile.isTop) ? 1 : 0
+                        scale: tileMouse.containsMouse ? (tileMouse.pressed ? 0.95 : 1.06) : (tile.isTop ? 1.02 : 0.72)
 
-                            onClicked: {
-                                tile.modelData.execute()
-                                CommandCenterState.close()
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 180
+                                easing.type: Easing.OutCubic
                             }
+                        }
 
-                            Item {
-                                id: iconContainer
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.top: parent.top
-                                anchors.topMargin: 4
-                                width: 84
-                                height: 84
-
-                                MaterialShape {
-                                    anchors.fill: parent
-                                    shapeKey: root.shapeFor(tile.modelData)
-                                    fillColor: Qt.alpha(Theme.primary, tile.isTop ? 0.4 : 0.24)
-                                    preserveAspectRatio: true
-                                    insetRatio: 0
-                                    opacity: (tileMouse.containsMouse || tile.isTop) ? 1 : 0
-                                    scale: tileMouse.containsMouse ? (tileMouse.pressed ? 0.95 : 1.06) : (tile.isTop ? 1.02 : 0.72)
-
-                                    Behavior on opacity {
-                                        NumberAnimation {
-                                            duration: 180
-                                            easing.type: Easing.OutCubic
-                                        }
-                                    }
-
-                                    Behavior on scale {
-                                        NumberAnimation {
-                                            duration: 200
-                                            easing.type: Easing.OutCubic
-                                        }
-                                    }
-                                }
-
-                                IconImage {
-                                    anchors.centerIn: parent
-                                    implicitSize: 56
-                                    source: AppSearchService.getIconPath(tile.modelData)
-                                }
-                            }
-
-                            Text {
-                                anchors.top: iconContainer.bottom
-                                anchors.topMargin: 6
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: parent.width - 8
-                                text: tile.modelData.name || ""
-                                color: (tileMouse.containsMouse || tile.isTop) ? Theme.primary : Theme.backgroundForeground
-                                font.pixelSize: 12
-                                font.weight: (tileMouse.containsMouse || tile.isTop) ? Font.Bold : Font.Medium
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                                renderType: Text.NativeRendering
+                        Behavior on scale {
+                            NumberAnimation {
+                                duration: 200
+                                easing.type: Easing.OutCubic
                             }
                         }
                     }
-                }
-            }
 
-            ColumnLayout {
-                anchors.centerIn: parent
-                spacing: 12
-                visible: root.visibleCount === 0
-
-                ShellIcon {
-                    Layout.alignment: Qt.AlignHCenter
-                    iconName: "edit-find-symbolic"
-                    iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.5)
-                    implicitSize: 42
+                    IconImage {
+                        anchors.centerIn: parent
+                        implicitSize: 56
+                        source: AppSearchService.getIconPath(tile.modelData)
+                    }
                 }
 
                 Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: root.searchQuery ? `No applications found matching "${root.searchQuery}"` : "No applications installed"
-                    color: Qt.alpha(Theme.surfaceVariantForeground, 0.8)
-                    font.pixelSize: 14
+                    anchors.top: iconContainer.bottom
+                    anchors.topMargin: 6
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width - 8
+                    text: tile.modelData.name || ""
+                    color: (tileMouse.containsMouse || tile.isTop) ? Theme.primary : Theme.backgroundForeground
+                    font.pixelSize: 12
+                    font.weight: (tileMouse.containsMouse || tile.isTop) ? Font.Bold : Font.Medium
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
                     renderType: Text.NativeRendering
                 }
             }
+        }
+    }
+
+    ColumnLayout {
+        anchors.centerIn: parent
+        spacing: 12
+        visible: root.visibleCount === 0
+
+        ShellIcon {
+            Layout.alignment: Qt.AlignHCenter
+            iconName: "edit-find-symbolic"
+            iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.5)
+            implicitSize: 42
+        }
+
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            text: root.searchQuery ? `No applications found matching "${root.searchQuery}"` : "No applications installed"
+            color: Qt.alpha(Theme.surfaceVariantForeground, 0.8)
+            font.pixelSize: 14
+            renderType: Text.NativeRendering
         }
     }
 }

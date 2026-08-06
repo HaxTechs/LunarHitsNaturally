@@ -81,6 +81,14 @@ Item {
             case "up": wallpaperPageLoader.item.navigateUp(); break
             case "down": wallpaperPageLoader.item.navigateDown(); break
             }
+        } else if (CommandCenterState.currentPage === "apps") {
+            if (!appsPageLoader.item) return
+            switch (direction) {
+            case "left": appsPageLoader.item.navigateLeft(); break
+            case "right": appsPageLoader.item.navigateRight(); break
+            case "up": appsPageLoader.item.navigateUp(); break
+            case "down": appsPageLoader.item.navigateDown(); break
+            }
         }
     }
 
