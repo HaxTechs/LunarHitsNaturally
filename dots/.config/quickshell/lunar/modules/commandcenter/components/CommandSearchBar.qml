@@ -122,10 +122,6 @@ FocusScope {
                 event.accepted = true
             }
         }
-        Keys.onEscapePressed: event => {
-            root.collapseSearch(input.text.length > 0)
-            event.accepted = true
-        }
 
         Component.onCompleted: cursorPosition = text.length
     }

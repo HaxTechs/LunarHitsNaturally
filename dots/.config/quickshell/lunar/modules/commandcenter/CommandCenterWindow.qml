@@ -56,19 +56,23 @@ PanelWindow {
     }
 
     Item {
+        id: rootFocusItem
         anchors.fill: parent
         focus: root.visible
 
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Escape) {
-                if (CommandCenterState.searchQuery.length > 0) {
+        Shortcut {
+            sequence: "Escape"
+            onActivated: {
+                if (CommandCenterState.searchQuery.length > 0 || CommandCenterState.searchActive) {
                     CommandCenterState.clearSearch()
+                    rootFocusItem.forceActiveFocus()
                 } else {
                     CommandCenterState.close()
                 }
-                event.accepted = true
-                return
             }
+        }
+
+        Keys.onPressed: event => {
 
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 content.handleEnter()
@@ -112,7 +116,7 @@ PanelWindow {
                 return
             }
 
-            if (event.text && event.text.length === 1 && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) {
+            if (event.text && event.text.length === 1 && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab && event.key !== Qt.Key_Escape) {
                 CommandCenterState.activateSearch()
                 CommandCenterState.setSearchQuery(CommandCenterState.searchQuery + event.text)
                 event.accepted = true
