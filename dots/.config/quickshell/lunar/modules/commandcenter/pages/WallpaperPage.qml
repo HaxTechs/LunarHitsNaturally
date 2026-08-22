@@ -49,7 +49,9 @@ Item {
     readonly property string normalizedQuery: root.searchQuery.trim().toLowerCase()
     readonly property var filteredWalls: WallpaperLibraryState.wallpapers.filter(entry => root.matchesFilters(entry))
     readonly property real tileSpacing: 18
-    readonly property real tileWidth: Math.max(154, Math.floor((gridViewport.width - root.tileSpacing * 2) / 3))
+    // Keep focused tiles, which scale up slightly, clear of the Flickable's clipped edges.
+    readonly property real gridHorizontalGutter: 6
+    readonly property real tileWidth: Math.max(154, Math.floor((gridViewport.width - root.gridHorizontalGutter * 2 - root.tileSpacing * 2) / 3))
     readonly property bool showLoadingState: WallpaperLibraryState.loading && !WallpaperLibraryState.hasLoadedWallpapers
     readonly property bool showEmptyState: !root.showLoadingState && WallpaperLibraryState.hasLoadedWallpapers && root.filteredWalls.length === 0
     readonly property bool showDebugPanel: WallpaperLibraryState.debugLastExitCode !== 0 || WallpaperLibraryState.debugScanError.trim().length > 0
@@ -305,7 +307,8 @@ Item {
 
             Flow {
                 id: wallsFlow
-                width: parent.width
+                x: root.gridHorizontalGutter
+                width: parent.width - root.gridHorizontalGutter * 2
                 y: Variables.ccPageContentTop
                 spacing: root.tileSpacing
 
