@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell.Hyprland
 
 import "../../../components/shapes"
-import "../../../core"
+import "../../.."
 import "../../../theme"
 
 Item {

@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-import "../../core"
+import "../.."
 
 PanelWindow {
     id: root

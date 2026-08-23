@@ -6,7 +6,7 @@ import QtQuick.Layouts
 
 import "../../../components"
 import "../../../components/nav"
-import "../../../core"
+import "../../.."
 import "../../../theme"
 
 DynamicShape {

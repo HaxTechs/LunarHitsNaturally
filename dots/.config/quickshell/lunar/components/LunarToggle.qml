@@ -5,7 +5,7 @@ import QtQuick.Controls
 import QtQuick.Effects
 import Quickshell
 
-import "../core"
+import ".."
 import "../theme"
 import "nav"
 

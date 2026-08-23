@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-import "../../core"
+import "../.."
 import "../bar"
 import "."
 

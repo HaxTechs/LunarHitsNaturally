@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import "../../components"
-import "../../core"
+import "../.."
 import "../../theme"
 import "components"
 import "pages"

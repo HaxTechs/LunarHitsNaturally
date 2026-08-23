@@ -7,7 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 
 import "../../components/nav"
-import "../../core"
+import "../.."
 import "../../theme"
 
 PanelWindow {

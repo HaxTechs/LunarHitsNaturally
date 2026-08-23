@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import "../core"
+import ".."
 import "../modules/bar"
 import "../modules/clocklab"
 import "../modules/commandcenter"

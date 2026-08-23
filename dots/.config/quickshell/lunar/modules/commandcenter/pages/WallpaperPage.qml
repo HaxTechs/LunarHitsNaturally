@@ -6,7 +6,7 @@ import QtQuick.Effects
 import Quickshell
 
 import "../../../components/nav"
-import "../../../core"
+import "../../.."
 import "../../../theme"
 import "../components"
 

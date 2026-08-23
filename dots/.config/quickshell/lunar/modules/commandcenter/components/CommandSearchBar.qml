@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import "../../../core"
+import "../../.."
 import "../../../theme"
 import "../../../components/nav"
 

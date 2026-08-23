@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 
 import "../../components/clock"
-import "../../core"
+import "../.."
 import "../../theme"
 
 PanelWindow {

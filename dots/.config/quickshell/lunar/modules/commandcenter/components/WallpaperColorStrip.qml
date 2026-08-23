@@ -7,7 +7,7 @@ import Quickshell.Io
 
 import "../../../components/nav"
 import "../../../components/shapes"
-import "../../../core"
+import "../../.."
 import "../../../theme"
 
 Item {

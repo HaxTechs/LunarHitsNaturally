@@ -8,7 +8,7 @@ import "../../../components"
 import "../../../components/nav"
 import "../../../components/shapes"
 import "../../../components/notes"
-import "../../../core"
+import "../../.."
 import "../../../theme"
 
 

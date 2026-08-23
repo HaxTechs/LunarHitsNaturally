@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
-import "../../core"
+import "../.."
 import "../../theme"
 import "../bar"
 import "."

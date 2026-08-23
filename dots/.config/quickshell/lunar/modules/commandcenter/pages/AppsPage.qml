@@ -8,7 +8,7 @@ import Quickshell.Widgets
 
 import "../../../components/nav"
 import "../../../components/shapes"
-import "../../../core"
+import "../../.."
 import "../../../theme"
 import "../components"
 
