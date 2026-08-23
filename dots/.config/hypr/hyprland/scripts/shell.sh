@@ -3,125 +3,59 @@
 set -euo pipefail
 
 CONFIG_NAME="${LUNAR_SHELL_CONFIG:-lunar}"
-CONFIG_PATH="${LUNAR_SHELL_PATH:-}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lunar"
 LOG_FILE="$STATE_DIR/quickshell.log"
-LOCK_FILE="/tmp/lunar/quickshell-start.lock"
+PID_FILE="$STATE_DIR/quickshell.pid"
+LOCK_FILE="$STATE_DIR/quickshell.lock"
 
-resolve_shell_bin() {
-    if command -v qs >/dev/null 2>&1; then
-        printf '%s\n' "qs"
-        return 0
-    fi
+mkdir -p "$STATE_DIR"
 
-    if command -v quickshell >/dev/null 2>&1; then
-        printf '%s\n' "quickshell"
-        return 0
-    fi
+exec {lock_fd}>"$LOCK_FILE"
+flock "$lock_fd"
 
-    return 1
-}
+echo "== stopping =="
 
-shell_running() {
-    local shell_bin
-    local output
+old_pid=""
+if [[ -f "$PID_FILE" ]]; then
+	old_pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+fi
 
-    if ! shell_bin="$(resolve_shell_bin)"; then
-        return 1
-    fi
+if [[ -n "$old_pid" ]] && kill -0 "$old_pid" 2>/dev/null; then
+	echo "killing pid $old_pid"
+	kill "$old_pid"
 
-    if [[ -n "$CONFIG_PATH" ]]; then
-        output="$("$shell_bin" list -p "$CONFIG_PATH" 2>/dev/null || true)"
-    else
-        output="$("$shell_bin" list -c "$CONFIG_NAME" 2>/dev/null || true)"
-    fi
+	for i in {1..25}; do
+		if ! kill -0 "$old_pid" 2>/dev/null; then
+			echo "pid $old_pid exited"
+			break
+		fi
+		sleep 0.2
+	done
 
-    grep -Fq "Config path:" <<<"$output"
-}
+	if kill -0 "$old_pid" 2>/dev/null; then
+		echo "pid $old_pid still alive, forcing"
+		kill -9 "$old_pid" 2>/dev/null || true
+	fi
+else
+	echo "no tracked pid alive"
+fi
 
-start_shell() {
-    local shell_bin
-    local lock_fd
-    local attempt
+rm -f "$PID_FILE"
+sleep 0.3
 
-    mkdir -p "$STATE_DIR"
-    mkdir -p "$(dirname "$LOCK_FILE")"
-    exec {lock_fd}>"$LOCK_FILE"
-    flock "$lock_fd"
+echo "== starting =="
 
-    if ! shell_bin="$(resolve_shell_bin)"; then
-        printf 'Quickshell is not installed. Expected `qs` or `quickshell`.\n' >&2
-        return 1
-    fi
+qs -c "$CONFIG_NAME" >>"$LOG_FILE" 2>&1 &
+new_pid=$!
+disown "$new_pid" || true
+echo "$new_pid" >"$PID_FILE"
 
-    if shell_running; then
-        return 0
-    fi
+echo "new pid: $new_pid"
 
-    if [[ -n "$CONFIG_PATH" ]]; then
-        nohup "$shell_bin" --daemonize --no-duplicate -p "$CONFIG_PATH" >>"$LOG_FILE" 2>&1 &
-    else
-        nohup "$shell_bin" --daemonize --no-duplicate -c "$CONFIG_NAME" >>"$LOG_FILE" 2>&1 &
-    fi
-    disown || true
+sleep 1
 
-    for attempt in {1..20}; do
-        if shell_running; then
-            return 0
-        fi
-        sleep 0.2
-    done
-
-    return 0
-}
-
-stop_shell() {
-    local shell_bin
-
-    if shell_bin="$(resolve_shell_bin)"; then
-        if [[ -n "$CONFIG_PATH" ]]; then
-            "$shell_bin" kill -p "$CONFIG_PATH" >/dev/null 2>&1 || true
-        else
-            "$shell_bin" kill -c "$CONFIG_NAME" >/dev/null 2>&1 || true
-        fi
-        return 0
-    fi
-
-    pkill -x qs >/dev/null 2>&1 || true
-    pkill -x quickshell >/dev/null 2>&1 || true
-}
-
-status_shell() {
-    if shell_running; then
-        printf '%s\n' "running"
-    else
-        printf '%s\n' "stopped"
-    fi
-}
-
-usage() {
-    cat << EOF
-Usage: $(basename "$0") [start|stop|restart|status]
-EOF
-}
-
-case "${1:-start}" in
-    start|ensure)
-        start_shell
-        ;;
-    stop)
-        stop_shell
-        ;;
-    restart)
-        stop_shell
-        sleep 1
-        start_shell
-        ;;
-    status)
-        status_shell
-        ;;
-    *)
-        usage
-        exit 1
-        ;;
-esac
+if kill -0 "$new_pid" 2>/dev/null; then
+	echo "== running =="
+else
+	echo "== died immediately, check $LOG_FILE =="
+fi

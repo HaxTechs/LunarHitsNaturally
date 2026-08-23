@@ -103,7 +103,21 @@ Item {
                 verticalMode: false
             }
 
-            ClockSection {}
+            ClockSection {
+                id: clockSection
+            }
+
+            QuickSettingsSection {
+                id: quickSettingsSection
+                anchorX: clockSection.x - Variables.spaceSm
+
+                Behavior on anchorX {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
         }
 
         Item {

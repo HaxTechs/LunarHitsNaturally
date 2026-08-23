@@ -57,7 +57,7 @@ PanelWindow {
     readonly property real collapsedWidth: content.implicitWidth
 
     // Fallback only, used if root.screen isn't available yet at bind time.
-    readonly property real maxPopupExtra: 540
+    readonly property real maxPopupExtra: 660
 
     // Full screen height : root.screen.height
     implicitHeight: root.verticalMode
