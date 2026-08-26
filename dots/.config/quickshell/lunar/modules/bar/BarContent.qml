@@ -97,7 +97,20 @@ Item {
                 }
             }
 
+            NotificationSection {
+                id: notificationSection
+                anchorX: workspaceSection.x - Variables.spaceSm
+
+                Behavior on anchorX {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
             WorkspaceSection {
+                id: workspaceSection
                 anchors.centerIn: parent
                 screenModel: root.screenModel
                 verticalMode: false
@@ -110,18 +123,6 @@ Item {
             QuickSettingsSection {
                 id: quickSettingsSection
                 anchorX: clockSection.x - Variables.spaceSm
-
-                Behavior on anchorX {
-                    NumberAnimation {
-                        duration: 250
-                        easing.type: Easing.OutCubic
-                    }
-                }
-            }
-
-            NotificationSection {
-                id: notificationSection
-                anchorX: quickSettingsSection.x - Variables.spaceSm
 
                 Behavior on anchorX {
                     NumberAnimation {
