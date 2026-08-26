@@ -22,3 +22,4 @@ singleton TestPanelState 1.0 core/testpanel/TestPanelState.qml
 singleton WallpaperLibraryState 1.0 core/commandcenter/states/WallpaperLibraryState.qml
 singleton WorkspaceUiState 1.0 core/state/WorkspaceUiState.qml
 singleton WosdState 1.0 core/wosd/WosdState.qml
+singleton NotificationState 1.0 core/state/NotificationState.qml

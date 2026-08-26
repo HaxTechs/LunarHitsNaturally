@@ -118,6 +118,18 @@ Item {
                     }
                 }
             }
+
+            NotificationSection {
+                id: notificationSection
+                anchorX: quickSettingsSection.x - Variables.spaceSm
+
+                Behavior on anchorX {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
         }
 
         Item {
