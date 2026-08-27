@@ -48,9 +48,18 @@ PanelWindow {
         
         interactive: false
 
-        delegate: NotificationPopupItem {
+        delegate: Item {
+            id: delegateItem
+            required property var modelData
+            
             width: ListView.view.width
-            notifData: modelData
+            implicitHeight: popupItem.implicitHeight
+            
+            NotificationPopupItem {
+                id: popupItem
+                width: parent.width
+                notifData: delegateItem.modelData
+            }
         }
         
         // Animations
