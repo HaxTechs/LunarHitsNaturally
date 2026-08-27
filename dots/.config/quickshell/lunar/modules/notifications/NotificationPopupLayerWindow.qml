@@ -43,18 +43,14 @@ PanelWindow {
         implicitHeight: contentItem.childrenRect.height
         spacing: 12
         
-        // We filter manually here to avoid polling
-        model: NotificationState.notClosed
+        // Bind directly to popups list so items are removed when popup is false
+        model: NotificationState.popups
         
         interactive: false
 
-        delegate: Loader {
+        delegate: NotificationPopupItem {
             width: ListView.view.width
-            active: modelData.popup
-            
-            sourceComponent: NotificationPopupItem {
-                notifData: modelData
-            }
+            notifData: modelData
         }
         
         // Animations

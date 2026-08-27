@@ -8,8 +8,9 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    property list<var> list: []
-    readonly property list<var> notClosed: list.filter(n => !n.closed)
+    property var list: []
+    property var notClosed: list.filter(n => !n.closed)
+    property var popups: notClosed.filter(n => n.popup)
 
     property var appGroups: []
 
@@ -54,7 +55,9 @@ Singleton {
             var comp = notifComp.createObject(root, {
                 notification: notif
             });
-            root.list = [comp, ...root.list];
+            var newList = list.slice();
+            newList.unshift(comp);
+            list = newList;
         }
     }
 
@@ -74,20 +77,28 @@ Singleton {
             property bool closed: false
             property bool popup: true
             
-            property string notificationId: notification ? notification.id.toString() : ""
-            property string summary: notification ? notification.summary : ""
-            property string body: notification ? notification.body : ""
-            property string appIcon: notification ? notification.appIcon : ""
-            property string appName: notification ? notification.appName : ""
-            property string image: notification ? notification.image : ""
-            property int urgency: notification ? notification.urgency : 1
-            property list<var> actions: []
+            property string notificationId: ""
+            property string summary: ""
+            property string body: ""
+            property string appIcon: ""
+            property string appName: ""
+            property string image: ""
+            property int urgency: 1
+            property var actions: []
             
             property date time: new Date()
             property string timeStr: Qt.formatTime(time, "hh:mm")
 
             Component.onCompleted: {
                 if (notification) {
+                    notificationId = notification.id ? notification.id.toString() : "";
+                    summary = notification.summary;
+                    body = notification.body;
+                    appIcon = notification.appIcon;
+                    appName = notification.appName;
+                    image = notification.image;
+                    urgency = notification.urgency;
+                    
                     var acts = [];
                     for (var i = 0; i < notification.actions.length; i++) {
                         let a = notification.actions[i];
@@ -99,18 +110,20 @@ Singleton {
                     }
                     actions = acts;
                 }
-                
-                // Hide popup after some time
-                popupTimer.start();
             }
             
             function close() {
                 closed = true;
                 popup = false;
                 if (notification) notification.dismiss();
-                if (root.list.includes(nObj)) {
-                    root.list = root.list.filter(n => n !== nObj);
+                
+                var newList = [];
+                for (var i = 0; i < root.list.length; i++) {
+                    if (root.list[i] !== nObj) {
+                        newList.push(root.list[i]);
+                    }
                 }
+                root.list = newList;
             }
             
             function invokeDefault() {
@@ -122,18 +135,37 @@ Singleton {
                 close();
             }
 
-            property Timer popupTimer: Timer {
+            readonly property Timer popupTimer: Timer {
                 interval: 5000
-                running: false
-                onTriggered: nObj.popup = false
+                running: true
+                onTriggered: {
+                    nObj.popup = false;
+                    root.listChanged(); // trigger a re-eval of popups model
+                }
             }
             
-            property Connections conn: Connections {
+            readonly property Connections conn: Connections {
                 target: notification
-                function onClosed() {
+                onClosed: {
                     nObj.close();
+                }
+                onSummaryChanged: {
+                    nObj.summary = nObj.notification.summary;
+                }
+                onBodyChanged: {
+                    nObj.body = nObj.notification.body;
+                }
+                onAppIconChanged: {
+                    nObj.appIcon = nObj.notification.appIcon;
+                }
+                onAppNameChanged: {
+                    nObj.appName = nObj.notification.appName;
+                }
+                onImageChanged: {
+                    nObj.image = nObj.notification.image;
                 }
             }
         }
     }
 }
+

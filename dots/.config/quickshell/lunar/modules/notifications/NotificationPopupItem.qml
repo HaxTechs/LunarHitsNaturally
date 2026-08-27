@@ -74,14 +74,14 @@ Item {
                     color: Theme.primary
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
-                    renderType: Text.NativeRendering
+
                 }
 
                 Text {
                     text: notifData.timeStr
                     color: Qt.alpha(Theme.backgroundForeground, 0.6)
                     font.pixelSize: 11
-                    renderType: Text.NativeRendering
+
                 }
 
                 Rectangle {
@@ -139,7 +139,7 @@ Item {
                         color: Theme.backgroundForeground
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
-                        renderType: Text.NativeRendering
+
                         wrapMode: Text.Wrap
                     }
 
@@ -148,7 +148,7 @@ Item {
                         text: notifData.body
                         color: Qt.alpha(Theme.backgroundForeground, 0.8)
                         font.pixelSize: 13
-                        renderType: Text.NativeRendering
+
                         wrapMode: Text.Wrap
                         maximumLineCount: 4
                         elide: Text.ElideRight
@@ -177,7 +177,7 @@ Item {
                             color: Theme.backgroundForeground
                             font.pixelSize: 12
                             font.weight: Font.Medium
-                            renderType: Text.NativeRendering
+    
                         }
                         
                         MouseArea {
