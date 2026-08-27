@@ -78,17 +78,40 @@ start_shell() {
 stop_shell() {
     local shell_bin
 
+    # 1. Try graceful kill using quickshell's IPC
     if shell_bin="$(resolve_shell_bin)"; then
         if [[ -n "$CONFIG_PATH" ]]; then
             "$shell_bin" kill -p "$CONFIG_PATH" >/dev/null 2>&1 || true
         else
             "$shell_bin" kill -c "$CONFIG_NAME" >/dev/null 2>&1 || true
         fi
-        return 0
     fi
 
+    # Wait a moment for graceful exit
+    sleep 0.5
+
+    # 2. Aggressively kill qs and quickshell (and ydotool like End-4 does, to prevent ghost inputs)
     pkill -x qs >/dev/null 2>&1 || true
     pkill -x quickshell >/dev/null 2>&1 || true
+    pkill -x ydotool >/dev/null 2>&1 || true
+
+    # 3. Wait for processes to actually die
+    local attempt
+    for attempt in {1..10}; do
+        if ! pgrep -x "qs|quickshell" >/dev/null 2>&1; then
+            break
+        fi
+        sleep 0.2
+    done
+
+    # 4. Final SIGKILL if any processes are stubbornly hanging
+    pkill -9 -x qs >/dev/null 2>&1 || true
+    pkill -9 -x quickshell >/dev/null 2>&1 || true
+    
+    # 5. Clean up any stale lock files just in case
+    rm -f "/tmp/lunar/quickshell-start.lock" >/dev/null 2>&1 || true
+
+    return 0
 }
 
 status_shell() {
@@ -113,9 +136,11 @@ case "${1:-start}" in
         stop_shell
         ;;
     restart)
+        printf "Restarting Lunar shell...\n"
         stop_shell
-        sleep 1
+        sleep 0.5
         start_shell
+        printf "Shell restarted successfully.\n"
         ;;
     status)
         status_shell
@@ -125,3 +150,4 @@ case "${1:-start}" in
         exit 1
         ;;
 esac
+
