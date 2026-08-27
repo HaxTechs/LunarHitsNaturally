@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 Singleton {
@@ -13,6 +14,9 @@ Singleton {
     property var popups: notClosed.filter(n => n.popup)
 
     property var appGroups: []
+
+    property var history: []
+    property bool historyLoaded: false
 
     onListChanged: {
         updateGroups();
@@ -40,6 +44,42 @@ Singleton {
         appGroups = arr;
     }
 
+    Timer {
+        id: historySaveTimer
+        interval: 1000
+        onTriggered: {
+            var thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
+            var prunedHistory = root.history.filter(n => n.time > thirtyDaysAgo);
+            root.history = prunedHistory;
+            historyStorage.setText(JSON.stringify(prunedHistory));
+        }
+    }
+
+    FileView {
+        id: historyStorage
+        printErrors: false
+        path: Quickshell.env("XDG_STATE_HOME") ? `${Quickshell.env("XDG_STATE_HOME")}/lunar/notifs_history.json` : `${Quickshell.env("HOME")}/.local/state/lunar/notifs_history.json`
+        
+        onLoaded: {
+            if (!root.historyLoaded) {
+                try {
+                    var data = JSON.parse(text());
+                    var thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
+                    root.history = data.filter(n => n.time > thirtyDaysAgo);
+                } catch(e) {
+                    root.history = [];
+                }
+                root.historyLoaded = true;
+            }
+        }
+        onLoadFailed: err => {
+            if (!root.historyLoaded) {
+                root.historyLoaded = true;
+                root.history = [];
+            }
+        }
+    }
+
     NotificationServer {
         id: server
 
@@ -58,7 +98,27 @@ Singleton {
             var newList = list.slice();
             newList.unshift(comp);
             list = newList;
+            
+            var nData = {
+                id: notif.id ? notif.id.toString() : "",
+                summary: notif.summary,
+                body: notif.body,
+                appName: notif.appName,
+                appIcon: notif.appIcon,
+                time: new Date().getTime(),
+                image: notif.image
+            };
+            
+            var newHistory = root.history.slice();
+            newHistory.unshift(nData);
+            root.history = newHistory;
+            historySaveTimer.restart();
         }
+    }
+
+    function clearHistory() {
+        root.history = [];
+        historySaveTimer.restart();
     }
 
     function clearAll() {
