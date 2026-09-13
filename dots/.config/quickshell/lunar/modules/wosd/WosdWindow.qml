@@ -19,19 +19,31 @@ PanelWindow {
     property bool showing: false
     property int displayedWorkspaceId: 0
 
+    // Derive font size from screen dimensions, not window dimensions
+    readonly property real screenW: root.screen?.width ?? 1920
+    readonly property real screenH: root.screen?.height ?? 1080
+    readonly property real wosdFontSize: Math.min(screenW, screenH) * 0.36
+
+    // Content dimensions with animation headroom
+    // Scale: OutBack overshoot ~1.08 + exit 1.04 → 1.14× covers both
+    // Vertical: y offset range (24 below + 16 above = 40px) + 16px breathing room
+    readonly property real contentW: Math.max(mainText.implicitWidth * 1.14 + 32, 80)
+    readonly property real contentH: Math.max(mainText.implicitHeight * 1.14 + 56, 80)
+
     screen: screenModel
     visible: showing && ConfigStore.options.ui.showWosd
     color: "transparent"
     exclusiveZone: 0
+
+    // Complete input pass-through — purely visual, never intercepts pointer events
+    mask: Region { item: null }
+
     WlrLayershell.namespace: "quickshell:wosd"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    anchors {
-        top: true
-        right: true
-        bottom: true
-        left: true
-    }
+    // Content-sized surface, centered by compositor (no anchors)
+    implicitWidth: contentW
+    implicitHeight: contentH
 
     Connections {
         target: WosdState
@@ -51,34 +63,30 @@ PanelWindow {
     }
 
     Item {
-        id: stage
+        id: badge
 
-        anchors.fill: parent
+        property real yOffset: 24
 
-        Item {
-            id: badge
+        width: mainText.implicitWidth
+        height: mainText.implicitHeight
+        x: (root.width - width) / 2
+        y: (root.height - height) / 2 + yOffset
+        opacity: 0
+        scale: 0.78
 
-            width: Math.min(root.width * 0.34, 260)
-            height: Math.min(root.height * 0.24, 220)
+        Text {
+            id: mainText
+
             anchors.centerIn: parent
-            opacity: 0
-            scale: 0.78
-            y: 24
+            text: root.displayedWorkspaceId
+            color: Qt.alpha(Theme.secondary, 0.18)
 
-            Text {
-                id: mainText
-
-                anchors.centerIn: parent
-                text: root.displayedWorkspaceId
-                color: Qt.alpha(Theme.secondary, 0.18)
-
-                font.family: root.wosdFontFamily
-                font.pixelSize: Math.min(root.width, root.height) * 0.36
-                font.weight: Font.Normal
-                renderType: Text.NativeRendering
-                style: Text.Outline
-                styleColor: Qt.alpha(Theme.primary, 0.82)
-            }
+            font.family: root.wosdFontFamily
+            font.pixelSize: root.wosdFontSize
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
+            style: Text.Outline
+            styleColor: Qt.alpha(Theme.primary, 0.82)
         }
     }
 
@@ -90,7 +98,7 @@ PanelWindow {
                 root.showing = true
                 badge.opacity = 0
                 badge.scale = 0.78
-                badge.y = 24
+                badge.yOffset = 24
             }
         }
 
@@ -114,7 +122,7 @@ PanelWindow {
 
             NumberAnimation {
                 target: badge
-                property: "y"
+                property: "yOffset"
                 to: 0
                 duration: 240
                 easing.type: Easing.OutCubic
@@ -144,7 +152,7 @@ PanelWindow {
 
             NumberAnimation {
                 target: badge
-                property: "y"
+                property: "yOffset"
                 to: -16
                 duration: 280
                 easing.type: Easing.OutCubic
