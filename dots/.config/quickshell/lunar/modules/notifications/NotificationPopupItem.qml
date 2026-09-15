@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 
 import "../../theme"
@@ -48,36 +49,53 @@ Item {
                 Layout.fillWidth: true
                 spacing: 16
 
-                // Left Column: Large Icon or Image
-                Rectangle {
-                    Layout.alignment: Qt.AlignTop
-                    width: 48
-                    height: 48
-                    radius: Variables.radiusMd
-                    color: Qt.alpha(Theme.primaryContainer, 0.5)
-                    clip: true
-                    
-                    Loader {
+                // Left Column: Fully Rounded Centered Icon or Image Container
+                Item {
+                    id: iconContainerWrapper
+                    Layout.alignment: Qt.AlignVCenter
+                    width: 44
+                    height: 44
+
+                    // Background circle
+                    Rectangle {
+                        id: iconBg
                         anchors.fill: parent
-                        sourceComponent: notifData.image !== "" ? imgComp : iconComp
+                        radius: width / 2
+                        color: Qt.alpha(Theme.primaryContainer, 0.5)
                     }
 
-                    Component {
-                        id: imgComp
+                    // Mask for circular clipping of any image or boxy icon
+                    Rectangle {
+                        id: circleMask
+                        anchors.fill: parent
+                        radius: width / 2
+                        visible: false
+                    }
+
+                    // Clipped content
+                    Item {
+                        id: iconContent
+                        anchors.fill: parent
+                        layer.enabled: true
+                        layer.smooth: true
+                        layer.effect: OpacityMask {
+                            maskSource: circleMask
+                        }
+
                         Image {
                             anchors.fill: parent
-                            source: Qt.resolvedUrl(notifData.image)
+                            visible: notifData.image !== ""
+                            source: notifData.image !== "" ? Qt.resolvedUrl(notifData.image) : ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
-                    }
 
-                    Component {
-                        id: iconComp
                         ShellIcon {
                             anchors.centerIn: parent
+                            visible: notifData.image === ""
+                            width: 22
+                            height: 22
                             iconName: notifData.appIcon || "preferences-system-notifications-symbolic"
-                            implicitSize: 12
                             iconColor: Theme.primary
                         }
                     }
@@ -141,27 +159,41 @@ Item {
                 Repeater {
                     model: notifData.actions
                     delegate: Rectangle {
+                        id: actionBtn
                         required property var modelData
                         Layout.fillWidth: true
                         height: 32
-                        radius: 6
-                        color: Qt.alpha(Theme.surfaceContainerHighest, 0.5)
+                        radius: btnMouse.containsMouse ? 8 : height / 2
+                        scale: btnMouse.pressed ? 0.95 : (btnMouse.containsMouse ? 1.035 : 1.0)
+                        color: btnMouse.pressed
+                            ? Qt.darker(Theme.primary, 1.15)
+                            : (btnMouse.containsMouse ? Theme.primary : Qt.alpha(Theme.primary, 0.85))
+
+                        Behavior on radius {
+                            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on scale {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
+                        }
+                        Behavior on color {
+                            ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
                         
                         Text {
                             anchors.centerIn: parent
-                            text: modelData.text
-                            color: Theme.backgroundForeground
+                            text: actionBtn.modelData.text
+                            color: Theme.primaryForeground
                             font.pixelSize: 12
-                            font.weight: Font.Medium
+                            font.weight: Font.DemiBold
                         }
                         
                         MouseArea {
+                            id: btnMouse
                             anchors.fill: parent
                             hoverEnabled: true
-                            onEntered: parent.color = Qt.alpha(Theme.surfaceContainerHighest, 0.8)
-                            onExited: parent.color = Qt.alpha(Theme.surfaceContainerHighest, 0.5)
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                modelData.invoke()
+                                actionBtn.modelData.invoke()
                                 notifData.close()
                             }
                         }
