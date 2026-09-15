@@ -8,6 +8,7 @@ import "../.."
 import "."
 import "../../core/state"
 import "../notifications"
+import "../../components"
 
 PanelWindow {
     id: root
@@ -205,27 +206,26 @@ PanelWindow {
                 required property var modelData
 
                 width: ListView.view ? ListView.view.width : 400
-                implicitHeight: popupItem.implicitHeight
+                implicitHeight: springPopup.implicitHeight
 
-                NotificationPopupItem {
-                    id: popupItem
+                SpringPopup {
+                    id: springPopup
                     width: parent.width
-                    notifData: notifDelegate.modelData
+                    startYOffset: root.anchoredToBottom ? (springPopup.implicitHeight + 40) : -(springPopup.implicitHeight + 40)
+
+                    NotificationPopupItem {
+                        width: parent.width
+                        notifData: notifDelegate.modelData
+                    }
                 }
             }
 
-            // Animations matching DynamicShape
-            add: Transition {
-                NumberAnimation { property: "scale"; from: 0; to: 1; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.4 }
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 300; easing.type: Easing.OutCubic }
-                NumberAnimation { property: "y"; from: -80; duration: 380; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
-            }
             remove: Transition {
-                NumberAnimation { property: "scale"; to: 0.7; duration: 280; easing.type: Easing.InCubic }
-                NumberAnimation { property: "opacity"; to: 0; duration: 250; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; to: 0.75; duration: 220; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; to: 0; duration: 200; easing.type: Easing.OutCubic }
             }
             displaced: Transition {
-                NumberAnimation { property: "y"; duration: 300; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "y"; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
             }
         }
     }

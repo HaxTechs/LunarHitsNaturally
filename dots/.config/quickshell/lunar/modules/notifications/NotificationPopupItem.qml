@@ -14,11 +14,13 @@ Item {
     required property var notifData
     
     implicitHeight: mainRect.implicitHeight
+    height: implicitHeight
 
     Rectangle {
         id: mainRect
         width: parent.width
         implicitHeight: contentCol.implicitHeight + 24
+        height: implicitHeight
         radius: Variables.radiusPanel
         color: Qt.alpha(Theme.surfaceContainerHigh, 0.42)
         border.color: Qt.alpha(Theme.outline, 0.2)
