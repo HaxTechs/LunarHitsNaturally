@@ -92,6 +92,7 @@ Singleton {
         persistenceSupported: false
 
         onNotification: notif => {
+            notif.tracked = true;
             var comp = notifComp.createObject(root, {
                 notification: notif
             });
@@ -137,45 +138,25 @@ Singleton {
             property bool closed: false
             property bool popup: true
             
-            property string notificationId: ""
-            property string summary: ""
-            property string body: ""
-            property string appIcon: ""
-            property string appName: ""
-            property string image: ""
-            property int urgency: 1
-            property var actions: []
+            property string notificationId: notification && notification.id ? notification.id.toString() : ""
+            property string summary: notification ? notification.summary : ""
+            property string body: notification ? notification.body : ""
+            property string appIcon: notification ? notification.appIcon : ""
+            property string appName: notification ? notification.appName : ""
+            property string image: notification ? notification.image : ""
+            property int urgency: notification ? notification.urgency : 1
+            property var actions: notification ? notification.actions : []
             
             property date time: new Date()
             property string timeStr: Qt.formatTime(time, "hh:mm")
-
-            Component.onCompleted: {
-                if (notification) {
-                    notificationId = notification.id ? notification.id.toString() : "";
-                    summary = notification.summary;
-                    body = notification.body;
-                    appIcon = notification.appIcon;
-                    appName = notification.appName;
-                    image = notification.image;
-                    urgency = notification.urgency;
-                    
-                    var acts = [];
-                    for (var i = 0; i < notification.actions.length; i++) {
-                        let a = notification.actions[i];
-                        acts.push({
-                            identifier: a.identifier,
-                            text: a.text,
-                            invoke: function() { a.invoke(); }
-                        });
-                    }
-                    actions = acts;
-                }
-            }
             
             function close() {
+                if (closed) return;
                 closed = true;
                 popup = false;
-                if (notification) notification.dismiss();
+                if (notification) {
+                    notification.dismiss();
+                }
                 
                 var newList = [];
                 for (var i = 0; i < root.list.length; i++) {
@@ -184,13 +165,28 @@ Singleton {
                     }
                 }
                 root.list = newList;
+                nObj.destroy();
             }
             
             function invokeDefault() {
-                if (actions.length > 0) {
-                    actions[0].invoke();
-                } else if (notification && notification.actions.length > 0) {
-                    notification.actions[0].invoke();
+                var defaultAction = null;
+                if (notification && notification.actions) {
+                    for (var i = 0; i < notification.actions.length; i++) {
+                        if (notification.actions[i].identifier === "default") {
+                            defaultAction = notification.actions[i];
+                            break;
+                        }
+                    }
+                    if (!defaultAction && notification.actions.length > 0) {
+                        defaultAction = notification.actions[0];
+                    }
+                }
+                if (defaultAction) {
+                    try {
+                        defaultAction.invoke();
+                    } catch (e) {
+                        console.error("[NOTIF] Failed to invoke default action:", e);
+                    }
                 }
                 close();
             }
@@ -206,23 +202,8 @@ Singleton {
             
             readonly property Connections conn: Connections {
                 target: notification
-                onClosed: {
+                function onClosed() {
                     nObj.close();
-                }
-                onSummaryChanged: {
-                    nObj.summary = nObj.notification.summary;
-                }
-                onBodyChanged: {
-                    nObj.body = nObj.notification.body;
-                }
-                onAppIconChanged: {
-                    nObj.appIcon = nObj.notification.appIcon;
-                }
-                onAppNameChanged: {
-                    nObj.appName = nObj.notification.appName;
-                }
-                onImageChanged: {
-                    nObj.image = nObj.notification.image;
                 }
             }
         }
