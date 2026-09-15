@@ -211,7 +211,7 @@ PanelWindow {
                 SpringPopup {
                     id: springPopup
                     width: parent.width
-                    startYOffset: root.anchoredToBottom ? (springPopup.implicitHeight + 40) : -(springPopup.implicitHeight + 40)
+                    startYOffset: root.anchoredToBottom ? 120 : -120
 
                     NotificationPopupItem {
                         width: parent.width

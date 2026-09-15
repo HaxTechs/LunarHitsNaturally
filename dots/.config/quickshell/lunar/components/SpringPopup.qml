@@ -10,9 +10,10 @@ Item {
     // ---------- Animation tuning (matching DynamicShape philosophy) ----------
     property int animationDuration: 420
     property int exitDuration: 220
-    property real bounceOvershoot: 1.38
-    property real positionOvershoot: 1.15
-    property int openEasing: Easing.OutBack
+    property real bounceOvershoot: 1.15
+    property int scaleEasing: Easing.OutBack
+    property int positionEasing: Easing.OutCubic
+    property int openEasing: scaleEasing
     property int closeEasing: Easing.InCubic
 
     // Vertical travel distance: default starts 120px above resting spot (off-screen above the bar)
@@ -55,7 +56,7 @@ Item {
                 from: 0.0
                 to: 1.0
                 duration: root.animationDuration
-                easing.type: root.openEasing
+                easing.type: root.scaleEasing
                 easing.overshoot: root.bounceOvershoot
             }
 
@@ -65,8 +66,7 @@ Item {
                 from: root.startYOffset
                 to: 0
                 duration: root.animationDuration
-                easing.type: root.openEasing
-                easing.overshoot: root.positionOvershoot
+                easing.type: root.positionEasing
             }
 
             NumberAnimation {
