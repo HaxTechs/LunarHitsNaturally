@@ -53,8 +53,8 @@ Item {
                 Item {
                     id: iconContainerWrapper
                     Layout.alignment: Qt.AlignVCenter
-                    width: 44
-                    height: 44
+                    width: 54
+                    height: 54
 
                     // Background circle
                     Rectangle {
@@ -163,11 +163,23 @@ Item {
                         required property var modelData
                         Layout.fillWidth: true
                         height: 32
+
+                        readonly property bool isDismiss: {
+                            const id = (actionBtn.modelData.identifier || "").toLowerCase();
+                            const txt = (actionBtn.modelData.text || "").toLowerCase();
+                            return id.includes("dismiss") || id.includes("cancel") || id.includes("close")
+                                || txt.includes("dismiss") || txt.includes("cancel") || txt.includes("close");
+                        }
+
                         radius: btnMouse.containsMouse ? 8 : height / 2
                         scale: btnMouse.pressed ? 0.95 : (btnMouse.containsMouse ? 1.035 : 1.0)
-                        color: btnMouse.pressed
-                            ? Qt.darker(Theme.primary, 1.15)
-                            : (btnMouse.containsMouse ? Theme.primary : Qt.alpha(Theme.primary, 0.85))
+                        color: isDismiss
+                            ? (btnMouse.pressed
+                                ? Qt.darker(Theme.surfaceContainerHighest, 1.2)
+                                : (btnMouse.containsMouse ? Qt.alpha(Theme.errorContainer, 0.75) : Qt.alpha(Theme.tertiary, 0.65)))
+                            : (btnMouse.pressed
+                                ? Qt.darker(Theme.primary, 1.15)
+                                : (btnMouse.containsMouse ? Theme.primary : Qt.alpha(Theme.primary, 0.85)))
 
                         Behavior on radius {
                             NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
@@ -182,7 +194,9 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: actionBtn.modelData.text
-                            color: Theme.primaryForeground
+                            color: actionBtn.isDismiss
+                                ? (btnMouse.containsMouse ? Theme.errorContainerForeground : Theme.backgroundForeground)
+                                : Theme.primaryForeground
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
                         }
