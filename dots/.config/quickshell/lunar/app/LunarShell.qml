@@ -10,7 +10,6 @@ import "../modules/desktopcontext"
 import "../modules/shapegallery"
 import "../modules/testpanel"
 import "../modules/wosd"
-import "../modules/notifications"
 import "../theme"
 
 ShellRoot {
@@ -28,7 +27,6 @@ ShellRoot {
     ShapeGallery {}
     TestPanel {}
     Wosd {}
-    NotificationPopupLayer {}
 
     IpcHandler {
         target: "lunar.clock-lab"

@@ -6,6 +6,8 @@ import Quickshell.Wayland
 
 import "../.."
 import "."
+import "../../core/state"
+import "../notifications"
 
 PanelWindow {
     id: root
@@ -27,7 +29,7 @@ PanelWindow {
 
     readonly property bool autoHideEnabled: barOptions.autoHide ?? false
     property bool barRevealed: true
-    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== ""
+    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== "" || NotificationState.popups.length > 0
 
     Timer {
         id: hideTimer
@@ -177,11 +179,68 @@ PanelWindow {
         anchors.fill: content
     }
 
+    Item {
+        id: notificationPopupContainer
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: root.anchoredToBottom ? undefined : parent.top
+        anchors.bottom: root.anchoredToBottom ? parent.bottom : undefined
+        anchors.topMargin: root.anchoredToTop ? (root.collapsedHeight + 12) : 12
+        anchors.bottomMargin: root.anchoredToBottom ? (root.collapsedHeight + 12) : 12
+
+        width: 400
+        implicitHeight: notifList.implicitHeight
+        z: 50
+
+        ListView {
+            id: notifList
+            width: parent.width
+            implicitHeight: contentItem.childrenRect.height
+            spacing: 12
+
+            model: NotificationState.popups
+            interactive: false
+
+            delegate: Item {
+                id: notifDelegate
+                required property var modelData
+
+                width: ListView.view ? ListView.view.width : 400
+                implicitHeight: popupItem.implicitHeight
+
+                NotificationPopupItem {
+                    id: popupItem
+                    width: parent.width
+                    notifData: notifDelegate.modelData
+                }
+            }
+
+            // Animations matching DynamicShape
+            add: Transition {
+                NumberAnimation { property: "scale"; from: 0; to: 1; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.4 }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 300; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "y"; from: -80; duration: 380; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+            }
+            remove: Transition {
+                NumberAnimation { property: "scale"; to: 0.7; duration: 280; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; to: 0; duration: 250; easing.type: Easing.OutCubic }
+            }
+            displaced: Transition {
+                NumberAnimation { property: "y"; duration: 300; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+
     mask: Region {
-        item: PopupState.activeShape !== ""
-            ? fullWindowArea
-            : (root.autoHideEnabled
-                ? (root.barRevealed ? revealedMaskItem : edgeTrigger)
-                : content)
+        Region {
+            item: PopupState.activeShape !== ""
+                ? fullWindowArea
+                : (root.autoHideEnabled
+                    ? (root.barRevealed ? revealedMaskItem : edgeTrigger)
+                    : content)
+        }
+
+        Region {
+            item: notifList.count > 0 ? notifList.contentItem : null
+        }
     }
 }
