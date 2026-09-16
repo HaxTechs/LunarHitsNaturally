@@ -39,6 +39,7 @@ declare -A ESSENTIAL_DEPS=(
     ["ttf-jetbrains-mono-nerd"]="Font for kitty"
     ["starship"]="Shell prompt"
     ["fish"]="Command line shell"
+    ["hyprpm"]="Hyprland Plugins setup"
 )
 
 # Get essential dependencies for current OS
@@ -55,7 +56,7 @@ get_essential_deps() {
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
                 "cliphist" "qt5-wayland" "qt6-wayland" "qt5ct" "qt6ct" "xdg-user-dirs"
                 "xdg-desktop-portal-gtk" "xdg-desktop-portal-kde"
-                "polkit-kde-agent" "sddm" "konsole" "ttf-jetbrains-mono-nerd" "starship" "fish"
+                "polkit-kde-agent" "sddm" "konsole" "ttf-jetbrains-mono-nerd" "starship" "fish" "hyprpm"
             )
             ;;
         "fedora")
@@ -63,7 +64,7 @@ get_essential_deps() {
                 "awww" "rofi" "dolphin" "matugen" "kitty" "nwg-displays"
                 "brightnessctl" "ddcutil" "playerctl"
                 "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
-                "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist"
+                "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist" "hyprpm"
                 "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship" "fish"
             )
             ;;
@@ -72,7 +73,7 @@ get_essential_deps() {
                "awww" "rofi" "dolphin" "matugen" "kitty" "nwg-displays"
                "brightnessctl" "ddcutil" "playerctl"
                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
-               "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist"
+               "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist" "hyprpm"
                "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship" "fish"
             )
             ;;

@@ -25,7 +25,7 @@ Item {
     implicitHeight: contentCol.implicitHeight
     height: implicitHeight
 
-    ColumnLayout {
+    Column {
         id: contentCol
         width: parent.width
         spacing: 8
@@ -33,28 +33,22 @@ Item {
         // App Group Header
         Rectangle {
             id: headerRow
-            Layout.fillWidth: true
+            width: parent.width - 96
+            x: 36
             height: 38
-            implicitHeight: 38
-            Layout.preferredHeight: 38
-            radius: Variables.radiusMd
+            radius: height / 2
             color: headerMouse.containsMouse
-                ? Qt.alpha(Theme.surfaceContainerHighest, 0.5)
-                : Qt.alpha(Theme.surfaceContainerHigh, 0.28)
-            border.color: Qt.alpha(Theme.outline, headerMouse.containsMouse ? 0.24 : 0.12)
-            border.width: 1
+                ? Qt.alpha(Theme.primary, 0.5)
+                : Qt.alpha(Theme.primaryContainer, 0.68)
 
             Behavior on color {
-                ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
-            }
-            Behavior on border.color {
                 ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
             }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
                 spacing: 10
 
                 // App Icon in container
@@ -86,8 +80,9 @@ Item {
                 // Count badge (if multiple)
                 Rectangle {
                     visible: root.hasMultipleNotifications
-                    height: 20
-                    implicitWidth: Math.max(20, countText.implicitWidth + 10)
+                    Layout.preferredHeight: 20
+                    Layout.preferredWidth: Math.max(20, countText.implicitWidth + 10)
+                    Layout.alignment: Qt.AlignVCenter
                     radius: 10
                     color: Qt.alpha(Theme.surfaceContainerHighest, 0.75)
 
@@ -141,8 +136,7 @@ Item {
         // Real physical notification stack for this app
         NotificationStack {
             id: appStack
-            Layout.fillWidth: true
-            Layout.preferredHeight: implicitHeight
+            width: parent.width
             model: root.groupData ? root.groupData.notifications : []
             enableHoverExpand: false
             animateEntrance: false
