@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 import Quickshell
 
@@ -13,25 +14,50 @@ Item {
     id: root
     required property var notifData
     
+    property bool isTopCard: true
+    property bool isStackExpanded: false
+    property real targetStackedHeight: 90
+
     implicitHeight: mainRect.implicitHeight
     height: implicitHeight
+
+    RectangularShadow {
+        anchors.fill: mainRect
+        radius: mainRect.radius
+        blur: 10
+        spread: 0.5
+        offset: Qt.vector2d(0, 4)
+        color: Qt.alpha(Theme.shadow, 0.35)
+        cached: true
+        z: -1
+    }
 
     Rectangle {
         id: mainRect
         width: parent.width
-        implicitHeight: contentCol.implicitHeight + 24
+        implicitHeight: (root.isTopCard || root.isStackExpanded)
+            ? (contentCol.implicitHeight + 24)
+            : root.targetStackedHeight
         height: implicitHeight
         radius: Variables.radiusPanel
-        color: Qt.alpha(Theme.surfaceContainerHigh, 0.42)
-        border.color: Qt.alpha(Theme.outline, 0.2)
+        color: Qt.alpha(Theme.surfaceContainerHigh, 0.55)
+        border.color: Qt.alpha(Theme.outline, 0.24)
         border.width: 1
+
+        Behavior on implicitHeight {
+            NumberAnimation {
+                duration: 250
+                easing.type: Easing.OutCubic
+            }
+        }
 
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
+            enabled: root.isTopCard || root.isStackExpanded
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onEntered: notifData.popupTimer.stop()
-            onExited: notifData.popupTimer.start()
+            onEntered: if (notifData && notifData.pauseTimer) notifData.pauseTimer()
+            onExited: if (notifData && notifData.resumeTimer) notifData.resumeTimer()
             onClicked: (mouse) => {
                 if (mouse.button === Qt.RightButton) {
                     notifData.close()
@@ -46,6 +72,16 @@ Item {
             anchors.fill: parent
             anchors.margins: 12
             spacing: 12
+
+            opacity: (root.isTopCard || root.isStackExpanded) ? 1.0 : 0.0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+            }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -123,7 +159,7 @@ Item {
                         }
 
                         Text {
-                            text: notifData.timeStr
+                            text: (notifData && notifData.timeStr) ? notifData.timeStr : ""
                             color: Qt.alpha(Theme.backgroundForeground, 0.6)
                             font.pixelSize: 11
                         }

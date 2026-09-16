@@ -20,6 +20,10 @@ Item {
     property real startYOffset: -120
     property int transformOrigin: Item.Center
 
+    // Persistent state tracking
+    property var notifData: null
+    property bool hasEntered: notifData ? notifData.hasEntered : false
+
     implicitWidth: animatedContainer.implicitWidth
     implicitHeight: animatedContainer.implicitHeight
     height: implicitHeight
@@ -40,15 +44,21 @@ Item {
         height: implicitHeight
         transformOrigin: root.transformOrigin
 
-        // Start state: completely off-screen, scale 0, and transparent
-        scale: 0.0
-        opacity: 0.0
-        y: root.startYOffset
+        // Start state: if already entered, immediately resting; otherwise off-screen, scale 0, transparent
+        scale: root.hasEntered ? 1.0 : 0.0
+        opacity: root.hasEntered ? 1.0 : 0.0
+        y: root.hasEntered ? 0 : root.startYOffset
 
         ParallelAnimation {
             id: entranceAnim
-            running: true
-            onFinished: root.opened()
+            running: !root.hasEntered
+            onFinished: {
+                if (root.notifData) {
+                    root.notifData.hasEntered = true;
+                }
+                root.hasEntered = true;
+                root.opened();
+            }
 
             NumberAnimation {
                 target: animatedContainer

@@ -129,6 +129,22 @@ Singleton {
         }
     }
 
+    function pauseAllPopups() {
+        for (var i = 0; i < popups.length; i++) {
+            if (popups[i] && popups[i].pauseTimer) {
+                popups[i].pauseTimer();
+            }
+        }
+    }
+
+    function resumeAllPopups() {
+        for (var i = 0; i < popups.length; i++) {
+            if (popups[i] && popups[i].resumeTimer) {
+                popups[i].resumeTimer();
+            }
+        }
+    }
+
     Component {
         id: notifComp
         
@@ -137,6 +153,7 @@ Singleton {
             property Notification notification
             property bool closed: false
             property bool popup: true
+            property bool hasEntered: false
             
             property string notificationId: notification && notification.id ? notification.id.toString() : ""
             property string summary: notification ? notification.summary : ""
@@ -149,6 +166,8 @@ Singleton {
             
             property date time: new Date()
             property string timeStr: Qt.formatTime(time, "hh:mm")
+            property int remainingTime: (notification && notification.expireTimeout > 0) ? Math.max(notification.expireTimeout, 15000) : 15000
+            property double startTime: Date.now()
             
             function close() {
                 if (closed) return;
@@ -192,12 +211,26 @@ Singleton {
             }
 
             readonly property Timer popupTimer: Timer {
-                interval: 5000
+                interval: nObj.remainingTime
                 running: true
                 onTriggered: {
                     nObj.popup = false;
                     root.listChanged(); // trigger a re-eval of popups model
                 }
+            }
+
+            function pauseTimer() {
+                if (!popupTimer.running) return;
+                var elapsed = Date.now() - startTime;
+                remainingTime = Math.max(500, remainingTime - elapsed);
+                popupTimer.stop();
+            }
+
+            function resumeTimer() {
+                if (closed || !popup) return;
+                popupTimer.interval = remainingTime;
+                startTime = Date.now();
+                popupTimer.start();
             }
             
             readonly property Connections conn: Connections {

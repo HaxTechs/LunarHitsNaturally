@@ -32,9 +32,11 @@ Item {
         return root.barOptions.shape || "slanted"
     }
     readonly property string normalizedQuery: root.searchQuery.trim().toLowerCase()
+    property string subPage: ""
     readonly property var sectionItems: [
         { id: "appearance", icon: "appearance-symbolic", label: "Appearance", color: Theme.primary },
         { id: "interface", icon: "interface-symbolic", label: "Interface", color: Theme.secondary },
+        { id: "notifications", icon: "preferences-system-notifications-symbolic", label: "Notifications", color: Theme.error },
         { id: "services", icon: "services-symbolic", label: "Services", color: Theme.tertiary },
         { id: "advanced", icon: "advance-symbolic", label: "Advanced", color: Theme.primaryContainerForeground },
         { id: "about", icon: "about-symbolic", label: "About", color: Theme.secondaryContainerForeground }
@@ -83,7 +85,10 @@ Item {
         itemSpacing: 6
         backgroundHorizontalPadding: 5
         backgroundVerticalPadding: 5
-        onItemRequested: itemId => root.sectionId = itemId
+        onItemRequested: itemId => {
+            root.sectionId = itemId
+            root.subPage = ""
+        }
     }
 
     RectangularShadow {
@@ -108,6 +113,8 @@ Item {
                 return appearanceComponent
             case "interface":
                 return interfaceComponent
+            case "notifications":
+                return notificationsComponent
             case "services":
                 return servicesComponent
             case "advanced":
@@ -384,6 +391,246 @@ Item {
             pageSubtitle: "This will hold interaction patterns, shell ergonomics, and future interface behaviors."
             accentColor: Theme.secondary
             searchQuery: root.searchQuery
+        }
+    }
+
+    Component {
+        id: notificationsComponent
+        
+        Loader {
+            anchors.fill: parent
+            sourceComponent: root.subPage === "history" ? historyViewComponent : notificationsMainComponent
+        }
+    }
+    
+    Component {
+        id: notificationsMainComponent
+        
+        Flickable {
+            clip: true
+            contentWidth: width
+            contentHeight: Math.max(notifColumn.implicitHeight + Variables.ccPageTitleTop, height)
+            boundsBehavior: Flickable.OvershootBounds
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+            ColumnLayout {
+                id: notifColumn
+                width: parent.width
+                y: Variables.ccPageTitleTop
+                spacing: Variables.spaceLg
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.currentSection.label
+                    color: Qt.alpha(root.currentAccentColor, 0.92)
+                    font.pixelSize: 34
+                    font.weight: Font.DemiBold
+                    style: Text.Outline
+                    styleColor: Qt.alpha(root.currentAccentColor, 0.08)
+                    renderType: Text.NativeRendering
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Variables.ccPageTitleBottomGap
+                }
+
+                SettingsGroup {
+                    visible: root.groupVisible(["notification history", "history", "log"])
+                    title: "History"
+                    subtitle: "View previously dismissed notifications (kept for 30 days)."
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 48
+                        radius: Variables.radiusMd
+                        color: Qt.alpha(Theme.surfaceContainerHighest, 0.5)
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 12
+                            spacing: 12
+
+                            ShellIcon {
+                                iconName: "document-open-recent-symbolic"
+                                implicitSize: 18
+                                iconColor: Theme.backgroundForeground
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "View Notification History"
+                                color: Theme.backgroundForeground
+                                font.pixelSize: 14
+                            }
+                            
+                            ShellIcon {
+                                iconName: "go-next-symbolic"
+                                implicitSize: 16
+                                iconColor: Qt.alpha(Theme.backgroundForeground, 0.6)
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onEntered: parent.color = Qt.alpha(Theme.surfaceContainerHighest, 0.8)
+                            onExited: parent.color = Qt.alpha(Theme.surfaceContainerHighest, 0.5)
+                            onClicked: root.subPage = "history"
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    Component {
+        id: historyViewComponent
+        
+        Item {
+            // Header
+            RowLayout {
+                id: historyHeader
+                anchors.top: parent.top
+                anchors.topMargin: Variables.ccPageFloatingNavTopMargin - 4
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: 48
+                spacing: 16
+                
+                Rectangle {
+                    width: 36
+                    height: 36
+                    radius: 18
+                    color: Qt.alpha(Theme.surfaceContainerHighest, 0.5)
+                    
+                    ShellIcon {
+                        anchors.centerIn: parent
+                        iconName: "go-previous-symbolic"
+                        implicitSize: 16
+                        iconColor: Theme.backgroundForeground
+                    }
+                    
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onEntered: parent.color = Qt.alpha(Theme.surfaceContainerHighest, 0.9)
+                        onExited: parent.color = Qt.alpha(Theme.surfaceContainerHighest, 0.5)
+                        onClicked: root.subPage = ""
+                    }
+                }
+                
+                Text {
+                    Layout.fillWidth: true
+                    text: "Notification History"
+                    color: Theme.backgroundForeground
+                    font.pixelSize: 22
+                    font.weight: Font.DemiBold
+                }
+                
+                Rectangle {
+                    width: 120
+                    height: 32
+                    radius: 16
+                    color: Qt.alpha(Theme.error, 0.15)
+                    visible: NotificationState.history.length > 0
+                    
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Clear History"
+                        color: Theme.error
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                    }
+                    
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onEntered: parent.color = Qt.alpha(Theme.error, 0.25)
+                        onExited: parent.color = Qt.alpha(Theme.error, 0.15)
+                        onClicked: NotificationState.clearHistory()
+                    }
+                }
+            }
+            
+            ListView {
+                anchors.top: historyHeader.bottom
+                anchors.topMargin: 16
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                clip: true
+                spacing: 8
+                model: NotificationState.history
+                
+                Text {
+                    anchors.centerIn: parent
+                    visible: NotificationState.history.length === 0
+                    text: "No notification history"
+                    color: Qt.alpha(Theme.backgroundForeground, 0.5)
+                    font.pixelSize: 14
+                }
+                
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view.width
+                    height: historyNotifCol.implicitHeight + 24
+                    radius: Variables.radiusLg
+                    color: Qt.alpha(Theme.surfaceContainerHigh, 0.6)
+                    
+                    ColumnLayout {
+                        id: historyNotifCol
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 6
+                        
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            
+                            ShellIcon {
+                                iconName: modelData.appIcon || "applications-system"
+                                implicitSize: 16
+                                iconColor: Theme.primary
+                            }
+                            
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData.appName || "Notification"
+                                color: Theme.primary
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                            }
+                            
+                            Text {
+                                text: Qt.formatDateTime(new Date(modelData.time), "MMM d, hh:mm")
+                                color: Qt.alpha(Theme.backgroundForeground, 0.6)
+                                font.pixelSize: 12
+                            }
+                        }
+                        
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.summary
+                            color: Theme.backgroundForeground
+                            font.pixelSize: 14
+                            font.weight: Font.Medium
+                            wrapMode: Text.Wrap
+                        }
+                        
+                        Text {
+                            Layout.fillWidth: true
+                            visible: modelData.body !== ""
+                            text: modelData.body
+                            color: Qt.alpha(Theme.backgroundForeground, 0.8)
+                            font.pixelSize: 13
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 3
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
         }
     }
 

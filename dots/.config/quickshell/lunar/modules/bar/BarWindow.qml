@@ -189,45 +189,25 @@ PanelWindow {
         anchors.bottomMargin: root.anchoredToBottom ? (root.collapsedHeight + 12) : 12
 
         width: 400
-        implicitHeight: notifList.implicitHeight
+        implicitHeight: notifStack.implicitHeight
+        height: implicitHeight
         z: 50
 
-        ListView {
-            id: notifList
-            width: parent.width
-            implicitHeight: contentItem.childrenRect.height
-            spacing: 12
-
-            model: NotificationState.popups
-            interactive: false
-
-            delegate: Item {
-                id: notifDelegate
-                required property var modelData
-
-                width: ListView.view ? ListView.view.width : 400
-                implicitHeight: springPopup.implicitHeight
-
-                SpringPopup {
-                    id: springPopup
-                    width: parent.width
-                    startYOffset: root.anchoredToBottom ? 120 : -120
-
-                    NotificationPopupItem {
-                        width: parent.width
-                        notifData: notifDelegate.modelData
-                    }
-                }
-            }
-
-            remove: Transition {
-                NumberAnimation { property: "scale"; to: 0.75; duration: 220; easing.type: Easing.InCubic }
-                NumberAnimation { property: "opacity"; to: 0; duration: 200; easing.type: Easing.OutCubic }
-            }
-            displaced: Transition {
-                NumberAnimation { property: "y"; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
-            }
+        NotificationStack {
+            id: notifStack
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchoredToBottom: root.anchoredToBottom
         }
+    }
+
+    Item {
+        id: notificationMaskItem
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: root.anchoredToBottom ? undefined : parent.top
+        anchors.bottom: root.anchoredToBottom ? parent.bottom : undefined
+        width: 480
+        height: notifStack.count > 0 ? Math.max(160, notifStack.targetHeight + root.collapsedHeight + 36) : 0
     }
 
     mask: Region {
@@ -240,7 +220,7 @@ PanelWindow {
         }
 
         Region {
-            item: notifList.count > 0 ? notifList.contentItem : null
+            item: notifStack.count > 0 ? notificationMaskItem : null
         }
     }
 }
