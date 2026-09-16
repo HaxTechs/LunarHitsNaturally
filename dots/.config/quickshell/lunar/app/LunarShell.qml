@@ -123,4 +123,24 @@ ShellRoot {
             ConfigStore.setBarAutoHide(false)
         }
     }
+
+    IpcHandler {
+        target: "lunar.notifications"
+
+        function toggle(): void {
+            PopupState.request("notifications")
+        }
+
+        function open(): void {
+            if (PopupState.activeShape !== "notifications") {
+                PopupState.request("notifications")
+            }
+        }
+
+        function close(): void {
+            if (PopupState.activeShape === "notifications") {
+                PopupState.close()
+            }
+        }
+    }
 }

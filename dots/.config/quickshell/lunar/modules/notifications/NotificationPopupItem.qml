@@ -122,18 +122,18 @@ Item {
 
                         Image {
                             anchors.fill: parent
-                            visible: notifData.image !== ""
-                            source: notifData.image !== "" ? Qt.resolvedUrl(notifData.image) : ""
+                            visible: !!(notifData && notifData.image)
+                            source: (notifData && notifData.image) ? Qt.resolvedUrl(notifData.image) : ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
 
                         ShellIcon {
                             anchors.centerIn: parent
-                            visible: notifData.image === ""
+                            visible: !notifData || !notifData.image
                             width: 22
                             height: 22
-                            iconName: notifData.appIcon || "preferences-system-notifications-symbolic"
+                            iconName: (notifData && notifData.appIcon) || "preferences-system-notifications-symbolic"
                             iconColor: Theme.primary
                         }
                     }
@@ -152,7 +152,7 @@ Item {
                         
                         Text {
                             Layout.fillWidth: true
-                            text: notifData.appName || "Notification"
+                            text: (notifData && notifData.appName) || "Notification"
                             color: Theme.primary
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
@@ -168,7 +168,7 @@ Item {
                     // Title / Summary
                     Text {
                         Layout.fillWidth: true
-                        text: notifData.summary
+                        text: (notifData && notifData.summary) || ""
                         color: Theme.backgroundForeground
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
@@ -178,7 +178,7 @@ Item {
                     // Body
                     Text {
                         Layout.fillWidth: true
-                        text: notifData.body
+                        text: (notifData && notifData.body) || ""
                         color: Qt.alpha(Theme.backgroundForeground, 0.8)
                         font.pixelSize: 13
                         wrapMode: Text.Wrap
@@ -191,11 +191,11 @@ Item {
             // Actions
             RowLayout {
                 Layout.fillWidth: true
-                visible: notifData.actions.length > 0
+                visible: !!(notifData && notifData.actions && notifData.actions.length > 0)
                 spacing: 8
                 
                 Repeater {
-                    model: notifData.actions
+                    model: (notifData && notifData.actions) ? notifData.actions : []
                     delegate: Rectangle {
                         id: actionBtn
                         required property var modelData

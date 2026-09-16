@@ -24,12 +24,13 @@ Singleton {
 
     function updateGroups() {
         var groupsMap = {};
-        for (var i = 0; i < notClosed.length; i++) {
-            var n = notClosed[i];
-            var key = n.appName;
+        for (var i = 0; i < root.list.length; i++) {
+            var n = root.list[i];
+            if (n.closed) continue;
+            var key = n.appName || "Other";
             if (!groupsMap[key]) {
                 groupsMap[key] = {
-                    appName: n.appName,
+                    appName: key,
                     appIcon: n.appIcon,
                     notifications: []
                 };

@@ -22,8 +22,14 @@ Item {
     property int animationDuration: 350
     property int animationEasing: Easing.OutCubic
     property bool anchoredToBottom: false
+    property bool animateEntrance: true
 
     property bool hovered: false
+    property bool enableHoverExpand: true
+    property bool expanded: false
+    readonly property bool isStackExpanded: enableHoverExpand ? hovered : expanded
+    signal requestExpand()
+
     readonly property real defaultCardHeight: 90
     property real measuredTopCardHeight: defaultCardHeight
     property int layoutVersion: 0
@@ -31,15 +37,16 @@ Item {
     onCountChanged: {
         if (count === 0) {
             root.hovered = false;
+            root.expanded = false;
             root.measuredTopCardHeight = defaultCardHeight;
         }
     }
 
-    // Width matches standard popup width
-    width: 400
+    // Width matches parent container width (or 400 default)
+    width: parent ? parent.width : 400
 
     // Container height dynamically derived from stacked or expanded footprint
-    readonly property real targetHeight: root.hovered ? root.calculateTargetExpandedHeight() : root.calculateTargetStackedHeight()
+    readonly property real targetHeight: root.isStackExpanded ? root.calculateTargetExpandedHeight() : root.calculateTargetStackedHeight()
     implicitWidth: width
     implicitHeight: targetHeight
     height: implicitHeight
@@ -93,7 +100,7 @@ Item {
     // Leave debounce timer prevents accidental collapse when pointer transitions near edges
     Timer {
         id: leaveDebounceTimer
-        interval: 150
+        interval: 220
         repeat: false
         onTriggered: {
             root.hovered = false;
@@ -101,19 +108,24 @@ Item {
         }
     }
 
-    // Dedicated hover interaction area
-    // Spans the full expected bounds to prevent pointer departure during expansion
+    // Dedicated hover interaction area wrapping all cards
+    // Spans the full expected bounds with padding to prevent pointer departure during expansion
     Item {
         id: hoverBounds
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
+        anchors.leftMargin: -10
+        anchors.rightMargin: -10
+        anchors.topMargin: -6
         // In expanded/hover mode, immediately covers the full target height so pointer is never lost
-        height: root.hovered ? Math.max(root.height, root.calculateTargetExpandedHeight()) : root.height
+        height: (root.isStackExpanded ? Math.max(root.height, root.calculateTargetExpandedHeight()) : root.height) + 12
 
         HoverHandler {
             id: stackHoverHandler
+            enabled: root.enableHoverExpand
             onHoveredChanged: {
+                if (!root.enableHoverExpand) return;
                 if (hovered) {
                     leaveDebounceTimer.stop();
                     if (!root.hovered) {
@@ -125,60 +137,75 @@ Item {
                 }
             }
         }
-    }
 
-    // Direct parent item establishing a single, unified stacking context for all cards
-    Item {
-        id: cardsContainer
-        anchors.fill: parent
+        // Direct parent item establishing a single, unified stacking context for all cards
+        Item {
+            id: cardsContainer
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            anchors.topMargin: 6
+            anchors.bottomMargin: 6
 
-        Repeater {
-            id: cardRepeater
-            model: root.model
+            // When click-to-expand is enabled (in notification center) and collapsed,
+            // clicking the collapsed card stack requests expansion (only if multiple cards exist)
+            MouseArea {
+                anchors.fill: parent
+                z: 250
+                enabled: !root.enableHoverExpand && !root.isStackExpanded && root.count > 1
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: root.requestExpand()
+            }
 
-            delegate: Item {
-                id: cardWrapper
-                required property var modelData
-                required property int index
+            Repeater {
+                id: cardRepeater
+                model: root.model
 
-                width: root.width
-                implicitHeight: springPopup.implicitHeight
-                height: implicitHeight
+                delegate: Item {
+                    id: cardWrapper
+                    required property var modelData
+                    required property int index
+                    width: root.width
+                    implicitHeight: springPopup.implicitHeight
+                    height: implicitHeight
 
-                // Strict single-parent z-ordering: newest card (index 0) has highest z
-                z: 100 - cardWrapper.index
+                    // Strict single-parent z-ordering: newest card (index 0) has highest z
+                    z: 100 - cardWrapper.index
 
-                // Real animated physical y-coordinate
-                y: root.getCardTargetY(cardWrapper.index, root.hovered)
+                    // Real animated physical y-coordinate
+                    y: root.getCardTargetY(cardWrapper.index, root.isStackExpanded)
 
-                Behavior on y {
-                    NumberAnimation {
-                        duration: root.animationDuration
-                        easing.type: root.animationEasing
-                    }
-                }
-
-                onImplicitHeightChanged: {
-                    if (implicitHeight > 0) {
-                        if (cardWrapper.index === 0) {
-                            root.measuredTopCardHeight = implicitHeight;
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: root.animationDuration
+                            easing.type: root.animationEasing
                         }
-                        root.layoutVersion++;
                     }
-                }
 
-                SpringPopup {
-                    id: springPopup
-                    width: parent.width
-                    notifData: cardWrapper.modelData
-                    startYOffset: root.anchoredToBottom ? 120 : -120
+                    onImplicitHeightChanged: {
+                        if (implicitHeight > 0) {
+                            if (cardWrapper.index === 0) {
+                                root.measuredTopCardHeight = implicitHeight;
+                            }
+                            root.layoutVersion++;
+                        }
+                    }
 
-                    NotificationPopupItem {
+                    SpringPopup {
+                        id: springPopup
                         width: parent.width
                         notifData: cardWrapper.modelData
-                        isTopCard: cardWrapper.index === 0
-                        isStackExpanded: root.hovered
-                        targetStackedHeight: root.measuredTopCardHeight
+                        hasEntered: !root.animateEntrance || (cardWrapper.modelData ? cardWrapper.modelData.hasEntered : false)
+                        startYOffset: root.anchoredToBottom ? 120 : -120
+
+                        NotificationPopupItem {
+                            width: parent.width
+                            notifData: cardWrapper.modelData
+                            isTopCard: cardWrapper.index === 0
+                            isStackExpanded: root.isStackExpanded
+                            hasStackUnderneath: root.count > 1
+                            targetStackedHeight: root.measuredTopCardHeight
+                        }
                     }
                 }
             }

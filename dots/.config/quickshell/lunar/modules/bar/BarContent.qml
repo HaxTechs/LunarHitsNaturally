@@ -99,6 +99,7 @@ Item {
 
             NotificationSection {
                 id: notificationSection
+                screenModel: root.screenModel
                 anchorX: workspaceSection.x - Variables.spaceSm
 
                 Behavior on anchorX {

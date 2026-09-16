@@ -10,8 +10,18 @@ QtObject {
 
     property real activeExtraHeight: 0
 
+    signal shapeRequested(string shape)
+
     function isOpen(shape) {
         return activeShape === shape
+    }
+
+    function request(shape) {
+        if (activeShape === shape) {
+            close()
+        } else {
+            shapeRequested(shape)
+        }
     }
 
     function open(shape, x, extraHeight) {

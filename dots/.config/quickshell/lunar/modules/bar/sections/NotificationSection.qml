@@ -3,15 +3,23 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell.Hyprland
 
 import "../../../components"
 import "../../../components/nav"
 import "../../../components/shapes"
+import "../../notifications"
 import "../../.."
 import "../../../theme"
 
 DynamicShape {
     id: root
+
+    property var screenModel: null
+    readonly property var hyprMonitor: screenModel ? Hyprland.monitorFor(screenModel) : null
+    readonly property bool isFocusedMonitor: (hyprMonitor && Hyprland.focusedMonitor)
+        ? (hyprMonitor.id === Hyprland.focusedMonitor.id)
+        : (screenModel === Quickshell.screens[0])
 
     property var notClosed: NotificationState.notClosed
     readonly property bool hasNotifications: notClosed.length > 0
@@ -30,22 +38,33 @@ DynamicShape {
     collapsedRadius: root.surfaceRadius
     collapsedContentMargins: 0
 
-    expandedWidth: 320
-    expandedHeight: 400
-    expandedRadius: Variables.radiusPanel
-    expandedContentMargins: Variables.spaceSm
+    expandedWidth: 398
+    expandedHeight: 480
+    expandedRadius: Variables.radiusPanelLarge
+    expandedContentMargins: Variables.spaceLg
 
     shapeColor: Qt.alpha(Theme.primaryContainer, 0.42)
     dropGap: Variables.spaceDshape
+    animationDuration: 460
+    openEasing: Easing.OutBack
+    bounceOvershoot: 1.16
 
     onOpened: PopupState.open("notifications", root.anchorX, root.expandedHeight + root.dropGap)
-    onClosed: if (PopupState.activeShape === "notifications") PopupState.close()
+    onClosed: {
+        if (PopupState.activeShape === "notifications")
+            PopupState.close()
+    }
 
     Connections {
         target: PopupState
         function onActiveShapeChanged() {
             if (PopupState.activeShape !== "notifications")
                 root.close()
+        }
+        function onShapeRequested(shape) {
+            if (shape === "notifications" && root.isFocusedMonitor) {
+                root.toggle()
+            }
         }
     }
 
@@ -54,6 +73,12 @@ DynamicShape {
             id: collapsedRoot
             implicitWidth: contentRow.implicitWidth + (root.surfacePaddingX * 2)
             implicitHeight: contentRow.implicitHeight + (root.surfacePaddingY * 2)
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.toggle()
+            }
 
             RectangularShadow {
                 anchors.fill: surface
@@ -154,7 +179,8 @@ DynamicShape {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Variables.radiusMd
-                color: Qt.alpha(Theme.surfaceContainerHighest, 0.5)
+                color: Qt.alpha(Theme.surfaceContainerHighest, 0.25)
+                clip: true
 
                 Text {
                     anchors.centerIn: parent
@@ -166,184 +192,17 @@ DynamicShape {
                 }
 
                 ListView {
+                    id: notifListView
                     anchors.fill: parent
                     anchors.margins: Variables.spaceSm
                     visible: root.hasNotifications
                     clip: true
-                    spacing: 8
+                    spacing: 12
                     model: root.appGroups
+                    boundsBehavior: Flickable.StopAtBounds
 
-                    delegate: Item {
-                        id: groupDelegate
-                        required property var modelData
-                        
-                        width: ListView.view ? ListView.view.width : 0
-                        implicitHeight: isExpanded ? expandedCol.implicitHeight : 64
-                        
-                        property bool isExpanded: false
-                        
-                        Behavior on implicitHeight {
-                            NumberAnimation { duration: 250; easing.type: Easing.OutQuint }
-                        }
-                        
-                        // Background stack effect when not expanded
-                        Repeater {
-                            model: isExpanded ? 0 : Math.min(modelData.notifications.length, 3)
-                            Rectangle {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                y: index * 4
-                                width: parent.width - (index * 8)
-                                height: 64
-                                radius: Variables.radiusMd
-                                color: Qt.alpha(Theme.surfaceContainerHigh, 0.85 - (index * 0.2))
-                                z: -index
-                            }
-                        }
-
-                        Item {
-                            anchors.fill: parent
-                            visible: !isExpanded
-                            
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.margins: 12
-                                spacing: 12
-                                
-                                Rectangle {
-                                    width: 32
-                                    height: 32
-                                    radius: 8
-                                    color: Qt.alpha(Theme.primaryContainer, 0.5)
-                                    
-                                    ShellIcon {
-                                        anchors.centerIn: parent
-                                        iconName: modelData.appIcon || "applications-system"
-                                        implicitSize: 20
-                                    }
-                                }
-                                
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 2
-                                    
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.appName
-                                        color: Theme.backgroundForeground
-                                        font.pixelSize: 13
-                                        font.weight: Font.DemiBold
-                                        renderType: Text.NativeRendering
-                                        elide: Text.ElideRight
-                                    }
-                                    
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.notifications.length + " notifications"
-                                        color: Qt.alpha(Theme.backgroundForeground, 0.7)
-                                        font.pixelSize: 11
-                                        renderType: Text.NativeRendering
-                                    }
-                                }
-                            }
-                            
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: isExpanded = true
-                            }
-                        }
-                        
-                        ColumnLayout {
-                            id: expandedCol
-                            width: parent.width
-                            visible: isExpanded
-                            opacity: isExpanded ? 1 : 0
-                            spacing: 8
-                            
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Layout.topMargin: 4
-                                Layout.bottomMargin: 4
-                                spacing: 8
-                                
-                                ShellIcon {
-                                    iconName: modelData.appIcon || "applications-system"
-                                    implicitSize: 16
-                                }
-                                
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: modelData.appName
-                                    color: Theme.backgroundForeground
-                                    font.pixelSize: 13
-                                    font.weight: Font.DemiBold
-                                }
-                                
-                                Rectangle {
-                                    width: 24
-                                    height: 24
-                                    radius: 12
-                                    color: "transparent"
-                                    
-                                    ShellIcon {
-                                        anchors.centerIn: parent
-                                        iconName: "go-up-symbolic"
-                                        implicitSize: 12
-                                        iconColor: Theme.backgroundForeground
-                                    }
-                                    
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: isExpanded = false
-                                    }
-                                }
-                            }
-                            
-                            Repeater {
-                                model: modelData.notifications
-                                delegate: Rectangle {
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    implicitHeight: notifCol.implicitHeight + 20
-                                    radius: Variables.radiusMd
-                                    color: Qt.alpha(Theme.surfaceContainerHigh, 0.85)
-                                    
-                                    ColumnLayout {
-                                        id: notifCol
-                                        anchors.fill: parent
-                                        anchors.margins: 10
-                                        spacing: 4
-                                        
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: modelData.summary
-                                            color: Theme.backgroundForeground
-                                            font.pixelSize: 13
-                                            font.weight: Font.DemiBold
-                                            renderType: Text.NativeRendering
-                                            wrapMode: Text.Wrap
-                                        }
-                                        
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: modelData.body
-                                            color: Qt.alpha(Theme.backgroundForeground, 0.8)
-                                            font.pixelSize: 12
-                                            renderType: Text.NativeRendering
-                                            wrapMode: Text.Wrap
-                                            maximumLineCount: 4
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-                                    
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: {
-                                            modelData.invokeDefault()
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    delegate: AppNotificationGroup {
+                        width: ListView.view ? ListView.view.width : parent.width
                     }
                 }
             }
