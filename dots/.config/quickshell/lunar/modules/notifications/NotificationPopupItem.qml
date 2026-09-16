@@ -17,20 +17,10 @@ Item {
     property bool isTopCard: true
     property bool isStackExpanded: false
     property real targetStackedHeight: 90
+    property bool hasStackUnderneath: false
 
     implicitHeight: mainRect.implicitHeight
     height: implicitHeight
-
-    RectangularShadow {
-        anchors.fill: mainRect
-        radius: mainRect.radius
-        blur: 10
-        spread: 0.5
-        offset: Qt.vector2d(0, 4)
-        color: Qt.alpha(Theme.shadow, 0.35)
-        cached: true
-        z: -1
-    }
 
     Rectangle {
         id: mainRect
@@ -40,9 +30,21 @@ Item {
             : root.targetStackedHeight
         height: implicitHeight
         radius: Variables.radiusPanel
-        color: Qt.alpha(Theme.surfaceContainerHigh, 0.55)
-        border.color: Qt.alpha(Theme.outline, 0.24)
+
+        readonly property bool shouldBeOpaque: root.isTopCard && !root.isStackExpanded && root.hasStackUnderneath
+
+        color: shouldBeOpaque
+            ? Qt.alpha(Theme.surfaceContainerHighest, 0.96)
+            : Qt.alpha(Theme.surfaceContainerHigh, 0.52)
+        border.color: Qt.alpha(Theme.outline, shouldBeOpaque ? 0.28 : 0.20)
         border.width: 1
+
+        Behavior on color {
+            ColorAnimation {
+                duration: 220
+                easing.type: Easing.OutCubic
+            }
+        }
 
         Behavior on implicitHeight {
             NumberAnimation {
@@ -53,11 +55,9 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            hoverEnabled: true
+            hoverEnabled: false
             enabled: root.isTopCard || root.isStackExpanded
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onEntered: if (notifData && notifData.pauseTimer) notifData.pauseTimer()
-            onExited: if (notifData && notifData.resumeTimer) notifData.resumeTimer()
             onClicked: (mouse) => {
                 if (mouse.button === Qt.RightButton) {
                     notifData.close()
