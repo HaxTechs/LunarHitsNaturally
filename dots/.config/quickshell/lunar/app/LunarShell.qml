@@ -7,10 +7,12 @@ import "../modules/bar"
 import "../modules/clocklab"
 import "../modules/commandcenter"
 import "../modules/desktopcontext"
+import "../modules/dialog"
 import "../modules/shapegallery"
 import "../modules/testpanel"
 import "../modules/wosd"
 import "../theme"
+import "../core/dialog"
 
 ShellRoot {
     id: root
@@ -24,6 +26,7 @@ ShellRoot {
     ClockLab {}
     CommandCenter {}
     DesktopContext {}
+    DialogHost {}
     ShapeGallery {}
     TestPanel {}
     Wosd {}
@@ -141,6 +144,50 @@ ShellRoot {
             if (PopupState.activeShape === "notifications") {
                 PopupState.close()
             }
+        }
+    }
+
+    IpcHandler {
+        target: "lunar.dialog"
+
+        function confirm(jsonOptions: string): void {
+            try {
+                var opts = JSON.parse(jsonOptions)
+                LunarDialog.confirm(opts)
+            } catch (e) {
+                console.error("[LunarDialog IPC] Error parsing confirm options:", e)
+            }
+        }
+
+        function info(jsonOptions: string): void {
+            try {
+                var opts = JSON.parse(jsonOptions)
+                LunarDialog.info(opts)
+            } catch (e) {
+                console.error("[LunarDialog IPC] Error parsing info options:", e)
+            }
+        }
+
+        function prompt(jsonOptions: string): void {
+            try {
+                var opts = JSON.parse(jsonOptions)
+                LunarDialog.prompt(opts)
+            } catch (e) {
+                console.error("[LunarDialog IPC] Error parsing prompt options:", e)
+            }
+        }
+
+        function promptPassword(jsonOptions: string): void {
+            try {
+                var opts = JSON.parse(jsonOptions)
+                LunarDialog.promptPassword(opts)
+            } catch (e) {
+                console.error("[LunarDialog IPC] Error parsing promptPassword options:", e)
+            }
+        }
+
+        function close(): void {
+            LunarDialog.close()
         }
     }
 }

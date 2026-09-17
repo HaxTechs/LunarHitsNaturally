@@ -167,7 +167,7 @@ Singleton {
             
             property date time: new Date()
             property string timeStr: Qt.formatTime(time, "hh:mm")
-            property int remainingTime: (notification && notification.expireTimeout > 0) ? Math.max(notification.expireTimeout, 15000) : 15000
+            property int remainingTime: (notification && notification.expireTimeout > 0) ? Math.max(notification.expireTimeout, 10000) : 10000
             property double startTime: Date.now()
             
             function close() {

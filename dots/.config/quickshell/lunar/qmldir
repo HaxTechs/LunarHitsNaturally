@@ -23,3 +23,4 @@ singleton WallpaperLibraryState 1.0 core/commandcenter/states/WallpaperLibrarySt
 singleton WorkspaceUiState 1.0 core/state/WorkspaceUiState.qml
 singleton WosdState 1.0 core/wosd/WosdState.qml
 singleton NotificationState 1.0 core/state/NotificationState.qml
+singleton LunarDialog 1.0 core/dialog/LunarDialog.qml
