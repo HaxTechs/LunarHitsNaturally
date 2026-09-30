@@ -15,7 +15,7 @@ Item {
 
     readonly property var workspaceOptions: ConfigStore.options.bar.workspaces
     readonly property var hyprMonitor: Hyprland.monitorFor(root.screenModel)
-    readonly property int workspacesShown: Math.max(1, root.workspaceOptions.shown || 8)
+    readonly property int workspacesShown: Math.max(1, root.workspaceOptions.shown || 5)
     readonly property int activeWorkspaceId: root.hyprMonitor?.activeWorkspace?.id || Hyprland.focusedWorkspace?.id || 1
     readonly property int workspaceGroup: Math.floor(Math.max(0, root.activeWorkspaceId - 1) / root.workspacesShown)
     readonly property int slotSize: root.verticalMode ? 20 : 18

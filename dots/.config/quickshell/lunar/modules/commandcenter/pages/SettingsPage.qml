@@ -272,7 +272,7 @@ Item {
                             Layout.preferredWidth: 156
                             from: 1
                             to: 16
-                            value: root.workspaceOptions.shown ?? 8
+                            value: root.workspaceOptions.shown ?? 5
                             onValueModified: ConfigStore.setWorkspaceCount(value)
                         }
                     }

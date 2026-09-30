@@ -191,7 +191,7 @@ Singleton {
                 property bool autoHide: false
                 property bool showScreenName: true
                 property JsonObject workspaces: JsonObject {
-                    property int shown: 8
+                    property int shown: 5
                     property string emptyShape: "arch"
                     property string occupiedShape: "fan"
                     property string activeShape: "pixelcircle"
