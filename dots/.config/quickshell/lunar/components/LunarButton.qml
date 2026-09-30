@@ -22,54 +22,53 @@ Rectangle {
     implicitHeight: buttonHeight
     implicitWidth: Math.max(contentRow.implicitWidth + 32, 80)
     height: implicitHeight
-    radius: radiusOverride >= 0 ? radiusOverride : (buttonHeight / 2)
+    radius: (mouseArea.containsMouse || mouseArea.pressed) ? 8 : (radiusOverride >= 0 ? radiusOverride : (buttonHeight / 2))
 
     readonly property bool isPrimary: role === "primary"
     readonly property bool isDestructive: role === "destructive"
     readonly property bool isCancel: role === "cancel"
 
     readonly property color baseColor: {
-        if (isPrimary) return Theme.primaryContainer
+        if (isPrimary) return Qt.alpha(Theme.primary, 0.85)
         if (isDestructive) return Theme.errorContainer
         if (isCancel) return Qt.alpha(Theme.surfaceContainerHighest, 0.75)
         return Qt.alpha(Theme.surfaceContainerHigh, 0.55)
     }
 
     readonly property color hoverColor: {
-        if (isPrimary) return Qt.tint(Theme.primaryContainer, "#25ffffff")
-        if (isDestructive) return Qt.tint(Theme.errorContainer, "#25ffffff")
+        if (isPrimary) return Theme.primary
+        if (isDestructive) return Qt.tint(Theme.errorContainer, "#35ffffff")
         if (isCancel) return Qt.alpha(Theme.surfaceContainerHighest, 0.95)
         return Qt.alpha(Theme.surfaceContainerHighest, 0.8)
     }
 
     readonly property color pressColor: {
-        if (isPrimary) return Qt.tint(Theme.primaryContainer, "#40000000")
-        if (isDestructive) return Qt.tint(Theme.errorContainer, "#40000000")
-        if (isCancel) return Qt.alpha(Theme.surfaceContainerHigh, 0.95)
+        if (isPrimary) return Qt.darker(Theme.primary, 1.15)
+        if (isDestructive) return Qt.darker(Theme.errorContainer, 1.2)
+        if (isCancel) return Qt.darker(Theme.surfaceContainerHighest, 1.2)
         return Qt.alpha(Theme.surfaceContainer, 0.9)
     }
 
     readonly property color textColor: {
         if (!root.enabled) return Qt.alpha(Theme.backgroundForeground, 0.38)
-        if (isPrimary) return Theme.primaryContainerForeground
+        if (isPrimary) return Theme.primaryForeground
         if (isDestructive) return Theme.errorContainerForeground
         return Theme.backgroundForeground
     }
 
     color: !root.enabled
         ? Qt.alpha(baseColor, 0.4)
-        : (mouseArea.pressed ? pressColor : (mouseArea.hovered || root.activeFocus ? hoverColor : baseColor))
+        : (mouseArea.pressed ? pressColor : (mouseArea.containsMouse || root.activeFocus ? hoverColor : baseColor))
 
-    border.width: root.activeFocus ? 2 : (isDefault ? 1.5 : 0)
-    border.color: root.activeFocus
-        ? Theme.primary
-        : (isDefault ? Qt.alpha(Theme.primary, 0.6) : "transparent")
+    border.width: root.activeFocus ? 2 : 0
+    border.color: isDestructive ? Theme.error : Theme.primary
 
-    scale: mouseArea.pressed ? 0.96 : (mouseArea.hovered ? 1.02 : 1.0)
+    scale: mouseArea.pressed ? 0.95 : (mouseArea.containsMouse ? 1.035 : 1.0)
     opacity: root.enabled ? 1.0 : 0.5
 
-    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    Behavior on radius { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 } }
+    Behavior on color { ColorAnimation { duration: 180; easing.type: Easing.OutCubic } }
     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
     MouseArea {
