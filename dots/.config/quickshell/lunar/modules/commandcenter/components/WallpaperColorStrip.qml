@@ -47,6 +47,8 @@ Item {
     property string currentScheme: "scheme-tonal-spot"
     property string currentMode: "dark"
     property string currentWallpaper: ""
+    property string customColor: ""
+    property bool picking: false
 
     readonly property string currentSchemeLabel: {
         for (let index = 0; index < root.schemeItems.length; index++) {
@@ -73,6 +75,7 @@ Item {
             root.currentScheme = payload.scheme || "scheme-tonal-spot"
             root.currentMode = payload.mode || "dark"
             root.currentWallpaper = payload.wallpaper || ""
+            root.customColor = payload.custom_color || ""
         } catch (error) {
             console.warn("WallpaperColorStrip: failed to parse active scheme:", error)
         }
@@ -91,6 +94,21 @@ Item {
             `${Paths.configRoot}/hypr/hyprland/scripts/wallpaper.sh`,
             "scheme",
             schemeId
+        ])
+    }
+
+    function pickColor() {
+        if (root.picking)
+            return
+
+        root.picking = true
+        pickerProcess.running = true
+    }
+
+    function resetToWallpaper() {
+        Quickshell.execDetached([
+            `${Paths.configRoot}/hypr/hyprland/scripts/wallpaper.sh`,
+            "reset-theme"
         ])
     }
 
@@ -176,6 +194,48 @@ Item {
                 }
             }
         }
+
+        // Eyedropper button — pick a color from anywhere on screen
+        Rectangle {
+            id: pickerButton
+            width: 34
+            height: 34
+            radius: height / 2
+            anchors.verticalCenter: parent.verticalCenter
+            color: root.picking
+                ? Qt.alpha(Theme.tertiary, 0.38)
+                : pickerArea.containsMouse
+                    ? Qt.alpha(Theme.surfaceBright, 0.78)
+                    : root.customColor.length > 0
+                        ? Qt.alpha(root.customColor, 0.28)
+                        : Qt.alpha(Theme.surfaceContainerHigh, 0.72)
+            border.width: root.customColor.length > 0 ? 2 : 0
+            border.color: root.customColor.length > 0 ? root.customColor : "transparent"
+
+            ShellIcon {
+                anchors.centerIn: parent
+                iconName: "color-picker"
+                iconColor: root.picking
+                    ? Theme.tertiary
+                    : Theme.backgroundForeground
+                implicitSize: 18
+            }
+
+            MouseArea {
+                id: pickerArea
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        root.resetToWallpaper()
+                    } else {
+                        root.pickColor()
+                    }
+                }
+            }
+        }
     }
 
     Popup {
@@ -233,6 +293,16 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    Process {
+        id: pickerProcess
+
+        command: [`${Paths.configRoot}/hypr/hyprland/scripts/wallpaper.sh`, "pick-color"]
+        onExited: {
+            root.picking = false
+            activeSchemeFile.reload()
         }
     }
 

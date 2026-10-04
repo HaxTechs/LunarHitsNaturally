@@ -297,11 +297,133 @@ maybe_apply_spanned_wallpaper() {
     esac
 }
 
+# Read a field from active-scheme.json without spawning python
+read_active_field() {
+    local field="$1"
+    local fallback="$2"
+
+    if [[ -f "$STATE_DIR/active-scheme.json" ]] && command -v jq &>/dev/null; then
+        local val
+        val=$(jq -r ".${field} // empty" "$STATE_DIR/active-scheme.json" 2>/dev/null)
+        echo "${val:-$fallback}"
+    else
+        echo "$fallback"
+    fi
+}
+
+# Generate a full Material You theme from a specific hex color
+generate_theme_from_color() {
+    local hex_color="$1"
+    local scheme="${2:-}"
+    local mode="${3:-}"
+
+    if ! check_matugen; then
+        return 1
+    fi
+
+    scheme="${scheme:-$(read_active_field scheme scheme-tonal-spot)}"
+    mode="${mode:-$(read_active_field mode dark)}"
+
+    # Normalize: strip leading # if present, then re-add
+    hex_color="${hex_color#\#}"
+    hex_color="#${hex_color}"
+
+    log_info "🎨 Generating Material Design 3 colors from custom color ${hex_color}..."
+
+    mkdir -p "$STATE_DIR" "$CACHE_DIR"
+
+    if matugen color hex "$hex_color" \
+        --mode "$mode" \
+        --type "$scheme" \
+        --json hex \
+        -c "$MATUGEN_CONFIG"; then
+
+        log_success "✅ Material Design 3 colors generated from custom color (scheme: $scheme, mode: $mode)"
+
+        local wallpaper=""
+        if [[ -f "$CURRENT_WALLPAPER" ]]; then
+            wallpaper=$(cat "$CURRENT_WALLPAPER")
+        fi
+
+        cat > "$STATE_DIR/active-scheme.json" << EOF
+{
+  "wallpaper": "$wallpaper",
+  "scheme": "$scheme",
+  "mode": "$mode",
+  "source": "custom",
+  "custom_color": "$hex_color",
+  "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+EOF
+
+        apply_color_system "$wallpaper" "$scheme" "$mode"
+        return 0
+    else
+        log_warn "Matugen color generation failed for $hex_color"
+        return 1
+    fi
+}
+
+# Pick a color interactively from the screen using hyprpicker
+pick_color() {
+    if ! command -v hyprpicker &>/dev/null; then
+        log_warn "hyprpicker is not installed."
+        if command -v notify-send &>/dev/null; then
+            notify-send -u normal "Lunar Theme" "hyprpicker is required for the eyedropper.\nInstall with: yay -S hyprpicker"
+        fi
+        return 1
+    fi
+
+    local picked_hex
+    picked_hex=$(hyprpicker -a -f hex 2>/dev/null || true)
+
+    if [[ -z "$picked_hex" ]]; then
+        log_info "Color picking cancelled."
+        return 0
+    fi
+
+    generate_theme_from_color "$picked_hex"
+}
+
+# Reset theme back to wallpaper-derived palette
+reset_theme() {
+    local wallpaper=""
+    local scheme
+    local mode
+
+    if [[ -f "$CURRENT_WALLPAPER" ]]; then
+        wallpaper=$(cat "$CURRENT_WALLPAPER")
+    fi
+
+    if [[ -z "$wallpaper" ]]; then
+        log_error "No current wallpaper found to reset theme."
+        return 1
+    fi
+
+    scheme="$(read_active_field scheme scheme-tonal-spot)"
+    mode="$(read_active_field mode dark)"
+
+    log_info "Resetting theme to wallpaper colors..."
+    generate_theme "$wallpaper" "$scheme" "$mode"
+}
+
 # Switch between color schemes
 switch_scheme() {
     local new_scheme="$1"
     local wallpaper="$2"
     local mode="${3:-}"
+    local source
+    local custom_color
+
+    source="$(read_active_field source "")"
+    custom_color="$(read_active_field custom_color "")"
+
+    if [[ "$source" == "custom" && -n "$custom_color" ]]; then
+        mode="${mode:-$(read_active_field mode dark)}"
+        log_info "Switching custom color scheme to $new_scheme..."
+        generate_theme_from_color "$custom_color" "$new_scheme" "$mode"
+        return 0
+    fi
     
     if [ -z "$wallpaper" ]; then
         if [ -f "$CURRENT_WALLPAPER" ]; then
@@ -311,19 +433,8 @@ switch_scheme() {
         fi
     fi
 
-    if [ -z "$mode" ] && [ -f "$STATE_DIR/active-scheme.json" ]; then
-        mode=$(python3 - "$STATE_DIR/active-scheme.json" <<'PY'
-import json
-import sys
-
-try:
-    with open(sys.argv[1], encoding="utf-8") as handle:
-        payload = json.load(handle)
-    print(payload.get("mode", "dark"))
-except Exception:
-    print("dark")
-PY
-)
+    if [ -z "$mode" ]; then
+        mode="$(read_active_field mode dark)"
     fi
 
     mode="${mode:-dark}"
@@ -335,8 +446,22 @@ PY
 # Switch between light/dark modes
 switch_mode() {
     local new_mode="$1"
-    local scheme="${2:-scheme-tonal-spot}"
+    local scheme="${2:-}"
     local wallpaper="$3"
+    local source
+    local custom_color
+
+    source="$(read_active_field source "")"
+    custom_color="$(read_active_field custom_color "")"
+
+    if [[ "$source" == "custom" && -n "$custom_color" ]]; then
+        scheme="${scheme:-$(read_active_field scheme scheme-tonal-spot)}"
+        log_info "Switching custom color theme to $new_mode mode..."
+        generate_theme_from_color "$custom_color" "$scheme" "$new_mode"
+        return 0
+    fi
+
+    scheme="${scheme:-scheme-tonal-spot}"
     
     if [ -z "$wallpaper" ]; then
         if [ -f "$CURRENT_WALLPAPER" ]; then
@@ -579,6 +704,9 @@ COMMANDS:
     clear [color]       Clear to solid color
     scheme <scheme>     Switch color scheme
     mode <mode>         Switch between light/dark modes
+    custom-color <hex>  Generate theme from a specific hex color
+    pick-color          Pick a color from screen with hyprpicker to generate theme
+    reset-theme         Reset theme back to wallpaper-derived palette
     info                Show current wallpaper info
     active-scheme       Show currently active color scheme
     list-schemes        List available color schemes
@@ -697,6 +825,22 @@ main() {
                 exit 0
             fi
             switch_mode "$new_mode"
+            ;;
+
+        custom-color)
+            local hex_color="$2"
+            if [ -z "$hex_color" ]; then
+                log_error "No color specified. Use: $(basename "$0") custom-color '#RRGGBB'"
+            fi
+            generate_theme_from_color "$hex_color" "${3:-}" "${4:-}"
+            ;;
+
+        pick-color|picker)
+            pick_color
+            ;;
+
+        reset-theme|reset)
+            reset_theme
             ;;
             
         info)

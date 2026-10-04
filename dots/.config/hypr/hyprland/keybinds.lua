@@ -247,6 +247,7 @@ hl.bind("SUPER + V",            hl.dsp.exec_cmd(scripts .. "/shell-ui.sh clipboa
 hl.bind("SUPER + D",     hl.dsp.exec_cmd(scripts .. "/shell-ui.sh apps"))
 hl.bind("SUPER + SHIFT + W",    hl.dsp.exec_cmd(scripts .. "/wallpaper.sh cycle"))
 hl.bind("SUPER + CTRL + W",     hl.dsp.exec_cmd(scripts .. "/wallpaper.sh random"))
+hl.bind("SUPER + SHIFT + C",    hl.dsp.exec_cmd(scripts .. "/wallpaper.sh pick-color"))
 
 -- Theme switcher  (note: two binds on SUPER+ALT+W — last one wins at runtime)
 hl.bind("SUPER + ALT + W",      hl.dsp.exec_cmd(scripts .. "/wallpaper.sh restore"))

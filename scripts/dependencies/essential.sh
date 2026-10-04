@@ -16,6 +16,7 @@ declare -A ESSENTIAL_DEPS=(
     ["nwg-displays"]="Monitor/Display manager"
     ["grim"]="Screenshot tool"
     ["slurp"]="Area Selection"
+    ["hyprpicker"]="Screen color picker"
     ["wl-clipboard"]="Clipboard tool"
     ["wf-recorder"]="Screen Recorder"
     ["swappy"]="Screenshot editing tool"
@@ -52,7 +53,7 @@ get_essential_deps() {
             deps=(
                 "awww" "rofi" "dolphin" "gwenview" "ark" "breeze" "matugen" "kitty" "nwg-displays"
                 "brightnessctl" "ddcutil" "playerctl"
-                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
+                "grim" "slurp" "hyprpicker" "wl-clipboard" "wf-recorder" "swappy"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
                 "cliphist" "qt5-wayland" "qt6-wayland" "qt5ct" "qt6ct" "xdg-user-dirs"
                 "xdg-desktop-portal-gtk" "xdg-desktop-portal-kde"
