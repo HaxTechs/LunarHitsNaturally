@@ -109,6 +109,17 @@ Item {
         ])
     }
 
+    function contrastForeground(c) {
+        if (!c || c === "") return Theme.backgroundForeground
+        try {
+            const qc = Qt.color(c)
+            const lum = (0.299 * qc.r) + (0.587 * qc.g) + (0.114 * qc.b)
+            return lum > 0.55 ? "#11161d" : "#ffffff"
+        } catch (_) {
+            return Theme.backgroundForeground
+        }
+    }
+
     Row {
         id: mainRow
         anchors.centerIn: parent
@@ -265,8 +276,8 @@ Item {
         Rectangle {
             id: pickerButton
             anchors.verticalCenter: parent.verticalCenter
-            width: stripCapsule.height
-            height: stripCapsule.height
+            width: 40
+            height: 40
 
             readonly property bool isActivated: root.customColor.length > 0 || root.picking
 
@@ -276,21 +287,21 @@ Item {
             }
 
             color: root.picking
-                ? Qt.alpha(Theme.tertiary, 0.38)
+                ? Qt.alpha(Theme.tertiary, 0.94)
                 : pickerArea.containsMouse
-                    ? Qt.alpha(Theme.surfaceBright, 0.78)
+                    ? (root.customColor.length > 0 ? Qt.lighter(root.customColor, 1.15) : Theme.surfaceBright)
                     : root.customColor.length > 0
-                        ? Qt.alpha(root.customColor, 0.24)
-                        : Theme.surfaceContainer
+                        ? Qt.alpha(root.customColor, 0.92)
+                        : Qt.alpha(Theme.surfaceContainerHighest, 0.96)
 
             Behavior on color {
                 ColorAnimation { duration: 180 }
             }
 
-            border.width: root.customColor.length > 0 ? 2 : 1
+            border.width: root.customColor.length > 0 ? 1.5 : 1
             border.color: root.customColor.length > 0
-                ? root.customColor
-                : Qt.alpha(Theme.outlineSoft, 0.18)
+                ? Qt.lighter(root.customColor, 1.25)
+                : Qt.alpha(Theme.outlineSoft, 0.35)
 
             Behavior on border.color {
                 ColorAnimation { duration: 180 }
@@ -300,11 +311,11 @@ Item {
                 anchors.centerIn: parent
                 iconName: "color-picker"
                 iconColor: root.picking
-                    ? Theme.tertiary
+                    ? root.contrastForeground(Theme.tertiary)
                     : root.customColor.length > 0
-                        ? root.customColor
+                        ? root.contrastForeground(root.customColor)
                         : Theme.backgroundForeground
-                implicitSize: 18
+                implicitSize: 24
             }
 
             MouseArea {
