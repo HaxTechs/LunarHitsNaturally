@@ -25,11 +25,8 @@ Item {
         { id: "scheme-fidelity", label: "Fidelity" }
     ]
     readonly property var previewShapes: [
-        "circle",
         "pill",
         "ghostish",        
-
-        "arch",
         "fan",
         "slanted",
         "arrow"
@@ -63,8 +60,8 @@ Item {
     property real horizontalPadding: 10
     property real verticalPadding: 7
 
-    implicitWidth: stripRow.implicitWidth + (root.horizontalPadding * 2)
-    implicitHeight: stripRow.implicitHeight + (root.verticalPadding * 2)
+    implicitWidth: mainRow.implicitWidth
+    implicitHeight: mainRow.implicitHeight
 
     function syncFromText(fileContent) {
         if (!fileContent || fileContent.trim().length === 0)
@@ -112,112 +109,201 @@ Item {
         ])
     }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 3
-        color: Theme.surfaceContainer
-        border.width: 1
-        border.color: Qt.alpha(Theme.outlineSoft, 0.18)
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 3
-        color: "transparent"
-        border.width: 1
-        border.color: Qt.alpha(Theme.primaryContainerForeground, 0.04)
-    }
-
     Row {
-        id: stripRow
+        id: mainRow
         anchors.centerIn: parent
         spacing: 8
 
+        // Main color strip capsule
         Rectangle {
-            id: schemeButton
-            width: schemeRow.implicitWidth + 18
-            height: 34
-            radius: height / 2
-            color: Qt.alpha(Theme.primarySoft, 0.94)
+            id: stripCapsule
+            implicitWidth: stripRow.implicitWidth + (root.horizontalPadding * 2)
+            implicitHeight: stripRow.implicitHeight + (root.verticalPadding * 2)
+            width: implicitWidth
+            height: implicitHeight
+            radius: height / 3
+            color: Theme.surfaceContainer
+            border.width: 1
+            border.color: Qt.alpha(Theme.outlineSoft, 0.18)
+
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: 1
+                border.color: Qt.alpha(Theme.primaryContainerForeground, 0.04)
+            }
 
             Row {
-                id: schemeRow
+                id: stripRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: 8
 
-                Text {
-                    text: root.currentSchemeLabel
-                    color: Theme.backgroundForeground
-                    font.pixelSize: 13
-                    font.bold: true
-                    renderType: Text.NativeRendering
+                Rectangle {
+                    id: schemeButton
+                    width: schemeRow.implicitWidth + 18
+                    height: 34
+                    radius: height / 2
+                    color: Qt.alpha(Theme.primarySoft, 0.94)
+
+                    Row {
+                        id: schemeRow
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Text {
+                            text: root.currentSchemeLabel
+                            color: Theme.backgroundForeground
+                            font.pixelSize: 13
+                            font.bold: true
+                            renderType: Text.NativeRendering
+                        }
+
+                        ShellIcon {
+                            iconName: "go-next"
+                            iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
+                            implicitSize: 16
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: popup.visible ? popup.close() : popup.open()
+                    }
                 }
 
-                ShellIcon {
-                    iconName: "go-next"
-                    iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
-                    implicitSize: 16
-                }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: popup.visible ? popup.close() : popup.open()
-            }
-        }
-
-        // Swatch row — all shapes in identical square containers, evenly spaced
-        Row {
-            spacing: 5
-            anchors.verticalCenter: parent.verticalCenter
-
-            Repeater {
-                model: root.previewShapes.length
-
-                delegate: Item {
-                    required property int index
-
-                    // Every swatch is the same square — the shape fills it naturally
-                    width:  root.swatchSize
-                    height: root.swatchSize
+                // Swatch row — all shapes in identical square containers, evenly spaced
+                Row {
+                    spacing: 5
                     anchors.verticalCenter: parent.verticalCenter
 
-                    MaterialShape {
-                        anchors.fill: parent
-                        insetRatio:          0.02
-                        preserveAspectRatio: false
-                        shapeKey:  root.previewShapes[index]
-                        fillColor: root.previewColors[index % root.previewColors.length]
+                    Repeater {
+                        model: root.previewShapes.length
+
+                        delegate: Item {
+                            required property int index
+
+                            width:  root.swatchSize
+                            height: root.swatchSize
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            MaterialShape {
+                                anchors.fill: parent
+                                insetRatio:          0.02
+                                preserveAspectRatio: false
+                                shapeKey:  root.previewShapes[index]
+                                fillColor: root.previewColors[index % root.previewColors.length]
+                            }
+                        }
+                    }
+                }
+            }
+
+            Popup {
+                id: popup
+                y: -(height + 8)
+                x: schemeButton.x
+                width: 178
+                padding: 6
+                modal: false
+                focus: true
+                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+                background: Rectangle {
+                    radius: Variables.radiusXxl
+                    color: Qt.alpha(Theme.surfaceContainerHigh, 0.98)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.outlineSoft, 0.22)
+                }
+
+                contentItem: Column {
+                    spacing: 3
+
+                    Repeater {
+                        model: root.schemeItems
+
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: popup.width - (popup.padding * 2)
+                            height: 34
+                            radius: Variables.radiusLg
+                            color: root.currentScheme === modelData.id
+                                ? Qt.alpha(Theme.primaryContainer, 0.78)
+                                : mouseArea.containsMouse
+                                    ? Qt.alpha(Theme.surfaceBright, 0.58)
+                                    : "transparent"
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                text: modelData.label
+                                color: root.currentScheme === modelData.id
+                                    ? Theme.primaryContainerForeground
+                                    : Theme.backgroundForeground
+                                font.pixelSize: 13
+                                font.bold: root.currentScheme === modelData.id
+                                renderType: Text.NativeRendering
+                            }
+
+                            MouseArea {
+                                id: mouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.selectScheme(parent.modelData.id)
+                            }
+                        }
                     }
                 }
             }
         }
 
-        // Eyedropper button — pick a color from anywhere on screen
+        // Standalone Eyedropper button outside the color strip:
+        // Round by default, square when activated with custom color
         Rectangle {
             id: pickerButton
-            width: 34
-            height: 34
-            radius: height / 2
             anchors.verticalCenter: parent.verticalCenter
+            width: stripCapsule.height
+            height: stripCapsule.height
+
+            readonly property bool isActivated: root.customColor.length > 0 || root.picking
+
+            radius: isActivated ? Variables.radiusSm : (height / 2)
+            Behavior on radius {
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            }
+
             color: root.picking
                 ? Qt.alpha(Theme.tertiary, 0.38)
                 : pickerArea.containsMouse
                     ? Qt.alpha(Theme.surfaceBright, 0.78)
                     : root.customColor.length > 0
-                        ? Qt.alpha(root.customColor, 0.28)
-                        : Qt.alpha(Theme.surfaceContainerHigh, 0.72)
-            border.width: root.customColor.length > 0 ? 2 : 0
-            border.color: root.customColor.length > 0 ? root.customColor : "transparent"
+                        ? Qt.alpha(root.customColor, 0.24)
+                        : Theme.surfaceContainer
+
+            Behavior on color {
+                ColorAnimation { duration: 180 }
+            }
+
+            border.width: root.customColor.length > 0 ? 2 : 1
+            border.color: root.customColor.length > 0
+                ? root.customColor
+                : Qt.alpha(Theme.outlineSoft, 0.18)
+
+            Behavior on border.color {
+                ColorAnimation { duration: 180 }
+            }
 
             ShellIcon {
                 anchors.centerIn: parent
                 iconName: "color-picker"
                 iconColor: root.picking
                     ? Theme.tertiary
-                    : Theme.backgroundForeground
+                    : root.customColor.length > 0
+                        ? root.customColor
+                        : Theme.backgroundForeground
                 implicitSize: 18
             }
 
@@ -232,64 +318,6 @@ Item {
                         root.resetToWallpaper()
                     } else {
                         root.pickColor()
-                    }
-                }
-            }
-        }
-    }
-
-    Popup {
-        id: popup
-        y: -(height + 8)
-        x: schemeButton.x
-        width: 178
-        padding: 6
-        modal: false
-        focus: true
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-        background: Rectangle {
-            radius: Variables.radiusXxl
-            color: Qt.alpha(Theme.surfaceContainerHigh, 0.98)
-            border.width: 1
-            border.color: Qt.alpha(Theme.outlineSoft, 0.22)
-        }
-
-        contentItem: Column {
-            spacing: 3
-
-            Repeater {
-                model: root.schemeItems
-
-                delegate: Rectangle {
-                    required property var modelData
-                    width: popup.width - (popup.padding * 2)
-                    height: 34
-                    radius: Variables.radiusLg
-                    color: root.currentScheme === modelData.id
-                        ? Qt.alpha(Theme.primaryContainer, 0.78)
-                        : mouseArea.containsMouse
-                            ? Qt.alpha(Theme.surfaceBright, 0.58)
-                            : "transparent"
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: 12
-                        text: modelData.label
-                        color: root.currentScheme === modelData.id
-                            ? Theme.primaryContainerForeground
-                            : Theme.backgroundForeground
-                        font.pixelSize: 13
-                        font.bold: root.currentScheme === modelData.id
-                        renderType: Text.NativeRendering
-                    }
-
-                    MouseArea {
-                        id: mouseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.selectScheme(parent.modelData.id)
                     }
                 }
             }
