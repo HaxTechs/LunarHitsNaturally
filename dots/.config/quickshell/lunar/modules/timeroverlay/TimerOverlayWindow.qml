@@ -183,6 +183,7 @@ PanelWindow {
                             ? "alarm"
                             : (LunarTimerState.paused ? "pause" : "timer")
                         colorize: true
+                        fill: 1.0
                         iconColor: root.timerJustFinished
                             ? Theme.errorForeground
                             : (LunarTimerState.running ? Theme.primaryForeground : Theme.surfaceVariantForeground)

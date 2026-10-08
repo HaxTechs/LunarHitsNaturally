@@ -17,11 +17,7 @@ ComboBox {
         : Variables.radiusControlInner
     readonly property int arrowSegmentWidth: Variables.comboArrowSegmentWidth
     readonly property int segmentGap: Variables.controlSegmentGap
-    readonly property string arrowIconName: Quickshell.iconPath("adw-expander-arrow-symbolic", true) !== ""
-        ? "adw-expander-arrow-symbolic"
-        : Quickshell.iconPath("arrow-symbolic", true) !== ""
-            ? "arrow-symbolic"
-            : "arrow"
+    readonly property string arrowIconName: "chevron_right"
 
     implicitWidth: Math.max(148, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Variables.controlHeightMd
@@ -85,11 +81,11 @@ ComboBox {
     indicator: ShellIcon {
         x: trailingSegment.x + (trailingSegment.width - width) / 2
         y: (root.height - height) / 2
-        implicitSize: 13
+        implicitSize: 16
         iconName: root.arrowIconName
         iconColor: root.enabled
-            ? Qt.alpha(Theme.primaryContainerForeground, popup.visible ? 0.98 : 0.92)
-            : Qt.alpha(Theme.primaryContainerForeground, 0.28)
+            ? (popup.visible ? Theme.primaryForeground : Theme.backgroundForeground)
+            : Qt.alpha(Theme.backgroundForeground, 0.35)
         rotation: root.popup.visible ? 90 : 0
 
         Behavior on rotation {

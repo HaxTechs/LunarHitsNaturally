@@ -164,6 +164,7 @@ DynamicShape {
                         anchors.centerIn: parent
                         iconName: root.hasNotes ? "edit" : "add"
                         iconColor: Theme.primaryForeground
+                        fill: 1.0
                         implicitSize: 12
                     }
                 }

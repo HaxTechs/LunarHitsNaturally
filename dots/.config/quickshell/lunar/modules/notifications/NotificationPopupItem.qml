@@ -135,6 +135,7 @@ Item {
                             height: 22
                             iconName: (notifData && notifData.appIcon) || "notifications"
                             iconColor: Theme.primary
+                            fill: 1.0
                         }
                     }
                 }

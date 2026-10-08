@@ -42,13 +42,30 @@ Item {
         ShellIcon {
             id: iconItem
             iconName: root.iconName
-            iconColor:  root.active ? 'white' : Theme.navInactive
+            fill: root.active ? 1.0 : 0.0
+            iconColor: root.active
+                ? Theme.backgroundForeground
+                : (navMouse.containsMouse ? Theme.backgroundForeground : Theme.navInactive)
             implicitSize: root.iconSize
-            scale: root.active ? 1 : 0.96
+            scale: root.active ? 1 : (navMouse.containsMouse ? 1.04 : 0.96)
             y: Math.round((parent.height - height) / 2)
             x: root.active
                 ? root.sidePadding
                 : Math.round((root.width - width) / 2)
+
+            Behavior on fill {
+                NumberAnimation {
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Behavior on iconColor {
+                ColorAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
 
             Behavior on scale {
                 NumberAnimation {
@@ -96,6 +113,7 @@ Item {
     }
 
     MouseArea {
+        id: navMouse
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor

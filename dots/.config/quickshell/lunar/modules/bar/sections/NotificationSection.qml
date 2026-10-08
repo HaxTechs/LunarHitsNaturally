@@ -118,6 +118,7 @@ DynamicShape {
                         anchors.centerIn: parent
                         iconName: root.hasNotifications ? "notifications_active" : "notifications"
                         iconColor: Theme.primaryForeground
+                        fill: 1.0
                         implicitSize: 12
                     }
                 }

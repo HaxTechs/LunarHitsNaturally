@@ -63,7 +63,7 @@ Singleton {
     property color text: "#ffffff"
 
     property color surfaceRaised: surfaceContainerHigh
-    property color navInactive: Qt.tint(surfaceContainer, '#aa321a1a')
+    property color navInactive: Qt.alpha(backgroundForeground, 0.65)
     property color wosdcolor: Qt.alpha(primaryContainer, 0.5)
 
 

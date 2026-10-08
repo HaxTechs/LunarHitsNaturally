@@ -165,6 +165,7 @@ DynamicShape {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: tile.iconName
                     iconColor: tile.checked ? Theme.primaryContainerForeground : Theme.backgroundForeground
+                    fill: tile.checked ? 1.0 : 0.0
                     implicitSize: 22
                 }
 
@@ -201,6 +202,7 @@ DynamicShape {
                 anchors.centerIn: parent
                 iconName: tile.iconName
                 iconColor: tile.checked ? Theme.primaryContainerForeground : Theme.backgroundForeground
+                fill: tile.checked ? 1.0 : 0.0
                 implicitSize: tile.weight >= 2.8 ? 24 : 20
                 opacity: tile.isWide ? 0.0 : 1.0
                 visible: opacity > 0
@@ -259,6 +261,7 @@ DynamicShape {
                             ? "wifi"
                             : "wifi_off"
                         iconColor: ControlCenterState.wifiConnected ? root.connectedTint : Qt.alpha(Theme.surfaceVariantForeground, 0.6)
+                        fill: ControlCenterState.wifiConnected ? 1.0 : 0.0
                         implicitSize: 15
                     }
 
@@ -295,6 +298,7 @@ DynamicShape {
                             ? "bluetooth_connected"
                             : "bluetooth_disabled"
                         iconColor: ControlCenterState.bluetoothConnected ? root.connectedTint : Qt.alpha(Theme.surfaceVariantForeground, 0.6)
+                        fill: ControlCenterState.bluetoothConnected ? 1.0 : 0.0
                         implicitSize: 15
                     }
 
@@ -325,6 +329,7 @@ DynamicShape {
                         ? "volume_off"
                         : (ControlCenterState.volume > 0.5 ? "volume_up" : "volume_down")
                     iconColor: ControlCenterState.muted ? Theme.error : Theme.surfaceForeground
+                    fill: !ControlCenterState.muted ? 1.0 : 0.0
                     implicitSize: 15
                 }
 
@@ -342,6 +347,7 @@ DynamicShape {
                     Layout.alignment: Qt.AlignVCenter
                     visible: ControlCenterState.nightLightEnabled
                     iconName: "bedtime"
+                    fill: 1.0
                     iconColor: "#ffbe6f"
                     implicitSize: 13
                 }
