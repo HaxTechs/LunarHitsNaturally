@@ -24,3 +24,4 @@ singleton WorkspaceUiState 1.0 state/WorkspaceUiState.qml
 singleton WosdState 1.0 wosd/WosdState.qml
 singleton NotificationState 1.0 state/NotificationState.qml
 singleton LunarDialog 1.0 dialog/LunarDialog.qml
+singleton SystemProgressState 1.0 state/SystemProgressState.qml

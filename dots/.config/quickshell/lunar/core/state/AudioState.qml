@@ -9,8 +9,8 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var source: Pipewire.defaultAudioSource
+    property PwNode sink: Pipewire.defaultAudioSink
+    property PwNode source: Pipewire.defaultAudioSource
     readonly property bool ready: Pipewire.ready && !!sink
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property real microphoneVolume: source?.audio?.volume ?? 0

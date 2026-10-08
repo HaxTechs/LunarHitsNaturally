@@ -3,20 +3,54 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Io
 
-// Uses the Wayland idle-inhibit protocol directly, matching End-4's caffeine
-// implementation without a shell command or a separate daemon.
+import "../config"
+
 Singleton {
     id: root
 
-    property alias enabled: idleInhibitor.enabled
+    readonly property bool enabled: ConfigStore.ready && Boolean(ConfigStore.options.ui.caffeineEnabled)
 
     function toggle() {
-        root.enabled = !root.enabled
+        ConfigStore.setCaffeineEnabled(!root.enabled)
     }
 
+    function setEnabled(val) {
+        ConfigStore.setCaffeineEnabled(val)
+    }
+
+    onEnabledChanged: {
+        inhibitProcess.running = root.enabled
+        if (root.enabled) {
+            hypridlePauseProcess.running = true
+        } else {
+            hypridleResumeProcess.running = true
+        }
+    }
+
+    // Systemd session idle/sleep inhibitor
+    Process {
+        id: inhibitProcess
+        command: ["systemd-inhibit", "--what=idle:sleep", "--who=lunar-caffeine", "--why=Caffeine active", "sleep", "infinity"]
+        running: root.enabled
+    }
+
+    // Hypridle signals
+    Process {
+        id: hypridlePauseProcess
+        command: ["sh", "-c", "pidof hypridle >/dev/null && killall -SIGSTOP hypridle || true"]
+    }
+
+    Process {
+        id: hypridleResumeProcess
+        command: ["sh", "-c", "pidof hypridle >/dev/null && killall -SIGCONT hypridle || true"]
+    }
+
+    // Quickshell Wayland idle inhibitor
     IdleInhibitor {
         id: idleInhibitor
+        enabled: root.enabled
 
         window: PanelWindow {
             visible: true

@@ -10,6 +10,7 @@ import "../modules/desktopcontext"
 import "../modules/dialog"
 import "../modules/shapegallery"
 import "../modules/testpanel"
+import "../modules/timeroverlay"
 import "../modules/wosd"
 import "../theme"
 import "../core/dialog"
@@ -29,6 +30,7 @@ ShellRoot {
     DialogHost {}
     ShapeGallery {}
     TestPanel {}
+    TimerOverlay {}
     Wosd {}
 
     IpcHandler {
@@ -44,6 +46,30 @@ ShellRoot {
 
         function close(): void {
             ClockLabState.close()
+        }
+    }
+
+    IpcHandler {
+        target: "lunar.timer"
+
+        function start(minutes: int): void {
+            if (minutes && minutes > 0) {
+                LunarTimerState.setMinutes = minutes
+                LunarTimerState.setSeconds = 0
+            }
+            LunarTimerState.start()
+        }
+
+        function pause(): void {
+            LunarTimerState.pause()
+        }
+
+        function toggle(): void {
+            LunarTimerState.toggleStartPause()
+        }
+
+        function reset(): void {
+            LunarTimerState.reset()
         }
     }
 

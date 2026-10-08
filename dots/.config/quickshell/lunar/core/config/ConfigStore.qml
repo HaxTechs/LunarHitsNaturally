@@ -142,6 +142,14 @@ Singleton {
         configAdapter.ui.showWosd = !!value
     }
 
+    function setCaffeineEnabled(value) {
+        configAdapter.ui.caffeineEnabled = !!value
+    }
+
+    function setNightLightEnabled(value) {
+        configAdapter.ui.nightLightEnabled = !!value
+    }
+
     function reload() {
         configFile.reload()
     }
@@ -207,6 +215,8 @@ Singleton {
             property JsonObject ui: JsonObject {
                 property bool toggleIcons: true
                 property bool showWosd: true
+                property bool caffeineEnabled: false
+                property bool nightLightEnabled: false
             }
         }
     }
