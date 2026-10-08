@@ -115,7 +115,7 @@ Rectangle {
 
             ShellIcon {
                 anchors.centerIn: parent
-                iconName: "process-working-symbolic"
+                iconName: "sync"
                 iconColor: root.iconColor
                 implicitSize: 16
                 RotationAnimation on rotation {

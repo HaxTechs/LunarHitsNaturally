@@ -242,7 +242,7 @@ Item {
 
         ShellIcon {
             Layout.alignment: Qt.AlignHCenter
-            iconName: "edit-find-symbolic"
+            iconName: "search"
             iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.5)
             implicitSize: 42
         }

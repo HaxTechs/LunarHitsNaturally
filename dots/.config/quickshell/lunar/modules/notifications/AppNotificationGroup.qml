@@ -111,7 +111,7 @@ Item {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: root.isExpanded ? "go-up-symbolic" : "go-next-symbolic"
+                        iconName: root.isExpanded ? "expand_less" : "chevron_right"
                         implicitSize: 14
                         iconColor: headerMouse.containsMouse ? Theme.primary : Theme.backgroundForeground
                     }

@@ -29,7 +29,7 @@ PanelWindow {
         {
             id: "clipboard",
             label: "Clipboard",
-            icon: "clipboard",
+            icon: "content_paste",
             action: () => {
                 CommandCenterState.openOnMonitor("clipboard", root.screenMonitorName)
             }
@@ -37,7 +37,7 @@ PanelWindow {
         {
             id: "keybinds",
             label: "Keybinds",
-            icon: "preferences-desktop-keyboard-symbolic",
+            icon: "keyboard",
             action: () => {
                 Quickshell.execDetached(["xdg-open", Paths.hyprKeybindsFile])
             }

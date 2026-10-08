@@ -116,7 +116,7 @@ DynamicShape {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: root.hasNotifications ? "preferences-system-notifications-symbolic" : "preferences-system-notifications-symbolic"
+                        iconName: root.hasNotifications ? "notifications_active" : "notifications"
                         iconColor: Theme.primaryForeground
                         implicitSize: 12
                     }
@@ -161,7 +161,7 @@ DynamicShape {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: "edit-clear-all-symbolic"
+                        iconName: "clear_all"
                         iconColor: Theme.backgroundForeground
                         implicitSize: 14
                     }

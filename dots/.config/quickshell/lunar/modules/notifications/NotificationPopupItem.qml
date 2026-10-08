@@ -133,7 +133,7 @@ Item {
                             visible: !notifData || !notifData.image
                             width: 22
                             height: 22
-                            iconName: (notifData && notifData.appIcon) || "preferences-system-notifications-symbolic"
+                            iconName: (notifData && notifData.appIcon) || "notifications"
                             iconColor: Theme.primary
                         }
                     }

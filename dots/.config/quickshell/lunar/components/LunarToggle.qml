@@ -103,7 +103,7 @@ Switch {
             ShellIcon {
                 anchors.centerIn: parent
                 visible: ConfigStore.options.ui.toggleIcons
-                iconName: root.checked ? "check-symbolic" : root.offIconName
+                iconName: root.checked ? "check" : root.offIconName
                 iconColor: root.checked
                     ? Qt.alpha(Theme.primaryFixed, 0.98)
                     : Qt.alpha(Theme.surfaceVariantForeground, 0.96)

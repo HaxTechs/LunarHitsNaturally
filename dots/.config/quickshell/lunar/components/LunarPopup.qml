@@ -269,7 +269,7 @@ FocusScope {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: "window-close-symbolic"
+                        iconName: "close"
                         implicitSize: 14
                         iconColor: closeMouse.containsMouse ? Theme.primary : Qt.alpha(Theme.backgroundForeground, 0.6)
                     }
@@ -322,7 +322,7 @@ FocusScope {
                 placeholderText: root.inputPlaceholder
                 text: root.inputText
                 isPassword: root.promptType === "password"
-                leadingIcon: root.promptType === "password" ? "dialog-password-symbolic" : "edit-symbolic"
+                leadingIcon: root.promptType === "password" ? "password" : "edit"
                 errorMessage: root.errorMessage
                 enabled: !root.loading
 
@@ -347,7 +347,7 @@ FocusScope {
                 visible: root.loading && root.loadingText !== ""
 
                 ShellIcon {
-                    iconName: "process-working-symbolic"
+                    iconName: "sync"
                     iconColor: Theme.primary
                     implicitSize: 14
                     anchors.verticalCenter: parent.verticalCenter

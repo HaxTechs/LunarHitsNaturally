@@ -34,12 +34,12 @@ Item {
     readonly property string normalizedQuery: root.searchQuery.trim().toLowerCase()
     property string subPage: ""
     readonly property var sectionItems: [
-        { id: "appearance", icon: "appearance-symbolic", label: "Appearance", color: Theme.primary },
-        { id: "interface", icon: "interface-symbolic", label: "Interface", color: Theme.secondary },
-        { id: "notifications", icon: "preferences-system-notifications-symbolic", label: "Notifications", color: Theme.error },
-        { id: "services", icon: "services-symbolic", label: "Services", color: Theme.tertiary },
-        { id: "advanced", icon: "advance-symbolic", label: "Advanced", color: Theme.primaryContainerForeground },
-        { id: "about", icon: "about-symbolic", label: "About", color: Theme.secondaryContainerForeground }
+        { id: "appearance", icon: "palette", label: "Appearance", color: Theme.primary },
+        { id: "interface", icon: "dashboard_customize", label: "Interface", color: Theme.secondary },
+        { id: "notifications", icon: "notifications", label: "Notifications", color: Theme.error },
+        { id: "services", icon: "miscellaneous_services", label: "Services", color: Theme.tertiary },
+        { id: "advanced", icon: "tune", label: "Advanced", color: Theme.primaryContainerForeground },
+        { id: "about", icon: "info", label: "About", color: Theme.secondaryContainerForeground }
     ]
     readonly property var currentSection: {
         for (let i = 0; i < root.sectionItems.length; i++) {
@@ -452,7 +452,7 @@ Item {
                             spacing: 12
 
                             ShellIcon {
-                                iconName: "document-open-recent-symbolic"
+                                iconName: "history"
                                 implicitSize: 18
                                 iconColor: Theme.backgroundForeground
                             }
@@ -465,7 +465,7 @@ Item {
                             }
                             
                             ShellIcon {
-                                iconName: "go-next-symbolic"
+                                iconName: "arrow_forward"
                                 implicitSize: 16
                                 iconColor: Qt.alpha(Theme.backgroundForeground, 0.6)
                             }
@@ -506,7 +506,7 @@ Item {
                     
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: "go-previous-symbolic"
+                        iconName: "arrow_back"
                         implicitSize: 16
                         iconColor: Theme.backgroundForeground
                     }

@@ -14,7 +14,7 @@ Item {
     readonly property var pages: [
         { id: "wallpapers", icon: "wallpaper", label: "Wallpapers" },
         { id: "settings", icon: "settings", label: "Settings" },
-        { id: "clipboard", icon: "clipboard", label: "Clipboard" },
+        { id: "clipboard", icon: "content_paste", label: "Clipboard" },
         { id: "apps", icon: "apps", label: "Apps" }
     ]
     readonly property string currentSearchPlaceholder: {

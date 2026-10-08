@@ -180,8 +180,8 @@ PanelWindow {
                         anchors.centerIn: parent
                         implicitSize: 18
                         iconName: root.timerJustFinished
-                            ? "alarm-symbolic"
-                            : (LunarTimerState.paused ? "media-playback-pause-symbolic" : "alarm-symbolic")
+                            ? "alarm"
+                            : (LunarTimerState.paused ? "pause" : "timer")
                         colorize: true
                         iconColor: root.timerJustFinished
                             ? Theme.errorForeground
@@ -264,7 +264,7 @@ PanelWindow {
                         ShellIcon {
                             anchors.centerIn: parent
                             implicitSize: 15
-                            iconName: LunarTimerState.running ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"
+                            iconName: LunarTimerState.running ? "pause" : "play_arrow"
                             colorize: true
                             iconColor: pauseHover.hovered ? Theme.primary : Theme.surfaceForeground
                         }
@@ -293,7 +293,7 @@ PanelWindow {
                         ShellIcon {
                             anchors.centerIn: parent
                             implicitSize: 14
-                            iconName: "process-stop-symbolic"
+                            iconName: "stop"
                             colorize: true
                             iconColor: resetHover.hovered ? Theme.error : Theme.surfaceForeground
                         }

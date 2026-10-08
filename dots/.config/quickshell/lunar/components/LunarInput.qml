@@ -129,7 +129,7 @@ FocusScope {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: root.revealPassword ? "view-hidden-symbolic" : "view-visible-symbolic"
+                        iconName: root.revealPassword ? "visibility_off" : "visibility"
                         implicitSize: 14
                         iconColor: eyeMouse.containsMouse ? Theme.primary : Qt.alpha(Theme.backgroundForeground, 0.6)
                     }
@@ -156,7 +156,7 @@ FocusScope {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: "edit-clear-symbolic"
+                        iconName: "clear"
                         implicitSize: 12
                         iconColor: clearMouse.containsMouse ? Theme.primary : Qt.alpha(Theme.backgroundForeground, 0.6)
                     }

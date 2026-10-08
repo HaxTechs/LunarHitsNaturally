@@ -256,8 +256,8 @@ DynamicShape {
                     ShellIcon {
                         Layout.alignment: Qt.AlignVCenter
                         iconName: ControlCenterState.wifiConnected
-                            ? "network-wireless-signal-excellent-symbolic"
-                            : "network-wireless-offline-symbolic"
+                            ? "wifi"
+                            : "wifi_off"
                         iconColor: ControlCenterState.wifiConnected ? root.connectedTint : Qt.alpha(Theme.surfaceVariantForeground, 0.6)
                         implicitSize: 15
                     }
@@ -292,8 +292,8 @@ DynamicShape {
                     ShellIcon {
                         Layout.alignment: Qt.AlignVCenter
                         iconName: ControlCenterState.bluetoothConnected
-                            ? "bluetooth-active-symbolic"
-                            : "bluetooth-disabled-symbolic"
+                            ? "bluetooth_connected"
+                            : "bluetooth_disabled"
                         iconColor: ControlCenterState.bluetoothConnected ? root.connectedTint : Qt.alpha(Theme.surfaceVariantForeground, 0.6)
                         implicitSize: 15
                     }
@@ -322,8 +322,8 @@ DynamicShape {
                 ShellIcon {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: ControlCenterState.muted
-                        ? "audio-volume-muted-symbolic"
-                        : (ControlCenterState.volume > 0.5 ? "audio-volume-high-symbolic" : "audio-volume-medium-symbolic")
+                        ? "volume_off"
+                        : (ControlCenterState.volume > 0.5 ? "volume_up" : "volume_down")
                     iconColor: ControlCenterState.muted ? Theme.error : Theme.surfaceForeground
                     implicitSize: 15
                 }
@@ -341,7 +341,7 @@ DynamicShape {
                 ShellIcon {
                     Layout.alignment: Qt.AlignVCenter
                     visible: ControlCenterState.nightLightEnabled
-                    iconName: "nightlight-symbolic"
+                    iconName: "bedtime"
                     iconColor: "#ffbe6f"
                     implicitSize: 13
                 }
@@ -367,8 +367,8 @@ DynamicShape {
                     weight: root.r1Weights[0]
                     checked: ControlCenterState.wifiConnected
                     iconName: ControlCenterState.wifiConnected
-                        ? "network-wireless-signal-excellent-symbolic"
-                        : "network-wireless-offline-symbolic"
+                        ? "wifi"
+                        : "wifi_off"
                     label: "Wi-Fi"
                     detail: ControlCenterState.wifiConnected ? "Connected" : "Disconnected"
                     onTriggered: ControlCenterState.toggleWifi()
@@ -380,8 +380,8 @@ DynamicShape {
                     weight: root.r1Weights[1]
                     checked: ControlCenterState.bluetoothEnabled
                     iconName: ControlCenterState.bluetoothConnected
-                        ? "bluetooth-active-symbolic"
-                        : "bluetooth-disabled-symbolic"
+                        ? "bluetooth_connected"
+                        : "bluetooth_disabled"
                     label: "Bluetooth"
                     detail: root.ellipsize(ControlCenterState.bluetoothName || "Enabled", 18)
                     onTriggered: ControlCenterState.toggleBluetooth()
@@ -411,8 +411,8 @@ DynamicShape {
                     weight: root.r2Weights[0]
                     checked: ControlCenterState.muted
                     iconName: ControlCenterState.muted
-                        ? "audio-volume-muted-symbolic"
-                        : "audio-volume-high-symbolic"
+                        ? "volume_off"
+                        : "volume_up"
                     label: "Mute"
                     detail: ControlCenterState.muted ? "Muted" : "Active"
                     onTriggered: AudioState.toggleMute()
@@ -424,8 +424,8 @@ DynamicShape {
                     weight: root.r2Weights[1]
                     checked: ControlCenterState.darkModeEnabled
                     iconName: ControlCenterState.darkModeEnabled
-                        ? "weather-clear-night-symbolic"
-                        : "weather-clear-symbolic"
+                        ? "dark_mode"
+                        : "light_mode"
                     label: "Dark mode"
                     detail: "Theme"
                     onTriggered: ControlCenterState.toggleDarkMode()
@@ -436,7 +436,7 @@ DynamicShape {
                     spacing: row2.spacing
                     weight: root.r2Weights[2]
                     checked: ControlCenterState.nightLightEnabled
-                    iconName: "nightlight-symbolic"
+                    iconName: "bedtime"
                     label: "Night light"
                     detail: "Warm filter"
                     onTriggered: ControlCenterState.toggleNightLight()
@@ -447,7 +447,7 @@ DynamicShape {
             LunarSlider {
                 width: parent.width
                 trackHeight: 46
-                iconName: "display-brightness-symbolic"
+                iconName: "brightness_medium"
                 value: ControlCenterState.brightness
                 onValueModified: val => ControlCenterState.setBrightness(val)
             }
@@ -455,7 +455,7 @@ DynamicShape {
             LunarSlider {
                 width: parent.width
                 trackHeight: 46
-                iconName: ControlCenterState.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
+                iconName: ControlCenterState.muted ? "volume_off" : "volume_up"
                 value: ControlCenterState.volume
                 onValueModified: val => AudioState.setVolume(val)
             }

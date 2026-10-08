@@ -162,7 +162,7 @@ DynamicShape {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: root.hasNotes ? "document-edit-symbolic" : "list-add-symbolic"
+                        iconName: root.hasNotes ? "edit" : "add"
                         iconColor: Theme.primaryForeground
                         implicitSize: 12
                     }
@@ -214,7 +214,7 @@ DynamicShape {
 
                     ShellIcon {
                         anchors.centerIn: parent
-                        iconName: "edit-delete-symbolic"
+                        iconName: "delete"
                         iconColor: Theme.error
                         implicitSize: 14
                     }
@@ -375,7 +375,7 @@ DynamicShape {
 
                                             ShellIcon {
                                                 anchors.centerIn: parent
-                                                iconName: "check-symbolic"
+                                                iconName: "check"
                                                 implicitSize: 12
                                                 iconColor: Theme.primaryForeground
                                                 opacity: delegateItem.checked ? 1 : 0
@@ -415,14 +415,14 @@ DynamicShape {
                                             renderType: Text.NativeRendering
                                             maximumLineCount: delegateItem.expanded ? 999 : 2
                                             elide: delegateItem.expanded ? Text.ElideNone : Text.ElideRight
-
+ 
                                             Behavior on opacity { NumberAnimation { duration: 200 } }
                                         }
 
                                         ShellIcon {
                                             Layout.alignment: Qt.AlignTop
                                             implicitSize: 14
-                                            iconName: "edit-copy-symbolic"
+                                            iconName: "content_copy"
                                             iconColor: copyArea.containsMouse ? Theme.primary : Qt.alpha(Theme.primary, 0.7)
 
                                             Behavior on iconColor { ColorAnimation { duration: 150 } }

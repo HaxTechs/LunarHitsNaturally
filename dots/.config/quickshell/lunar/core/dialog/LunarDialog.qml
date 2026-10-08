@@ -46,7 +46,7 @@ Singleton {
         show({
             title: options.title || "Notice",
             description: options.description || "",
-            icon: options.icon || "dialog-information-symbolic",
+            icon: options.icon || "info",
             promptType: "default",
             buttons: [
                 { id: "ok", text: options.okText || "OK", role: "primary", isDefault: true }
@@ -62,7 +62,7 @@ Singleton {
         show({
             title: options.title || "Input Required",
             description: options.description || "",
-            icon: options.icon || "edit-symbolic",
+            icon: options.icon || "edit",
             promptType: "input",
             inputPlaceholder: options.placeholder || "Type here...",
             inputText: options.defaultValue || "",
@@ -82,7 +82,7 @@ Singleton {
         show({
             title: options.title || "Authentication Required",
             description: options.description || "Enter your password to continue.",
-            icon: options.icon || "dialog-password-symbolic",
+            icon: options.icon || "password",
             promptType: "password",
             inputPlaceholder: options.placeholder || "Enter password...",
             inputText: "",

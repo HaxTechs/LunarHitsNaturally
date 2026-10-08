@@ -81,7 +81,7 @@ FocusScope {
 
         ShellIcon {
             anchors.centerIn: parent
-            iconName: "list-add-symbolic"
+            iconName: "add"
             implicitSize: 16
             iconColor: root.active ? Theme.primaryForeground : Theme.outline
             rotation: root.active ? 180 : 0

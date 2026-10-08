@@ -171,7 +171,7 @@ Item {
                         }
 
                         ShellIcon {
-                            iconName: "go-next"
+                            iconName: "chevron_right"
                             iconColor: Qt.alpha(Theme.surfaceVariantForeground, 0.9)
                             implicitSize: 16
                         }
@@ -309,7 +309,7 @@ Item {
 
             ShellIcon {
                 anchors.centerIn: parent
-                iconName: "color-picker"
+                iconName: "colorize"
                 iconColor: root.picking
                     ? root.contrastForeground(Theme.tertiary)
                     : root.customColor.length > 0

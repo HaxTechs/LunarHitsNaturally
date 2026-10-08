@@ -43,8 +43,8 @@ Item {
         "heart"
     ]
     readonly property var wallModeItems: [
-        { id: "static", icon: "image-x-generic", label: "Static Walls" },
-        { id: "video", icon: "video-x-generic", label: "Live Walls" }
+        { id: "static", icon: "image", label: "Static Walls" },
+        { id: "video", icon: "movie", label: "Live Walls" }
     ]
     readonly property string normalizedQuery: root.searchQuery.trim().toLowerCase()
     readonly property var filteredWalls: WallpaperLibraryState.wallpapers.filter(entry => root.matchesFilters(entry))
