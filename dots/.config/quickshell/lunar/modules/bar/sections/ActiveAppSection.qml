@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 
 import "../../../components/nav"
+import "../../../components/progress"
 import "../../.."
 import "../../../theme"
 
@@ -54,11 +55,14 @@ Item {
         cached: true
     }
 
-    Rectangle {
+    ProgressPillSurface {
         id: cardSurface
         anchors.fill: parent
         radius: root.cardRadius
-        color: Qt.alpha(Theme.primarySoft, 0.28)
+        active: SystemProgressState.active
+        completed: SystemProgressState.completed
+        indeterminate: SystemProgressState.indeterminate
+        progress: SystemProgressState.progress
     }
 
     RowLayout {
@@ -94,14 +98,25 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: root.identifierText
-                color: Theme.surfaceForeground
-                opacity: 0.74
+                text: SystemProgressState.active
+                    ? (SystemProgressState.completed
+                        ? "✓ Complete"
+                        : (SystemProgressState.indeterminate
+                            ? (SystemProgressState.title + (SystemProgressState.detail ? (" • " + SystemProgressState.detail) : ""))
+                            : (SystemProgressState.title + " • " + Math.round(SystemProgressState.progress * 100) + "%")))
+                    : root.identifierText
+                color: SystemProgressState.active ? Theme.primary : Theme.surfaceForeground
+                opacity: SystemProgressState.active ? 0.95 : 0.74
                 font.pixelSize: 10
+                font.weight: SystemProgressState.active ? Font.Medium : Font.Normal
                 elide: Text.ElideRight
                 wrapMode: Text.NoWrap
                 renderType: Text.NativeRendering
+
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+                Behavior on color { ColorAnimation { duration: 250 } }
             }
         }
     }
 }
+
