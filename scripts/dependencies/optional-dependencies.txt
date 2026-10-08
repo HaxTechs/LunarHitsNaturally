@@ -29,6 +29,7 @@
 # example-package-name-1
 # example-package-name-2
 # ttf-jetbrains-mono-nerd
+# ttf-material-symbols-variable
 
 # Note: Lines starting with # are comments and will be ignored
 # Only uncomment and add packages you actually want installed

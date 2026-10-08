@@ -38,6 +38,7 @@ declare -A ESSENTIAL_DEPS=(
     ["sddm"]="Display manager"
     ["konsole"]="Dolphin terminal integration"
     ["ttf-jetbrains-mono-nerd"]="Font for kitty"
+    ["ttf-material-symbols-variable"]="Material Symbols variable icon font (Google)"
     ["starship"]="Shell prompt"
     ["fish"]="Command line shell"
     ["hyprpm"]="Hyprland Plugins setup"
@@ -57,7 +58,7 @@ get_essential_deps() {
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
                 "cliphist" "qt5-wayland" "qt6-wayland" "qt5ct" "qt6ct" "xdg-user-dirs"
                 "xdg-desktop-portal-gtk" "xdg-desktop-portal-kde"
-                "polkit-kde-agent" "sddm" "konsole" "ttf-jetbrains-mono-nerd" "starship" "fish" "hyprpm"
+                "polkit-kde-agent" "sddm" "konsole" "ttf-jetbrains-mono-nerd" "ttf-material-symbols-variable" "starship" "fish" "hyprpm"
             )
             ;;
         "fedora")
