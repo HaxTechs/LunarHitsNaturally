@@ -42,6 +42,11 @@ Singleton {
         source: "../assets/fonts/material/flex/RobotoFlex-VariableFont.ttf"
     }
 
+    FontLoader {
+        id: materialSymbolsRounded
+        source: "../assets/fonts/material/MaterialSymbolsRounded.ttf"
+    }
+
     readonly property string wosdRoundelayRegularFamily: wosdRoundelayRegular.name || ""
     readonly property string wosdRoundelayBoldFamily: wosdRoundelayBold.name || wosdRoundelayRegularFamily
     readonly property string wosdLokanovaRegularFamily: wosdLokanovaRegular.name || ""
@@ -49,6 +54,7 @@ Singleton {
     readonly property string wosdLokanovaSemiBoldFamily: wosdLokanovaSemiBold.name || wosdLokanovaMediumFamily
     readonly property string wosdBeonRegularFamily: wosdBeonRegular.name || ""
     readonly property string robotoFlexFamily: robotoFlex.name || ""
+    readonly property string materialSymbolsFamily: materialSymbolsRounded.name || "Material Symbols Rounded"
     // Change this one property to audition workspace OSD fonts globally.
     readonly property string wosdFamily: wosdBeonRegularFamily
 }

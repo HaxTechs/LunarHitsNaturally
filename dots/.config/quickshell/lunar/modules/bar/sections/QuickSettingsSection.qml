@@ -6,6 +6,7 @@ import QtQuick.Layouts
 
 import "../../../components"
 import "../../../components/nav"
+import "../../../components/shapes"
 import "../../.."
 import "../../../theme"
 
@@ -38,12 +39,12 @@ DynamicShape {
     collapsedContentMargins: 0
 
     expandedWidth: 418
-    expandedHeight: 250
+    expandedHeight: 324
     expandedRadius: Variables.radiusPanelLarge
     expandedContentMargins: Variables.spaceLg
 
     // Glassy backdrop blur - matches ClockSection and QuickNoteSection
-    shapeColor: Qt.alpha(Theme.surfaceContainerHigh, 0.45)
+    shapeColor: Qt.alpha(Theme.secondaryContainer, 0.36)
     dropGap: Variables.spaceDshape
     animationDuration: 420
     openEasing: Easing.OutBack
@@ -216,16 +217,16 @@ DynamicShape {
     collapsedContent: Component {
         Item {
             id: collapsedRoot
-            implicitWidth: collapsedRow.implicitWidth + root.surfacePaddingX * 2
-            implicitHeight: collapsedRow.implicitHeight + root.surfacePaddingY * 2
+            implicitWidth: collapsedRow.implicitWidth + (root.surfacePaddingX * 2)
+            implicitHeight: collapsedRow.implicitHeight + (root.surfacePaddingY * 2)
 
             RectangularShadow {
                 anchors.fill: surface
                 radius: surface.radius
-                blur: 6
+                blur: 5
                 spread: 1
                 offset: Qt.vector2d(0, 4)
-                color: Qt.alpha(Theme.shadow, 0.3)
+                color: Qt.alpha(Theme.shadow, 0.22)
                 cached: true
             }
 
@@ -233,59 +234,116 @@ DynamicShape {
                 id: surface
                 anchors.fill: parent
                 radius: root.surfaceRadius
-                color: Qt.alpha(Theme.surfaceContainerHigh, 0.7)
+                color: Qt.alpha(Theme.secondaryContainer, 0.36)
+                border.width: 1
+                border.color: Qt.alpha(Theme.outlineVariant, 0.18)
             }
 
-            Row {
+            RowLayout {
                 id: collapsedRow
-                anchors.centerIn: parent
-                spacing: 6
+                anchors.fill: parent
+                anchors.leftMargin: root.surfacePaddingX + 2
+                anchors.rightMargin: root.surfacePaddingX + 2
+                anchors.topMargin: root.surfacePaddingY
+                anchors.bottomMargin: root.surfacePaddingY
+                spacing: 7
 
-                ShellIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconName: ControlCenterState.wifiConnected
-                        ? "network-wireless-signal-excellent-symbolic"
-                        : "network-wireless-offline-symbolic"
-                    iconColor: ControlCenterState.wifiConnected ? root.connectedTint : Theme.surfaceVariantForeground
-                    implicitSize: 16
+                // 1. Wi-Fi: Icon + Connected Network Name (truncated)
+                RowLayout {
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 4
+
+                    ShellIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        iconName: ControlCenterState.wifiConnected
+                            ? "network-wireless-signal-excellent-symbolic"
+                            : "network-wireless-offline-symbolic"
+                        iconColor: ControlCenterState.wifiConnected ? root.connectedTint : Qt.alpha(Theme.surfaceVariantForeground, 0.6)
+                        implicitSize: 15
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        visible: ControlCenterState.wifiConnected && ControlCenterState.wifiName.length > 0 && ControlCenterState.wifiName !== "Wi-Fi off"
+                        text: root.ellipsize(ControlCenterState.wifiName, 12)
+                        color: root.connectedTint
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                        renderType: Text.NativeRendering
+                    }
                 }
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(64, implicitWidth)
-                    text: root.ellipsize(ControlCenterState.wifiName, 10)
-                    color: ControlCenterState.wifiConnected ? root.connectedTint : Theme.surfaceVariantForeground
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                    renderType: Text.NativeRendering
-                }
-
+                // Divider before Bluetooth
                 Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: ControlCenterState.bluetoothEnabled || ControlCenterState.bluetoothConnected
                     width: 1
-                    height: 13
-                    color: Qt.alpha(Theme.outlineVariant, 0.5)
+                    height: 12
+                    color: Qt.alpha(Theme.outlineVariant, 0.30)
                 }
 
+                // 2. Bluetooth: Icon + Connected Device Name (truncated)
+                RowLayout {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: ControlCenterState.bluetoothEnabled
+                    spacing: 4
+
+                    ShellIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        iconName: ControlCenterState.bluetoothConnected
+                            ? "bluetooth-active-symbolic"
+                            : "bluetooth-disabled-symbolic"
+                        iconColor: ControlCenterState.bluetoothConnected ? root.connectedTint : Qt.alpha(Theme.surfaceVariantForeground, 0.6)
+                        implicitSize: 15
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        visible: ControlCenterState.bluetoothConnected && ControlCenterState.bluetoothName.length > 0 && ControlCenterState.bluetoothName !== "Not connected" && ControlCenterState.bluetoothName !== "Bluetooth off"
+                        text: root.ellipsize(ControlCenterState.bluetoothName, 10)
+                        color: root.connectedTint
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                        renderType: Text.NativeRendering
+                    }
+                }
+
+                // Divider before extra controls
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    width: 1
+                    height: 12
+                    color: Qt.alpha(Theme.outlineVariant, 0.30)
+                }
+
+                // 3. Audio Volume Status Icon
                 ShellIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconName: ControlCenterState.bluetoothConnected
-                        ? "bluetooth-active-symbolic"
-                        : "bluetooth-disabled-symbolic"
-                    iconColor: ControlCenterState.bluetoothConnected ? root.connectedTint : Theme.surfaceVariantForeground
-                    implicitSize: 16
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: ControlCenterState.muted
+                        ? "audio-volume-muted-symbolic"
+                        : (ControlCenterState.volume > 0.5 ? "audio-volume-high-symbolic" : "audio-volume-medium-symbolic")
+                    iconColor: ControlCenterState.muted ? Theme.error : Theme.surfaceForeground
+                    implicitSize: 15
                 }
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(54, implicitWidth)
-                    text: root.ellipsize(ControlCenterState.bluetoothName, 8)
-                    color: ControlCenterState.bluetoothConnected ? root.connectedTint : Theme.surfaceVariantForeground
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                    renderType: Text.NativeRendering
+                // 4. Caffeine Status Icon (shows as icon when active)
+                ShellIcon {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: ControlCenterState.caffeineEnabled
+                    iconName: "caffeine-symbolic"
+                    iconColor: Theme.primary
+                    implicitSize: 13
+                }
+
+                // 5. Night Light Status Icon (shows as icon when active)
+                ShellIcon {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: ControlCenterState.nightLightEnabled
+                    iconName: "nightlight-symbolic"
+                    iconColor: "#ffbe6f"
+                    implicitSize: 13
                 }
             }
         }
@@ -385,13 +443,21 @@ DynamicShape {
                 }
             }
 
-            // Bottom: Standalone Horizontal LunarSlider (Brightness)
+            // Bottom: Standalone Horizontal Sliders (Brightness & Volume)
             LunarSlider {
                 width: parent.width
-                trackHeight: 48
+                trackHeight: 46
                 iconName: "display-brightness-symbolic"
                 value: ControlCenterState.brightness
                 onValueModified: val => ControlCenterState.setBrightness(val)
+            }
+
+            LunarSlider {
+                width: parent.width
+                trackHeight: 46
+                iconName: ControlCenterState.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
+                value: ControlCenterState.volume
+                onValueModified: val => AudioState.setVolume(val)
             }
         }
     }
