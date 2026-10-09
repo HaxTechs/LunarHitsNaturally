@@ -3,10 +3,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
-// Lightweight brightnessctl backend. End-4 additionally supports DDC/CI;
-// this deliberately targets Lunar's local backlight first and reports when no
-// controllable backlight is available.
+import "../config"
+
+// Advanced Display Brightness Controller supporting both internal laptop backlights
+// (via brightnessctl) and external hardware monitors (via DDC/CI / ddcutil).
 Singleton {
     id: root
 
@@ -14,41 +16,86 @@ Singleton {
     property bool ready: false
     property real value: 0.5
     property real pendingValue: value
+    property bool needsWrite: false
+    property bool syncAllMonitors: true
+    property string targetMonitor: "all"
+    property var monitors: []
+    property bool hasBacklight: false
 
-    function clamp(value) {
-        return Math.max(0.01, Math.min(1, value))
+    readonly property string scriptPath: `${Paths.hyprRoot}/scripts/brightness-control.sh`
+
+    function clamp(val) {
+        return Math.max(0.01, Math.min(1.0, val))
     }
 
     function refresh() {
-        readProcess.running = true
+        if (!detectProcess.running) {
+            detectProcess.running = true
+        }
     }
 
-    function setBrightness(value) {
-        if (!root.available)
+    function setBrightness(val, target) {
+        if (!root.available && root.ready)
             return
 
-        root.pendingValue = root.clamp(value)
-        writeProcess.command = ["brightnessctl", "--class", "backlight", "set", `${Math.round(root.pendingValue * 100)}%`, "--quiet"]
+        root.value = root.clamp(val)
+        root.pendingValue = root.value
+        if (target !== undefined && target !== null && target !== "") {
+            root.targetMonitor = target
+        } else {
+            root.targetMonitor = root.syncAllMonitors ? "all" : (Hyprland.focusedMonitor?.name || "all")
+        }
+
+        // Update local monitor representation in root.monitors array
+        let updated = []
+        for (let i = 0; i < root.monitors.length; i++) {
+            let m = Object.assign({}, root.monitors[i])
+            if (root.targetMonitor === "all" || root.targetMonitor === m.name) {
+                m.brightness = Math.round(root.pendingValue * 100)
+            }
+            updated.push(m)
+        }
+        root.monitors = updated
+
+        if (!writeProcess.running) {
+            dispatchWrite()
+        } else {
+            root.needsWrite = true
+        }
+    }
+
+    function setMonitorBrightness(monitorName, val) {
+        setBrightness(val, monitorName)
+    }
+
+    function dispatchWrite() {
+        root.needsWrite = false
+        const pct = Math.round(root.pendingValue * 100)
+        writeProcess.command = [root.scriptPath, "set", `${pct}`, root.targetMonitor]
         writeProcess.running = true
     }
 
     Component.onCompleted: root.refresh()
 
     Process {
-        id: readProcess
-
-        command: ["brightnessctl", "--class", "backlight", "--machine-readable"]
+        id: detectProcess
+        command: [root.scriptPath, "detect"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const line = text.trim().split("\n").find(entry => entry.split(",")[1] === "backlight")
-                const fields = line ? line.split(",") : []
-                const current = Number(fields[2])
-                const maximum = Number(fields[3])
-
-                root.available = Number.isFinite(current) && Number.isFinite(maximum) && maximum > 0
-                root.ready = true
-                if (root.available)
-                    root.value = Math.max(0, Math.min(1, current / maximum))
+                try {
+                    const data = JSON.parse(text.trim())
+                    root.available = !!data.available
+                    root.hasBacklight = !!data.has_backlight
+                    root.monitors = data.monitors || []
+                    if (data.primary_brightness !== undefined) {
+                        root.value = root.clamp(data.primary_brightness / 100.0)
+                        root.pendingValue = root.value
+                    }
+                    root.ready = true
+                } catch (e) {
+                    console.warn("Failed to parse brightness detect output:", e)
+                    root.ready = true
+                }
             }
         }
     }
@@ -56,6 +103,10 @@ Singleton {
     Process {
         id: writeProcess
 
-        onExited: root.refresh()
+        onExited: {
+            if (root.needsWrite) {
+                root.dispatchWrite()
+            }
+        }
     }
 }

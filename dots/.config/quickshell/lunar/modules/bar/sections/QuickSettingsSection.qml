@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
 
 import "../../../components"
 import "../../../components/nav"
@@ -12,6 +14,12 @@ import "../../../theme"
 
 DynamicShape {
     id: root
+
+    property var screenModel: null
+    readonly property var hyprMonitor: screenModel ? Hyprland.monitorFor(screenModel) : null
+    readonly property bool isFocusedMonitor: (hyprMonitor && Hyprland.focusedMonitor)
+        ? (hyprMonitor.id === Hyprland.focusedMonitor.id)
+        : (screenModel === Quickshell.screens[0])
 
     property bool showMoreControls: true
 
@@ -63,6 +71,11 @@ DynamicShape {
         function onActiveShapeChanged() {
             if (PopupState.activeShape !== "quick-settings")
                 root.close()
+        }
+
+        function onShapeRequested(shape) {
+            if (shape === "quick-settings" && root.isFocusedMonitor)
+                root.toggle()
         }
     }
 

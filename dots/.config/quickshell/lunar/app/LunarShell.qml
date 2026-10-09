@@ -174,6 +174,26 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "lunar.quick-settings"
+
+        function toggle(): void {
+            PopupState.request("quick-settings")
+        }
+
+        function open(): void {
+            if (PopupState.activeShape !== "quick-settings") {
+                PopupState.request("quick-settings")
+            }
+        }
+
+        function close(): void {
+            if (PopupState.activeShape === "quick-settings") {
+                PopupState.close()
+            }
+        }
+    }
+
+    IpcHandler {
         target: "lunar.dialog"
 
         function confirm(jsonOptions: string): void {

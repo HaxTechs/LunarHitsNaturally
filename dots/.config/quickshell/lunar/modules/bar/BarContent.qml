@@ -123,6 +123,7 @@ Item {
 
             QuickSettingsSection {
                 id: quickSettingsSection
+                screenModel: root.screenModel
                 anchorX: clockSection.x - Variables.spaceSm
 
                 Behavior on anchorX {

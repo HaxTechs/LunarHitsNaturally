@@ -9,8 +9,13 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    property PwNode sink: Pipewire.defaultAudioSink
-    property PwNode source: Pipewire.defaultAudioSource
+    PwObjectTracker {
+        id: tracker
+        objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
+    }
+
+    readonly property PwNode sink: Pipewire.defaultAudioSink
+    readonly property PwNode source: Pipewire.defaultAudioSource
     readonly property bool ready: Pipewire.ready && !!sink
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property real microphoneVolume: source?.audio?.volume ?? 0

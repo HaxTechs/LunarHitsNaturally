@@ -337,6 +337,87 @@ Flickable {
             }
         }
 
+        // ─── Group 4: Hardware Display Brightness ─────────────────────────────
+        SettingsGroup {
+            visible: root.groupVisible(["brightness", "display", "monitor", "screen", "hardware", "ddc", "backlight"])
+            title: "Hardware Display Brightness"
+            subtitle: "Physical hardware backlight control via DDC/CI and kernel backlight."
+
+            SettingsRow {
+                label: "Synchronize all displays"
+                description: "Keep all connected physical monitors at the same hardware brightness level."
+
+                LunarToggle {
+                    checked: BrightnessState.syncAllMonitors
+                    onToggled: BrightnessState.syncAllMonitors = checked
+                }
+            }
+
+            Repeater {
+                model: BrightnessState.monitors
+
+                delegate: ColumnLayout {
+                    id: monCol
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        ShellIcon {
+                            iconName: "desktop_windows"
+                            implicitSize: 18
+                            iconColor: Theme.primary
+                        }
+
+                        Text {
+                            text: monCol.modelData.model || monCol.modelData.name
+                            color: Theme.backgroundForeground
+                            font.pixelSize: 13
+                            font.weight: Font.SemiBold
+                        }
+
+                        Rectangle {
+                            implicitHeight: 20
+                            implicitWidth: portText.implicitWidth + 12
+                            radius: 10
+                            color: Qt.alpha(Theme.surfaceContainerHighest, 0.6)
+
+                            Text {
+                                id: portText
+                                anchors.centerIn: parent
+                                text: `${monCol.modelData.name} (I2C Bus ${monCol.modelData.bus})`
+                                color: Qt.alpha(Theme.backgroundForeground, 0.7)
+                                font.pixelSize: 10
+                                font.weight: Font.Medium
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: `${monCol.modelData.brightness}%`
+                            color: Theme.primary
+                            font.pixelSize: 13
+                            font.weight: Font.Bold
+                        }
+                    }
+
+                    LunarSlider {
+                        Layout.fillWidth: true
+                        trackHeight: 38
+                        from: 0.01
+                        to: 1.0
+                        value: (monCol.modelData.brightness || 50) / 100.0
+                        iconName: "brightness_medium"
+                        onValueModified: val => BrightnessState.setMonitorBrightness(monCol.modelData.name, val)
+                    }
+                }
+            }
+        }
+
         // Bottom spacing for floating navigation and search clearance
         Item {
             Layout.fillWidth: true
