@@ -15,6 +15,8 @@ Item {
     required property var notifData
     
     property bool isTopCard: true
+    property int stackIndex: 0
+    property int stackCount: 1
     property bool isStackExpanded: false
     property real targetStackedHeight: 90
     property bool hasStackUnderneath: false
@@ -24,20 +26,49 @@ Item {
 
     Rectangle {
         id: mainRect
-        width: parent.width
+
+        readonly property real targetInset: (!root.isTopCard && !root.isStackExpanded)
+            ? Math.min(root.stackIndex, 3) * 8
+            : 0
+
+        property real horizontalInset: targetInset
+
+        Behavior on horizontalInset {
+            NumberAnimation {
+                duration: 180
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - (horizontalInset * 2)
+
         implicitHeight: (root.isTopCard || root.isStackExpanded)
             ? (contentCol.implicitHeight + 24)
             : root.targetStackedHeight
         height: implicitHeight
-        radius: Variables.radiusPanel
+        radius: (!root.isTopCard && !root.isStackExpanded)
+            ? Math.max(16, Variables.radiusPanel - (root.stackIndex * 2))
+            : Variables.radiusPanel
 
         readonly property bool shouldBeOpaque: root.isTopCard && !root.isStackExpanded && root.hasStackUnderneath
 
-        color: shouldBeOpaque
-            ? Qt.alpha(Theme.surfaceContainerHighest, 0.96)
-            : Qt.alpha(Theme.surfaceContainerHigh, 0.52)
-        border.color: Qt.alpha(Theme.outline, shouldBeOpaque ? 0.28 : 0.20)
-        border.width: 1
+        color: {
+            if (root.isTopCard || root.isStackExpanded) {
+                return shouldBeOpaque
+                    ? Qt.alpha(Theme.surfaceContainerHighest, 0.96)
+                    : Qt.alpha(Theme.surfaceContainerHigh, 0.52);
+            }
+            if (root.stackIndex === 1) {
+                return Qt.alpha(Theme.surfaceContainerHigh, 0.78);
+            }
+            return Qt.alpha(Theme.surfaceContainer, 0.85);
+        }
+
+        border.color: (!root.isTopCard && !root.isStackExpanded)
+            ? "transparent"
+            : Qt.alpha(Theme.outline, shouldBeOpaque ? 0.28 : 0.20)
+        border.width: (!root.isTopCard && !root.isStackExpanded) ? 0 : 1
 
         Behavior on color {
             ColorAnimation {

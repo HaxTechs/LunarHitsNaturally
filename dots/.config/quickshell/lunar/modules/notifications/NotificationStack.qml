@@ -202,6 +202,8 @@ Item {
                             width: parent.width
                             notifData: cardWrapper.modelData
                             isTopCard: cardWrapper.index === 0
+                            stackIndex: cardWrapper.index
+                            stackCount: root.count
                             isStackExpanded: root.isStackExpanded
                             hasStackUnderneath: root.count > 1
                             targetStackedHeight: root.measuredTopCardHeight

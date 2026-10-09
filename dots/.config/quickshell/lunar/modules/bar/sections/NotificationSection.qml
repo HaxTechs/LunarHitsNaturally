@@ -137,7 +137,10 @@ DynamicShape {
 
     content: Component {
         ColumnLayout {
-            anchors.fill: parent
+            width: root.expandedWidth - (root.expandedContentMargins * 2)
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
             spacing: Variables.spaceSm
 
             RowLayout {
