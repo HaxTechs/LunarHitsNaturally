@@ -268,6 +268,8 @@ hl.bind("SUPER + SHIFT + D",            hl.dsp.exec_cmd("~/.config/rofi/launcher
 -- SYSTEM MODS
 -- ============================================================================
 hl.bind("SUPER + SHIFT + A",    hl.dsp.exec_cmd(scripts .. "/switch-animation.sh"))
+hl.bind("SUPER + ALT + L",      function() if layout_cycle then layout_cycle() end end, { description = "Cycle window layout" })
+
 
 -- ============================================================================
 -- KITTY QUICK-ACCESS

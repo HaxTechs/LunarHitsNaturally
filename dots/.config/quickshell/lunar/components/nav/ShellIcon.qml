@@ -9,4 +9,5 @@ LunarIcon {
     // Defaults matching legacy ShellIcon
     color: "white"
     size: 24
+    property alias fill: root.fill
 }

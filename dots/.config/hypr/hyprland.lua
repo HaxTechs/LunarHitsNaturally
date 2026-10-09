@@ -22,6 +22,7 @@ hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 require("hyprland/env")
 require("hyprland/execs")
 require("hyprland/general")
+require("layout")
 require("hyprland/rules")
 require("hyprland/keybinds")
 

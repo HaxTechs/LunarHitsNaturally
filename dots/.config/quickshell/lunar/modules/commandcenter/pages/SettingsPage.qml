@@ -386,10 +386,8 @@ Item {
     Component {
         id: interfaceComponent
 
-        PlaceholderPage {
-            pageTitle: "Interface"
-            pageSubtitle: "This will hold interaction patterns, shell ergonomics, and future interface behaviors."
-            accentColor: Theme.secondary
+        InterfacePage {
+            accentColor: root.currentAccentColor
             searchQuery: root.searchQuery
         }
     }
