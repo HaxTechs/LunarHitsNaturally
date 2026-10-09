@@ -1,138 +1,270 @@
--- ─── Animation Preset Switcher ────────────────────────────────────────────────
--- Add as many presets as you want to the `presets` table.
--- Cycle with SUPER + SHIFT + A — it wraps around automatically.
--- State is persisted to ~/.local/state/hypr/active_anim (just the preset name).
+-- ─── Hyprland Premium Animation System ─────────────────────────────────────────
+-- State is persisted to ~/.local/state/hypr/active_anim.
+-- Managed seamlessly by Lunar Command Center & Hotkey (SUPER + SHIFT + A).
 
 local STATE_FILE = os.getenv("HOME") .. "/.local/state/hypr/active_anim"
 
--- ─── Shared curves ────────────────────────────────────────────────────────────
--- Define curves used across multiple presets once here.
--- Preset-specific curves go inside their own apply() function.
-local function curve_overshot()
-    hl.curve("overshot", { type = "bezier", points = { {0.13, 0.99}, {0.29, 1.10} } })
-end
+-- Ensure animations are globally active
+hl.config({ animations = { enabled = true } })
 
-local function curve_m3()
-    hl.curve("m3-expressive", { type = "bezier", points = { {0.9, 0.9}, {0.1, 1.09} } })
-end
-
--- ─── Preset definitions ───────────────────────────────────────────────────────
--- Each preset has:
---   name    → display name (shown in notify-send)
---   apply() → function that sets curves + animations
-
+-- ─── Preset Definitions ───────────────────────────────────────────────────────
 local presets = {
-
     {
-        name = "Diablo · slide",
+        id = "silk",
+        name = "Fluid Silk",
+        subtitle = "Apple UIKit Spring Physics",
+        badge = "Top Pick",
+        icon = "water_drop",
+        description = "Weighty, organic, velvety deceleration with critically damped settling. Zero cartoon bounce.",
         apply = function()
-            curve_overshot()
-            hl.curve("wind",    { type = "bezier", points = { {0.05, 0.9},  {0.1, 1.05} } })
-            hl.curve("liner",   { type = "bezier", points = { {1, 1},       {1, 1}       } })
-            hl.animation({ leaf = "windows",     enabled = true, speed = 7,  bezier = "wind",     style = "popin" })
-            hl.animation({ leaf = "windowsIn",   enabled = true, speed = 7,  bezier = "overshot", style = "popin" })
-            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 15, bezier = "overshot", style = "popin" })
-            hl.animation({ leaf = "windowsMove", enabled = true, speed = 6,  bezier = "overshot", style = "slide" })
-            hl.animation({ leaf = "workspaces",  enabled = true, speed = 7,  bezier = "overshot", style = "slide" })
-            hl.animation({ leaf = "border",      enabled = true, speed = 1,  bezier = "liner" })
-            hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "liner",    style = "loop" })
+            hl.curve("silk-fluid", { type = "bezier", points = { {0.16, 1.0}, {0.30, 1.0} } })
+            hl.curve("silk-decel", { type = "bezier", points = { {0.05, 0.95}, {0.10, 1.0} } })
+            hl.curve("silk-accel", { type = "bezier", points = { {0.30, 0.0}, {0.80, 0.15} } })
+            hl.curve("liner",      { type = "bezier", points = { {1.0, 1.0}, {1.0, 1.0} } })
+
+            -- Windows
+            hl.animation({ leaf = "windows",     enabled = true, speed = 5.0, bezier = "silk-fluid", style = "popin 90%" })
+            hl.animation({ leaf = "windowsIn",   enabled = true, speed = 5.2, bezier = "silk-decel", style = "popin 88%" })
+            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 4.2, bezier = "silk-accel", style = "popin 92%" })
+            hl.animation({ leaf = "windowsMove", enabled = true, speed = 5.0, bezier = "silk-fluid", style = "slide" })
+
+            -- Layer surfaces (Quickshell popups, command center, notifications)
+            hl.animation({ leaf = "layers",      enabled = true, speed = 4.5, bezier = "silk-fluid", style = "fade" })
+            hl.animation({ leaf = "layersIn",    enabled = true, speed = 4.5, bezier = "silk-decel", style = "popin 90%" })
+            hl.animation({ leaf = "layersOut",   enabled = true, speed = 3.8, bezier = "silk-accel", style = "fade" })
+
+            -- Workspaces
+            hl.animation({ leaf = "workspaces",          enabled = true, speed = 5.5, bezier = "silk-fluid", style = "slide" })
+            hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 4.8, bezier = "silk-decel", style = "slidevert" })
+            hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 3.6, bezier = "silk-accel", style = "slidevert" })
+
+            -- Fades & Borders
+            hl.animation({ leaf = "fade",        enabled = true, speed = 4.0, bezier = "silk-decel" })
+            hl.animation({ leaf = "fadeIn",      enabled = true, speed = 4.0, bezier = "silk-decel" })
+            hl.animation({ leaf = "fadeOut",     enabled = true, speed = 3.5, bezier = "silk-accel" })
+            hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 4.0, bezier = "silk-decel" })
+            hl.animation({ leaf = "fadeShadow",  enabled = true, speed = 4.0, bezier = "silk-decel" })
+            hl.animation({ leaf = "fadeDim",     enabled = true, speed = 4.0, bezier = "silk-decel" })
+            hl.animation({ leaf = "fadeLayers",  enabled = true, speed = 4.0, bezier = "silk-decel" })
+            hl.animation({ leaf = "border",      enabled = true, speed = 1.0, bezier = "liner" })
+            hl.animation({ leaf = "borderangle", enabled = true, speed = 30.0, bezier = "liner", style = "loop" })
         end,
     },
 
     {
-        name = "Diablo · slidevert",
+        id = "m3-expressive",
+        name = "M3 Expressive",
+        subtitle = "Pixel 9 Motion Architecture",
+        badge = "Modern",
+        icon = "motion_photos_auto",
+        description = "Google Material Design motion with a subtle 5% expressive micro-bounce and snappy exit velocity.",
         apply = function()
-            curve_overshot()
-            hl.curve("wind",    { type = "bezier", points = { {0.05, 0.9},  {0.1, 1.05} } })
-            hl.curve("liner",   { type = "bezier", points = { {1, 1},       {1, 1}       } })
-            hl.animation({ leaf = "windows",     enabled = true, speed = 7,  bezier = "wind",     style = "popin" })
-            hl.animation({ leaf = "windowsIn",   enabled = true, speed = 7,  bezier = "overshot", style = "popin" })
-            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 15, bezier = "overshot", style = "popin" })
-            hl.animation({ leaf = "windowsMove", enabled = true, speed = 6,  bezier = "overshot", style = "slide" })
-            hl.animation({ leaf = "workspaces",  enabled = true, speed = 7,  bezier = "overshot", style = "slidevert" })
-            hl.animation({ leaf = "border",      enabled = true, speed = 1,  bezier = "liner" })
-            hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "liner",    style = "loop" })
+            hl.curve("m3-spring", { type = "bezier", points = { {0.18, 0.89}, {0.32, 1.05} } })
+            hl.curve("m3-decel",  { type = "bezier", points = { {0.05, 0.70}, {0.10, 1.0} } })
+            hl.curve("m3-accel",  { type = "bezier", points = { {0.30, 0.0}, {0.80, 0.15} } })
+            hl.curve("liner",     { type = "bezier", points = { {1.0, 1.0}, {1.0, 1.0} } })
+
+            -- Windows
+            hl.animation({ leaf = "windows",     enabled = true, speed = 4.5, bezier = "m3-spring", style = "slide" })
+            hl.animation({ leaf = "windowsIn",   enabled = true, speed = 4.2, bezier = "m3-spring", style = "popin 82%" })
+            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 3.2, bezier = "m3-accel",  style = "popin 90%" })
+            hl.animation({ leaf = "windowsMove", enabled = true, speed = 4.2, bezier = "m3-spring", style = "slide" })
+
+            -- Layers
+            hl.animation({ leaf = "layers",      enabled = true, speed = 4.0, bezier = "m3-decel",  style = "fade" })
+            hl.animation({ leaf = "layersIn",    enabled = true, speed = 3.8, bezier = "m3-spring", style = "popin 85%" })
+            hl.animation({ leaf = "layersOut",   enabled = true, speed = 2.8, bezier = "m3-accel",  style = "fade" })
+
+            -- Workspaces
+            hl.animation({ leaf = "workspaces",          enabled = true, speed = 4.8, bezier = "m3-decel", style = "slide" })
+            hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 3.8, bezier = "m3-decel", style = "slidevert" })
+            hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 2.2, bezier = "m3-accel", style = "slidevert" })
+
+            -- Fades & Borders
+            hl.animation({ leaf = "fade",        enabled = true, speed = 3.5, bezier = "m3-decel" })
+            hl.animation({ leaf = "fadeIn",      enabled = true, speed = 3.5, bezier = "m3-decel" })
+            hl.animation({ leaf = "fadeOut",     enabled = true, speed = 2.8, bezier = "m3-accel" })
+            hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 3.5, bezier = "m3-decel" })
+            hl.animation({ leaf = "fadeShadow",  enabled = true, speed = 3.5, bezier = "m3-decel" })
+            hl.animation({ leaf = "fadeDim",     enabled = true, speed = 3.5, bezier = "m3-decel" })
+            hl.animation({ leaf = "fadeLayers",  enabled = true, speed = 3.5, bezier = "m3-decel" })
+            hl.animation({ leaf = "border",      enabled = true, speed = 1.0, bezier = "liner" })
+            hl.animation({ leaf = "borderangle", enabled = true, speed = 30.0, bezier = "liner", style = "loop" })
         end,
     },
 
     {
-        name = "M3 Expressive · fade",
+        id = "bloom",
+        name = "Bloom",
+        subtitle = "Cinematic Quintic Motion",
+        badge = "144Hz+",
+        icon = "flare",
+        description = "Grand, deliberate ease-out-quint curves where windows bloom smoothly from 78% scale. Built for high-refresh screens.",
         apply = function()
-            curve_m3()
-            hl.animation({ leaf = "windows",    enabled = true, speed = 5, bezier = "m3-expressive", style = "slide" })
-            hl.animation({ leaf = "windowsIn",  enabled = true, speed = 4, bezier = "m3-expressive", style = "popin 30%" })
-            hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "m3-expressive", style = "popin 15%" })
-            hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "m3-expressive", style = "slide" })
-            hl.animation({ leaf = "layers",     enabled = true, speed = 5, bezier = "m3-expressive", style = "fade" })
+            hl.curve("bloom-ease", { type = "bezier", points = { {0.19, 1.0}, {0.22, 1.0} } })
+            hl.curve("bloom-exit", { type = "bezier", points = { {0.25, 1.0}, {0.50, 1.0} } })
+            hl.curve("liner",      { type = "bezier", points = { {1.0, 1.0}, {1.0, 1.0} } })
+
+            -- Windows
+            hl.animation({ leaf = "windows",     enabled = true, speed = 6.2, bezier = "bloom-ease", style = "popin 78%" })
+            hl.animation({ leaf = "windowsIn",   enabled = true, speed = 6.0, bezier = "bloom-ease", style = "popin 80%" })
+            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 4.2, bezier = "bloom-exit", style = "popin 86%" })
+            hl.animation({ leaf = "windowsMove", enabled = true, speed = 5.8, bezier = "bloom-ease", style = "slide" })
+
+            -- Layers
+            hl.animation({ leaf = "layers",      enabled = true, speed = 5.2, bezier = "bloom-ease", style = "fade" })
+            hl.animation({ leaf = "layersIn",    enabled = true, speed = 5.2, bezier = "bloom-ease", style = "popin 82%" })
+            hl.animation({ leaf = "layersOut",   enabled = true, speed = 3.8, bezier = "bloom-exit", style = "fade" })
+
+            -- Workspaces
+            hl.animation({ leaf = "workspaces",          enabled = true, speed = 6.2, bezier = "bloom-ease", style = "slide" })
+            hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 5.5, bezier = "bloom-ease", style = "slidevert" })
+            hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 3.8, bezier = "bloom-exit", style = "slidevert" })
+
+            -- Fades & Borders
+            hl.animation({ leaf = "fade",        enabled = true, speed = 4.8, bezier = "bloom-ease" })
+            hl.animation({ leaf = "fadeIn",      enabled = true, speed = 4.8, bezier = "bloom-ease" })
+            hl.animation({ leaf = "fadeOut",     enabled = true, speed = 3.8, bezier = "bloom-exit" })
+            hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 4.8, bezier = "bloom-ease" })
+            hl.animation({ leaf = "fadeShadow",  enabled = true, speed = 4.8, bezier = "bloom-ease" })
+            hl.animation({ leaf = "fadeDim",     enabled = true, speed = 4.8, bezier = "bloom-ease" })
+            hl.animation({ leaf = "fadeLayers",  enabled = true, speed = 4.8, bezier = "bloom-ease" })
+            hl.animation({ leaf = "border",      enabled = true, speed = 1.0, bezier = "liner" })
+            hl.animation({ leaf = "borderangle", enabled = true, speed = 30.0, bezier = "liner", style = "loop" })
         end,
     },
 
     {
-        name = "Material · emphasised",
+        id = "hyper",
+        name = "Hyper Glide",
+        subtitle = "Ultra-Fast Low Latency",
+        badge = "Snappy",
+        icon = "bolt",
+        description = "Razor-sharp, sub-250ms transitions designed for rapid multitasking and maximum competitive responsiveness.",
         apply = function()
-            hl.curve("emphasizedDecel", { type = "bezier", points = { {0.05, 0.7}, {0.1, 1} } })
-            hl.curve("emphasizedAccel", { type = "bezier", points = { {0.3,  0},   {0.8, 0.15} } })
-            hl.animation({ leaf = "windowsIn",           enabled = true, speed = 3,   bezier = "emphasizedDecel", style = "popin 80%" })
-            hl.animation({ leaf = "windowsOut",          enabled = true, speed = 2,   bezier = "emphasizedDecel", style = "popin 90%" })
-            hl.animation({ leaf = "windowsMove",         enabled = true, speed = 3,   bezier = "emphasizedDecel", style = "slide" })
-            hl.animation({ leaf = "workspaces",          enabled = true, speed = 4,   bezier = "emphasizedDecel", style = "slide" })
-            hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 2.8, bezier = "emphasizedDecel", style = "slidevert" })
-            hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.2, bezier = "emphasizedAccel", style = "slidevert" })
+            hl.curve("hyper-curve", { type = "bezier", points = { {0.10, 1.0}, {0.10, 1.0} } })
+            hl.curve("liner",       { type = "bezier", points = { {1.0, 1.0}, {1.0, 1.0} } })
+
+            -- Windows
+            hl.animation({ leaf = "windows",     enabled = true, speed = 2.8, bezier = "hyper-curve", style = "popin 92%" })
+            hl.animation({ leaf = "windowsIn",   enabled = true, speed = 2.6, bezier = "hyper-curve", style = "popin 92%" })
+            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 1.8, bezier = "hyper-curve", style = "popin 95%" })
+            hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.4, bezier = "hyper-curve", style = "slide" })
+
+            -- Layers
+            hl.animation({ leaf = "layers",      enabled = true, speed = 2.4, bezier = "hyper-curve", style = "fade" })
+            hl.animation({ leaf = "layersIn",    enabled = true, speed = 2.2, bezier = "hyper-curve", style = "popin 92%" })
+            hl.animation({ leaf = "layersOut",   enabled = true, speed = 1.6, bezier = "hyper-curve", style = "fade" })
+
+            -- Workspaces
+            hl.animation({ leaf = "workspaces",          enabled = true, speed = 3.0, bezier = "hyper-curve", style = "slide" })
+            hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 2.5, bezier = "hyper-curve", style = "slidevert" })
+            hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.8, bezier = "hyper-curve", style = "slidevert" })
+
+            -- Fades & Borders
+            hl.animation({ leaf = "fade",        enabled = true, speed = 2.0, bezier = "hyper-curve" })
+            hl.animation({ leaf = "fadeIn",      enabled = true, speed = 2.0, bezier = "hyper-curve" })
+            hl.animation({ leaf = "fadeOut",     enabled = true, speed = 1.6, bezier = "hyper-curve" })
+            hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 2.0, bezier = "hyper-curve" })
+            hl.animation({ leaf = "fadeShadow",  enabled = true, speed = 2.0, bezier = "hyper-curve" })
+            hl.animation({ leaf = "fadeDim",     enabled = true, speed = 2.0, bezier = "hyper-curve" })
+            hl.animation({ leaf = "fadeLayers",  enabled = true, speed = 2.0, bezier = "hyper-curve" })
+            hl.animation({ leaf = "border",      enabled = true, speed = 1.0, bezier = "liner" })
+            hl.animation({ leaf = "borderangle", enabled = true, speed = 30.0, bezier = "liner", style = "loop" })
         end,
     },
 
-    -- ── Add more presets below ──────────────────────────────────────────────
-    -- {
-    --     name = "My new preset",
-    --     apply = function()
-    --         hl.curve("mycurve", { type = "bezier", points = { {0.2, 1}, {0.1, 1} } })
-    --         hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "mycurve", style = "slide" })
-    --     end,
-    -- },
+    {
+        id = "diablo",
+        name = "Diablo Slide",
+        subtitle = "Classic Bouncy Profile",
+        badge = "Classic",
+        icon = "local_fire_department",
+        description = "The legacy Diablo-revamp curves with high overshoot bounce on window popin and slide.",
+        apply = function()
+            hl.curve("default",  { type = "bezier", points = { {0.05, 0.90}, {0.10, 1.05} } })
+            hl.curve("wind",     { type = "bezier", points = { {0.05, 0.90}, {0.10, 1.05} } })
+            hl.curve("overshot", { type = "bezier", points = { {0.13, 0.99}, {0.29, 1.10} } })
+            hl.curve("liner",    { type = "bezier", points = { {1.0, 1.0}, {1.0, 1.0} } })
+
+            hl.animation({ leaf = "windows",     enabled = true, speed = 7.0, bezier = "wind",     style = "popin" })
+            hl.animation({ leaf = "windowsIn",   enabled = true, speed = 7.0, bezier = "overshot", style = "popin" })
+            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 15.0, bezier = "overshot", style = "popin" })
+            hl.animation({ leaf = "windowsMove", enabled = true, speed = 6.0, bezier = "overshot", style = "slide" })
+
+            hl.animation({ leaf = "layers",      enabled = true, speed = 5.0, bezier = "default",  style = "popin" })
+            hl.animation({ leaf = "fadeIn",      enabled = true, speed = 10.0, bezier = "default" })
+            hl.animation({ leaf = "fadeOut",     enabled = true, speed = 10.0, bezier = "default" })
+            hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 10.0, bezier = "default" })
+            hl.animation({ leaf = "fadeShadow",  enabled = true, speed = 10.0, bezier = "default" })
+            hl.animation({ leaf = "fadeDim",     enabled = true, speed = 10.0, bezier = "default" })
+            hl.animation({ leaf = "fadeLayers",  enabled = true, speed = 10.0, bezier = "default" })
+            hl.animation({ leaf = "workspaces",  enabled = true, speed = 7.0, bezier = "overshot", style = "slide" })
+            hl.animation({ leaf = "border",      enabled = true, speed = 1.0, bezier = "liner" })
+            hl.animation({ leaf = "borderangle", enabled = true, speed = 30.0, bezier = "liner",   style = "loop" })
+        end,
+    },
 }
 
--- ─── State helpers ────────────────────────────────────────────────────────────
+-- ─── State Management ─────────────────────────────────────────────────────────
 local function read_state()
     local f = io.open(STATE_FILE, "r")
-    if not f then return presets[1].name end
-    local s = f:read("*l"); f:close()
-    return s
+    if not f then return "silk" end
+    local s = f:read("*l")
+    f:close()
+    if not s or s == "" then return "silk" end
+    return s:gsub("%s+", "")
 end
 
-local function write_state(name)
+local function write_state(id)
     os.execute("mkdir -p " .. os.getenv("HOME") .. "/.local/state/hypr")
     local f = io.open(STATE_FILE, "w")
-    if f then f:write(name); f:close() end
-end
-
-local function find_preset(name)
-    for i, p in ipairs(presets) do
-        if p.name == name then return i end
+    if f then
+        f:write(id .. "\n")
+        f:close()
     end
-    return 1 -- fallback to first if not found
 end
 
--- ─── Apply on load ────────────────────────────────────────────────────────────
-local active_name = read_state()
-local active_idx  = find_preset(active_name)
-presets[active_idx].apply()
+local function find_preset(id)
+    for i, p in ipairs(presets) do
+        if p.id == id or p.name == id then return i end
+    end
+    return 1
+end
 
--- ─── Cycle function (called from keybinds.lua) ────────────────────────────────
--- Exposed as a global so keybinds.lua can call anim_cycle()
+-- ─── Global Lua Interface ─────────────────────────────────────────────────────
+function anim_get()
+    return read_state()
+end
+
+function anim_set(target_id)
+    local idx = find_preset(target_id)
+    local p = presets[idx]
+    if not p then return false end
+
+    p.apply()
+    write_state(p.id)
+    return true
+end
+
 function anim_cycle()
     local current = read_state()
-    local idx     = find_preset(current)
-    local next_idx = (idx % #presets) + 1   -- wraps: 1→2→3→…→N→1
-    local next    = presets[next_idx]
+    local idx = find_preset(current)
+    local next_idx = (idx % #presets) + 1
+    local next_p = presets[next_idx]
 
-    write_state(next.name)
+    next_p.apply()
+    write_state(next_p.id)
 
-    -- Notify so you know which preset just activated
     os.execute(string.format(
-        "notify-send -t 2000 -i preferences-desktop '󰠳 Animation' '%s  (%d/%d)'",
-        next.name, next_idx, #presets
+        "notify-send -t 2000 -i preferences-desktop 'Motion Engine' '%s — %s (%d/%d)' 2>/dev/null || true",
+        next_p.name, next_p.subtitle, next_idx, #presets
     ))
-
-    -- Reload config to pick up the new state
-    hl.dispatch(hl.dsp.exec_cmd("hyprctl reload"))
+    return next_p.id
 end
+
+-- ─── Initialize on Startup ───────────────────────────────────────────────────
+local initial_id = read_state()
+local initial_idx = find_preset(initial_id)
+presets[initial_idx].apply()
+write_state(presets[initial_idx].id)

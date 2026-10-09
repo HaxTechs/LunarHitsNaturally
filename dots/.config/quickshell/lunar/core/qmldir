@@ -12,6 +12,7 @@ singleton ControlCenterState 1.0 controlcenter/ControlCenterState.qml
 singleton DesktopContextState 1.0 desktopcontext/DesktopContextState.qml
 singleton HyprlandWindowState 1.0 state/HyprlandWindowState.qml
 singleton HyprlandLayoutState 1.0 state/HyprlandLayoutState.qml
+singleton HyprlandAnimationState 1.0 state/HyprlandAnimationState.qml
 singleton LunarTimerState 1.0 clocklab/LunarTimerState.qml
 singleton NetworkState 1.0 state/NetworkState.qml
 singleton NightLightState 1.0 state/NightLightState.qml

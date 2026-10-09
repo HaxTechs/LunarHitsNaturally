@@ -31,15 +31,11 @@ require("colors")
 
 -- ─── Decoration & animations ──────────────────────────────────────────────────
 require("decoration")
-require("animations/Diablo-revamp")
-require("hyprland/animations/layers")
+require("active_anim")
 
 -- ─── Monitor & workspace layout ───────────────────────────────────────────────
 require("monitors")
 require("workspaces")
-
--- ─── Active animation switcher ────────────────────────────────────────────────
-require("active_anim")
 
 -- ─── Plugins ──────────────────────────────────────────────────────────────────
 require("hyprland/plugins")

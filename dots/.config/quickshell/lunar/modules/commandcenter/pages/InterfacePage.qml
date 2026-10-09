@@ -139,7 +139,84 @@ Flickable {
             }
         }
 
-        // ─── Group 2: Engine Tuning ───────────────────────────────────────────
+        // ─── Group 2: Window & Layer Motion ───────────────────────────────────
+        SettingsGroup {
+            visible: root.groupVisible(["animation", "animations", "motion", "silk", "expressive", "bloom", "hyper", "diablo", "spring", "bezier"])
+            title: "Motion & Animation Engine"
+            subtitle: "Physics-based curves and timing for window launches, popups, and layer surfaces."
+
+            // Grid of Animation Cards
+            GridLayout {
+                Layout.fillWidth: true
+                columns: width > 580 ? 2 : 1
+                columnSpacing: 12
+                rowSpacing: 10
+
+                Repeater {
+                    model: HyprlandAnimationState.availablePresets
+
+                    delegate: AnimationCard {
+                        id: animCardDelegate
+                        required property var modelData
+                        Layout.fillWidth: true
+                        presetData: animCardDelegate.modelData
+                        selected: HyprlandAnimationState.currentPreset === animCardDelegate.modelData.id
+                        onActivated: HyprlandAnimationState.setPreset(animCardDelegate.modelData.id)
+                    }
+                }
+            }
+
+            // Quick Actions Bar
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 46
+
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 12
+
+                    LunarButton {
+                        text: "Cycle Next Animation"
+                        icon: "motion_photos_auto"
+                        role: "normal"
+                        buttonHeight: 36
+                        onClicked: HyprlandAnimationState.cyclePreset()
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Rectangle {
+                        implicitHeight: 32
+                        implicitWidth: animShortcutRow.implicitWidth + 20
+                        radius: 16
+                        color: Qt.alpha(Theme.surfaceContainerHighest, 0.45)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.outlineSoft, 0.3)
+
+                        RowLayout {
+                            id: animShortcutRow
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            ShellIcon {
+                                iconName: "keyboard"
+                                implicitSize: 16
+                                iconColor: Qt.alpha(Theme.backgroundForeground, 0.6)
+                            }
+
+                            Text {
+                                text: "Hotkey: Super + Shift + A"
+                                color: Qt.alpha(Theme.backgroundForeground, 0.75)
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ─── Group 3: Engine Tuning ───────────────────────────────────────────
         SettingsGroup {
             visible: root.groupVisible(["tuning", "engine", "mfact", "orientation", "columns", "smart split", "preserve split"])
             title: "Layout Engine Tuning"

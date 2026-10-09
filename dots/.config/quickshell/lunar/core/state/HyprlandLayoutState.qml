@@ -136,6 +136,7 @@ Singleton {
         id: stateFile
         path: root.stateFilePath
         watchChanges: true
+        onFileChanged: stateFile.reload()
         onLoaded: root.syncStateText(text())
         onTextChanged: if (loaded) root.syncStateText(text())
     }
