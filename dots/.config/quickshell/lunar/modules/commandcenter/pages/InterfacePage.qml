@@ -68,11 +68,11 @@ Flickable {
             title: "Window Tiling Layout"
             subtitle: "Select the active tiling engine for Hyprland workspaces."
 
-            // Grid of Layout Cards
+            // Grid of Layout Cards (3x2 Architecture)
             GridLayout {
                 Layout.fillWidth: true
-                columns: width > 580 ? 2 : 1
-                columnSpacing: 12
+                columns: width > 420 ? 3 : 2
+                columnSpacing: 10
                 rowSpacing: 10
 
                 Repeater {
@@ -81,8 +81,10 @@ Flickable {
                     delegate: LayoutCard {
                         id: cardDelegate
                         required property var modelData
+                        required property int index
                         Layout.fillWidth: true
                         layoutData: cardDelegate.modelData
+                        cardIndex: cardDelegate.index + 1
                         selected: HyprlandLayoutState.currentLayout === cardDelegate.modelData.id
                         onActivated: HyprlandLayoutState.setLayout(cardDelegate.modelData.id)
                     }

@@ -15,7 +15,7 @@ Item {
     id: root
 
     property string searchQuery: ""
-    property string sectionId: "appearance"
+    property string sectionId: CommandCenterState.currentSettingsSection || "appearance"
 
     readonly property var barOptions: ConfigStore.options.bar
     readonly property var clockOptions: ConfigStore.options.clock
@@ -87,6 +87,7 @@ Item {
         backgroundVerticalPadding: 5
         onItemRequested: itemId => {
             root.sectionId = itemId
+            CommandCenterState.currentSettingsSection = itemId
             root.subPage = ""
         }
     }

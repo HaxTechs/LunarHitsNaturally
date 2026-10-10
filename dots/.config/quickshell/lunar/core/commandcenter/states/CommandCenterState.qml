@@ -12,6 +12,7 @@ Singleton {
     readonly property string filePath: "/tmp/lunar-command-center.state"
     property bool visible: false
     property string currentPage: "wallpapers"
+    property string currentSettingsSection: "interface"
     property string targetMonitorName: ""
     property string searchQuery: ""
     property bool searchActive: false
@@ -116,7 +117,13 @@ Singleton {
         target: "commandCenter"
 
         function open(pageId: string): void {
-            root.open(pageId)
+            if (pageId && pageId.includes(":")) {
+                const parts = pageId.split(":")
+                root.currentSettingsSection = parts[1]
+                root.open(parts[0])
+            } else {
+                root.open(pageId)
+            }
         }
 
         function close(): void {
