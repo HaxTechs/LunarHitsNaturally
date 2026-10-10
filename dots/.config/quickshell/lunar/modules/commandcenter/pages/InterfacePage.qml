@@ -71,6 +71,8 @@ Flickable {
             // Grid of Layout Cards (3x2 Architecture)
             GridLayout {
                 Layout.fillWidth: true
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
                 columns: width > 420 ? 3 : 2
                 columnSpacing: 10
                 rowSpacing: 10
@@ -94,6 +96,8 @@ Flickable {
             // Quick Actions Bar
             Item {
                 Layout.fillWidth: true
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
                 Layout.preferredHeight: 46
 
                 RowLayout {

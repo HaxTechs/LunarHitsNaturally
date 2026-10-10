@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 
 import "../../../theme"
 
@@ -35,9 +34,9 @@ Rectangle {
             ? Qt.alpha(Theme.surfaceContainerHigh, 0.6)
             : Qt.alpha(Theme.surfaceContainerLow, 0.5))
 
-    border.width: root.selected ? 0 : 1
+    border.width: root.selected ? 1.5 : 1
     border.color: root.selected
-        ? "transparent"
+        ? Theme.primary
         : (mouseArea.containsMouse
             ? Qt.alpha(Theme.outline, 0.5)
             : Qt.alpha(Theme.outlineSoft, 0.25))
@@ -51,19 +50,6 @@ Rectangle {
             duration: 160
             easing.type: Easing.OutCubic
         }
-    }
-
-    // Glowing drop shadow when selected (radiating evenly around card)
-    RectangularShadow {
-        visible: root.selected
-        anchors.fill: parent
-        radius: root.radius
-        blur: 28
-        spread: 0
-        offset: Qt.vector2d(0, 0)
-        color: Qt.alpha(Theme.primary, 0.5)
-        cached: true
-        z: -1
     }
 
     MouseArea {
