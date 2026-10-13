@@ -328,7 +328,7 @@ Flickable {
                             text: "Lua Native"
                             color: Theme.secondary
                             font.pixelSize: 12
-                            font.weight: Font.SemiBold
+                            font.weight: Font.DemiBold
                         }
                     }
                 }
@@ -361,7 +361,7 @@ Flickable {
                             text: "Deck Active"
                             color: Theme.primary
                             font.pixelSize: 12
-                            font.weight: Font.SemiBold
+                            font.weight: Font.DemiBold
                         }
                     }
                 }
@@ -476,7 +476,7 @@ Flickable {
                                 text: monCol.shortModel
                                 color: Theme.backgroundForeground
                                 font.pixelSize: 12
-                                font.weight: Font.SemiBold
+                                font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                             }
 

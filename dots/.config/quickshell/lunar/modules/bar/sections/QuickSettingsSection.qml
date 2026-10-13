@@ -22,6 +22,7 @@ DynamicShape {
         : (screenModel === Quickshell.screens[0])
 
     property bool showMoreControls: true
+    property bool powerMenuOpen: false
 
     readonly property int surfacePaddingX: 7
     readonly property int surfacePaddingY: 3
@@ -53,9 +54,14 @@ DynamicShape {
     collapsedContentMargins: 0
 
     expandedWidth: 346
-    expandedHeight: 256
+    expandedHeight: root.powerMenuOpen ? 354 : 288
     expandedRadius: Variables.radiusPanelLarge
     expandedContentMargins: 14
+
+    onExpandedHeightChanged: {
+        if (PopupState.activeShape === "quick-settings")
+            PopupState.activeExtraHeight = root.expandedHeight + root.dropGap
+    }
 
     // Glassy backdrop blur - matches ClockSection and QuickNoteSection
     shapeColor: Qt.alpha(Theme.secondaryContainer, 0.36)
@@ -67,6 +73,7 @@ DynamicShape {
     onOpened: PopupState.open("quick-settings", root.anchorX, root.expandedHeight + root.dropGap)
     onClosed: {
         root.showMoreControls = false
+        root.powerMenuOpen = false
         if (PopupState.activeShape === "quick-settings")
             PopupState.close()
     }
@@ -265,8 +272,6 @@ DynamicShape {
         }
     }
 
-
-
     // Collapsed Content (Bar Pill)
     collapsedContent: Component {
         Item {
@@ -413,7 +418,217 @@ DynamicShape {
             anchors.fill: parent
             spacing: 9
 
-            // Compact Cards Section
+            // ─── Top Utility Header & Power Menu Section ──────────────────────
+            Column {
+                width: parent.width
+                spacing: 8
+
+                Item {
+                    width: parent.width
+                    height: 30
+
+                    // Left: Settings Button -> Opens Command Center on Settings Page
+                    Rectangle {
+                        id: settingsBtn
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: 30
+                        width: settingsBtnRow.implicitWidth + 20
+                        radius: 10
+                        color: settingsMouse.containsMouse
+                            ? Qt.alpha(Theme.secondaryContainer, 0.88)
+                            : Qt.alpha(Theme.surfaceContainerHighest, 0.68)
+                        scale: settingsMouse.pressed ? 0.94 : (settingsMouse.containsMouse ? 1.03 : 1.0)
+
+                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
+
+                        MouseArea {
+                            id: settingsMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const monName = root.hyprMonitor?.name || ""
+                                root.close()
+                                CommandCenterState.openOnMonitor("settings", monName)
+                            }
+                        }
+
+                        Row {
+                            id: settingsBtnRow
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            ShellIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                iconName: "settings"
+                                implicitSize: 15
+                                fill: settingsMouse.containsMouse ? 1.0 : 0.0
+                                iconColor: settingsMouse.containsMouse
+                                    ? Theme.secondaryContainerForeground
+                                    : Theme.backgroundForeground
+                                rotation: settingsMouse.containsMouse ? 45 : 0
+
+                                Behavior on rotation {
+                                    NumberAnimation { duration: 220; easing.type: Easing.OutBack }
+                                }
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Settings"
+                                color: settingsMouse.containsMouse
+                                    ? Theme.secondaryContainerForeground
+                                    : Theme.backgroundForeground
+                                font.pixelSize: 11
+                                font.weight: Font.SemiBold
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+
+                    // Right: Power / IO Button -> Toggles Inline Power Menu
+                    Rectangle {
+                        id: powerBtn
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 30
+                        height: 30
+                        radius: 15
+                        color: root.powerMenuOpen
+                            ? Theme.error
+                            : (powerMouse.containsMouse
+                                ? Qt.alpha(Theme.errorContainer, 0.88)
+                                : Qt.alpha(Theme.errorContainer, 0.52))
+                        scale: powerMouse.pressed ? 0.92 : (powerMouse.containsMouse ? 1.05 : 1.0)
+
+                        Behavior on color { ColorAnimation { duration: 160 } }
+                        Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
+
+                        MouseArea {
+                            id: powerMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.powerMenuOpen = !root.powerMenuOpen
+                        }
+
+                        ShellIcon {
+                            anchors.centerIn: parent
+                            iconName: "power_settings_new"
+                            implicitSize: 16
+                            iconColor: root.powerMenuOpen
+                                ? Theme.errorForeground
+                                : Theme.error
+                        }
+                    }
+                }
+
+                // Expandable Power Menu Tray
+                Item {
+                    width: parent.width
+                    height: root.powerMenuOpen ? 58 : 0
+                    opacity: root.powerMenuOpen ? 1.0 : 0.0
+                    visible: height > 0
+                    clip: true
+
+                    Behavior on height {
+                        NumberAnimation {
+                            duration: 280
+                            easing.type: Easing.OutBack
+                            easing.overshoot: 1.08
+                        }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 16
+                        color: Qt.alpha(Theme.surfaceContainerLowest, 0.58)
+
+                        Row {
+                            id: pwrRow
+                            anchors.centerIn: parent
+                            spacing: 6
+                            readonly property real btnWidth: Math.floor((parent.width - 12 - (3 * spacing)) / 4)
+
+                            Repeater {
+                                model: [
+                                    { icon: "lock", label: "Lock", cmd: "pidof hyprlock || hyprlock", destructive: false },
+                                    { icon: "bedtime", label: "Sleep", cmd: "systemctl suspend || loginctl suspend", destructive: false },
+                                    { icon: "restart_alt", label: "Reboot", cmd: "systemctl reboot || loginctl reboot", destructive: false },
+                                    { icon: "power_settings_new", label: "Shut down", cmd: "systemctl poweroff || loginctl poweroff", destructive: true }
+                                ]
+
+                                delegate: Rectangle {
+                                    id: pwrBtn
+                                    required property var modelData
+                                    width: pwrRow.btnWidth
+                                    height: 46
+                                    radius: 12
+                                    color: pwrMouse.containsMouse
+                                        ? (pwrBtn.modelData.destructive ? Theme.error : Qt.alpha(Theme.surfaceContainerHighest, 0.92))
+                                        : (pwrBtn.modelData.destructive ? Qt.alpha(Theme.errorContainer, 0.55) : Qt.alpha(Theme.surfaceContainerHigh, 0.6))
+                                    border.width: 0
+                                    scale: pwrMouse.pressed ? 0.94 : (pwrMouse.containsMouse ? 1.03 : 1.0)
+
+                                    Behavior on color { ColorAnimation { duration: 150 } }
+                                    Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
+
+                                    MouseArea {
+                                        id: pwrMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            root.close()
+                                            Quickshell.execDetached(["sh", "-c", pwrBtn.modelData.cmd])
+                                        }
+                                    }
+
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 2
+
+                                        ShellIcon {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            iconName: pwrBtn.modelData.icon
+                                            implicitSize: 16
+                                            fill: pwrMouse.containsMouse ? 1.0 : 0.0
+                                            iconColor: pwrBtn.modelData.destructive
+                                                ? (pwrMouse.containsMouse ? Theme.errorForeground : Theme.error)
+                                                : Theme.backgroundForeground
+                                        }
+
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: pwrBtn.modelData.label
+                                            color: pwrBtn.modelData.destructive
+                                                ? (pwrMouse.containsMouse ? Theme.errorForeground : Theme.error)
+                                                : Qt.alpha(Theme.backgroundForeground, 0.85)
+                                            font.pixelSize: 10
+                                            font.weight: Font.Medium
+                                            renderType: Text.NativeRendering
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Subtle separator line between Header/Power section and Cards
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Qt.alpha(Theme.outlineVariant, 0.22)
+                }
+            }
+
+            // ─── Compact Cards Section ────────────────────────────────────────
             Column {
                 width: parent.width
                 spacing: 7
@@ -513,10 +728,11 @@ DynamicShape {
                 }
             }
 
-            // Bottom: Standalone Horizontal Sliders (Brightness & Volume)
+            // ─── Bottom: Standalone Horizontal Sliders (-6px height) ──────────
             LunarSlider {
                 width: parent.width
-                trackHeight: 46
+                trackHeight: 40
+                thumbSize: 28
                 iconName: "brightness_medium"
                 value: ControlCenterState.brightness
                 onValueModified: val => ControlCenterState.setBrightness(val)
@@ -524,7 +740,8 @@ DynamicShape {
 
             LunarSlider {
                 width: parent.width
-                trackHeight: 46
+                trackHeight: 40
+                thumbSize: 28
                 iconName: ControlCenterState.muted ? "volume_off" : "volume_up"
                 value: ControlCenterState.volume
                 onValueModified: val => AudioState.setVolume(val)

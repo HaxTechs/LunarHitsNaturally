@@ -109,7 +109,7 @@ Rectangle {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round(parent.height * 0.48)
+                        Layout.fillHeight: true
                         radius: 4
                         color: root.inactivePaneColor
                     }
