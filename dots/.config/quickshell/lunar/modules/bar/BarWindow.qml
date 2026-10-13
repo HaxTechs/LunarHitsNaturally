@@ -30,7 +30,7 @@ PanelWindow {
 
     readonly property bool autoHideEnabled: barOptions.autoHide ?? false
     property bool barRevealed: true
-    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== "" || NotificationState.popups.length > 0
+    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== "" || NotificationState.popups.length > 0 || content.trayExpanded
 
     Timer {
         id: hideTimer
@@ -210,6 +210,15 @@ PanelWindow {
         height: notifStack.count > 0 ? Math.max(160, notifStack.targetHeight + root.collapsedHeight + 36) : 0
     }
 
+    Item {
+        id: trayPopupMaskItem
+        x: content.x + content.trayPopupLocalX
+        anchors.top: root.anchoredToBottom ? undefined : parent.top
+        anchors.bottom: root.anchoredToBottom ? parent.bottom : undefined
+        width: content.trayPopupWidth
+        height: content.trayPopupOpen ? (content.y + content.trayPopupHeight) : 0
+    }
+
     mask: Region {
         Region {
             item: PopupState.activeShape !== ""
@@ -221,6 +230,10 @@ PanelWindow {
 
         Region {
             item: notifStack.count > 0 ? notificationMaskItem : null
+        }
+
+        Region {
+            item: content.trayPopupOpen ? trayPopupMaskItem : null
         }
     }
 }

@@ -50,6 +50,12 @@ Item {
     implicitWidth: root.verticalMode ? BarMetrics.sideThickness : shell.implicitWidth
     implicitHeight: shell.implicitHeight
 
+    readonly property bool trayExpanded: !root.verticalMode && systemTraySection.expanded
+    readonly property bool trayPopupOpen: !root.verticalMode && systemTraySection.popupActive
+    readonly property real trayPopupLocalX: shell.contentLeftPadding + systemTraySection.x + systemTraySection.popupX - 16
+    readonly property real trayPopupWidth: systemTraySection.popupWidth + 32
+    readonly property real trayPopupHeight: root.height + systemTraySection.popupHeight + 36
+
     BarShapeSurface {
         id: shell
         anchors.fill: parent
@@ -115,6 +121,20 @@ Item {
                 anchors.centerIn: parent
                 screenModel: root.screenModel
                 verticalMode: false
+            }
+
+            SystemTraySection {
+                id: systemTraySection
+                screenModel: root.screenModel
+                anchorX: workspaceSection.x + workspaceSection.width + Variables.spaceSm
+                maxAvailableWidth: Math.max(88, quickSettingsSection.x - quickSettingsSection.collapsedWidth - (workspaceSection.x + workspaceSection.width + (Variables.spaceSm * 2)))
+
+                Behavior on anchorX {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
 
             ClockSection {
