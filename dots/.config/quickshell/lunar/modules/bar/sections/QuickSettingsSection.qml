@@ -679,117 +679,117 @@ DynamicShape {
                         radius: 16
                         color: Qt.alpha(Theme.surfaceContainerLowest, 0.58)
 
-                        RowLayout {
-                            id: pwrRow
-                            anchors.fill: parent
+                    RowLayout {
+                        id: pwrRow
+                        anchors.fill: parent
                             anchors.margins: 6
-                            spacing: Variables.controlSegmentGap
+                        spacing: Variables.controlSegmentGap
 
-                            Repeater {
-                                model: root.powerActions
+                        Repeater {
+                            model: root.powerActions
 
-                                delegate: Item {
-                                    id: pwrBtnContainer
-                                    required property var modelData
-                                    required property int index
+                            delegate: Item {
+                                id: pwrBtnContainer
+                                required property var modelData
+                                required property int index
 
-                                    Layout.fillWidth: true
-                                    Layout.preferredWidth: 1
-                                    Layout.fillHeight: true
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
+                                Layout.fillHeight: true
 
-                                    readonly property bool isSelected: (root.activePowerIndex === index) || pwrMouse.containsMouse
-                                    readonly property bool isFirst: index === 0
-                                    readonly property bool isLast: index === (root.powerActions.length - 1)
+                                readonly property bool isSelected: (root.activePowerIndex === index) || pwrMouse.containsMouse
+                                readonly property bool isFirst: index === 0
+                                readonly property bool isLast: index === (root.powerActions.length - 1)
 
-                                    // Elevate active button so it overlaps neighbor buttons
-                                    z: isSelected ? 10 : 1
+                                // Elevate active button so it overlaps neighbor buttons
+                                z: isSelected ? 10 : 1
 
-                                    // Floating drop shadow under the extruded active button
-                                    RectangularShadow {
-                                        anchors.fill: pwrBtn
-                                        radius: pwrBtn.topLeftRadius
+                                // Floating drop shadow under the extruded active button
+                                RectangularShadow {
+                                    anchors.fill: pwrBtn
+                                    radius: pwrBtn.topLeftRadius
                                         blur: pwrBtnContainer.isSelected ? 16 : 0
                                         spread: pwrBtnContainer.isSelected ? 1 : 0
                                         offset: Qt.vector2d(0, pwrBtnContainer.isSelected ? 6 : 0)
                                         color: Qt.alpha(Theme.shadow, pwrBtnContainer.isSelected ? 0.52 : 0.0)
-                                        opacity: pwrBtnContainer.isSelected ? 1.0 : 0.0
-                                        scale: pwrBtn.scale
-                                        transform: pwrBtn.transform
-                                        cached: true
+                                    opacity: pwrBtnContainer.isSelected ? 1.0 : 0.0
+                                    scale: pwrBtn.scale
+                                    transform: pwrBtn.transform
+                                    cached: true
 
-                                        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                                        Behavior on blur { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                    Behavior on blur { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                }
+
+                                // Centered extruded button body: stays in place and expands outward cleanly
+                                Rectangle {
+                                    id: pwrBtn
+                                    anchors.fill: parent
+
+                                    scale: pwrMouse.pressed ? 0.95 : (pwrBtnContainer.isSelected ? 1.08 : 1.0)
+                                    transform: Translate {
+                                        y: pwrBtnContainer.isSelected ? 0 : 0
+                                        Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 } }
                                     }
 
-                                    // Extruded floating button body: expands outward and upward when active
-                                    Rectangle {
-                                        id: pwrBtn
+                                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 } }
+
+                                    // Asymmetric Inner Corner Style:
+                                    // Outer edges of first/last items use rounded 13px radius; inner edges use 5px radius.
+                                    // Active/hovered item morphs to rounded 13px on all 4 corners.
+                                    topLeftRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isFirst ? 13 : 5
+                                    bottomLeftRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isFirst ? 13 : 5
+                                    topRightRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isLast ? 13 : 5
+                                    bottomRightRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isLast ? 13 : 5
+
+                                    Behavior on topLeftRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                    Behavior on bottomLeftRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                    Behavior on topRightRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                    Behavior on bottomRightRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+                                    color: pwrBtnContainer.isSelected
+                                        ? Theme.primary
+                                        : Qt.alpha(Theme.surfaceContainerHigh, 0.68)
+                                    border.width: 0
+
+                                    Behavior on color { ColorAnimation { duration: 150 } }
+
+                                    MouseArea {
+                                        id: pwrMouse
                                         anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onEntered: root.activePowerIndex = pwrBtnContainer.index
+                                        onClicked: root.triggerPowerAction(pwrBtnContainer.index)
+                                    }
 
-                                        scale: pwrMouse.pressed ? 0.94 : (pwrBtnContainer.isSelected ? 1.08 : 1.0)
-                                        transform: Translate {
-                                            y: pwrBtnContainer.isSelected ? -4 : 0
-                                            Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 } }
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 2
+
+                                        ShellIcon {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            iconName: pwrBtnContainer.modelData.icon
+                                            implicitSize: 16
+                                            fill: pwrBtnContainer.isSelected ? 1.0 : 0.0
+                                            iconColor: pwrBtnContainer.isSelected
+                                                ? Theme.primaryForeground
+                                                : Theme.backgroundForeground
+
+                                            Behavior on iconColor { ColorAnimation { duration: 150 } }
                                         }
 
-                                        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 } }
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: pwrBtnContainer.modelData.label
+                                            color: pwrBtnContainer.isSelected
+                                                ? Theme.primaryForeground
+                                                : Qt.alpha(Theme.backgroundForeground, 0.85)
+                                            font.pixelSize: 10
+                                            font.weight: pwrBtnContainer.isSelected ? Font.DemiBold : Font.Medium
+                                            renderType: Text.NativeRendering
 
-                                        // Asymmetric Inner Corner Style:
-                                        // Outer edges of first/last items use rounded 13px radius; inner edges use 5px radius.
-                                        // Active/hovered item morphs to rounded 13px on all 4 corners.
-                                        topLeftRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isFirst ? 13 : 5
-                                        bottomLeftRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isFirst ? 13 : 5
-                                        topRightRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isLast ? 13 : 5
-                                        bottomRightRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isLast ? 13 : 5
-
-                                        Behavior on topLeftRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                        Behavior on bottomLeftRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                        Behavior on topRightRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                        Behavior on bottomRightRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-
-                                        color: pwrBtnContainer.isSelected
-                                            ? Theme.primary
-                                            : Qt.alpha(Theme.surfaceContainerHigh, 0.68)
-                                        border.width: 0
-
-                                        Behavior on color { ColorAnimation { duration: 150 } }
-
-                                        MouseArea {
-                                            id: pwrMouse
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onEntered: root.activePowerIndex = pwrBtnContainer.index
-                                            onClicked: root.triggerPowerAction(pwrBtnContainer.index)
-                                        }
-
-                                        Column {
-                                            anchors.centerIn: parent
-                                            spacing: 2
-
-                                            ShellIcon {
-                                                anchors.horizontalCenter: parent.horizontalCenter
-                                                iconName: pwrBtnContainer.modelData.icon
-                                                implicitSize: 16
-                                                fill: pwrBtnContainer.isSelected ? 1.0 : 0.0
-                                                iconColor: pwrBtnContainer.isSelected
-                                                    ? Theme.primaryForeground
-                                                    : Theme.backgroundForeground
-
-                                                Behavior on iconColor { ColorAnimation { duration: 150 } }
-                                            }
-
-                                            Text {
-                                                anchors.horizontalCenter: parent.horizontalCenter
-                                                text: pwrBtnContainer.modelData.label
-                                                color: pwrBtnContainer.isSelected
-                                                    ? Theme.primaryForeground
-                                                    : Qt.alpha(Theme.backgroundForeground, 0.85)
-                                                font.pixelSize: 10
-                                                font.weight: pwrBtnContainer.isSelected ? Font.DemiBold : Font.Medium
-                                                renderType: Text.NativeRendering
-
-                                                Behavior on color { ColorAnimation { duration: 150 } }
+                                            Behavior on color { ColorAnimation { duration: 150 } }
                                             }
                                         }
                                     }
@@ -821,7 +821,9 @@ DynamicShape {
                             ? "wifi"
                             : "wifi_off"
                         label: "Wi-Fi"
-                        detail: ControlCenterState.wifiConnected ? "Connected" : "Disconnected"
+                        detail: ControlCenterState.wifiConnected
+                            ? (ControlCenterState.wifiName || "Connected")
+                            : "Disconnected"
                         onTriggered: ControlCenterState.toggleWifi()
                     }
 
