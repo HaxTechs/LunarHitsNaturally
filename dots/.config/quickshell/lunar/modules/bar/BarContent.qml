@@ -56,6 +56,12 @@ Item {
     readonly property real trayPopupWidth: systemTraySection.popupWidth + 32
     readonly property real trayPopupHeight: root.height + systemTraySection.popupHeight + 36
 
+    readonly property bool workspacePeekOpen: !root.verticalMode && workspaceSection.peekExpanded
+    readonly property bool workspacePeekKeyboardActive: !root.verticalMode && workspaceSection.keyboardPeekMode
+    readonly property real workspacePeekLocalX: shell.contentLeftPadding + workspaceSection.x + workspaceSection.peekLocalX
+    readonly property real workspacePeekWidth: workspaceSection.peekMaskWidth
+    readonly property real workspacePeekHeight: workspaceSection.peekMaskHeight
+
     BarShapeSurface {
         id: shell
         anchors.fill: parent

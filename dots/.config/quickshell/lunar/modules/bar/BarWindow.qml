@@ -30,7 +30,7 @@ PanelWindow {
 
     readonly property bool autoHideEnabled: barOptions.autoHide ?? false
     property bool barRevealed: true
-    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== "" || NotificationState.popups.length > 0 || content.trayExpanded
+    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== "" || NotificationState.popups.length > 0 || content.trayExpanded || content.workspacePeekOpen
 
     Timer {
         id: hideTimer
@@ -77,7 +77,9 @@ PanelWindow {
     )
 
     WlrLayershell.namespace: "quickshell:bar"
-    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: !visible
+        ? WlrKeyboardFocus.None
+        : (content.workspacePeekOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
 
     anchors {
         top: root.anchoredToLeft || root.anchoredToRight || root.anchoredToTop
@@ -111,9 +113,10 @@ PanelWindow {
     MouseArea {
         anchors.fill: parent
         z: -1
-        enabled: PopupState.activeShape !== ""
+        enabled: PopupState.activeShape !== "" || content.workspacePeekKeyboardActive
         onClicked: {
             PopupState.close()
+            WorkspaceUiState.closePeek()
             DesktopContextState.close()
         }
     }
@@ -170,6 +173,7 @@ PanelWindow {
                 if (PopupState.activeShape !== "") {
                     PopupState.close()
                 }
+                WorkspaceUiState.closePeek()
                 DesktopContextState.close()
             }
         }
@@ -219,9 +223,18 @@ PanelWindow {
         height: content.trayPopupOpen ? (content.y + content.trayPopupHeight) : 0
     }
 
+    Item {
+        id: workspacePeekMaskItem
+        x: content.x + content.workspacePeekLocalX
+        anchors.top: root.anchoredToBottom ? undefined : parent.top
+        anchors.bottom: root.anchoredToBottom ? parent.bottom : undefined
+        width: content.workspacePeekWidth
+        height: content.workspacePeekOpen ? (content.y + content.workspacePeekHeight) : 0
+    }
+
     mask: Region {
         Region {
-            item: PopupState.activeShape !== ""
+            item: (PopupState.activeShape !== "" || content.workspacePeekKeyboardActive)
                 ? fullWindowArea
                 : (root.autoHideEnabled
                     ? (root.barRevealed ? revealedMaskItem : edgeTrigger)
@@ -234,6 +247,10 @@ PanelWindow {
 
         Region {
             item: content.trayPopupOpen ? trayPopupMaskItem : null
+        }
+
+        Region {
+            item: content.workspacePeekOpen ? workspacePeekMaskItem : null
         }
     }
 }

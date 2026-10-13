@@ -134,6 +134,22 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "lunar.workspace-peek"
+
+        function peek(workspaceId: string): void {
+            WorkspaceUiState.togglePeek(parseInt(workspaceId, 10) || 0)
+        }
+
+        function open(workspaceId: string): void {
+            WorkspaceUiState.openPeek(parseInt(workspaceId, 10) || 0)
+        }
+
+        function close(): void {
+            WorkspaceUiState.closePeek()
+        }
+    }
+
+    IpcHandler {
         target: "lunar.bar"
 
         function toggleAutoHide(): void {

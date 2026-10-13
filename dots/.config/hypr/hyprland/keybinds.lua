@@ -113,6 +113,12 @@ for i, key in ipairs(workspaces) do
         "SUPER + SHIFT + " .. key,
         hl.dsp.window.move({ workspace = i })
     )
+
+    -- Peek occupied workspace thumbnail
+    hl.bind(
+        "SUPER + ALT + " .. key,
+        hl.dsp.exec_cmd("qs -c lunar ipc call lunar.workspace-peek peek " .. i)
+    )
 end
 
 -- Numpad
