@@ -17,12 +17,80 @@ DynamicShape {
 
     property var screenModel: null
     readonly property var hyprMonitor: screenModel ? Hyprland.monitorFor(screenModel) : null
-    readonly property bool isFocusedMonitor: (hyprMonitor && Hyprland.focusedMonitor)
-        ? (hyprMonitor.id === Hyprland.focusedMonitor.id)
-        : (screenModel === Quickshell.screens[0])
+    readonly property bool isFocusedMonitor: {
+        if (!screenModel) return true
+        const focusedName = Hyprland.focusedMonitor?.name || ""
+        if (hyprMonitor && focusedName) return hyprMonitor.name === focusedName
+        if (screenModel.name && focusedName) return screenModel.name === focusedName
+        return Quickshell.screens.length > 0 ? (screenModel === Quickshell.screens[0]) : true
+    }
 
     property bool showMoreControls: true
     property bool powerMenuOpen: false
+    property int activePowerIndex: 0
+
+    readonly property var powerActions: [
+        {
+            icon: "lock",
+            label: "Lock",
+            cmd: "pidof hyprlock || hyprlock",
+            destructive: false,
+            confirm: false
+        },
+        {
+            icon: "bedtime",
+            label: "Sleep",
+            cmd: "systemctl suspend || loginctl suspend",
+            destructive: false,
+            confirm: false
+        },
+        {
+            icon: "restart_alt",
+            label: "Reboot",
+            cmd: "systemctl reboot || loginctl reboot",
+            destructive: false,
+            confirm: true,
+            confirmTitle: "Restart System",
+            confirmDesc: "Are you sure you want to restart your computer?",
+            confirmText: "Restart"
+        },
+        {
+            icon: "power_settings_new",
+            label: "Shut down",
+            cmd: "systemctl poweroff || loginctl poweroff",
+            destructive: true,
+            confirm: true,
+            confirmTitle: "Shut Down",
+            confirmDesc: "Are you sure you want to shut down your computer?",
+            confirmText: "Shut Down"
+        }
+    ]
+
+    function triggerPowerAction(index) {
+        if (index < 0 || index >= root.powerActions.length) return
+        const action = root.powerActions[index]
+        root.close()
+        if (action.confirm) {
+            LunarDialog.confirm({
+                title: action.confirmTitle,
+                description: action.confirmDesc,
+                icon: action.icon,
+                confirmText: action.confirmText,
+                cancelText: "Cancel",
+                destructive: action.destructive,
+                onAccepted: () => {
+                    Quickshell.execDetached(["sh", "-c", action.cmd])
+                }
+            })
+        } else {
+            Quickshell.execDetached(["sh", "-c", action.cmd])
+        }
+    }
+
+    onPowerMenuOpenChanged: {
+        if (powerMenuOpen)
+            root.activePowerIndex = 0
+    }
 
     readonly property int surfacePaddingX: 7
     readonly property int surfacePaddingY: 3
@@ -54,7 +122,7 @@ DynamicShape {
     collapsedContentMargins: 0
 
     expandedWidth: 346
-    expandedHeight: root.powerMenuOpen ? 354 : 288
+    expandedHeight: root.powerMenuOpen ? 336 : 282
     expandedRadius: Variables.radiusPanelLarge
     expandedContentMargins: 14
 
@@ -82,13 +150,18 @@ DynamicShape {
         target: PopupState
 
         function onActiveShapeChanged() {
-            if (PopupState.activeShape !== "quick-settings")
+            if (PopupState.activeShape !== "quick-settings" && PopupState.activeShape !== "quick-settings:power")
                 root.close()
         }
 
         function onShapeRequested(shape) {
-            if (shape === "quick-settings" && root.isFocusedMonitor)
+            if (shape === "quick-settings" && root.isFocusedMonitor) {
                 root.toggle()
+            } else if (shape === "quick-settings:power" && root.isFocusedMonitor) {
+                if (!root.expanded)
+                    root.open()
+                root.powerMenuOpen = true
+            }
         }
     }
 
@@ -298,6 +371,12 @@ DynamicShape {
                 border.color: Qt.alpha(Theme.outlineVariant, 0.18)
             }
 
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.toggle()
+            }
+
             RowLayout {
                 id: collapsedRow
                 anchors.fill: parent
@@ -482,7 +561,7 @@ DynamicShape {
                                     ? Theme.secondaryContainerForeground
                                     : Theme.backgroundForeground
                                 font.pixelSize: 11
-                                font.weight: Font.SemiBold
+                                font.weight: Font.DemiBold
                                 renderType: Text.NativeRendering
                             }
                         }
@@ -511,7 +590,13 @@ DynamicShape {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.powerMenuOpen = !root.powerMenuOpen
+                            onClicked: {
+                                root.powerMenuOpen = !root.powerMenuOpen
+                                if (root.powerMenuOpen) {
+                                    root.activePowerIndex = 0
+                                    powerFocusScope.forceActiveFocus()
+                                }
+                            }
                         }
 
                         ShellIcon {
@@ -525,13 +610,58 @@ DynamicShape {
                     }
                 }
 
-                // Expandable Power Menu Tray
-                Item {
+                // Expandable Power Menu Tray (Asymmetric Inner Corner Style + Extruded Hover/Active State)
+                FocusScope {
+                    id: powerFocusScope
                     width: parent.width
                     height: root.powerMenuOpen ? 58 : 0
                     opacity: root.powerMenuOpen ? 1.0 : 0.0
                     visible: height > 0
-                    clip: true
+                    clip: !root.powerMenuOpen || height < 56
+                    focus: root.powerMenuOpen
+
+                    onVisibleChanged: {
+                        if (visible && root.powerMenuOpen)
+                            forceActiveFocus()
+                    }
+
+                    Connections {
+                        target: root
+                        function onPowerMenuOpenChanged() {
+                            if (root.powerMenuOpen)
+                                powerFocusScope.forceActiveFocus()
+                        }
+                    }
+
+                    Keys.onPressed: event => {
+                        if (!root.powerMenuOpen) return
+
+                        if (event.key === Qt.Key_Left || event.key === Qt.Key_H || event.key === Qt.Key_Backtab) {
+                            root.activePowerIndex = (root.activePowerIndex + root.powerActions.length - 1) % root.powerActions.length
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L || event.key === Qt.Key_Tab) {
+                            root.activePowerIndex = (root.activePowerIndex + 1) % root.powerActions.length
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_1) {
+                            root.activePowerIndex = 0
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_2) {
+                            root.activePowerIndex = 1
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_3) {
+                            root.activePowerIndex = 2
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_4) {
+                            root.activePowerIndex = 3
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                            root.triggerPowerAction(root.activePowerIndex)
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Escape) {
+                            root.powerMenuOpen = false
+                            event.accepted = true
+                        }
+                    }
 
                     Behavior on height {
                         NumberAnimation {
@@ -549,82 +679,124 @@ DynamicShape {
                         radius: 16
                         color: Qt.alpha(Theme.surfaceContainerLowest, 0.58)
 
-                        Row {
+                        RowLayout {
                             id: pwrRow
-                            anchors.centerIn: parent
-                            spacing: 6
-                            readonly property real btnWidth: Math.floor((parent.width - 12 - (3 * spacing)) / 4)
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            spacing: Variables.controlSegmentGap
 
                             Repeater {
-                                model: [
-                                    { icon: "lock", label: "Lock", cmd: "pidof hyprlock || hyprlock", destructive: false },
-                                    { icon: "bedtime", label: "Sleep", cmd: "systemctl suspend || loginctl suspend", destructive: false },
-                                    { icon: "restart_alt", label: "Reboot", cmd: "systemctl reboot || loginctl reboot", destructive: false },
-                                    { icon: "power_settings_new", label: "Shut down", cmd: "systemctl poweroff || loginctl poweroff", destructive: true }
-                                ]
+                                model: root.powerActions
 
-                                delegate: Rectangle {
-                                    id: pwrBtn
+                                delegate: Item {
+                                    id: pwrBtnContainer
                                     required property var modelData
-                                    width: pwrRow.btnWidth
-                                    height: 46
-                                    radius: 12
-                                    color: pwrMouse.containsMouse
-                                        ? (pwrBtn.modelData.destructive ? Theme.error : Qt.alpha(Theme.surfaceContainerHighest, 0.92))
-                                        : (pwrBtn.modelData.destructive ? Qt.alpha(Theme.errorContainer, 0.55) : Qt.alpha(Theme.surfaceContainerHigh, 0.6))
-                                    border.width: 0
-                                    scale: pwrMouse.pressed ? 0.94 : (pwrMouse.containsMouse ? 1.03 : 1.0)
+                                    required property int index
 
-                                    Behavior on color { ColorAnimation { duration: 150 } }
-                                    Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    Layout.fillHeight: true
 
-                                    MouseArea {
-                                        id: pwrMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            root.close()
-                                            Quickshell.execDetached(["sh", "-c", pwrBtn.modelData.cmd])
-                                        }
+                                    readonly property bool isSelected: (root.activePowerIndex === index) || pwrMouse.containsMouse
+                                    readonly property bool isFirst: index === 0
+                                    readonly property bool isLast: index === (root.powerActions.length - 1)
+
+                                    // Elevate active button so it overlaps neighbor buttons
+                                    z: isSelected ? 10 : 1
+
+                                    // Floating drop shadow under the extruded active button
+                                    RectangularShadow {
+                                        anchors.fill: pwrBtn
+                                        radius: pwrBtn.topLeftRadius
+                                        blur: pwrBtnContainer.isSelected ? 16 : 0
+                                        spread: pwrBtnContainer.isSelected ? 1 : 0
+                                        offset: Qt.vector2d(0, pwrBtnContainer.isSelected ? 6 : 0)
+                                        color: Qt.alpha(Theme.shadow, pwrBtnContainer.isSelected ? 0.52 : 0.0)
+                                        opacity: pwrBtnContainer.isSelected ? 1.0 : 0.0
+                                        scale: pwrBtn.scale
+                                        transform: pwrBtn.transform
+                                        cached: true
+
+                                        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                        Behavior on blur { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                                     }
 
-                                    Column {
-                                        anchors.centerIn: parent
-                                        spacing: 2
+                                    // Extruded floating button body: expands outward and upward when active
+                                    Rectangle {
+                                        id: pwrBtn
+                                        anchors.fill: parent
 
-                                        ShellIcon {
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            iconName: pwrBtn.modelData.icon
-                                            implicitSize: 16
-                                            fill: pwrMouse.containsMouse ? 1.0 : 0.0
-                                            iconColor: pwrBtn.modelData.destructive
-                                                ? (pwrMouse.containsMouse ? Theme.errorForeground : Theme.error)
-                                                : Theme.backgroundForeground
+                                        scale: pwrMouse.pressed ? 0.94 : (pwrBtnContainer.isSelected ? 1.08 : 1.0)
+                                        transform: Translate {
+                                            y: pwrBtnContainer.isSelected ? -4 : 0
+                                            Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 } }
                                         }
 
-                                        Text {
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            text: pwrBtn.modelData.label
-                                            color: pwrBtn.modelData.destructive
-                                                ? (pwrMouse.containsMouse ? Theme.errorForeground : Theme.error)
-                                                : Qt.alpha(Theme.backgroundForeground, 0.85)
-                                            font.pixelSize: 10
-                                            font.weight: Font.Medium
-                                            renderType: Text.NativeRendering
+                                        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 1.15 } }
+
+                                        // Asymmetric Inner Corner Style:
+                                        // Outer edges of first/last items use rounded 13px radius; inner edges use 5px radius.
+                                        // Active/hovered item morphs to rounded 13px on all 4 corners.
+                                        topLeftRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isFirst ? 13 : 5
+                                        bottomLeftRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isFirst ? 13 : 5
+                                        topRightRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isLast ? 13 : 5
+                                        bottomRightRadius: pwrBtnContainer.isSelected || pwrBtnContainer.isLast ? 13 : 5
+
+                                        Behavior on topLeftRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                        Behavior on bottomLeftRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                        Behavior on topRightRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                        Behavior on bottomRightRadius { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+                                        color: pwrBtnContainer.isSelected
+                                            ? Theme.primary
+                                            : Qt.alpha(Theme.surfaceContainerHigh, 0.68)
+                                        border.width: 0
+
+                                        Behavior on color { ColorAnimation { duration: 150 } }
+
+                                        MouseArea {
+                                            id: pwrMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onEntered: root.activePowerIndex = pwrBtnContainer.index
+                                            onClicked: root.triggerPowerAction(pwrBtnContainer.index)
+                                        }
+
+                                        Column {
+                                            anchors.centerIn: parent
+                                            spacing: 2
+
+                                            ShellIcon {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                iconName: pwrBtnContainer.modelData.icon
+                                                implicitSize: 16
+                                                fill: pwrBtnContainer.isSelected ? 1.0 : 0.0
+                                                iconColor: pwrBtnContainer.isSelected
+                                                    ? Theme.primaryForeground
+                                                    : Theme.backgroundForeground
+
+                                                Behavior on iconColor { ColorAnimation { duration: 150 } }
+                                            }
+
+                                            Text {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                text: pwrBtnContainer.modelData.label
+                                                color: pwrBtnContainer.isSelected
+                                                    ? Theme.primaryForeground
+                                                    : Qt.alpha(Theme.backgroundForeground, 0.85)
+                                                font.pixelSize: 10
+                                                font.weight: pwrBtnContainer.isSelected ? Font.DemiBold : Font.Medium
+                                                renderType: Text.NativeRendering
+
+                                                Behavior on color { ColorAnimation { duration: 150 } }
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }
-
-                // Subtle separator line between Header/Power section and Cards
-                Rectangle {
-                    width: parent.width
-                    height: 1
-                    color: Qt.alpha(Theme.outlineVariant, 0.22)
                 }
             }
 

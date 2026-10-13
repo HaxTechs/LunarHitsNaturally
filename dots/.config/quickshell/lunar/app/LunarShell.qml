@@ -207,6 +207,10 @@ ShellRoot {
                 PopupState.close()
             }
         }
+
+        function togglePower(): void {
+            PopupState.request("quick-settings:power")
+        }
     }
 
     IpcHandler {

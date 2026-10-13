@@ -30,7 +30,7 @@ PanelWindow {
 
     readonly property bool autoHideEnabled: barOptions.autoHide ?? false
     property bool barRevealed: true
-    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== "" || NotificationState.popups.length > 0 || content.trayExpanded || content.workspacePeekOpen
+    readonly property bool mustShow: !autoHideEnabled || edgeTriggerHandler.hovered || barHoverHandler.hovered || PopupState.activeShape !== "" || NotificationState.popups.length > 0 || content.trayExpanded || content.workspacePeekOpen || content.powerMenuOpen
 
     Timer {
         id: hideTimer
@@ -79,7 +79,7 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell:bar"
     WlrLayershell.keyboardFocus: !visible
         ? WlrKeyboardFocus.None
-        : (content.workspacePeekOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
+        : ((content.workspacePeekOpen || content.powerMenuOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
 
     anchors {
         top: root.anchoredToLeft || root.anchoredToRight || root.anchoredToTop

@@ -61,6 +61,7 @@ Item {
     readonly property real workspacePeekLocalX: shell.contentLeftPadding + workspaceSection.x + workspaceSection.peekLocalX
     readonly property real workspacePeekWidth: workspaceSection.peekMaskWidth
     readonly property real workspacePeekHeight: workspaceSection.peekMaskHeight
+    readonly property bool powerMenuOpen: !root.verticalMode && quickSettingsSection.expanded && quickSettingsSection.powerMenuOpen
 
     BarShapeSurface {
         id: shell
