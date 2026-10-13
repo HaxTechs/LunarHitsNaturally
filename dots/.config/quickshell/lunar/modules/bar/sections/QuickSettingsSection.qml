@@ -29,6 +29,12 @@ DynamicShape {
     readonly property color activeTileColor: Qt.alpha(Theme.primaryContainer, 0.88)
     readonly property color inactiveTileColor: Qt.alpha(Theme.surfaceContainerHigh, 0.65)
     readonly property color hoverTileColor: Qt.alpha(Theme.surfaceContainerHighest, 0.85)
+    readonly property color activeShapeColor: ControlCenterState.darkModeEnabled
+        ? Theme.primary
+        : Theme.primaryFixedDim
+    readonly property color activeIconColor: ControlCenterState.darkModeEnabled
+        ? Theme.primaryForeground
+        : Theme.primaryFixedForeground
     readonly property color connectedTint: "#77cf9a"
 
     function ellipsize(value, limit) {
@@ -46,10 +52,10 @@ DynamicShape {
     collapsedRadius: root.surfaceRadius
     collapsedContentMargins: 0
 
-    expandedWidth: 418
-    expandedHeight: 324
+    expandedWidth: 346
+    expandedHeight: 256
     expandedRadius: Variables.radiusPanelLarge
-    expandedContentMargins: Variables.spaceLg
+    expandedContentMargins: 14
 
     // Glassy backdrop blur - matches ClockSection and QuickNoteSection
     shapeColor: Qt.alpha(Theme.secondaryContainer, 0.36)
@@ -112,21 +118,22 @@ DynamicShape {
         return [2.0, 3.0, 4.0] // default image layout
     }
 
-    // Expressive Tile Component with Fluid Morphing
+    // Expressive Tile Component with Fluid Morphing & Shaped Icon Badge
     component ExpressiveTile: Item {
         id: tile
 
         required property string iconName
+        property string shapeKey: "circle"
         property string label: ""
         property string detail: ""
         property bool checked: false
         property real weight: 3.0
         property real rowWidth: 290
-        property real spacing: 9
+        property real spacing: 7
         signal triggered()
 
-        height: 74
-        width: Math.max(48, Math.round((tile.rowWidth - 2 * tile.spacing) * (tile.weight / 9.0)))
+        height: 54
+        width: Math.max(46, Math.round((tile.rowWidth - 2 * tile.spacing) * (tile.weight / 9.0)))
 
         Behavior on width {
             NumberAnimation {
@@ -137,13 +144,21 @@ DynamicShape {
         }
 
         readonly property bool isWide: tile.weight >= 3.4
+        property real wideProgress: tile.isWide ? 1.0 : 0.0
+
+        Behavior on wideProgress {
+            NumberAnimation {
+                duration: 240
+                easing.type: Easing.OutCubic
+            }
+        }
 
         Rectangle {
             id: tileSurface
             anchors.fill: parent
             radius: tile.weight >= 3.8
                 ? height / 2
-                : (tile.weight >= 2.8 ? 22 : height / 2)
+                : (tile.weight >= 2.8 ? 18 : height / 2)
             color: tile.checked
                 ? root.activeTileColor
                 : (tileMouse.containsMouse ? root.hoverTileColor : root.inactiveTileColor)
@@ -163,65 +178,89 @@ DynamicShape {
                 onClicked: tile.triggered()
             }
 
-            // Wide Layout: Left Icon + Labels
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 12
-                spacing: 10
+            // Icon Wrapper with bright Circle / Square shape when active
+            Item {
+                id: iconBadge
+                width: 34
+                height: 34
+                anchors.verticalCenter: parent.verticalCenter
+                x: Math.round(10 * tile.wideProgress + ((parent.width - width) / 2) * (1.0 - tile.wideProgress))
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: tile.shapeKey === "square" ? 10 : width / 2
+                    color: root.activeShapeColor
+                    border.width: 0
+                    opacity: tile.checked ? 1.0 : 0.0
+                    scale: tile.checked ? 1.0 : 0.45
+
+                    Behavior on radius {
+                        NumberAnimation {
+                            duration: 220
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 180
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 280
+                            easing.type: Easing.OutBack
+                            easing.overshoot: 1.3
+                        }
+                    }
+                }
+
+                ShellIcon {
+                    anchors.centerIn: parent
+                    iconName: tile.iconName
+                    iconColor: tile.checked ? root.activeIconColor : Theme.backgroundForeground
+                    fill: tile.checked ? 1.0 : 0.0
+                    implicitSize: 17
+
+                    Behavior on iconColor {
+                        ColorAnimation { duration: 160 }
+                    }
+                }
+            }
+
+            // Labels (visible when wide)
+            Column {
+                anchors.left: iconBadge.right
+                anchors.leftMargin: 8
+                anchors.right: parent.right
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 1
                 opacity: tile.isWide ? 1.0 : 0.0
                 visible: opacity > 0
 
                 Behavior on opacity { NumberAnimation { duration: 180 } }
 
-                ShellIcon {
-                    Layout.alignment: Qt.AlignVCenter
-                    iconName: tile.iconName
-                    iconColor: tile.checked ? Theme.primaryContainerForeground : Theme.backgroundForeground
-                    fill: tile.checked ? 1.0 : 0.0
-                    implicitSize: 22
+                Text {
+                    width: parent.width
+                    text: tile.label
+                    color: tile.checked ? Theme.primaryContainerForeground : Theme.backgroundForeground
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    renderType: Text.NativeRendering
                 }
 
-                Column {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 2
-
-                    Text {
-                        width: parent.width
-                        text: tile.label
-                        color: tile.checked ? Theme.primaryContainerForeground : Theme.backgroundForeground
-                        font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                        renderType: Text.NativeRendering
-                    }
-
-                    Text {
-                        width: parent.width
-                        text: tile.detail
-                        color: tile.checked
-                            ? Qt.alpha(Theme.primaryContainerForeground, 0.78)
-                            : Qt.alpha(Theme.surfaceVariantForeground, 0.88)
-                        font.pixelSize: 11
-                        elide: Text.ElideRight
-                        renderType: Text.NativeRendering
-                    }
+                Text {
+                    width: parent.width
+                    text: tile.detail
+                    color: tile.checked
+                        ? Qt.alpha(Theme.primaryContainerForeground, 0.78)
+                        : Qt.alpha(Theme.surfaceVariantForeground, 0.85)
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
+                    renderType: Text.NativeRendering
                 }
-            }
-
-            // Compact / Square / Narrow Layout: Centered Icon
-            ShellIcon {
-                anchors.centerIn: parent
-                iconName: tile.iconName
-                iconColor: tile.checked ? Theme.primaryContainerForeground : Theme.backgroundForeground
-                fill: tile.checked ? 1.0 : 0.0
-                implicitSize: tile.weight >= 2.8 ? 24 : 20
-                opacity: tile.isWide ? 0.0 : 1.0
-                visible: opacity > 0
-
-                Behavior on opacity { NumberAnimation { duration: 180 } }
-                Behavior on iconColor { ColorAnimation { duration: 180 } }
             }
         }
     }
@@ -372,93 +411,105 @@ DynamicShape {
     content: Component {
         Column {
             anchors.fill: parent
-            spacing: 12
+            spacing: 9
 
-            // Row 1: Wi-Fi, Bluetooth, Caffeine
-            Row {
-                id: row1
+            // Compact Cards Section
+            Column {
                 width: parent.width
-                spacing: 9
+                spacing: 7
 
-                ExpressiveTile {
-                    rowWidth: row1.width
-                    spacing: row1.spacing
-                    weight: root.r1Weights[0]
-                    checked: ControlCenterState.wifiConnected
-                    iconName: ControlCenterState.wifiConnected
-                        ? "wifi"
-                        : "wifi_off"
-                    label: "Wi-Fi"
-                    detail: ControlCenterState.wifiConnected ? "Connected" : "Disconnected"
-                    onTriggered: ControlCenterState.toggleWifi()
+                // Row 1: Wi-Fi, Bluetooth, Caffeine
+                Row {
+                    id: row1
+                    width: parent.width
+                    spacing: 7
+
+                    ExpressiveTile {
+                        rowWidth: row1.width
+                        spacing: row1.spacing
+                        weight: root.r1Weights[0]
+                        shapeKey: "circle"
+                        checked: ControlCenterState.wifiConnected
+                        iconName: ControlCenterState.wifiConnected
+                            ? "wifi"
+                            : "wifi_off"
+                        label: "Wi-Fi"
+                        detail: ControlCenterState.wifiConnected ? "Connected" : "Disconnected"
+                        onTriggered: ControlCenterState.toggleWifi()
+                    }
+
+                    ExpressiveTile {
+                        rowWidth: row1.width
+                        spacing: row1.spacing
+                        weight: root.r1Weights[1]
+                        shapeKey: "square"
+                        checked: ControlCenterState.bluetoothEnabled
+                        iconName: ControlCenterState.bluetoothConnected
+                            ? "bluetooth_connected"
+                            : "bluetooth_disabled"
+                        label: "Bluetooth"
+                        detail: root.ellipsize(ControlCenterState.bluetoothName || "Enabled", 18)
+                        onTriggered: ControlCenterState.toggleBluetooth()
+                    }
+
+                    ExpressiveTile {
+                        rowWidth: row1.width
+                        spacing: row1.spacing
+                        weight: root.r1Weights[2]
+                        shapeKey: "square"
+                        checked: ControlCenterState.caffeineEnabled
+                        iconName: "caffeine-symbolic"
+                        label: "Awake"
+                        detail: "Idle inhibit"
+                        onTriggered: ControlCenterState.toggleCaffeine()
+                    }
                 }
 
-                ExpressiveTile {
-                    rowWidth: row1.width
-                    spacing: row1.spacing
-                    weight: root.r1Weights[1]
-                    checked: ControlCenterState.bluetoothEnabled
-                    iconName: ControlCenterState.bluetoothConnected
-                        ? "bluetooth_connected"
-                        : "bluetooth_disabled"
-                    label: "Bluetooth"
-                    detail: root.ellipsize(ControlCenterState.bluetoothName || "Enabled", 18)
-                    onTriggered: ControlCenterState.toggleBluetooth()
-                }
+                // Row 2: Mute/Audio, Dark Mode, Night Light
+                Row {
+                    id: row2
+                    width: parent.width
+                    spacing: 7
 
-                ExpressiveTile {
-                    rowWidth: row1.width
-                    spacing: row1.spacing
-                    weight: root.r1Weights[2]
-                    checked: ControlCenterState.caffeineEnabled
-                    iconName: "caffeine-symbolic"
-                    label: "Awake"
-                    detail: "Idle inhibit"
-                    onTriggered: ControlCenterState.toggleCaffeine()
-                }
-            }
+                    ExpressiveTile {
+                        rowWidth: row2.width
+                        spacing: row2.spacing
+                        weight: root.r2Weights[0]
+                        shapeKey: "circle"
+                        checked: ControlCenterState.muted
+                        iconName: ControlCenterState.muted
+                            ? "volume_off"
+                            : "volume_up"
+                        label: "Mute"
+                        detail: ControlCenterState.muted ? "Muted" : "Active"
+                        onTriggered: AudioState.toggleMute()
+                    }
 
-            // Row 2: Mute/Audio, Dark Mode, Night Light
-            Row {
-                id: row2
-                width: parent.width
-                spacing: 9
+                    ExpressiveTile {
+                        rowWidth: row2.width
+                        spacing: row2.spacing
+                        weight: root.r2Weights[1]
+                        shapeKey: "square"
+                        checked: ControlCenterState.darkModeEnabled
+                        iconName: ControlCenterState.darkModeEnabled
+                            ? "dark_mode"
+                            : "light_mode"
+                        label: "Dark mode"
+                        detail: "Theme"
+                        onTriggered: ControlCenterState.toggleDarkMode()
+                    }
 
-                ExpressiveTile {
-                    rowWidth: row2.width
-                    spacing: row2.spacing
-                    weight: root.r2Weights[0]
-                    checked: ControlCenterState.muted
-                    iconName: ControlCenterState.muted
-                        ? "volume_off"
-                        : "volume_up"
-                    label: "Mute"
-                    detail: ControlCenterState.muted ? "Muted" : "Active"
-                    onTriggered: AudioState.toggleMute()
-                }
-
-                ExpressiveTile {
-                    rowWidth: row2.width
-                    spacing: row2.spacing
-                    weight: root.r2Weights[1]
-                    checked: ControlCenterState.darkModeEnabled
-                    iconName: ControlCenterState.darkModeEnabled
-                        ? "dark_mode"
-                        : "light_mode"
-                    label: "Dark mode"
-                    detail: "Theme"
-                    onTriggered: ControlCenterState.toggleDarkMode()
-                }
-
-                ExpressiveTile {
-                    rowWidth: row2.width
-                    spacing: row2.spacing
-                    weight: root.r2Weights[2]
-                    checked: ControlCenterState.nightLightEnabled
-                    iconName: "bedtime"
-                    label: "Night light"
-                    detail: "Warm filter"
-                    onTriggered: ControlCenterState.toggleNightLight()
+                    ExpressiveTile {
+                        rowWidth: row2.width
+                        spacing: row2.spacing
+                        weight: root.r2Weights[2]
+                        shapeKey: "circle"
+                        checked: ControlCenterState.nightLightEnabled
+                        iconName: "bedtime"
+                        label: "Night light"
+                        detail: "Warm filter"
+                        onTriggered: ControlCenterState.toggleNightLight()
+                    }
                 }
             }
 
