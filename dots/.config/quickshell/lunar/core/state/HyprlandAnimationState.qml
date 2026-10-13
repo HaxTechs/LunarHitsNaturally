@@ -23,6 +23,7 @@ Singleton {
             badge: "Top Pick",
             icon: "water_drop",
             curves: "cubic-bezier(0.16, 1.0, 0.3, 1.0)",
+            controlPoints: [0.16, 1.0, 0.3, 1.0],
             description: "Weighty, organic, velvety deceleration with critically damped settling. Zero cartoon bounce."
         },
         {
@@ -32,6 +33,7 @@ Singleton {
             badge: "Modern",
             icon: "motion_photos_auto",
             curves: "cubic-bezier(0.18, 0.89, 0.32, 1.05)",
+            controlPoints: [0.18, 0.89, 0.32, 1.05],
             description: "Google Material Design motion with a subtle 5% expressive micro-bounce and snappy exit velocity."
         },
         {
@@ -41,6 +43,7 @@ Singleton {
             badge: "144Hz+",
             icon: "flare",
             curves: "cubic-bezier(0.19, 1.0, 0.22, 1.0)",
+            controlPoints: [0.19, 1.0, 0.22, 1.0],
             description: "Grand, deliberate ease-out-quint curves where windows bloom smoothly from 78% scale. Built for high-refresh screens."
         },
         {
@@ -50,6 +53,7 @@ Singleton {
             badge: "Snappy",
             icon: "bolt",
             curves: "cubic-bezier(0.1, 1.0, 0.1, 1.0)",
+            controlPoints: [0.1, 1.0, 0.1, 1.0],
             description: "Razor-sharp, sub-250ms transitions designed for rapid multitasking and maximum competitive responsiveness."
         },
         {
@@ -59,6 +63,7 @@ Singleton {
             badge: "Classic",
             icon: "local_fire_department",
             curves: "cubic-bezier(0.13, 0.99, 0.29, 1.1)",
+            controlPoints: [0.13, 0.99, 0.29, 1.1],
             description: "The legacy Diablo-revamp curves with high overshoot bounce on window popin and slide."
         }
     ]

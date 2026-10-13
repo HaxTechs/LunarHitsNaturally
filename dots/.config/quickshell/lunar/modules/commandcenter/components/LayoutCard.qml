@@ -34,12 +34,8 @@ Rectangle {
             ? Qt.alpha(Theme.surfaceContainerHigh, 0.6)
             : Qt.alpha(Theme.surfaceContainerLow, 0.5))
 
-    border.width: root.selected ? 1.5 : 1
-    border.color: root.selected
-        ? Theme.primary
-        : (mouseArea.containsMouse
-            ? Qt.alpha(Theme.outline, 0.5)
-            : Qt.alpha(Theme.outlineSoft, 0.25))
+    border.width: root.selected ? 1.5 : 0
+    border.color: root.selected ? Theme.primary : "transparent"
 
     scale: mouseArea.pressed ? 0.985 : (mouseArea.containsMouse ? 1.015 : 1.0)
 

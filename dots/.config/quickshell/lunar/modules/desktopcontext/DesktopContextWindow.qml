@@ -433,6 +433,7 @@ PanelWindow {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
                             implicitSize: 16
                             iconName: modelData.icon
+                            fill: root.currentActionIndex === index ? 0.0 : 1.0
                             iconColor: root.currentActionIndex === index
                                 ? Theme.primary
                                 : Qt.alpha(Theme.surfaceForeground, 0.8)

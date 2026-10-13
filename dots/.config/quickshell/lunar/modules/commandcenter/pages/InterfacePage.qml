@@ -98,19 +98,11 @@ Flickable {
                 Layout.fillWidth: true
                 Layout.leftMargin: 6
                 Layout.rightMargin: 6
-                Layout.preferredHeight: 46
+                Layout.preferredHeight: 36
 
                 RowLayout {
                     anchors.fill: parent
                     spacing: 12
-
-                    LunarButton {
-                        text: "Cycle Next Layout"
-                        icon: "swap_horiz"
-                        role: "normal"
-                        buttonHeight: 36
-                        onClicked: HyprlandLayoutState.cycleLayout()
-                    }
 
                     Item { Layout.fillWidth: true }
 
@@ -119,8 +111,6 @@ Flickable {
                         implicitWidth: shortcutRow.implicitWidth + 20
                         radius: 16
                         color: Qt.alpha(Theme.surfaceContainerHighest, 0.45)
-                        border.width: 1
-                        border.color: Qt.alpha(Theme.outlineSoft, 0.3)
 
                         RowLayout {
                             id: shortcutRow
@@ -151,23 +141,53 @@ Flickable {
             title: "Motion & Animation Engine"
             subtitle: "Physics-based curves and timing for window launches, popups, and layer surfaces."
 
-            // Grid of Animation Cards
-            GridLayout {
+            // Grid of Animation Cards (3 on top row, 2 centered on bottom row)
+            ColumnLayout {
+                id: animGridColumn
                 Layout.fillWidth: true
-                columns: width > 580 ? 2 : 1
-                columnSpacing: 12
-                rowSpacing: 10
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
+                spacing: 10
 
-                Repeater {
-                    model: HyprlandAnimationState.availablePresets
+                readonly property real cardWidth: Math.floor((width - 20) / 3)
 
-                    delegate: AnimationCard {
-                        id: animCardDelegate
-                        required property var modelData
-                        Layout.fillWidth: true
-                        presetData: animCardDelegate.modelData
-                        selected: HyprlandAnimationState.currentPreset === animCardDelegate.modelData.id
-                        onActivated: HyprlandAnimationState.setPreset(animCardDelegate.modelData.id)
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+
+                    Repeater {
+                        model: HyprlandAnimationState.availablePresets.slice(0, 3)
+
+                        delegate: AnimationCard {
+                            id: topAnimDelegate
+                            required property var modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            presetData: topAnimDelegate.modelData
+                            cardIndex: topAnimDelegate.index + 1
+                            selected: HyprlandAnimationState.currentPreset === topAnimDelegate.modelData.id
+                            onActivated: HyprlandAnimationState.setPreset(topAnimDelegate.modelData.id)
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: 10
+
+                    Repeater {
+                        model: HyprlandAnimationState.availablePresets.slice(3, 5)
+
+                        delegate: AnimationCard {
+                            id: bottomAnimDelegate
+                            required property var modelData
+                            required property int index
+                            Layout.preferredWidth: animGridColumn.cardWidth
+                            presetData: bottomAnimDelegate.modelData
+                            cardIndex: bottomAnimDelegate.index + 4
+                            selected: HyprlandAnimationState.currentPreset === bottomAnimDelegate.modelData.id
+                            onActivated: HyprlandAnimationState.setPreset(bottomAnimDelegate.modelData.id)
+                        }
                     }
                 }
             }
@@ -175,19 +195,13 @@ Flickable {
             // Quick Actions Bar
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 46
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
+                Layout.preferredHeight: 36
 
                 RowLayout {
                     anchors.fill: parent
                     spacing: 12
-
-                    LunarButton {
-                        text: "Cycle Next Animation"
-                        icon: "motion_photos_auto"
-                        role: "normal"
-                        buttonHeight: 36
-                        onClicked: HyprlandAnimationState.cyclePreset()
-                    }
 
                     Item { Layout.fillWidth: true }
 
@@ -196,8 +210,6 @@ Flickable {
                         implicitWidth: animShortcutRow.implicitWidth + 20
                         radius: 16
                         color: Qt.alpha(Theme.surfaceContainerHighest, 0.45)
-                        border.width: 1
-                        border.color: Qt.alpha(Theme.outlineSoft, 0.3)
 
                         RowLayout {
                             id: animShortcutRow
@@ -232,7 +244,6 @@ Flickable {
             SettingsRow {
                 visible: HyprlandLayoutState.currentLayout === "master" && root.matchesLabels(["orientation", "master"])
                 label: "Master orientation"
-                description: "Position of the primary master window."
 
                 LunarComboBox {
                     Layout.preferredWidth: 156
@@ -245,7 +256,6 @@ Flickable {
             SettingsRow {
                 visible: HyprlandLayoutState.currentLayout === "master" && root.matchesLabels(["master split", "mfact", "ratio"])
                 label: "Master split ratio (%)"
-                description: "Proportion of monitor space reserved for the master window."
 
                 LunarSpinBox {
                     Layout.preferredWidth: 156
@@ -260,7 +270,6 @@ Flickable {
             SettingsRow {
                 visible: HyprlandLayoutState.currentLayout === "scrolling" && root.matchesLabels(["column width", "scrolling"])
                 label: "Column width (%)"
-                description: "Target screen width for each tiled scrolling column."
 
                 LunarSpinBox {
                     Layout.preferredWidth: 156
@@ -275,7 +284,6 @@ Flickable {
             SettingsRow {
                 visible: HyprlandLayoutState.currentLayout === "dwindle" && root.matchesLabels(["preserve split", "dwindle"])
                 label: "Preserve split"
-                description: "Retain window split directions when windows close."
 
                 LunarToggle {
                     checked: HyprlandLayoutState.dwindlePreserveSplit
@@ -286,7 +294,6 @@ Flickable {
             SettingsRow {
                 visible: HyprlandLayoutState.currentLayout === "dwindle" && root.matchesLabels(["smart split", "dwindle"])
                 label: "Smart split"
-                description: "Direct splits based on cursor quadrant rather than active window."
 
                 LunarToggle {
                     checked: HyprlandLayoutState.dwindleSmartSplit
@@ -298,7 +305,6 @@ Flickable {
             SettingsRow {
                 visible: HyprlandLayoutState.currentLayout.startsWith("lua:")
                 label: "Lua Layout Engine"
-                description: "This layout algorithm is computed in real time using Hyprland's native Lua API."
 
                 Rectangle {
                     Layout.preferredWidth: 130
@@ -332,7 +338,6 @@ Flickable {
             SettingsRow {
                 visible: HyprlandLayoutState.currentLayout === "monocle"
                 label: "Monocle Deck Mode"
-                description: "Single window occupies the entire workspace. Cycle through the deck with Alt+Tab or Super+Tab."
 
                 Rectangle {
                     Layout.preferredWidth: 130
@@ -363,7 +368,7 @@ Flickable {
             }
         }
 
-        // ─── Group 3: Window Spacing & Snapping ────────────────────────────────
+        // ─── Group 4: Window Spacing & Snapping ────────────────────────────────
         SettingsGroup {
             visible: root.groupVisible(["snapping", "gaps", "border", "resize"])
             title: "Window Spacing & Snapping"
@@ -372,7 +377,6 @@ Flickable {
             SettingsRow {
                 visible: root.matchesLabels(["inner gaps", "gaps"])
                 label: "Inner window gaps (px)"
-                description: "Spacing between adjacent tiled windows."
 
                 LunarSpinBox {
                     Layout.preferredWidth: 156
@@ -386,7 +390,6 @@ Flickable {
             SettingsRow {
                 visible: root.matchesLabels(["outer gaps", "gaps"])
                 label: "Outer window gaps (px)"
-                description: "Margin between windows and the monitor border."
 
                 LunarSpinBox {
                     Layout.preferredWidth: 156
@@ -400,7 +403,6 @@ Flickable {
             SettingsRow {
                 visible: root.matchesLabels(["resize on border", "border"])
                 label: "Resize on border"
-                description: "Allow resizing windows by dragging anywhere on their outer border."
 
                 LunarToggle {
                     checked: true
@@ -411,7 +413,6 @@ Flickable {
             SettingsRow {
                 visible: root.matchesLabels(["snap", "window snap"])
                 label: "Window edge snapping"
-                description: "Snap floating windows against screen borders and adjacent windows."
 
                 LunarToggle {
                     checked: true
@@ -420,7 +421,7 @@ Flickable {
             }
         }
 
-        // ─── Group 4: Hardware Display Brightness ─────────────────────────────
+        // ─── Group 5: Hardware Display Brightness ─────────────────────────────
         SettingsGroup {
             visible: root.groupVisible(["brightness", "display", "monitor", "screen", "hardware", "ddc", "backlight"])
             title: "Hardware Display Brightness"
@@ -428,7 +429,6 @@ Flickable {
 
             SettingsRow {
                 label: "Synchronize all displays"
-                description: "Keep all connected physical monitors at the same hardware brightness level."
 
                 LunarToggle {
                     checked: BrightnessState.syncAllMonitors
@@ -436,66 +436,76 @@ Flickable {
                 }
             }
 
-            Repeater {
-                model: BrightnessState.monitors
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 12
+                rowSpacing: 12
 
-                delegate: ColumnLayout {
-                    id: monCol
-                    required property var modelData
-                    Layout.fillWidth: true
-                    spacing: 6
+                Repeater {
+                    model: BrightnessState.monitors
 
-                    RowLayout {
+                    delegate: ColumnLayout {
+                        id: monCol
+                        required property var modelData
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: 6
 
-                        ShellIcon {
-                            iconName: "desktop_windows"
-                            implicitSize: 18
-                            iconColor: Theme.primary
+                        readonly property string shortModel: {
+                            const raw = String(monCol.modelData.model || "").trim()
+                            if (!raw)
+                                return monCol.modelData.name || "Display"
+                            const parts = raw.split(":")
+                            if (parts.length >= 2 && parts[1].trim().length > 0)
+                                return parts[1].trim()
+                            return raw
                         }
 
-                        Text {
-                            text: monCol.modelData.model || monCol.modelData.name
-                            color: Theme.backgroundForeground
-                            font.pixelSize: 13
-                            font.weight: Font.SemiBold
-                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
 
-                        Rectangle {
-                            implicitHeight: 20
-                            implicitWidth: portText.implicitWidth + 12
-                            radius: 10
-                            color: Qt.alpha(Theme.surfaceContainerHighest, 0.6)
+                            ShellIcon {
+                                iconName: "desktop_windows"
+                                implicitSize: 16
+                                iconColor: Theme.primary
+                            }
 
                             Text {
-                                id: portText
-                                anchors.centerIn: parent
-                                text: `${monCol.modelData.name} (I2C Bus ${monCol.modelData.bus})`
-                                color: Qt.alpha(Theme.backgroundForeground, 0.7)
-                                font.pixelSize: 10
-                                font.weight: Font.Medium
+                                Layout.fillWidth: true
+                                text: monCol.shortModel
+                                color: Theme.backgroundForeground
+                                font.pixelSize: 12
+                                font.weight: Font.SemiBold
+                                elide: Text.ElideRight
+                            }
+
+                            Rectangle {
+                                implicitHeight: 20
+                                implicitWidth: portText.implicitWidth + 10
+                                radius: 10
+                                color: Qt.alpha(Theme.surfaceContainerHighest, 0.6)
+
+                                Text {
+                                    id: portText
+                                    anchors.centerIn: parent
+                                    text: monCol.modelData.name
+                                    color: Qt.alpha(Theme.backgroundForeground, 0.7)
+                                    font.pixelSize: 10
+                                    font.weight: Font.Medium
+                                }
                             }
                         }
 
-                        Item { Layout.fillWidth: true }
-
-                        Text {
-                            text: `${monCol.modelData.brightness}%`
-                            color: Theme.primary
-                            font.pixelSize: 13
-                            font.weight: Font.Bold
+                        LunarSlider {
+                            Layout.fillWidth: true
+                            trackHeight: 38
+                            from: 0.01
+                            to: 1.0
+                            value: (monCol.modelData.brightness || 50) / 100.0
+                            iconName: "brightness_medium"
+                            onValueModified: val => BrightnessState.setMonitorBrightness(monCol.modelData.name, val)
                         }
-                    }
-
-                    LunarSlider {
-                        Layout.fillWidth: true
-                        trackHeight: 38
-                        from: 0.01
-                        to: 1.0
-                        value: (monCol.modelData.brightness || 50) / 100.0
-                        iconName: "brightness_medium"
-                        onValueModified: val => BrightnessState.setMonitorBrightness(monCol.modelData.name, val)
                     }
                 }
             }
