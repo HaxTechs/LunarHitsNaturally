@@ -24,12 +24,16 @@ Item {
     readonly property int trayCount: root.trayItems.length
 
     readonly property int barHeight: 26
-    readonly property int triangleSize: 26
-    readonly property int iconSlotSize: 22
-    readonly property int iconSize: 16
-    readonly property int drawerSpacing: 4
-    readonly property int drawerPadLeft: 8
-    readonly property int drawerPadRight: 6
+    readonly property int triangleSize: 22
+    readonly property int iconSlotSize: 18
+    readonly property int iconSize: 14
+    readonly property int drawerSpacing: 3
+    readonly property int drawerPadLeft: 5
+    readonly property int drawerPadRight: 2
+
+    // Slightly darker primary color so it stays in the primary palette but stands apart from active workspaces,
+    // shared identically between the arrow shape and its slide-out drawer.
+    readonly property color trayColor: Qt.darker(Theme.primary, 1.36)
 
     property bool triggerHovered: false
     property bool drawerHovered: false
@@ -54,9 +58,9 @@ Item {
 
     readonly property real rawDrawerContentWidth: root.trayCount > 0
         ? (root.drawerPadLeft + root.drawerPadRight + (root.trayCount * root.iconSlotSize) + (Math.max(0, root.trayCount - 1) * root.drawerSpacing))
-        : 34
+        : 28
     readonly property real targetDrawerWidth: root.expanded
-        ? Math.min(Math.max(34, root.maxAvailableWidth - root.triangleSize), root.rawDrawerContentWidth)
+        ? Math.min(Math.max(28, root.maxAvailableWidth - root.triangleSize), root.rawDrawerContentWidth)
         : 0
 
     property real drawerWidth: root.targetDrawerWidth
@@ -153,12 +157,12 @@ Item {
         }
         const cleanedName = root.displayNameForItem(item).toLowerCase().split(" ")[0]
         if (cleanedName.length >= 3 && Hyprland.workspaces) {
-            const clients = HyprlandWindowState.windows || []
+            const clients = HyprlandWindowState.windowList || []
             for (let i = 0; i < clients.length; ++i) {
                 const c = clients[i]
                 const cls = String(c?.class || c?.initialClass || "").toLowerCase()
                 if (cls.indexOf(cleanedName) !== -1 && c.address) {
-                    Hyprland.dispatch(`focuswindow address:${c.address}`)
+                    Hyprland.dispatch(`hl.dsp.focus({ window = "address:${c.address}" })`)
                     break
                 }
             }
@@ -189,10 +193,6 @@ Item {
             "    fi",
             "  fi",
             "done",
-            "if [ \"$killed\" = \"0\" ] && [[ \"$target_id\" =~ ([0-9]{2,}) ]]; then",
-            "  ",
-            "  :",
-            "fi",
             "if [ \"$killed\" = \"0\" ] && [ -n \"$target_clean\" ]; then",
             "  pkill -TERM -i -f \"$target_clean\" 2>/dev/null || true",
             "fi"
@@ -214,228 +214,248 @@ Item {
         }
     }
 
-    // ---- Connected Tray Apps Container (extends behind the flat left back edge of the triangle) ----
+    // ---- Unified Shadowed Container for Drawer + Arrow Cap ----
     Item {
-        id: drawerClip
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        width: root.drawerWidth > 0.5 ? Math.round(root.drawerWidth + 5) : 0
-        height: 22
-        clip: true
-        visible: width > 0
-        z: 1
-
-        Rectangle {
-            id: drawerSurface
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: parent.width + 8
-            topLeftRadius: 9
-            bottomLeftRadius: 9
-            topRightRadius: 0
-            bottomRightRadius: 0
-            color: Qt.alpha(Theme.primaryContainer, 0.56)
-            border.width: 1
-            border.color: Qt.alpha(Theme.primary, 0.68)
+        id: trayVisualBody
+        anchors.fill: parent
+        anchors.margins: -8
+        layer.enabled: true
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: Qt.alpha(Theme.shadow, 0.62)
+            shadowBlur: 0.5
+            shadowVerticalOffset: 3
+            shadowHorizontalOffset: 0
         }
 
-        HoverHandler {
-            id: drawerHover
-            onHoveredChanged: {
-                root.drawerHovered = hovered
-                root.updateHoverState()
-            }
-        }
-
-        Flickable {
-            id: iconsFlick
-            anchors.fill: parent
-            anchors.leftMargin: root.drawerPadLeft
-            anchors.rightMargin: root.drawerPadRight + 5
-            contentWidth: iconsRow.implicitWidth
-            contentHeight: height
-            interactive: contentWidth > width
-            boundsBehavior: Flickable.StopAtBounds
+        // ---- Connected Tray Apps Container (same unified color as the arrow shape) ----
+        Item {
+            id: drawerClip
+            x: 8
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.drawerWidth > 0.5 ? Math.round(root.drawerWidth + 5) : 0
+            height: 20
             clip: true
+            visible: width > 0
+            z: 1
 
-            Row {
-                id: iconsRow
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: root.drawerSpacing
+            Rectangle {
+                id: drawerSurface
+                anchors.fill: parent
+                topLeftRadius: 8
+                bottomLeftRadius: 8
+                topRightRadius: 2
+                bottomRightRadius: 2
+                color: root.trayColor
+            }
 
-                Repeater {
-                    model: ScriptModel {
-                        values: root.trayItems
-                    }
+            HoverHandler {
+                id: drawerHover
+                onHoveredChanged: {
+                    root.drawerHovered = hovered
+                    root.updateHoverState()
+                }
+            }
 
-                    delegate: MouseArea {
-                        id: trayIconSlot
-                        required property SystemTrayItem modelData
-                        required property int index
+            Flickable {
+                id: iconsFlick
+                anchors.fill: parent
+                anchors.leftMargin: root.drawerPadLeft
+                anchors.rightMargin: root.drawerPadRight + 5
+                contentWidth: iconsRow.implicitWidth
+                contentHeight: height
+                interactive: contentWidth > width
+                boundsBehavior: Flickable.StopAtBounds
+                clip: true
 
-                        readonly property bool isCurrentActive: root.activeTrayItem === modelData
+                Row {
+                    id: iconsRow
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: root.drawerSpacing
 
-                        width: root.iconSlotSize
-                        height: root.iconSlotSize
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        cursorShape: Qt.PointingHandCursor
-
-                        onEntered: {
-                            root.activeTrayItem = modelData
-                            const mapped = trayIconSlot.mapToItem(root, trayIconSlot.width / 2, 0)
-                            root.activeIconCenterX = mapped.x
+                    Repeater {
+                        model: ScriptModel {
+                            values: root.trayItems
                         }
 
-                        onClicked: event => {
-                            if (event.button === Qt.LeftButton) {
-                                root.activateTrayItem(modelData)
-                            } else if (event.button === Qt.MiddleButton) {
-                                modelData.secondaryActivate()
-                                root.collapseNow()
-                            } else if (event.button === Qt.RightButton) {
+                        delegate: MouseArea {
+                            id: trayIconSlot
+                            required property SystemTrayItem modelData
+                            required property int index
+
+                            readonly property bool isCurrentActive: root.activeTrayItem === modelData
+
+                            width: root.iconSlotSize
+                            height: root.iconSlotSize
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                            cursorShape: Qt.PointingHandCursor
+
+                            onEntered: {
                                 root.activeTrayItem = modelData
                                 const mapped = trayIconSlot.mapToItem(root, trayIconSlot.width / 2, 0)
                                 root.activeIconCenterX = mapped.x
                             }
-                        }
 
-                        onWheel: wheel => {
-                            const delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
-                            modelData.scroll(delta, wheel.angleDelta.x !== 0)
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 1
-                            radius: 6
-                            color: trayIconSlot.isCurrentActive || trayIconSlot.containsMouse
-                                ? Qt.alpha(Theme.primary, 0.28)
-                                : "transparent"
-                            border.width: trayIconSlot.isCurrentActive ? 1 : 0
-                            border.color: Qt.alpha(Theme.primary, 0.65)
-
-                            Behavior on color {
-                                ColorAnimation { duration: 140 }
+                            onClicked: event => {
+                                if (event.button === Qt.LeftButton) {
+                                    root.activateTrayItem(modelData)
+                                } else if (event.button === Qt.MiddleButton) {
+                                    modelData.secondaryActivate()
+                                    root.collapseNow()
+                                } else if (event.button === Qt.RightButton) {
+                                    root.activeTrayItem = modelData
+                                    const mapped = trayIconSlot.mapToItem(root, trayIconSlot.width / 2, 0)
+                                    root.activeIconCenterX = mapped.x
+                                }
                             }
-                        }
 
-                        IconImage {
-                            id: appIcon
-                            anchors.centerIn: parent
-                            width: root.iconSize
-                            height: root.iconSize
-                            implicitSize: root.iconSize
-                            source: trayIconSlot.modelData.icon
-                            asynchronous: true
-                            mipmap: true
-                            scale: trayIconSlot.pressed ? 0.88 : (trayIconSlot.containsMouse ? 1.1 : 1.0)
-
-                            Behavior on scale {
-                                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                            onWheel: wheel => {
+                                const delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
+                                modelData.scroll(delta, wheel.angleDelta.x !== 0)
                             }
-                        }
 
-                        // Subtle attention dot if the tray app requests attention
-                        Rectangle {
-                            visible: trayIconSlot.modelData.status === Status.NeedsAttention
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 2
-                            width: 5
-                            height: 5
-                            radius: 2.5
-                            color: Theme.error
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 5
+                                color: trayIconSlot.isCurrentActive || trayIconSlot.containsMouse
+                                    ? Qt.alpha(Theme.primaryForeground, 0.22)
+                                    : "transparent"
+
+                                Behavior on color {
+                                    ColorAnimation { duration: 140 }
+                                }
+                            }
+
+                            IconImage {
+                                id: appIcon
+                                anchors.centerIn: parent
+                                width: root.iconSize
+                                height: root.iconSize
+                                implicitSize: root.iconSize
+                                source: trayIconSlot.modelData.icon
+                                asynchronous: true
+                                mipmap: true
+                                scale: trayIconSlot.pressed ? 0.88 : (trayIconSlot.containsMouse ? 1.1 : 1.0)
+
+                                Behavior on scale {
+                                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                }
+                            }
+
+                            // Subtle attention dot if the tray app requests attention
+                            Rectangle {
+                                visible: trayIconSlot.modelData.status === Status.NeedsAttention
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 1
+                                width: 5
+                                height: 5
+                                radius: 2.5
+                                color: Theme.error
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Empty state label if 0 tray apps
-        Text {
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: -2
-            visible: root.trayCount === 0
-            text: "0"
-            color: Qt.alpha(Theme.surfaceForeground, 0.6)
-            font.pixelSize: 10
-            font.weight: Font.DemiBold
-            renderType: Text.NativeRendering
-        }
-    }
-
-    // ---- Right-Pointing Triangle Cap (slides forward on hover, shows app count when collapsed) ----
-    Item {
-        id: triangleCap
-        x: Math.round(root.drawerWidth)
-        anchors.verticalCenter: parent.verticalCenter
-        width: root.triangleSize
-        height: root.triangleSize
-        z: 2
-
-        scale: triggerMouse.pressed ? 0.93 : (root.triggerHovered && !root.expanded ? 1.06 : 1.0)
-        Behavior on scale {
-            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
-        }
-
-        MaterialShape {
-            id: triangleShape
-            anchors.fill: parent
-            shapeKey: "triangle"
-            shapeRotation: 90
-            insetRatio: 0
-            preserveAspectRatio: true
-            fillColor: root.expanded ? Theme.primary : Qt.alpha(Theme.primary, 0.88)
-
-            Behavior on fillColor {
-                ColorAnimation { duration: 180 }
+            // Empty state label if 0 tray apps
+            Text {
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -2
+                visible: root.trayCount === 0
+                text: "0"
+                color: Theme.primaryForeground
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
+                renderType: Text.NativeRendering
             }
         }
 
-        // Small count number inside the triangle when background apps are hidden
-        Text {
-            id: countLabel
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: -2
-            text: String(root.trayCount)
-            color: Theme.primaryForeground
-            font.pixelSize: root.trayCount > 9 ? 9 : 10
-            font.weight: Font.ExtraBold
-            renderType: Text.NativeRendering
-            opacity: root.expanded ? 0 : 1
-            scale: root.expanded ? 0.55 : 1
+        // ---- Right-Pointing Arrow Cap (slides forward on hover, shows app count when collapsed) ----
+        Item {
+            id: triangleCap
+            x: 8 + Math.round(root.drawerWidth)
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.triangleSize
+            height: root.triangleSize
+            z: 2
 
-            Behavior on opacity {
+            scale: triggerMouse.pressed ? 0.93 : (root.triggerHovered && !root.expanded ? 1.06 : 1.0)
+            Behavior on scale {
                 NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
             }
-            Behavior on scale {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-            }
-        }
 
-        MouseArea {
-            id: triggerMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onEntered: {
-                root.triggerHovered = true
-                root.updateHoverState()
+            MaterialShape {
+                id: triangleShape
+                anchors.fill: parent
+                shapeKey: "arrow"
+                shapeRotation: 90
+                insetRatio: 0
+                preserveAspectRatio: true
+                fillColor: root.trayColor
             }
-            onExited: {
-                root.triggerHovered = false
-                root.updateHoverState()
+
+            // Small count number inside the shape when background apps are hidden
+            Text {
+                id: countLabel
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -1
+                text: String(root.trayCount)
+                color: Theme.primaryForeground
+                font.pixelSize: root.trayCount > 9 ? 9 : 10
+                font.weight: Font.ExtraBold
+                renderType: Text.NativeRendering
+                opacity: root.expanded ? 0 : 1
+                scale: root.expanded ? 0.55 : 1
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                }
+                Behavior on scale {
+                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                }
             }
-            onClicked: {
-                if (root.expanded && root.activeTrayItem) {
-                    root.collapseNow()
-                } else {
-                    root.expanded = !root.expanded
+
+            MouseArea {
+                id: triggerMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onEntered: {
+                    root.triggerHovered = true
+                    root.updateHoverState()
+                }
+                onExited: {
+                    root.triggerHovered = false
+                    root.updateHoverState()
+                }
+                onClicked: {
+                    if (root.expanded && root.activeTrayItem) {
+                        root.collapseNow()
+                    } else {
+                        root.expanded = !root.expanded
+                    }
                 }
             }
         }
+    }
+
+    function isMenuEntryRenderable(entry) {
+        if (!entry || entry.isSeparator)
+            return false
+        return root.cleanMenuText(entry.text).length > 0
+    }
+
+    function hasAdjacentRenderableEntry(entries, startIndex, step) {
+        if (!entries)
+            return false
+        for (let i = startIndex + step; i >= 0 && i < entries.length; i += step) {
+            if (root.isMenuEntryRenderable(entries[i]))
+                return true
+        }
+        return false
     }
 
     // ---- Invisible Hover Bridge between Bar Drawer and Floating Popup Menu ----
@@ -445,7 +465,7 @@ Item {
         x: Math.min(0, root.popupX)
         y: root.barHeight
         width: Math.max(root.width, root.popupX + root.popupWidth) - x
-        height: Variables.spaceDshape + 6
+        height: Math.max(8, Variables.spaceDshape - root.barHeight + 6)
 
         HoverHandler {
             onHoveredChanged: {
@@ -460,7 +480,7 @@ Item {
         id: popupLoader
         active: root.popupActive
         x: root.popupX
-        y: root.barHeight + Variables.spaceDshape
+        y: Variables.spaceDshape
         width: root.popupWidth
         z: 50
 
@@ -474,7 +494,7 @@ Item {
         sourceComponent: Item {
             id: popupCard
             width: root.popupWidth
-            implicitHeight: cardColumn.implicitHeight + 20
+            implicitHeight: cardColumn.implicitHeight + 24
             height: implicitHeight
 
             opacity: 0
@@ -514,18 +534,17 @@ Item {
                 radius: popupSurface.radius
                 blur: 14
                 spread: 0
-                offset: Qt.vector2d(0, 6)
-                color: Qt.alpha(Theme.shadow, 0.32)
+                offset: Qt.vector2d(0, 5)
+                color: Qt.alpha(Theme.shadow, 0.28)
                 cached: true
             }
 
+            // Matches ClockSection & QuickSettingsSection Material popup surface design
             Rectangle {
                 id: popupSurface
                 anchors.fill: parent
-                radius: 16
-                color: Qt.alpha(Theme.surface, 0.96)
-                border.width: 1
-                border.color: Qt.alpha(Theme.primary, 0.58)
+                radius: Variables.radiusPanel
+                color: Qt.alpha(Theme.secondaryContainer, 0.42)
             }
 
             ColumnLayout {
@@ -533,7 +552,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: 10
+                anchors.margins: 12
                 spacing: 8
 
                 // App Header Row
@@ -542,10 +561,10 @@ Item {
                     spacing: 8
 
                     Rectangle {
-                        Layout.preferredWidth: 28
-                        Layout.preferredHeight: 28
-                        radius: 8
-                        color: Qt.alpha(Theme.primaryContainer, 0.65)
+                        Layout.preferredWidth: 30
+                        Layout.preferredHeight: 30
+                        radius: 10
+                        color: Qt.alpha(Theme.primaryContainer, 0.78)
 
                         IconImage {
                             anchors.centerIn: parent
@@ -565,8 +584,8 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: root.displayNameForItem(root.activeTrayItem)
-                            color: Theme.surfaceForeground
-                            font.pixelSize: 11
+                            color: Theme.backgroundForeground
+                            font.pixelSize: 12
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             renderType: Text.NativeRendering
@@ -575,8 +594,8 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: root.subtitleForItem(root.activeTrayItem)
-                            color: Qt.alpha(Theme.surfaceForeground, 0.62)
-                            font.pixelSize: 9
+                            color: Qt.alpha(Theme.surfaceForeground, 0.76)
+                            font.pixelSize: 10
                             font.weight: Font.Medium
                             elide: Text.ElideRight
                             renderType: Text.NativeRendering
@@ -584,21 +603,24 @@ Item {
                     }
                 }
 
-                // Quick Actions Row: Open / Activate + Kill App
+                // Quick Actions Row: Asymmetric Inner Corner Design (Open | Kill App)
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Variables.controlSegmentGap
 
-                    // Activate / Open App button
+                    // Activate / Open App button (rounded outer left, small inner right)
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 28
-                        radius: 8
+                        Layout.preferredHeight: 30
+                        topLeftRadius: 15
+                        bottomLeftRadius: 15
+                        topRightRadius: 5
+                        bottomRightRadius: 5
                         color: activateMouse.containsMouse
                             ? Theme.primary
-                            : Qt.alpha(Theme.primaryContainer, 0.68)
+                            : Qt.alpha(Theme.primaryContainer, 0.78)
 
-                        scale: activateMouse.pressed ? 0.95 : 1.0
+                        scale: activateMouse.pressed ? 0.96 : 1.0
                         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -619,7 +641,7 @@ Item {
                                 color: activateMouse.containsMouse
                                     ? Theme.primaryForeground
                                     : Theme.primaryContainerForeground
-                                font.pixelSize: 10
+                                font.pixelSize: 11
                                 font.weight: Font.DemiBold
                                 renderType: Text.NativeRendering
                             }
@@ -634,16 +656,19 @@ Item {
                         }
                     }
 
-                    // Kill App button
+                    // Kill App button (small inner left, rounded outer right)
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 28
-                        radius: 8
+                        Layout.preferredHeight: 30
+                        topLeftRadius: 5
+                        bottomLeftRadius: 5
+                        topRightRadius: 15
+                        bottomRightRadius: 15
                         color: killMouse.containsMouse
                             ? Theme.error
-                            : Qt.alpha(Theme.error, 0.16)
+                            : Qt.alpha(Theme.errorContainer, 0.72)
 
-                        scale: killMouse.pressed ? 0.95 : 1.0
+                        scale: killMouse.pressed ? 0.96 : 1.0
                         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -656,15 +681,15 @@ Item {
                                 implicitSize: 13
                                 iconColor: killMouse.containsMouse
                                     ? Theme.errorForeground
-                                    : Theme.error
+                                    : Theme.errorContainerForeground
                             }
 
                             Text {
                                 text: "Kill App"
                                 color: killMouse.containsMouse
                                     ? Theme.errorForeground
-                                    : Theme.error
-                                font.pixelSize: 10
+                                    : Theme.errorContainerForeground
+                                font.pixelSize: 11
                                 font.weight: Font.DemiBold
                                 renderType: Text.NativeRendering
                             }
@@ -680,28 +705,22 @@ Item {
                     }
                 }
 
-                // Divider before native DBus menu items (if any)
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 1
-                    visible: trayMenuOpener.children.values.length > 0 || root.submenuHistory.length > 0
-                    color: Qt.alpha(Theme.outlineVariant, 0.28)
-                }
-
                 // Submenu Back Button
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 26
+                    Layout.preferredHeight: 28
                     visible: root.submenuHistory.length > 0
-                    radius: 7
+                    radius: 14
                     color: backMouse.containsMouse
-                        ? Qt.alpha(Theme.surfaceContainerHighest, 0.85)
-                        : Qt.alpha(Theme.surfaceContainerHigh, 0.45)
+                        ? Qt.alpha(Theme.primaryContainer, 0.82)
+                        : Qt.alpha(Theme.secondaryContainer, 0.48)
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
                         spacing: 6
 
                         ShellIcon {
@@ -713,7 +732,7 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: "Back"
-                            color: Theme.primary
+                            color: Theme.primaryContainerForeground
                             font.pixelSize: 10
                             font.weight: Font.DemiBold
                             renderType: Text.NativeRendering
@@ -737,11 +756,11 @@ Item {
                     }
                 }
 
-                // Native DBus Menu Entries
+                // Native DBus Menu Entries (SettingsRow-style asymmetric inner corner groups)
                 Flickable {
                     id: menuFlick
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.min(196, menuItemsColumn.implicitHeight)
+                    Layout.preferredHeight: Math.min(268, menuItemsColumn.implicitHeight)
                     visible: trayMenuOpener.children.values.length > 0
                     contentWidth: width
                     contentHeight: menuItemsColumn.implicitHeight
@@ -752,7 +771,7 @@ Item {
                     ColumnLayout {
                         id: menuItemsColumn
                         width: menuFlick.width
-                        spacing: 2
+                        spacing: Variables.settingsRowSpacing
 
                         Repeater {
                             model: trayMenuOpener.children
@@ -760,43 +779,43 @@ Item {
                             delegate: Item {
                                 id: entryDelegate
                                 required property QsMenuEntry modelData
+                                required property int index
 
                                 readonly property string cleanedLabel: root.cleanMenuText(modelData.text)
-                                readonly property bool isHiddenEntry: !modelData.isSeparator && cleanedLabel.length === 0
+                                readonly property bool isHiddenEntry: modelData.isSeparator || cleanedLabel.length === 0
+                                readonly property var allEntries: trayMenuOpener.children.values
+                                readonly property bool hasPrevRow: !isHiddenEntry
+                                    && root.hasAdjacentRenderableEntry(allEntries, index, -1)
+                                readonly property bool hasNextRow: !isHiddenEntry
+                                    && root.hasAdjacentRenderableEntry(allEntries, index, 1)
+
+                                readonly property real topCornerRadius: hasPrevRow ? 5 : 14
+                                readonly property real bottomCornerRadius: hasNextRow ? 5 : 14
 
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: isHiddenEntry ? 0 : (modelData.isSeparator ? 7 : 26)
+                                Layout.preferredHeight: isHiddenEntry ? 0 : 28
                                 visible: !isHiddenEntry
 
-                                // Separator line
-                                Rectangle {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.leftMargin: 4
-                                    anchors.rightMargin: 4
-                                    height: 1
-                                    visible: entryDelegate.modelData.isSeparator
-                                    color: Qt.alpha(Theme.outlineVariant, 0.24)
-                                }
-
-                                // Interactive Menu Item Row
+                                // Interactive Menu Item Row with SettingsRow asymmetric inner corners
                                 Rectangle {
                                     anchors.fill: parent
                                     visible: !entryDelegate.modelData.isSeparator
-                                    radius: 7
-                                    opacity: entryDelegate.modelData.enabled ? 1.0 : 0.45
+                                    topLeftRadius: entryDelegate.topCornerRadius
+                                    topRightRadius: entryDelegate.topCornerRadius
+                                    bottomLeftRadius: entryDelegate.bottomCornerRadius
+                                    bottomRightRadius: entryDelegate.bottomCornerRadius
+                                    opacity: entryDelegate.modelData.enabled ? 1.0 : 0.48
                                     color: entryMouse.containsMouse && entryDelegate.modelData.enabled
-                                        ? Qt.alpha(Theme.primaryContainer, 0.65)
-                                        : "transparent"
+                                        ? Qt.alpha(Theme.primaryContainer, 0.82)
+                                        : Qt.alpha(Theme.secondaryContainer, 0.44)
 
-                                    Behavior on color { ColorAnimation { duration: 110 } }
+                                    Behavior on color { ColorAnimation { duration: 120 } }
 
                                     RowLayout {
                                         anchors.fill: parent
-                                        anchors.leftMargin: 8
-                                        anchors.rightMargin: 8
-                                        spacing: 6
+                                        anchors.leftMargin: 10
+                                        anchors.rightMargin: 10
+                                        spacing: 7
 
                                         // CheckBox / Radio indicator if present
                                         Rectangle {
@@ -810,7 +829,7 @@ Item {
                                             border.width: 1
                                             border.color: entryDelegate.modelData.checkState === Qt.Checked
                                                 ? Theme.primary
-                                                : Qt.alpha(Theme.surfaceForeground, 0.45)
+                                                : Qt.alpha(Theme.backgroundForeground, 0.5)
                                         }
 
                                         IconImage {
@@ -828,8 +847,8 @@ Item {
                                             text: entryDelegate.cleanedLabel
                                             color: entryMouse.containsMouse && entryDelegate.modelData.enabled
                                                 ? Theme.primaryContainerForeground
-                                                : Theme.surfaceForeground
-                                            font.pixelSize: 10
+                                                : Theme.backgroundForeground
+                                            font.pixelSize: 11
                                             font.weight: Font.Medium
                                             elide: Text.ElideRight
                                             renderType: Text.NativeRendering
@@ -839,7 +858,7 @@ Item {
                                             visible: entryDelegate.modelData.hasChildren
                                             iconName: "ChevronRight"
                                             implicitSize: 11
-                                            iconColor: Qt.alpha(Theme.surfaceForeground, 0.6)
+                                            iconColor: Qt.alpha(Theme.backgroundForeground, 0.68)
                                         }
                                     }
 
