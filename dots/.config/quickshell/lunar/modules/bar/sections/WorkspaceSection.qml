@@ -11,6 +11,7 @@ import "../../../components/nav"
 import "../../../components/shapes"
 import "../../.."
 import "../../../theme"
+import "./workspace"
 
 Item {
     id: root
@@ -72,10 +73,35 @@ Item {
     // WorkspaceSection sits at y = 4 inside the 26px bar content; Variables.spaceDshape - 4 = 31 puts the popup at y = 35, matching ClockSection & SystemTraySection
     readonly property real peekDropGap: Variables.spaceDshape - 4
 
-    readonly property real peekLocalX: peekShape.x - 16
-    readonly property real peekMaskWidth: Math.max(root.peekExpandedWidth, peekShape.width) + 32
+    readonly property real screenWidth: root.screenModel?.geometry?.width || (root.parent ? root.parent.width : 1920)
+    readonly property real peekGlobalX: peekShape.mapToItem(null, 0, 0).x
+    readonly property real tipsWidth: 222
+    readonly property real tipsGap: 8
+
+    // Sensitive boundary check: outside to right, or left, or fallback inside if constrained
+    readonly property bool hasSpaceRight: (peekGlobalX + peekShape.width + tipsGap + tipsWidth + 16) <= root.screenWidth
+    readonly property bool hasSpaceLeft: (peekGlobalX - tipsGap - tipsWidth - 16) >= 0
+    readonly property string tipsPositionMode: hasSpaceRight
+        ? "outside-right"
+        : (hasSpaceLeft ? "outside-left" : "inside")
+
+    property bool tipsBtnHovered: false
+    readonly property bool tipsHovered: tipsBtnHovered || (tipsPopup && tipsPopup.popupHovered)
+    readonly property bool tipsVisible: (tipsHovered || WorkspaceUiState.peekTipsOpen) && root.peekExpanded
+
+    readonly property real peekLocalX: {
+        const base = peekShape.x - 16
+        if (root.tipsVisible && root.tipsPositionMode === "outside-left")
+            return base - (root.tipsWidth + root.tipsGap)
+        return base
+    }
+    readonly property real peekMaskWidth: {
+        const base = Math.max(root.peekExpandedWidth, peekShape.width) + 32
+        if (root.tipsVisible && (root.tipsPositionMode === "outside-right" || root.tipsPositionMode === "outside-left"))
+            return base + (root.tipsWidth + root.tipsGap)
+        return base
+    }
     readonly property real peekMaskHeight: root.peekDropGap + Math.max(root.peekExpandedHeight, peekShape.height) + 28
-    property bool tipsOpen: false
 
     function workspaceIdAt(index) {
         return (root.workspaceGroup * root.workspacesShown) + index + 1
@@ -166,7 +192,7 @@ Item {
         root.peekWorkspaceId = 0
         root.selectedWindowIndex = 0
         root.keyboardPeekMode = false
-        root.tipsOpen = false
+        WorkspaceUiState.peekTipsOpen = false
         if (WorkspaceUiState.peekWorkspaceId !== 0) {
             WorkspaceUiState.closePeek()
         }
@@ -656,11 +682,11 @@ Item {
                             root.selectedWindowIndex = (root.selectedWindowIndex - 1 + count) % count
                             event.accepted = true
                         } else if (event.key === Qt.Key_Question || event.key === Qt.Key_Slash) {
-                            root.tipsOpen = !root.tipsOpen
+                            WorkspaceUiState.togglePeekTips()
                             event.accepted = true
                         } else if (event.key === Qt.Key_Escape) {
-                            if (root.tipsOpen) {
-                                root.tipsOpen = false
+                            if (WorkspaceUiState.peekTipsOpen) {
+                                WorkspaceUiState.peekTipsOpen = false
                             } else {
                                 root.closePeek()
                             }
@@ -715,7 +741,7 @@ Item {
                                 Layout.preferredHeight: 20
                                 Layout.preferredWidth: tipsBtnRow.implicitWidth + 12
                                 radius: 10
-                                color: (tipsMouse.containsMouse || root.tipsOpen)
+                                color: (root.tipsVisible || root.tipsBtnHovered)
                                     ? Theme.primary
                                     : Qt.alpha(Theme.primaryContainer, 0.76)
 
@@ -731,15 +757,15 @@ Item {
                                     ShellIcon {
                                         iconName: "help"
                                         implicitSize: 12
-                                        fill: (tipsMouse.containsMouse || root.tipsOpen) ? 1.0 : 0.0
-                                        iconColor: (tipsMouse.containsMouse || root.tipsOpen)
+                                        fill: (root.tipsVisible || root.tipsBtnHovered) ? 1.0 : 0.0
+                                        iconColor: (root.tipsVisible || root.tipsBtnHovered)
                                             ? Theme.primaryForeground
                                             : Theme.primaryContainerForeground
                                     }
 
                                     Text {
                                         text: "Tips"
-                                        color: (tipsMouse.containsMouse || root.tipsOpen)
+                                        color: (root.tipsVisible || root.tipsBtnHovered)
                                             ? Theme.primaryForeground
                                             : Theme.primaryContainerForeground
                                         font.pixelSize: 10
@@ -753,7 +779,9 @@ Item {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.tipsOpen = !root.tipsOpen
+                                    onEntered: root.tipsBtnHovered = true
+                                    onExited: root.tipsBtnHovered = false
+                                    onClicked: WorkspaceUiState.togglePeekTips()
                                 }
                             }
                         }
@@ -924,111 +952,24 @@ Item {
                             }
                         }
                     }
-
-                    // ---- Formatted Tips Pop-up Overlay (appears on hovering/clicking "Tips") ----
-                    Item {
-                        id: tipsPopup
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.topMargin: 26
-                        width: 222
-                        height: tipsCol.implicitHeight + 16
-                        visible: opacity > 0.01
-                        opacity: (tipsMouse.containsMouse || tipsPopupHover.hovered || root.tipsOpen) ? 1.0 : 0.0
-                        scale: (tipsMouse.containsMouse || tipsPopupHover.hovered || root.tipsOpen) ? 1.0 : 0.94
-                        transformOrigin: Item.TopRight
-                        z: 50
-
-                        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                        Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack; easing.overshoot: 1.08 } }
-
-                        HoverHandler {
-                            id: tipsPopupHover
-                        }
-
-                        RectangularShadow {
-                            anchors.fill: tipsSurface
-                            radius: tipsSurface.radius
-                            blur: 14
-                            spread: 0
-                            offset: Qt.vector2d(0, 5)
-                            color: Qt.alpha(Theme.shadow, 0.42)
-                            cached: true
-                        }
-
-                        Rectangle {
-                            id: tipsSurface
-                            anchors.fill: parent
-                            radius: 16
-                            color: Qt.alpha(Qt.darker(Theme.secondaryContainer, 1.45), 0.94)
-                        }
-
-                        ColumnLayout {
-                            id: tipsCol
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 8
-                            spacing: 2
-
-                            Repeater {
-                                model: peekFocusScope.tipRows
-
-                                delegate: Rectangle {
-                                    id: tipRow
-                                    required property var modelData
-                                    required property int index
-
-                                    readonly property bool isFirstTip: index === 0
-                                    readonly property bool isLastTip: index === (peekFocusScope.tipRows.length - 1)
-
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 24
-                                    topLeftRadius: isFirstTip ? 11 : 4
-                                    topRightRadius: isFirstTip ? 11 : 4
-                                    bottomLeftRadius: isLastTip ? 11 : 4
-                                    bottomRightRadius: isLastTip ? 11 : 4
-                                    color: Qt.alpha(Theme.primaryContainer, 0.56)
-
-                                    RowLayout {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 8
-                                        anchors.rightMargin: 8
-                                        spacing: 6
-
-                                        Rectangle {
-                                            Layout.preferredHeight: 16
-                                            Layout.preferredWidth: keyText.implicitWidth + 10
-                                            radius: 5
-                                            color: Qt.alpha(Theme.primary, 0.88)
-
-                                            Text {
-                                                id: keyText
-                                                anchors.centerIn: parent
-                                                text: tipRow.modelData.keyLabel
-                                                color: Theme.primaryForeground
-                                                font.pixelSize: 9
-                                                font.weight: Font.ExtraBold
-                                                renderType: Text.NativeRendering
-                                            }
-                                        }
-
-                                        Item { Layout.fillWidth: true }
-
-                                        Text {
-                                            text: tipRow.modelData.actionLabel
-                                            color: Theme.backgroundForeground
-                                            font.pixelSize: 10
-                                            font.weight: Font.DemiBold
-                                            renderType: Text.NativeRendering
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
             }
+        }
+
+        // Modular tips popup positioned outside (or inside if screen edge constrained)
+        WorkspacePeekTips {
+            id: tipsPopup
+            isOpen: root.tipsVisible
+            positionMode: root.tipsPositionMode
+            x: {
+                if (root.tipsPositionMode === "outside-right")
+                    return peekSurface.width + root.tipsGap
+                if (root.tipsPositionMode === "outside-left")
+                    return -width - root.tipsGap
+                return peekSurface.width - width - 12
+            }
+            y: root.tipsPositionMode === "inside" ? 34 : 2
+            z: 100
         }
     }
 }

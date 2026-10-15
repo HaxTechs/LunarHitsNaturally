@@ -28,7 +28,14 @@ Singleton {
         }
     }
 
+    property bool peekTipsOpen: false
+
+    function togglePeekTips() {
+        root.peekTipsOpen = !root.peekTipsOpen
+    }
+
     function closePeek() {
         root.peekWorkspaceId = 0
+        root.peekTipsOpen = false
     }
 }
