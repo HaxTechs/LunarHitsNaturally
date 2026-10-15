@@ -147,6 +147,14 @@ ShellRoot {
         function close(): void {
             WorkspaceUiState.closePeek()
         }
+
+        function toggleTips(): void {
+            WorkspaceUiState.togglePeekTips()
+        }
+
+        function openTips(): void {
+            WorkspaceUiState.peekTipsOpen = true
+        }
     }
 
     IpcHandler {
@@ -210,6 +218,14 @@ ShellRoot {
 
         function togglePower(): void {
             PopupState.request("quick-settings:power")
+        }
+
+        function openWifi(): void {
+            PopupState.request("quick-settings:wifi")
+        }
+
+        function openBluetooth(): void {
+            PopupState.request("quick-settings:bluetooth")
         }
     }
 

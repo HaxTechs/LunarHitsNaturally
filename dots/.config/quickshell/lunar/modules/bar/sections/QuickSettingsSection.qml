@@ -11,6 +11,7 @@ import "../../../components/nav"
 import "../../../components/shapes"
 import "../../.."
 import "../../../theme"
+import "./quicksettings"
 
 DynamicShape {
     id: root
@@ -25,6 +26,7 @@ DynamicShape {
         return Quickshell.screens.length > 0 ? (screenModel === Quickshell.screens[0]) : true
     }
 
+    property string currentView: "main"
     property bool showMoreControls: true
     property bool powerMenuOpen: false
     property int activePowerIndex: 0
@@ -122,9 +124,22 @@ DynamicShape {
     collapsedContentMargins: 0
 
     expandedWidth: 346
-    expandedHeight: root.powerMenuOpen ? 336 : 282
+    expandedHeight: {
+        if (root.currentView === "wifi" || root.currentView === "bluetooth")
+            return 390
+        return root.powerMenuOpen ? 336 : 282
+    }
     expandedRadius: Variables.radiusPanelLarge
     expandedContentMargins: 14
+
+    Behavior on height {
+        enabled: root.expanded
+        NumberAnimation {
+            duration: 260
+            easing.type: Easing.OutBack
+            easing.overshoot: 1.05
+        }
+    }
 
     onExpandedHeightChanged: {
         if (PopupState.activeShape === "quick-settings")
@@ -142,6 +157,7 @@ DynamicShape {
     onClosed: {
         root.showMoreControls = false
         root.powerMenuOpen = false
+        root.currentView = "main"
         if (PopupState.activeShape === "quick-settings")
             PopupState.close()
     }
@@ -150,17 +166,36 @@ DynamicShape {
         target: PopupState
 
         function onActiveShapeChanged() {
-            if (PopupState.activeShape !== "quick-settings" && PopupState.activeShape !== "quick-settings:power")
+            if (PopupState.activeShape !== "quick-settings"
+                && PopupState.activeShape !== "quick-settings:power"
+                && PopupState.activeShape !== "quick-settings:wifi"
+                && PopupState.activeShape !== "quick-settings:bluetooth")
                 root.close()
         }
 
         function onShapeRequested(shape) {
             if (shape === "quick-settings" && root.isFocusedMonitor) {
-                root.toggle()
+                if (!root.expanded) {
+                    root.currentView = "main"
+                    root.open()
+                } else if (root.currentView !== "main") {
+                    root.currentView = "main"
+                } else {
+                    root.close()
+                }
             } else if (shape === "quick-settings:power" && root.isFocusedMonitor) {
                 if (!root.expanded)
                     root.open()
+                root.currentView = "main"
                 root.powerMenuOpen = true
+            } else if (shape === "quick-settings:wifi" && root.isFocusedMonitor) {
+                if (!root.expanded)
+                    root.open()
+                root.currentView = "wifi"
+            } else if (shape === "quick-settings:bluetooth" && root.isFocusedMonitor) {
+                if (!root.expanded)
+                    root.open()
+                root.currentView = "bluetooth"
             }
         }
     }
@@ -210,7 +245,9 @@ DynamicShape {
         property real weight: 3.0
         property real rowWidth: 290
         property real spacing: 7
+        property bool hasDetailView: false
         signal triggered()
+        signal detailTriggered()
 
         height: 54
         width: Math.max(46, Math.round((tile.rowWidth - 2 * tile.spacing) * (tile.weight / 9.0)))
@@ -255,7 +292,16 @@ DynamicShape {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: tile.triggered()
+                acceptedButtons: tile.hasDetailView ? (Qt.LeftButton | Qt.RightButton) : Qt.LeftButton
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton && tile.hasDetailView) {
+                        tile.detailTriggered()
+                    } else if (tile.isWide && tile.hasDetailView) {
+                        tile.detailTriggered()
+                    } else {
+                        tile.triggered()
+                    }
+                }
             }
 
             // Icon Wrapper with bright Circle / Square shape when active
@@ -306,14 +352,56 @@ DynamicShape {
                         ColorAnimation { duration: 160 }
                     }
                 }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: tile.triggered()
+                }
+            }
+
+            // Chevron Detail Indicator (visible when wide and hasDetailView)
+            Rectangle {
+                id: chevronBtn
+                visible: tile.isWide && tile.hasDetailView
+                anchors.right: parent.right
+                anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+                width: 22
+                height: 22
+                radius: 11
+                color: chevronMouse.containsMouse
+                    ? Qt.alpha(Theme.surfaceContainerHighest, 0.85)
+                    : "transparent"
+                scale: chevronMouse.pressed ? 0.90 : (chevronMouse.containsMouse ? 1.08 : 1.0)
+
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on scale { NumberAnimation { duration: 120 } }
+
+                ShellIcon {
+                    anchors.centerIn: parent
+                    iconName: "chevron_right"
+                    implicitSize: 15
+                    iconColor: tile.checked
+                        ? Theme.primaryContainerForeground
+                        : Qt.alpha(Theme.backgroundForeground, 0.65)
+                }
+
+                MouseArea {
+                    id: chevronMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: tile.detailTriggered()
+                }
             }
 
             // Labels (visible when wide)
             Column {
                 anchors.left: iconBadge.right
                 anchors.leftMargin: 8
-                anchors.right: parent.right
-                anchors.rightMargin: 10
+                anchors.right: (tile.isWide && tile.hasDetailView) ? chevronBtn.left : parent.right
+                anchors.rightMargin: (tile.isWide && tile.hasDetailView) ? 4 : 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
                 opacity: tile.isWide ? 1.0 : 0.0
@@ -493,9 +581,24 @@ DynamicShape {
 
     // Expanded Content (Material 3 Expressive Panel)
     content: Component {
-        Column {
+        Item {
             anchors.fill: parent
-            spacing: 9
+
+            // Main Quick Settings View
+            Item {
+                id: mainView
+                anchors.fill: parent
+                opacity: root.currentView === "main" ? 1.0 : 0.0
+                visible: opacity > 0.01
+                transform: Translate {
+                    x: root.currentView === "main" ? 0 : -20
+                    Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                }
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+                Column {
+                    width: parent.width
+                    spacing: 9
 
             // ─── Top Utility Header & Power Menu Section ──────────────────────
             Column {
@@ -824,7 +927,9 @@ DynamicShape {
                         detail: ControlCenterState.wifiConnected
                             ? (ControlCenterState.wifiName || "Connected")
                             : "Disconnected"
+                        hasDetailView: true
                         onTriggered: ControlCenterState.toggleWifi()
+                        onDetailTriggered: root.currentView = "wifi"
                     }
 
                     ExpressiveTile {
@@ -838,7 +943,9 @@ DynamicShape {
                             : "bluetooth_disabled"
                         label: "Bluetooth"
                         detail: root.ellipsize(ControlCenterState.bluetoothName || "Enabled", 18)
+                        hasDetailView: true
                         onTriggered: ControlCenterState.toggleBluetooth()
+                        onDetailTriggered: root.currentView = "bluetooth"
                     }
 
                     ExpressiveTile {
@@ -922,4 +1029,34 @@ DynamicShape {
             }
         }
     }
+
+    // Wi-Fi Management View
+    WifiManagementView {
+        id: wifiView
+        anchors.fill: parent
+        opacity: root.currentView === "wifi" ? 1.0 : 0.0
+        visible: opacity > 0.01
+        transform: Translate {
+            x: root.currentView === "wifi" ? 0 : 20
+            Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        }
+        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        onBackClicked: root.currentView = "main"
+    }
+
+    // Bluetooth Management View
+    BluetoothManagementView {
+        id: btView
+        anchors.fill: parent
+        opacity: root.currentView === "bluetooth" ? 1.0 : 0.0
+        visible: opacity > 0.01
+        transform: Translate {
+            x: root.currentView === "bluetooth" ? 0 : 20
+            Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        }
+        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        onBackClicked: root.currentView = "main"
+    }
+}
+}
 }
