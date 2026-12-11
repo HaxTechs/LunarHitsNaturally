@@ -43,7 +43,7 @@ source "$SCRIPT_DIR/scripts/modules/backup.sh"
 source "$SCRIPT_DIR/scripts/modules/validation.sh"
 
 main() {
-    clear
+    clear 2>/dev/null || true
     print_banner
     
     # Parse command line arguments
@@ -68,14 +68,17 @@ main() {
     # Install configuration files
     install_configurations
 
+    # Prepare runtime, wallpaper/colors, and monitor defaults before validation
+    post_installation
+
     # Validate installation
     validate_installation
     
     # Generate final report
     log_installation_summary
     
-    # Final steps
-    post_installation
+    # Print next steps
+    print_next_steps
 }
 
 # Initialize installation directory structure
@@ -175,9 +178,22 @@ install_configurations() {
     fi
     
     # Set correct permissions for scripts
-    find "$HOME/.config/hypr" -name "*.sh" -exec chmod +x {} \; 2>/dev/null || true
+    find "$HOME/.config/hypr" \( -name "*.sh" -o -name "*.py" \) -exec chmod +x {} \; 2>/dev/null || true
+    find "$HOME/.config/rofi" -name "*.sh" -exec chmod +x {} \; 2>/dev/null || true
     
     log_info "Configuration installation completed"
+}
+
+run_privileged() {
+    if [[ $EUID -eq 0 ]]; then
+        "$@"
+    elif sudo -n true >/dev/null 2>&1; then
+        sudo "$@"
+    elif [[ -t 0 && "$FORCE_INSTALL" != "true" ]]; then
+        sudo "$@"
+    else
+        return 1
+    fi
 }
 
 configure_desktop_defaults() {
@@ -196,8 +212,12 @@ configure_desktop_defaults() {
     fi
 
     if command_exists systemctl; then
-        sudo systemctl enable sddm.service >/dev/null 2>&1 || log_warn "Could not enable sddm.service automatically"
-        sudo systemctl enable bluetooth.service >/dev/null 2>&1 || true
+        if ! systemctl is-enabled sddm.service >/dev/null 2>&1; then
+            run_privileged systemctl enable sddm.service >/dev/null 2>&1 || log_warn "Could not enable sddm.service automatically (run: sudo systemctl enable sddm.service)"
+        fi
+        if ! systemctl is-enabled bluetooth.service >/dev/null 2>&1; then
+            run_privileged systemctl enable bluetooth.service >/dev/null 2>&1 || true
+        fi
     fi
 
     success "Desktop defaults applied"
@@ -209,13 +229,19 @@ install_lunacons_theme() {
     local icons_source="$PROJECT_ROOT/../LunaCons"
     local temp_clone=false
 
+    if [[ ! -d "$icons_source" && -f "$HOME/.local/share/icons/lunar-icons/index.theme" ]]; then
+        log_info "LunaCons icon theme already installed at $HOME/.local/share/icons/lunar-icons"
+        success "LunaCons icon theme ready"
+        return 0
+    fi
+
     if [[ ! -d "$icons_source" ]]; then
         log_info "LunaCons repository not found at $icons_source, cloning..."
         icons_source="/tmp/LunaCons"
         rm -rf "$icons_source"
         if ! command_exists git || ! git clone https://github.com/HaxTechs/LunaCons.git "$icons_source" >/dev/null 2>&1; then
-            log_warn "Failed to clone LunaCons repository"
-            return 1
+            log_warn "Failed to clone LunaCons repository (skipping icon theme update)"
+            return 0
         fi
         temp_clone=true
     fi
@@ -226,12 +252,15 @@ install_lunacons_theme() {
     fi
 
     # Run the convert script to build and install the theme
-    cd "$icons_source" || return 1
+    cd "$icons_source" || return 0
     log_info "Building and installing LunaCons theme..."
     if ! echo "y" | python3 convert.py . build >/dev/null 2>&1; then
-        log_warn "Failed to build or install LunaCons theme"
+        log_warn "Failed to build or install LunaCons theme (continuing)"
         cd - >/dev/null || true
-        return 1
+        if [[ "$temp_clone" == "true" ]]; then
+            rm -rf "$icons_source"
+        fi
+        return 0
     fi
     
     cd - >/dev/null || true
@@ -282,6 +311,9 @@ configure_lunar_runtime() {
     mkdir -p "$HOME/.local/state/lunar/generated/kde"
 
     local user_config_source="$PROJECT_ROOT/dots/.config/lunar/defaults.json"
+    if [[ ! -f "$user_config_source" ]]; then
+        user_config_source="$PROJECT_ROOT/dots/.config/lunar/config.json"
+    fi
     local legacy_user_config="$HOME/.config/lunar/config.json"
     local user_config_target="$HOME/.config/lunar-user/config.json"
 
@@ -292,6 +324,23 @@ configure_lunar_runtime() {
     fi
 
     success "Lunar runtime prepared"
+}
+
+configure_monitors_fallback() {
+    local monitors_lua="$HOME/.config/hypr/monitors.lua"
+    if [[ ! -f "$monitors_lua" ]]; then
+        log_info "Creating default Hyprland monitor config at $monitors_lua..."
+        cat > "$monitors_lua" << 'EOF'
+-- Default Hyprland monitor configuration (edit or overwrite with nwg-displays)
+hl.monitor({
+    output = "",
+    mode = "preferred",
+    position = "auto",
+    scale = "auto",
+})
+EOF
+        success "Default monitors.lua created"
+    fi
 }
 
 configure_dolphin_places() {
@@ -456,10 +505,12 @@ configure_hyprpm_plugins() {
 
     if command_exists hyprpm; then
         log_info "Preparing Hyprland plugin cache ownership..."
-        sudo mkdir -p "$hyprpm_user_cache" >/dev/null 2>&1 || \
-            log_warn "Could not create ${hyprpm_user_cache}"
-        sudo chown -R "$USER:$USER" "$hyprpm_user_cache" >/dev/null 2>&1 || \
-            log_warn "Could not assign ownership for ${hyprpm_user_cache}"
+        if [[ ! -d "$hyprpm_user_cache" || "$(stat -c '%U' "$hyprpm_user_cache" 2>/dev/null)" != "$USER" ]]; then
+            run_privileged mkdir -p "$hyprpm_user_cache" >/dev/null 2>&1 || \
+                log_warn "Could not create ${hyprpm_user_cache}"
+            run_privileged chown -R "$USER:$USER" "$hyprpm_user_cache" >/dev/null 2>&1 || \
+                log_warn "Could not assign ownership for ${hyprpm_user_cache}"
+        fi
     fi
 
     log_info "Deferring Hyprland plugin compilation to first Hyprland login to keep install time sane"
@@ -475,26 +526,65 @@ configure_brightness_controls() {
     fi
 
     if command_exists getent && ! getent group i2c >/dev/null 2>&1; then
-        sudo groupadd --system i2c >/dev/null 2>&1 || log_warn "Could not create i2c group automatically"
+        run_privileged groupadd --system i2c >/dev/null 2>&1 || log_warn "Could not create i2c group automatically"
     fi
 
     if command_exists usermod; then
-        sudo usermod -aG video,input "$USER" >/dev/null 2>&1 || log_warn "Could not add $USER to video/input groups"
-        if command_exists getent && getent group i2c >/dev/null 2>&1; then
-            sudo usermod -aG i2c "$USER" >/dev/null 2>&1 || log_warn "Could not add $USER to i2c group"
+        local current_groups
+        current_groups="$(id -nG "$USER" 2>/dev/null || true)"
+        if [[ " $current_groups " != *" video "* || " $current_groups " != *" input "* ]]; then
+            run_privileged usermod -aG video,input "$USER" >/dev/null 2>&1 || log_warn "Could not add $USER to video/input groups"
+        fi
+        if command_exists getent && getent group i2c >/dev/null 2>&1 && [[ " $current_groups " != *" i2c "* ]]; then
+            run_privileged usermod -aG i2c "$USER" >/dev/null 2>&1 || log_warn "Could not add $USER to i2c group"
         fi
     fi
 
-    if [[ -d /etc/modules-load.d ]]; then
-        printf 'i2c-dev\n' | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null 2>&1 || \
+    if [[ -d /etc/modules-load.d && ! -f /etc/modules-load.d/i2c-dev.conf ]]; then
+        printf 'i2c-dev\n' | run_privileged tee /etc/modules-load.d/i2c-dev.conf >/dev/null 2>&1 || \
             log_warn "Could not persist i2c-dev module loading"
     fi
 
-    if command_exists modprobe; then
-        sudo modprobe i2c-dev >/dev/null 2>&1 || true
+    if command_exists modprobe && ! lsmod 2>/dev/null | grep -q '^i2c_dev'; then
+        run_privileged modprobe i2c-dev >/dev/null 2>&1 || true
     fi
 
     success "Brightness controls configured"
+}
+
+ensure_colors_fallback() {
+    local colors_lua="$HOME/.config/hypr/colors.lua"
+    if [[ ! -f "$colors_lua" ]]; then
+        log_warn "Creating fallback Hyprland colors at $colors_lua..."
+        cat > "$colors_lua" << 'EOF'
+-- Fallback Hyprland Color Table (replaced automatically by matugen)
+return {
+    primary                   = "rgb(deb8f7)",
+    on_primary                = "rgb(402357)",
+    primary_container         = "rgb(583a6f)",
+    on_primary_container      = "rgb(f2daff)",
+    secondary                 = "rgb(d1c1d9)",
+    on_secondary              = "rgb(372c3f)",
+    secondary_container       = "rgb(4e4256)",
+    on_secondary_container    = "rgb(eeddf5)",
+    tertiary                  = "rgb(f4b7bb)",
+    on_tertiary               = "rgb(4c2529)",
+    tertiary_container        = "rgb(663a3e)",
+    on_tertiary_container     = "rgb(ffdadb)",
+    surface                   = "rgb(161217)",
+    on_surface                = "rgb(e8e0e8)",
+    surface_variant           = "rgb(4b454d)",
+    on_surface_variant        = "rgb(cdc3ce)",
+    background                = "rgb(161217)",
+    on_background             = "rgb(e8e0e8)",
+    error                     = "rgb(ffb4ab)",
+    outline                   = "rgb(968e98)",
+    outline_variant           = "rgb(4b454d)",
+    shadow                    = "rgb(000000)",
+    scrim                     = "rgb(000000)",
+}
+EOF
+    fi
 }
 
 configure_default_wallpaper() {
@@ -503,23 +593,30 @@ configure_default_wallpaper() {
     local default_wall="$PROJECT_ROOT/assets/wallpapers/lunar-default.jpg"
     local user_wall_dir="$HOME/Pictures/Wallpapers"
     local target_wall="$user_wall_dir/lunar-default.jpg"
+    local matugen_cfg="$HOME/.config/matugen/config.toml"
     
     if [[ -f "$default_wall" ]]; then
         mkdir -p "$user_wall_dir"
+        mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" \
+                 "$HOME/.config/qt5ct/colors" "$HOME/.config/qt6ct/colors" \
+                 "$HOME/.local/share/color-schemes" "$HOME/.cache/lunar"
         cp "$default_wall" "$target_wall"
         
         if command_exists matugen; then
             log_info "Running matugen to generate initial color themes (starship, hyprland, etc)..."
-            matugen image "$target_wall" --mode dark --type expressive >/dev/null 2>&1 || log_warn "Matugen theme generation failed"
+            if ! matugen image "$target_wall" --mode dark --type scheme-expressive --source-color-index 0 -c "$matugen_cfg" >/dev/null 2>&1; then
+                log_warn "Matugen theme generation failed"
+            fi
         fi
         
-        mkdir -p "$HOME/.cache/lunar"
         echo "$target_wall" > "$HOME/.cache/lunar/current-wallpaper"
         
         success "Default wallpaper configured"
     else
         log_warn "Default wallpaper image not found at $default_wall"
     fi
+
+    ensure_colors_fallback
 }
 
 # Post-installation steps
@@ -534,6 +631,7 @@ post_installation() {
     configure_desktop_defaults
     configure_user_directories
     configure_lunar_runtime
+    configure_monitors_fallback
     configure_dolphin_places
     configure_brightness_controls
     configure_hyprpm_plugins
@@ -541,7 +639,9 @@ post_installation() {
     
     log_info "Updating font cache..."
     fc-cache -fv >/dev/null 2>&1 || true
-    
+}
+
+print_next_steps() {
     success "Installation complete!"
     echo ""
     echo "Next steps:"

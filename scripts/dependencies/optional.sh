@@ -16,16 +16,15 @@ declare -A OPTIONAL_DEPS=(
 
 # Read optional dependencies from file
 read_optional_deps() {
-    local deps_file="$SCRIPT_DIR/dependencies/optional-dependencies.txt"
+    local deps_file="$SCRIPT_DIR/scripts/dependencies/optional-dependencies.txt"
     local dependencies=()
 
     if [[ ! -f "$deps_file" ]]; then
-        log_debug "Optional dependencies file not found: $deps_file"
-        echo ""
+        log_debug "Optional dependencies file not found: $deps_file" >&2
         return 0
     fi
 
-    log_info "Reading optional dependencies from file..."
+    log_info "Reading optional dependencies from file..." >&2
 
     while IFS= read -r line; do
         # Skip empty lines and comments
@@ -38,17 +37,19 @@ read_optional_deps() {
         [[ -z "$clean_line" ]] && continue
 
         dependencies+=("$clean_line")
-        log_debug "Added optional dependency: $clean_line"
+        log_debug "Added optional dependency: $clean_line" >&2
     done < "$deps_file"
 
     if [[ ${#dependencies[@]} -gt 0 ]]; then
-        log_info "Found ${#dependencies[@]} optional dependencies in file"
+        log_info "Found ${#dependencies[@]} optional dependencies in file" >&2
     else
-        log_info "No optional dependencies found in file"
+        log_info "No optional dependencies found in file" >&2
     fi
 
     # Print array elements separated by newlines
-    printf '%s\n' "${dependencies[@]}"
+    if [[ ${#dependencies[@]} -gt 0 ]]; then
+        printf '%s\n' "${dependencies[@]}"
+    fi
 }
 
 # Get optional dependencies for current OS

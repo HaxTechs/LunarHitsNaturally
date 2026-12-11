@@ -40,10 +40,12 @@ validate_config_files() {
     log_info "Validating configuration files..."
     
     local required_files=(
-        "$HOME/.config/hypr/hyprland.conf"
-        "$HOME/.config/hypr/hyprland/keybinds.conf"
-        "$HOME/.config/hypr/hyprland/rules.conf"
-        "$HOME/.config/hypr/decoration.conf"
+        "$HOME/.config/hypr/hyprland.lua"
+        "$HOME/.config/hypr/hyprland/keybinds.lua"
+        "$HOME/.config/hypr/hyprland/rules.lua"
+        "$HOME/.config/hypr/decoration.lua"
+        "$HOME/.config/hypr/colors.lua"
+        "$HOME/.config/hypr/monitors.lua"
         "$HOME/.config/lunar/config.json"
         "$HOME/.config/quickshell/lunar/shell.qml"
     )
@@ -70,8 +72,20 @@ validate_config_files() {
     fi
     
     # Validate Hyprland configuration syntax
-    if command_exists hyprctl; then
-        if ! hyprctl versions >/dev/null 2>&1; then
+    if command_exists Hyprland; then
+        local verify_out=""
+        verify_out="$(Hyprland --verify-config 2>&1 || true)"
+        if grep -Fq "config ok" <<<"$verify_out"; then
+            log_info "Hyprland Lua configuration verified cleanly"
+        else
+            log_error "Hyprland configuration verification failed:"
+            echo "$verify_out" | tail -n 20 | while IFS= read -r line; do
+                log_error "  $line"
+            done
+            return 1
+        fi
+    elif command_exists hyprctl; then
+        if ! hyprctl version >/dev/null 2>&1; then
             log_warn "Hyprland validation skipped (not running)"
         fi
     fi
@@ -333,7 +347,7 @@ generate_validation_report() {
         echo "OS: $(uname -a)"
         echo ""
         echo "=== Configuration Files ==="
-        for conf in "$HOME/.config/hypr"/*.conf; do
+        for conf in "$HOME/.config/hypr"/*.lua "$HOME/.config/hypr/hyprland"/*.lua; do
             if [[ -f "$conf" ]]; then
                 echo "$(basename "$conf"): $([[ -r "$conf" ]] && echo "OK" || echo "ERROR")"
             fi

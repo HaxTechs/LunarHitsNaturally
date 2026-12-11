@@ -2,12 +2,12 @@
 # Dependencies management module
 
 # Source modular dependency files
-source "scripts/dependencies/core.sh"
-source "scripts/dependencies/optional.sh"
-source "scripts/dependencies/essential.sh"
-source "scripts/dependencies/aur.sh"
-source "scripts/dependencies/build.sh"
-source "scripts/dependencies/install.sh"
+source "$SCRIPT_DIR/scripts/dependencies/core.sh"
+source "$SCRIPT_DIR/scripts/dependencies/optional.sh"
+source "$SCRIPT_DIR/scripts/dependencies/essential.sh"
+source "$SCRIPT_DIR/scripts/dependencies/aur.sh"
+source "$SCRIPT_DIR/scripts/dependencies/build.sh"
+source "$SCRIPT_DIR/scripts/dependencies/install.sh"
 
 dependency_available() {
     local dep="$1"
@@ -173,6 +173,10 @@ install_dependencies() {
 
     if [[ ${#all_required[@]} -eq 0 ]]; then
         log_info "All required and essential dependencies already installed"
+        if [[ "$os" == "arch" ]]; then
+            install_custom_dependencies
+        fi
+        return 0
     else
         log_info "Need to install: ${all_required[*]}"
 

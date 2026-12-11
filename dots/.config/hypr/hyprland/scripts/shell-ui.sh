@@ -144,6 +144,16 @@ case "$ACTION" in
     apps)
         open_command_center_page "apps"
         ;;
+    sysmon)
+        if [[ -n "$QS_BIN" ]]; then
+            "$QS_BIN" -c lunar ipc call lunar.sysmon toggle >/dev/null 2>&1 || true
+        fi
+        ;;
+    calculator|calc)
+        if [[ -n "$QS_BIN" ]]; then
+            "$QS_BIN" -c lunar ipc call lunar.calculator toggle >/dev/null 2>&1 || true
+        fi
+        ;;
     *)
         safe_notify "Lunar" "Unknown shell action: ${ACTION:-none}"
         exit 1

@@ -27,4 +27,7 @@ singleton WosdState 1.0 wosd/WosdState.qml
 singleton NotificationState 1.0 state/NotificationState.qml
 singleton LunarDialog 1.0 dialog/LunarDialog.qml
 singleton SystemProgressState 1.0 state/SystemProgressState.qml
+singleton SystemMonitorState 1.0 state/SystemMonitorState.qml
+singleton CalculatorState 1.0 state/CalculatorState.qml
+singleton OsdState 1.0 state/OsdState.qml
 singleton Fonts 1.0 ../theme/Fonts.qml

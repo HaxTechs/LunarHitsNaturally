@@ -11,7 +11,10 @@ import "../modules/dialog"
 import "../modules/shapegallery"
 import "../modules/testpanel"
 import "../modules/timeroverlay"
+import "../modules/screenshot"
 import "../modules/wosd"
+import "../modules/calculator"
+import "../modules/osd"
 import "../theme"
 import "../core/dialog"
 
@@ -28,10 +31,13 @@ ShellRoot {
     CommandCenter {}
     DesktopContext {}
     DialogHost {}
+    Screenshot {}
     ShapeGallery {}
     TestPanel {}
     TimerOverlay {}
     Wosd {}
+    Calculator {}
+    Osd {}
 
     IpcHandler {
         target: "lunar.clock-lab"
@@ -270,6 +276,136 @@ ShellRoot {
 
         function close(): void {
             LunarDialog.close()
+        }
+    }
+
+    IpcHandler {
+        target: "lunar.screenshot"
+
+        function popup(jsonOptions: string): void {
+            ScreenshotState.show(jsonOptions)
+        }
+
+        function ocrToast(jsonOptions: string): void {
+            ScreenshotState.showOcrToast(jsonOptions)
+        }
+
+        function copy(): void {
+            ScreenshotState.copyToClipboard()
+        }
+
+        function ocr(): void {
+            ScreenshotState.runOcr()
+        }
+
+        function edit(): void {
+            ScreenshotState.editWithSatty()
+        }
+
+        function discard(): void {
+            ScreenshotState.discard()
+        }
+
+        function dismiss(): void {
+            ScreenshotState.dismiss()
+        }
+    }
+
+    IpcHandler {
+        target: "lunar.sysmon"
+
+        function toggle(): void {
+            PopupState.request("sysmon")
+        }
+
+        function open(): void {
+            PopupState.request("sysmon")
+        }
+
+        function close(): void {
+            if (PopupState.activeShape === "sysmon") {
+                PopupState.close()
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "lunar.calculator"
+
+        function toggle(): void {
+            CalculatorState.toggle()
+        }
+
+        function open(): void {
+            CalculatorState.open()
+        }
+
+        function close(): void {
+            CalculatorState.close()
+        }
+
+        function input(chars: string): void {
+            for (let i = 0; i < chars.length; i++) {
+                const c = chars[i]
+                if (c >= '0' && c <= '9') CalculatorState.inputDigit(c)
+                else if (c === '.') CalculatorState.inputDecimal()
+                else if (c === '+') CalculatorState.inputOperator("+")
+                else if (c === '-') CalculatorState.inputOperator("−")
+                else if (c === '*' || c === 'x' || c === '×') CalculatorState.inputOperator("×")
+                else if (c === '/' || c === '÷') CalculatorState.inputOperator("÷")
+                else if (c === '^') CalculatorState.inputOperator("^")
+                else if (c === '%') CalculatorState.percentage()
+                else if (c === '(' || c === ')') CalculatorState.inputParenthesis()
+                else if (c === '=') CalculatorState.calculate()
+            }
+        }
+
+        function calculate(): void {
+            CalculatorState.calculate()
+        }
+
+        function clear(): void {
+            CalculatorState.clear()
+        }
+
+        function toggleHistory(): void {
+            CalculatorState.toggleHistory()
+        }
+    }
+
+    IpcHandler {
+        target: "lunar.osd"
+
+        function launch(name: string): void {
+            OsdState.launchApp(name, "")
+        }
+
+        function launchWithIcon(name: string, icon: string): void {
+            OsdState.launchApp(name, icon)
+        }
+
+        function volume(action: string): void {
+            OsdState.handleVolume(action, "")
+        }
+
+        function volumeSet(val: string): void {
+            OsdState.handleVolume("set", val)
+        }
+
+        function brightness(value: string): void {
+            OsdState.handleBrightness(value, "")
+        }
+
+        function lock(name: string, state: string): void {
+            OsdState.handleLock(name, state)
+        }
+
+        function display(mode: string, title: string, value: string, icon: string): void {
+            OsdState.showCustom(mode, title, parseFloat(value) || 0.5, icon)
+        }
+
+        function hide(): void {
+            OsdState.dismiss()
         }
     }
 }

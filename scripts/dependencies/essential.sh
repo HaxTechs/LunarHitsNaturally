@@ -19,7 +19,8 @@ declare -A ESSENTIAL_DEPS=(
     ["hyprpicker"]="Screen color picker"
     ["wl-clipboard"]="Clipboard tool"
     ["wf-recorder"]="Screen Recorder"
-    ["swappy"]="Screenshot editing tool"
+    ["satty"]="Modern screenshot annotation tool"
+    ["tesseract"]="OCR text extraction engine"
     ["ffmpeg"]="Gif conversion"
     ["libnotify"]="Notifications"
     ["jq"]="Json parsing"
@@ -54,7 +55,7 @@ get_essential_deps() {
             deps=(
                 "awww" "rofi" "dolphin" "gwenview" "ark" "breeze" "matugen" "kitty" "nwg-displays"
                 "brightnessctl" "ddcutil" "playerctl"
-                "grim" "slurp" "hyprpicker" "wl-clipboard" "wf-recorder" "swappy"
+                "grim" "slurp" "hyprpicker" "wl-clipboard" "wf-recorder" "satty" "tesseract"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "dart-sass"
                 "cliphist" "qt5-wayland" "qt6-wayland" "qt5ct" "qt6ct" "xdg-user-dirs"
                 "xdg-desktop-portal-gtk" "xdg-desktop-portal-kde"
@@ -65,18 +66,18 @@ get_essential_deps() {
             deps=(
                 "awww" "rofi" "dolphin" "matugen" "kitty" "nwg-displays"
                 "brightnessctl" "ddcutil" "playerctl"
-                "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
+                "grim" "slurp" "wl-clipboard" "wf-recorder" "satty" "tesseract"
                 "ffmpeg" "libnotify" "jq" "imagemagick" "cliphist" "hyprpm"
-                "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship" "fish"
+                "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder" "satty" "tesseract" "ffmpeg" "notify-send" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship" "fish"
             )
             ;;
         "debian")
             deps=(
                "awww" "rofi" "dolphin" "matugen" "kitty" "nwg-displays"
                "brightnessctl" "ddcutil" "playerctl"
-               "grim" "slurp" "wl-clipboard" "wf-recorder" "swappy"
+               "grim" "slurp" "wl-clipboard" "wf-recorder" "satty" "tesseract"
                "libnotify" "ffmpeg" "jq" "imagemagick" "cliphist" "hyprpm"
-               "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder"  "swappy" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship" "fish"
+               "awww" "rofi" "nautilus" "matugen" "kitty" "nwg-displays" "grim" "slurp" "wl-clipboard" "wf-recorder" "satty" "tesseract" "notify-send" "ffmpeg" "jq" "imagemagick" "sass" "cliphist" "xdg-desktop-portal" "xdg-desktop-portal-kde" "ttf-jetbrains-mono-nerd" "starship" "fish"
             )
             ;;
         *)

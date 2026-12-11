@@ -140,6 +140,21 @@ hl.layer_rule({ name = "qs-cc-blur",    blur = true, ignore_alpha = 0.12, xray =
 hl.layer_rule({ name = "qs-wosd-blur",  blur = true,                                    match = { namespace = "^(quickshell:wosd)$" } })
 hl.layer_rule({ name = "qs-wosd-alpha", ignore_alpha = 0.05,                            match = { namespace = "^(quickshell:wosd)$" } })
 hl.layer_rule({ name = "qs-ctx-blur",   blur = true, ignore_alpha = 0.1, xray = false,  match = { namespace = "quickshell:desktop-context" } })
+hl.layer_rule({ name = "qs-screenshot-blur", blur = true, ignore_alpha = 0.15, xray = false, match = { namespace = "^(quickshell:screenshot-pill)$" } })
+hl.layer_rule({ name = "qs-screenshot-anim", animation = "popin 88%", match = { namespace = "^(quickshell:screenshot-pill)$" } })
+hl.layer_rule({ name = "qs-osd-blur", blur = true, ignore_alpha = 0.15, xray = false, match = { namespace = "^(quickshell:osd)$" } })
+hl.layer_rule({ name = "qs-osd-anim", animation = "popin 88%", match = { namespace = "^(quickshell:osd)$" } })
+hl.window_rule({ name = "satty-float", float = true, center = true, size = "1100 700", match = { class = "com.satty.satty|satty" } })
+hl.window_rule({
+    name             = "lunar-calculator-float",
+    float            = true,
+    pin              = true,
+    center           = true,
+    size             = "340 500",
+    border_size      = 0,
+    opacity          = "1.0 override 1.0 override",
+    match            = { title = "^(Lunar Calculator)$" },
+})
 
 -- Generic GTK4 layer shell blur
 hl.layer_rule({

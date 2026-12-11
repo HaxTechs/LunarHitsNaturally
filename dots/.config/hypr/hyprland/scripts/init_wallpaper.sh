@@ -47,16 +47,20 @@ fi
 
 # Start AWWW daemon
 start_awww_daemon() {
+    if pgrep -x awww-daemon >/dev/null 2>&1; then
+        log_info "AWWW daemon already running"
+        return 0
+    fi
+
     log_info "Starting AWWW daemon..."
 
-    # Kill any existing daemon
-    pkill -x awww-daemon 2>/dev/null || true
-    sleep 0.5
+    # Start new daemon in background
+    nohup awww-daemon >/dev/null 2>&1 &
+    disown || true
+    sleep 1  # Give daemon time to initialize
 
-    # Start new daemon
-    if awww-daemon; then
+    if pgrep -x awww-daemon >/dev/null 2>&1; then
         log_success "AWWW daemon started"
-        sleep 1  # Give daemon time to initialize
     else
         log_error "Failed to start AWWW daemon"
     fi
@@ -111,7 +115,7 @@ set_wallpaper() {
         # Trigger theme update if matugen is available
         if command -v matugen &> /dev/null; then
             log_info "Updating theme colors..."
-            matugen image "$wallpaper" --mode dark --type expressive >/dev/null 2>&1 && \
+            matugen image "$wallpaper" --mode dark --type scheme-expressive --source-color-index 0 >/dev/null 2>&1 && \
             log_success "Theme colors updated"
         fi
 

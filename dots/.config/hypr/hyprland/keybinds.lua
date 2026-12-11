@@ -181,7 +181,7 @@ hl.bind(
 )
 
 hl.bind(
-    "SUPER + SHIFT + S",
+    "SUPER + SHIFT + grave",
     hl.dsp.window.move({ workspace = "special" })
 )
 
@@ -235,20 +235,37 @@ hl.bind("CTRL + SUPER + I",           hl.dsp.exec_cmd(scripts .. "/shell-ui.sh t
 hl.bind("CTRL + SUPER + G",           hl.dsp.exec_cmd(scripts .. "/shell-ui.sh shape-gallery"))
 hl.bind("CTRL + SUPER + H",           hl.dsp.exec_cmd(scripts .. "/shell-ui.sh clock-lab"))
 hl.bind("CTRL + SHIFT + Escape",      hl.dsp.exec_cmd(TASKMANAGER))
+hl.bind("SUPER + M",                  hl.dsp.exec_cmd(scripts .. "/shell-ui.sh sysmon"), { description = "Toggle Lunar System Monitor" })
+hl.bind("SUPER + equal",              hl.dsp.exec_cmd(scripts .. "/shell-ui.sh calculator"), { description = "Toggle Lunar Calculator" })
+hl.bind("SUPER + ALT + C",            hl.dsp.exec_cmd(scripts .. "/shell-ui.sh calculator"), { description = "Toggle Lunar Calculator" })
+hl.bind("XF86Calculator",             hl.dsp.exec_cmd(scripts .. "/shell-ui.sh calculator"), { description = "Toggle Lunar Calculator" })
 hl.bind("CTRL + SUPER + SHIFT + ALT + W", hl.dsp.exec_cmd(OFFICE))
 
 -- ============================================================================
--- SCREENSHOTS
+-- SCREENSHOTS & SMART OCR (Lunar Smart Engine)
 -- ============================================================================
-hl.bind("Print",                hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
-hl.bind("SHIFT + Print",        hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
-hl.bind("CTRL + Print",         hl.dsp.exec_cmd(scripts .. "/screenshot.sh window"))
-hl.bind("ALT + Print",          hl.dsp.exec_cmd(scripts .. "/screenshot.sh edit"))
-hl.bind("SUPER + Print",        hl.dsp.exec_cmd(scripts .. "/screenshot.sh record"))
-hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd(scripts .. "/screenshot.sh record-full"))
-hl.bind("SUPER + ALT + Print",  hl.dsp.exec_cmd(scripts .. "/screenshot.sh stop"))
-hl.bind("SUPER + R",            hl.dsp.exec_cmd(scripts .. "/screenshot.sh record"))
-hl.bind("SUPER + SHIFT + R",    hl.dsp.exec_cmd(scripts .. "/screenshot.sh stop"))
+-- 1. Active Desktop (Current focused monitor only - ideal for keyboards without Print key)
+hl.bind("SUPER + P",            hl.dsp.exec_cmd(scripts .. "/screenshot.sh active"), { description = "Screenshot Active Desktop" })
+hl.bind("SUPER + Print",        hl.dsp.exec_cmd(scripts .. "/screenshot.sh active"), { description = "Screenshot Active Desktop" })
+
+-- 2. Smart Snipping (Window snap or area drag)
+hl.bind("SUPER + SHIFT + S",    hl.dsp.exec_cmd(scripts .. "/screenshot.sh smart"),  { description = "Smart Snipping (Window snap or area drag)" })
+hl.bind("Print",                hl.dsp.exec_cmd(scripts .. "/screenshot.sh smart"),  { description = "Smart Snipping (Window snap or area drag)" })
+
+-- 3. Full Desktop (All monitors combined)
+hl.bind("SUPER + CTRL + P",     hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"),   { description = "Screenshot All Desktops" })
+hl.bind("CTRL + Print",         hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"),   { description = "Screenshot All Desktops" })
+
+-- 4. Instant Smart OCR (Direct text-to-clipboard)
+hl.bind("SUPER + SHIFT + T",    hl.dsp.exec_cmd(scripts .. "/screenshot.sh ocr"),    { description = "Instant Smart OCR (Copy text to clipboard)" })
+
+-- 5. Direct Annotation & Markup in Satty
+hl.bind("SUPER + ALT + S",      hl.dsp.exec_cmd(scripts .. "/screenshot.sh edit"),   { description = "Annotate / Markup with Satty" })
+hl.bind("ALT + Print",          hl.dsp.exec_cmd(scripts .. "/screenshot.sh edit"),   { description = "Annotate / Markup with Satty" })
+
+-- 6. Screen Recording (wf-recorder)
+hl.bind("SUPER + R",            hl.dsp.exec_cmd(scripts .. "/screenshot.sh record"), { description = "Toggle Screen Recording" })
+hl.bind("SUPER + SHIFT + R",    hl.dsp.exec_cmd(scripts .. "/screenshot.sh stop"),   { description = "Stop Screen Recording" })
 
 -- ============================================================================
 -- WALLPAPER & THEME
@@ -286,7 +303,6 @@ hl.bind("SUPER + ALT + L",      function() if layout_cycle then layout_cycle() e
 -- ============================================================================
 -- KITTY QUICK-ACCESS
 -- ============================================================================
-hl.bind("SUPER + SHIFT + T",      hl.dsp.exec_cmd("kitten quick-access-terminal"))
 hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitten quick-access-terminal"))
 
 -- CC_SPECIFICS

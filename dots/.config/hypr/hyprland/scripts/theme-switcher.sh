@@ -78,9 +78,9 @@ generate_colors() {
     # Run matugen with Material Design 3 Expressive scheme
     if matugen image "$wallpaper" \
         --mode dark \
-        --type expressive \
-        --contrast standard \
-        --json dump > "$CACHE_DIR/colors.json" 2>/dev/null; then
+        --type scheme-expressive \
+        --source-color-index 0 \
+        --json hex > "$CACHE_DIR/colors.json" 2>/dev/null; then
         log_success "Color palette generated"
     else
         log_error "Failed to generate color palette"
