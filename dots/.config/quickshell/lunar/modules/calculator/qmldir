@@ -1,0 +1,5 @@
+module qs.modules.calculator
+Calculator 1.0 Calculator.qml
+CalculatorWindow 1.0 CalculatorWindow.qml
+CalculatorContent 1.0 CalculatorContent.qml
+CalculatorButton 1.0 CalculatorButton.qml
