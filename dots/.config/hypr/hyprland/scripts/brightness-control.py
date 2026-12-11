@@ -232,6 +232,10 @@ def cmd_set(val, target=None):
             if m["name"] == target:
                 write_monitor_brightness(m["bus"], val, m["name"])
                 break
+    try:
+        subprocess.Popen(["qs", "-c", "lunar", "ipc", "call", "lunar.osd", "brightness", str(val), str(target or "")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
     print(json.dumps({"success": True, "value": val, "target": target or "all"}))
 
 def cmd_step(delta, target=None):

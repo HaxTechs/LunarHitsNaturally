@@ -77,8 +77,8 @@ PanelWindow {
         right: 24
     }
 
-    implicitWidth: 270
-    implicitHeight: 82
+    implicitWidth: 254
+    implicitHeight: 66
 
     mask: Region {
         item: timerSurface
@@ -87,7 +87,6 @@ PanelWindow {
     Item {
         id: cardWrapper
         anchors.fill: parent
-        anchors.margins: 8
 
         property real yOffset: root.shouldShow ? 0 : 24
         opacity: root.shouldShow ? 1 : 0
@@ -105,17 +104,6 @@ PanelWindow {
         }
         Behavior on yOffset {
             NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
-        }
-
-        // Elevation Drop Shadow
-        RectangularShadow {
-            anchors.fill: timerSurface
-            radius: timerSurface.radius
-            blur: 16
-            spread: 1
-            offset: Qt.vector2d(0, 6)
-            color: Qt.alpha(Theme.shadow, 0.42)
-            cached: true
         }
 
         // Glassy Card Surface

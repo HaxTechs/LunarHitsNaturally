@@ -1,0 +1,4 @@
+module qs.modules.osd
+Osd 1.0 Osd.qml
+OsdWindow 1.0 OsdWindow.qml
+OsdContent 1.0 OsdContent.qml

@@ -175,6 +175,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
 
                 onClicked: {
+                    OsdState.launchApp(tile.modelData.name || "", AppSearchService.getIconPath(tile.modelData) || "")
                     tile.modelData.execute()
                     CommandCenterState.close()
                 }
