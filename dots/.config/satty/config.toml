@@ -1,0 +1,17 @@
+[general]
+title = "Lunar Annotate"
+app-id = "com.satty.satty"
+fullscreen = false
+floating-hack = true
+no-window-decoration = true
+default-hide-toolbars = false
+focus-toggles-toolbars = false
+early-exit = ["all"]
+copy-command = "wl-copy"
+save-after-copy = false
+auto-copy = false
+output-filename = "~/Pictures/Screenshots/lunar_%Y%m%d_%H%M%S.png"
+corner-roundness = 16
+primary-highlighter = "block"
+initial-tool = "brush"
+disable-notifications = true
