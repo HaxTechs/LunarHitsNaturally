@@ -37,26 +37,6 @@ Singleton {
             description: "Google Material Design motion with a subtle 5% expressive micro-bounce and snappy exit velocity."
         },
         {
-            id: "bloom",
-            name: "Bloom",
-            subtitle: "Cinematic Quintic Motion",
-            badge: "144Hz+",
-            icon: "flare",
-            curves: "cubic-bezier(0.19, 1.0, 0.22, 1.0)",
-            controlPoints: [0.19, 1.0, 0.22, 1.0],
-            description: "Grand, deliberate ease-out-quint curves where windows bloom smoothly from 78% scale. Built for high-refresh screens."
-        },
-        {
-            id: "hyper",
-            name: "Hyper Glide",
-            subtitle: "Ultra-Fast Low Latency",
-            badge: "Snappy",
-            icon: "bolt",
-            curves: "cubic-bezier(0.1, 1.0, 0.1, 1.0)",
-            controlPoints: [0.1, 1.0, 0.1, 1.0],
-            description: "Razor-sharp, sub-250ms transitions designed for rapid multitasking and maximum competitive responsiveness."
-        },
-        {
             id: "diablo",
             name: "Diablo Slide",
             subtitle: "Classic Bouncy Profile",
@@ -65,6 +45,16 @@ Singleton {
             curves: "cubic-bezier(0.13, 0.99, 0.29, 1.1)",
             controlPoints: [0.13, 0.99, 0.29, 1.1],
             description: "The legacy Diablo-revamp curves with high overshoot bounce on window popin and slide."
+        },
+        {
+            id: "ios-26",
+            name: "iOS 26 Anim",
+            subtitle: "Gravitational Spring Physics",
+            badge: "iOS 26",
+            icon: "phone_iphone",
+            curves: "cubic-bezier(0.20, 1.12, 0.30, 1.0)",
+            controlPoints: [0.20, 1.12, 0.30, 1.0],
+            description: "Apple UIKit spring physics with 12% tactile overshoot on open, and in-place gravitational deceleration on exit."
         }
     ]
 

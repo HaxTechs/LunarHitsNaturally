@@ -24,7 +24,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("bash -lc '[ -x ~/.config/hypr/hyprland/scripts/start_geoclue_agent.sh ] && ~/.config/hypr/hyprland/scripts/start_geoclue_agent.sh || true'")
 
     -- Lock screen & idle
-    hl.exec_cmd("hypridle")
+    hl.exec_cmd("hypridle -c ~/.config/hypr/hypridle/hypridle.conf")
 
     -- Polkit agent for Dolphin and desktop integrations
     hl.exec_cmd("bash -lc '[ -x /usr/lib/polkit-kde-authentication-agent-1 ] && /usr/lib/polkit-kde-authentication-agent-1 || true'")

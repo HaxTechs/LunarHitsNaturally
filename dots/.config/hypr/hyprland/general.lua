@@ -93,6 +93,7 @@ hl.config({
     },
 
     cursor = {
+        no_hardware_cursors = true,
         zoom_factor    = 1,
         zoom_rigid     = false,
         hotspot_padding = 1,

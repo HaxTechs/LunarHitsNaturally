@@ -9,8 +9,8 @@ hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("XDG_MENU_PREFIX", "plasma-")
-hl.env("HYPRCURSOR_THEME", "Capitaine Cursors")
-hl.env("HYPRCURSOR_SIZE", "16")
+hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
+hl.env("XCURSOR_SIZE", "16")
 hl.env("WLR_NO_HARDWARE_CURSORS", "1")
 
 -- ############ Input method ##########

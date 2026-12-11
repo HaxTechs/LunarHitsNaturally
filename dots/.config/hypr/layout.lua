@@ -45,7 +45,6 @@ hl.config({
         preserve_split          = true,
         smart_split             = false,
         smart_resizing          = false,
-        special_scale_factor    = 0.8,
         split_width_multiplier  = 1.0,
         default_split_ratio     = 1.0,
     },
@@ -58,7 +57,6 @@ hl.config({
         new_on_top              = false,
         smart_resizing          = false,
         drop_at_cursor          = true,
-        special_scale_factor    = 0.8,
     },
 
     scrolling = {

@@ -2,9 +2,18 @@
 -- Decoration Settings
 -- https://wiki.hypr.land/Configuring/Basics/Variables/
 
--- Pull in the Lunar/matugen-generated color table.
+-- Pull in the Lunar/matugen-generated color table (with safe defaults if missing).
 -- colors.lua returns a plain Lua table (no hl.color() — that doesn't exist).
-local colors = require("colors")
+local ok_colors, colors = pcall(require, "colors")
+if not ok_colors or type(colors) ~= "table" then
+    colors = {
+        primary         = "rgb(deb8f7)",
+        secondary       = "rgb(d1c1d9)",
+        tertiary        = "rgb(f4b7bb)",
+        surface_variant = "rgb(4b454d)",
+        background      = "rgb(161217)",
+    }
+end
 
 hl.config({
     general = {
