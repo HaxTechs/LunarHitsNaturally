@@ -87,7 +87,7 @@ Item {
                 anchors.left: parent.left
                 anchors.leftMargin: 0
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(Math.min(260, Math.max(140, parent.width * 0.28)), implicitWidth)
+                width: Math.min(Math.min(parent.width < 1400 ? 165 : 260, Math.max(120, parent.width * 0.22)), implicitWidth)
                 screenModel: root.screenModel
 
                 Behavior on width {
@@ -101,6 +101,19 @@ Item {
             QuickNoteSection {
                 id: quickNoteSection
                 anchorX: activeAppSection.x + activeAppSection.width + Variables.spaceSm
+
+                Behavior on anchorX {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
+            CpuRamSection {
+                id: cpuRamSection
+                screenModel: root.screenModel
+                anchorX: quickNoteSection.anchorX + quickNoteSection.collapsedWidth + Variables.spaceSm
 
                 Behavior on anchorX {
                     NumberAnimation {

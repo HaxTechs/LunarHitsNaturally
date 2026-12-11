@@ -40,7 +40,7 @@ DynamicShape {
     property bool confirmingDeleteAll: false
 
     readonly property string collapsedLabel: QuickNoteState.latestTodoText !== ""
-        ? root.previewText(QuickNoteState.latestTodoText, 4)
+        ? root.previewText(QuickNoteState.latestTodoText, (root.parent && root.parent.width < 1400) ? 2 : 4)
         : "Add a ToDo"
 
     function previewText(fullText, wordCount) {
