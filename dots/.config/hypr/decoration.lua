@@ -74,7 +74,7 @@ hl.config({
         disable_hyprland_logo        = true,
         disable_splash_rendering     = true,
         force_default_wallpaper      = 0,
-            vrr                          = 1,
+            vrr                          = 0,
           focus_on_activate            = true,
           mouse_move_focuses_monitor   = true,
           animate_manual_resizes       = true,

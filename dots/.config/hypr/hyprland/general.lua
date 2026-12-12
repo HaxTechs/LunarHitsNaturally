@@ -58,7 +58,7 @@ hl.config({
         disable_splash_rendering = true,
 
         -- Performance
-        vrr = 1,
+        vrr = 0,
 
         -- DPMS (power saving)
         mouse_move_enables_dpms = true,
@@ -97,6 +97,10 @@ hl.config({
         zoom_factor    = 1,
         zoom_rigid     = false,
         hotspot_padding = 1,
+    },
+
+    render = {
+        direct_scanout = 0,
     },
 
     gestures = {

@@ -32,8 +32,6 @@ hl.on("hyprland.start", function()
     -- Hyprland plugins
     hl.exec_cmd("hyprpm reload -n")
 
-    hl.exec_cmd("hyprctl reload")
-
     -- Audio effects
     hl.exec_cmd("easyeffects --gapplication-service")
 
