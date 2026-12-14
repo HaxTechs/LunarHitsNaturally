@@ -374,6 +374,36 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "lunar.music"
+
+        function toggle(): void {
+            PopupState.request("music")
+        }
+
+        function open(): void {
+            if (PopupState.activeShape !== "music")
+                PopupState.request("music")
+        }
+
+        function close(): void {
+            if (PopupState.activeShape === "music")
+                PopupState.close()
+        }
+
+        function playPause(): void {
+            MediaState.togglePlaying()
+        }
+
+        function next(): void {
+            MediaState.next()
+        }
+
+        function previous(): void {
+            MediaState.previous()
+        }
+    }
+
+    IpcHandler {
         target: "lunar.osd"
 
         function launch(name: string): void {

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 
 import "../theme"
@@ -21,6 +22,8 @@ Item {
     property real contentRightPadding: 18
     property real contentTopPadding: 8
     property real contentBottomPadding: 8
+    property Component backdropComponent: null
+    property bool backdropActive: false
     default property alias contentData: contentItem.data
 
     readonly property rect drawRect: Qt.rect(
@@ -48,6 +51,42 @@ Item {
             PathSvg {
                 path: root.pathForRect(root.drawRect)
             }
+        }
+    }
+
+    // Vector mask generated only when a full-bar backdrop visualizer is enabled
+    Item {
+        id: backdropMaskItem
+        anchors.fill: parent
+        visible: false
+        layer.enabled: root.backdropActive
+
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            asynchronous: true
+
+            ShapePath {
+                fillColor: "#ffffff"
+                strokeColor: "transparent"
+                strokeWidth: 0
+
+                PathSvg {
+                    path: root.pathForRect(root.drawRect)
+                }
+            }
+        }
+    }
+
+    Loader {
+        id: backdropLoader
+        anchors.fill: parent
+        active: root.backdropActive && root.backdropComponent !== null
+        sourceComponent: root.backdropComponent
+        layer.enabled: active
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: backdropMaskItem
         }
     }
 

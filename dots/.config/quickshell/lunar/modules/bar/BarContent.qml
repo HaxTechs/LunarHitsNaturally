@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../"
 import "../../components"
+import "../../components/visualizer"
 import "../../theme"
 import "."
 import "sections"
@@ -76,6 +78,16 @@ Item {
         contentRightPadding: root.verticalMode ? 10 : root.contentRightPadding
         contentTopPadding: root.verticalMode ? 18 : 8
         contentBottomPadding: root.verticalMode ? 18 : 8
+        backdropActive: !root.verticalMode && (ConfigStore.options.visualizer.barEnabled ?? true)
+        backdropComponent: Component {
+            VisualizerSurface {
+                styleKey: ConfigStore.options.visualizer.barStyle || "catmull_rom"
+                primaryColor: Theme.primary
+                secondaryColor: Theme.tertiary
+                opacityScale: Math.max(0.05, Math.min(0.80, Number(ConfigStore.options.visualizer.barOpacity ?? 22) / 100.0))
+                active: !root.verticalMode && (ConfigStore.options.visualizer.barEnabled ?? true)
+            }
+        }
 
         Item {
             id: horizontalBarContent
@@ -147,7 +159,21 @@ Item {
                 id: systemTraySection
                 screenModel: root.screenModel
                 anchorX: workspaceSection.x + workspaceSection.width + Variables.spaceSm
-                maxAvailableWidth: Math.max(88, quickSettingsSection.x - quickSettingsSection.collapsedWidth - (workspaceSection.x + workspaceSection.width + (Variables.spaceSm * 2)))
+                maxAvailableWidth: Math.max(88, (mediaSection.visible ? (mediaSection.anchorX - mediaSection.collapsedWidth - Variables.spaceSm) : (quickSettingsSection.anchorX - quickSettingsSection.collapsedWidth)) - (workspaceSection.x + workspaceSection.width + (Variables.spaceSm * 2)))
+
+                Behavior on anchorX {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
+            MediaSection {
+                id: mediaSection
+                screenModel: root.screenModel
+                anchorX: quickSettingsSection.anchorX - quickSettingsSection.collapsedWidth - Variables.spaceSm
+                maxAvailableWidth: Math.max(46, Math.min(340, (quickSettingsSection.anchorX - quickSettingsSection.collapsedWidth - Variables.spaceSm) - (workspaceSection.x + workspaceSection.width + (systemTraySection.expanded ? systemTraySection.width : 36) + (Variables.spaceSm * 3))))
 
                 Behavior on anchorX {
                     NumberAnimation {

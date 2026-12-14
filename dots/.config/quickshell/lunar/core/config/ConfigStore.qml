@@ -47,6 +47,40 @@ Singleton {
         "heart"
     ]
 
+    readonly property var visualizerStyleKeys: [
+        "catmull_rom",
+        "smooth",
+        "bars",
+        "jumping_bars",
+        "dots",
+        "circular",
+        "particles",
+        "wave_particles",
+        "waterfall",
+        "mesh",
+        "mirrored_bars",
+        "aurora_ribbon",
+        "radial_spokes",
+        "mirror_wave"
+    ]
+
+    readonly property var visualizerStyleLabels: ({
+        catmull_rom: "Catmull-Rom Wave",
+        smooth: "Smooth Bezier",
+        bars: "Classic Bars",
+        jumping_bars: "Jumping Bars",
+        dots: "Floating Dots",
+        circular: "Circular Halo",
+        particles: "Particles",
+        wave_particles: "Wave + Particles",
+        waterfall: "Waterfall History",
+        mesh: "Matrix Mesh",
+        mirrored_bars: "Mirrored Pills",
+        aurora_ribbon: "Aurora Ribbon",
+        radial_spokes: "Radial Spokes",
+        mirror_wave: "Mirror Harmonic"
+    })
+
     function clampInt(value, min, max) {
         return Math.max(min, Math.min(max, Math.round(Number(value))))
     }
@@ -150,6 +184,66 @@ Singleton {
         configAdapter.ui.nightLightEnabled = !!value
     }
 
+    function setVisualizerBarEnabled(value) {
+        configAdapter.visualizer.barEnabled = !!value
+    }
+
+    function setVisualizerBarStyle(value) {
+        if (!root.visualizerStyleKeys.includes(value))
+            return
+        configAdapter.visualizer.barStyle = value
+    }
+
+    function setVisualizerBarOpacity(value) {
+        configAdapter.visualizer.barOpacity = clampInt(value, 5, 80)
+    }
+
+    function setVisualizerBarMediaEnabled(value) {
+        configAdapter.visualizer.barMediaEnabled = !!value
+    }
+
+    function setVisualizerCoverHaloEnabled(value) {
+        configAdapter.visualizer.coverHaloEnabled = !!value
+    }
+
+    function setVisualizerBarMediaCavaEnabled(value) {
+        configAdapter.visualizer.barMediaCavaEnabled = !!value
+    }
+
+    function setVisualizerPlayerEnabled(value) {
+        configAdapter.visualizer.playerEnabled = !!value
+    }
+
+    function setVisualizerPlayerStyle(value) {
+        if (!root.visualizerStyleKeys.includes(value))
+            return
+        configAdapter.visualizer.playerStyle = value
+    }
+
+    function setVisualizerPlayerOpacity(value) {
+        configAdapter.visualizer.playerOpacity = clampInt(value, 5, 85)
+    }
+
+    function setVisualizerBarCount(value) {
+        configAdapter.visualizer.barCount = clampInt(value, 12, 48)
+    }
+
+    function setVisualizerFps(value) {
+        configAdapter.visualizer.fps = clampInt(value, 15, 90)
+    }
+
+    function setVisualizerSensitivity(value) {
+        configAdapter.visualizer.sensitivity = clampInt(value, 30, 300)
+    }
+
+    function setVisualizerOnlyWhenPlaying(value) {
+        configAdapter.visualizer.onlyWhenPlaying = !!value
+    }
+
+    function setVisualizerBarMediaMaxWidth(value) {
+        configAdapter.visualizer.barMediaMaxWidth = clampInt(value, 130, 340)
+    }
+
     function reload() {
         configFile.reload()
     }
@@ -217,6 +311,23 @@ Singleton {
                 property bool showWosd: true
                 property bool caffeineEnabled: false
                 property bool nightLightEnabled: false
+            }
+
+            property JsonObject visualizer: JsonObject {
+                property bool barEnabled: true
+                property string barStyle: "catmull_rom"
+                property int barOpacity: 22
+                property bool barMediaEnabled: true
+                property bool coverHaloEnabled: true
+                property bool barMediaCavaEnabled: true
+                property int barMediaMaxWidth: 220
+                property bool playerEnabled: true
+                property string playerStyle: "catmull_rom"
+                property int playerOpacity: 28
+                property int barCount: 28
+                property int fps: 45
+                property int sensitivity: 115
+                property bool onlyWhenPlaying: true
             }
         }
     }

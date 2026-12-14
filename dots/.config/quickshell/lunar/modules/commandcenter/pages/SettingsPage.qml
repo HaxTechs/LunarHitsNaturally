@@ -36,6 +36,7 @@ Item {
     readonly property var sectionItems: [
         { id: "appearance", icon: "palette", label: "Appearance", color: Theme.primary },
         { id: "interface", icon: "dashboard_customize", label: "Interface", color: Theme.secondary },
+        { id: "audio", icon: "graphic_eq", label: "Audio", color: Theme.tertiary },
         { id: "notifications", icon: "notifications", label: "Notifications", color: Theme.error },
         { id: "services", icon: "miscellaneous_services", label: "Services", color: Theme.tertiary },
         { id: "advanced", icon: "tune", label: "Advanced", color: Theme.primaryContainerForeground },
@@ -114,6 +115,8 @@ Item {
                 return appearanceComponent
             case "interface":
                 return interfaceComponent
+            case "audio":
+                return audioComponent
             case "notifications":
                 return notificationsComponent
             case "services":
@@ -388,6 +391,15 @@ Item {
         id: interfaceComponent
 
         InterfacePage {
+            accentColor: root.currentAccentColor
+            searchQuery: root.searchQuery
+        }
+    }
+
+    Component {
+        id: audioComponent
+
+        AudioVisualizerPage {
             accentColor: root.currentAccentColor
             searchQuery: root.searchQuery
         }
