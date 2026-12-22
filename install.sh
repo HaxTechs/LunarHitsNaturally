@@ -40,6 +40,7 @@ source "$SCRIPT_DIR/scripts/modules/system.sh"
 # Include functional modules
 source "$SCRIPT_DIR/scripts/modules/dependencies.sh"
 source "$SCRIPT_DIR/scripts/modules/backup.sh"
+source "$SCRIPT_DIR/scripts/modules/graphics.sh"
 source "$SCRIPT_DIR/scripts/modules/validation.sh"
 
 main() {
@@ -629,6 +630,7 @@ post_installation() {
 
     install_lunacons_theme
     configure_desktop_defaults
+    configure_graphics_and_display_manager
     configure_user_directories
     configure_lunar_runtime
     configure_monitors_fallback

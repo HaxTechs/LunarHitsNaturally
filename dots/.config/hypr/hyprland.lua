@@ -20,6 +20,7 @@ hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 
 -- ─── Core modules (hyprland/) ─────────────────────────────────────────────────
 require("hyprland/env")
+pcall(require, "gpu")
 require("hyprland/execs")
 require("hyprland/general")
 require("layout")

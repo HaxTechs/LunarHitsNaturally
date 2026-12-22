@@ -91,9 +91,10 @@ Before creating a new control, reuse Lunar's built-in primitives:
      - `Hyprland --verify-config` $\to$ `config ok`
      - `hyprctl configerrors` $\to$ empty
      - `hyprctl deprecated-config` $\to$ `all good!`
-2. **Pre-launch environment variables**:
-   - Low-level DRM/Aquamarine/NVIDIA variables (`AQ_DRM_DEVICES`, `AQ_NO_ATOMIC`, `LIBVA_DRIVER_NAME`, `GBM_BACKEND`, `__GLX_VENDOR_LIBRARY_NAME`, `NVD_BACKEND`) MUST be set before `Hyprland` initializes (`~/.profile`, `~/.config/uwsm/env.d/`, `~/.config/environment.d/`), not only in `env.lua`.
-   - Remember: `AQ_DRM_DEVICES` is colon-separated — use `/dev/dri/card1` (never a `by-path` symlink containing colons).
+2. **GPU & pre-launch environment variables**:
+   - Keep `dots/.config/hypr/hyprland/env.lua` GPU-agnostic so AMD, Intel, and VMs work out of the box.
+   - NVIDIA-specific variables (`LIBVA_DRIVER_NAME`, `GBM_BACKEND`, `__GLX_VENDOR_LIBRARY_NAME`, `NVD_BACKEND`) are generated only on NVIDIA hosts by `scripts/modules/graphics.sh` into gitignored `gpu.lua`, `~/.config/environment.d/10-lunar-nvidia.conf`, and `~/.profile`.
+   - Do **not** hardcode `AQ_DRM_DEVICES` (e.g. `/dev/dri/card1`) or `AQ_NO_ATOMIC=1` globally — use early KMS (`MODULES+=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)`) and atomic modesetting instead. If a host ever needs `AQ_DRM_DEVICES`, set it in `custom/env.lua` using `/dev/dri/cardN` (never a `by-path` symlink containing colons).
 3. **Singletons & IPC in Quickshell**:
    - Any Singleton referenced from `app/LunarShell.qml` must be registered in **both** `dots/.config/quickshell/lunar/qmldir` and `core/qmldir`.
    - Never name an IPC function `show` (it collides with `qs ipc show`); use `display` / `popup` / `open` / `toggle`.

@@ -1,16 +1,13 @@
 -- ─── Environment Variables ────────────────────────────────────────────────────
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
--- ############ Wayland & NVIDIA #############
+-- ############ Wayland #############
+-- GPU-specific NVIDIA variables (LIBVA_DRIVER_NAME, GBM_BACKEND,
+-- __GLX_VENDOR_LIBRARY_NAME, NVD_BACKEND) are auto-generated in `gpu.lua`,
+-- ~/.config/environment.d/10-lunar-nvidia.conf, and ~/.profile by install.sh
+-- only when an NVIDIA GPU is detected (keeping AMD, Intel, and VMs clean).
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("GDK_BACKEND", "wayland,x11,*")
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("GBM_BACKEND", "nvidia-drm")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-hl.env("NVD_BACKEND", "direct")
--- Work around nvidia-drm 620.x atomic modeset EINVAL (-22) & simpledrm card0 selection
-hl.env("AQ_DRM_DEVICES", "/dev/dri/card1")
-hl.env("AQ_NO_ATOMIC", "1")
 
 -- ############ Themes #############
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -28,7 +25,7 @@ hl.env("XCURSOR_SIZE", "16")
 -- hl.env("INPUT_METHOD", "fcitx")
 
 -- ######## Tearing #########
--- (AQ_NO_ATOMIC is enabled above for NVIDIA DRM stability)
+-- hl.env("AQ_NO_ATOMIC", "1")
 
 -- ######## Terminal application #########
 hl.env("TERMINAL", "kitty -1")
